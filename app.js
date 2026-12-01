@@ -1000,7 +1000,7 @@ function bindFx(){const a=$('#fxa');if(!a)return;
 /* ---------- הקראה בווייטנאמית (Web Speech, חינם, בתוך המכשיר) ---------- */
 const TTS={ok:'speechSynthesis' in window,v:null,slow:false};
 function viVoice(){if(!TTS.ok)return null;const V=speechSynthesis.getVoices().filter(v=>/^vi/i.test(v.lang));if(!V.length)return null;
- const fem=/linh|hoai|hoài|my\b|an\b|female|nữ|google/i,male=/nam ?minh|male|nam\b/i;
+ const fem=/linh|לין|hoai|hoài|my\b|an\b|female|nữ|google/i,male=/nam ?minh|male|nam\b/i;
  return V.find(v=>fem.test(v.name)&&!male.test(v.name))||V.find(v=>!male.test(v.name))||V[0];}
 if(TTS.ok){TTS.v=viVoice();speechSynthesis.onvoiceschanged=()=>{TTS.v=viVoice();};}
 function say(t,btn){if(!TTS.ok){toastMsg('הדפדפן הזה לא תומך בהקראה');return;}
