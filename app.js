@@ -215,8 +215,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.savebtn');if(!b
 /* ---------- אטרקציות: קושי, גיל, מיקום ---------- */
 function ATT(d){const C=(window.VP_CONTENT||{})[d.id]||{do:[]};const A=(window.VP_ATTR||{})[d.id]||[];const K=(window.VP_COST||{})[d.id]||[];const M=(window.VP_MORE||{})[d.id]||[];
  const DP=(window.VP_DEEP||{})[d.id]||[];const BY=(window.VP_BUY||{})[d.id]||{};const AH=(window.VP_AHIST||{})[d.id]||{};const ex=i=>({did:d.id,c:K[i],mo:M[i],dp:Object.assign({},DP[i]||{},BY[i]?{buy:BY[i]}:{},AH[i]?{hist:AH[i]}:{}),ss:attSeason(d.id,i)});
- const L=C.do.map((x,i)=>({...(A[i]||{}),n:x[0],t:x[1],i,...ex(i)}));
- A.slice(C.do.length).forEach((a,j)=>{const i=C.do.length+j;L.push({...a,i,...ex(i),extra:1});});return L;}
+ const LU=(window.VP_LURE||{})[d.id]||[];const L=C.do.map((x,i)=>({...(A[i]||{}),n:x[0],t:LU[i]||x[1],i,...ex(i)}));
+ A.slice(C.do.length).forEach((a,j)=>{const i=C.do.length+j;L.push({...a,t:LU[i]||a.t,i,...ex(i),extra:1});});return L;}
 const LV={1:'קל',2:'בינוני',3:'מאתגר'};
 function youngest(){if(!prof||prof.skipped)return null;const P=prof.party;if(prof.who==='family'&&P&&P.inf)return 1;return prof.ages?prof.ages[0]:null;}
 function ageNote(x){const y=youngest();const lim=x.m||x.r||0;
@@ -230,7 +230,7 @@ const navBtns=x=>x.boat?'':`<a href="${esc(gmaps(x.q||x.n))}" class="nv" target=
 const DPL=[['why','מה זה ולמה ללכת'],['hist','רקע היסטורי'],['do','מה עושים שם'],['how','איך מגיעים'],['when','מתי הכי טוב'],['buy','כרטיסים ואיך קונים'],['tip','טיפ של מקומי']];
 function more(x,im){const dp=x.dp||{};const has=DPL.some(([k])=>dp[k]);
  return `<div class="more">${im?`<img class="mbig" src="${esc(im.m||im.s)}" data-g="${esc(im.u)}" alt="${esc(x.n)}" loading="lazy">`:''}${x.ss?`<p class="sst${x.ss.off?' off':''}">${esc(x.ss.t)}</p>`:''}
- ${has?`<dl class="deep">${DPL.filter(([k])=>dp[k]).map(([k,t])=>`<dt>${t}</dt><dd>${esc(dp[k])}</dd>`).join('')}</dl>`:(x.mo?`<p class="mo">${esc(x.mo)}</p>`:'')}${x.x?`<p class="mx">${esc(x.x)}</p>`:''}<div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div>${x.c?'<small>המחירים הם מחירי תיירים זרים, משוערים ומשתנים. כדאי לבדוק לפני ההגעה.</small>':''}</div>`;}
+ ${has?`<dl class="deep">${DPL.filter(([k])=>dp[k]).map(([k,t])=>`<dt>${t}</dt><dd>${esc(dp[k])}</dd>`).join('')}</dl>`:(x.mo?`<p class="mo">${esc(x.mo)}</p>`:'')}${x.x?`<p class="mx">${esc(x.x)}</p>`:''}<button class="morebtn" data-am="${x.did}|${x.i}">פתיחה בדף מלא ←</button><div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div>${x.c?'<small>המחירים הם מחירי תיירים זרים, משוערים ומשתנים. כדאי לבדוק לפני ההגעה.</small>':''}</div>`;}
 
 /* ---------- ציון התאמה ---------- */
 const KIDOK=['phuquoc','danang','hoian','halong','nhatrang'];
@@ -407,6 +407,27 @@ function photos(d){const C=(window.VP_CONTENT||{})[d.id];const ln=(window.VP_LOC
  const loc=k=>{const c=CR[k]||{};return{u:'img/dest/'+k+'.webp',s:'img/dest/s/'+k+'.webp',m:'img/dest/s/'+k+'-m.webp',by:c.by,lic:c.lic,src:c.src};};
  const cap=a=>a!=null&&C&&C.do[a]?C.do[a][0]:d.he;
  return [{...loc(d.id+'-hero'),cap:d.he,a:null,did:d.id},...ln.map(([n,a])=>({...loc(d.id+'-'+n),cap:cap(a),a,did:d.id})),...EX(d).map(e=>({u:e.u,s:e.s,m:e.s,cap:cap(e.a),a:e.a,by:e.by,lic:e.lic,src:e.src,did:d.id}))];}
+/* ---------- דף אטרקציה מלא ---------- */
+const DPI={why:'sun',hist:'temple',do:'leaf',how:'road',when:'moon',buy:'coin',tip:'heart'};
+function attModal(did,i){const d=byId(did);const x=ATT(d).find(a=>a.i===i);if(!x)return;const dp=x.dp||{};
+ const P=photos(d).filter(p=>p.a===i);const hero=P[0]||photos(d)[0];const H=(window.VP_HIST||{})[did];
+ let m=document.getElementById('am');if(!m){m=document.createElement('div');m.id='am';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m);}
+ m.innerHTML=`<div class="amc"><button class="amx" aria-label="סגירה">✕</button>
+ <div class="amhero">${hero?`<img src="${esc(hero.m||hero.u)}" data-g="${esc(hero.u)}" alt="${esc(x.n)}">`:''}<div class="amt"><span>${esc(d.he)}</span><h2>${esc(x.n)}</h2></div></div>
+ ${P.length>1?`<div class="amgal">${P.map(p=>`<img src="${esc(p.s)}" data-g="${esc(p.u)}" alt="" loading="lazy">`).join('')}</div>`:''}
+ <div class="amb"><p class="amlead">${esc(x.t)}</p>${meta(x)}${x.ss?`<p class="sst${x.ss.off?' off':''}">${esc(x.ss.t)}</p>`:''}${x.x?`<p class="mx">${esc(x.x)}</p>`:''}
+ <div class="nav amnav">${saveBtn(x.did,x.i)}${navBtns(x)}</div>
+ ${DPL.filter(([k])=>dp[k]).map(([k,t])=>`<section class="ams"><h3>${svg(DPI[k]||'leaf')}${t}</h3><p>${esc(dp[k])}</p></section>`).join('')}
+ ${!Object.keys(dp).length&&x.mo?`<section class="ams"><p>${esc(x.mo)}</p></section>`:''}
+ ${x.c?`<p class="amcost"><b>עלות:</b> ${esc(x.c)} <small>(מחיר לתיירים זרים, משוער)</small></p>`:''}
+ ${H&&H.src?`<p class="hsrc">מקורות: ${H.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`:''}</div></div>`;
+ m.hidden=false;document.body.classList.add('lb-open');m.scrollTop=0;
+ const close=()=>{m.hidden=true;document.body.classList.remove('lb-open');};
+ m.querySelector('.amx').onclick=close;m.onclick=e=>{if(e.target===m)close();};
+ const L=photos(d);m.querySelectorAll('.amhero img,.amgal img').forEach(im=>im.onclick=()=>lightbox(L,Math.max(0,L.findIndex(p=>p.u===im.dataset.g))));}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;e.stopPropagation();const [did,i]=b.dataset.am.split('|');attModal(did,+i);},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('am');if(m&&!m.hidden){m.hidden=true;document.body.classList.remove('lb-open');}}});
+
 function lbInfo(p){if(!p.did)return '';const d=byId(p.did);if(!d)return '';
  if(p.a==null){return `<div class="linf"><b>${esc(d.he)}</b><span class="lreg">${esc(d.region)}</span><p>${esc(d.blurb)}</p></div>`;}
  const x=ATT(d).find(a=>a.i===p.a);if(!x)return '';
@@ -496,7 +517,7 @@ function openPoi(d,i,fly=true){
  const im=photos(d).find(e=>e.a===i);
  if(poiPop)poiPop.remove();
  poiPop=new maplibregl.Popup({offset:18,maxWidth:'290px',className:'poipop',closeButton:true,focusAfterOpen:false}).setLngLat(x.ll)
-  .setHTML(`<div dir="rtl">${im?`<img src="${esc(im.s)}" alt="${esc(x.n)}" data-g="${esc(im.u)}">`:''}<div class="pp"><b><span>${i+1}</span>${esc(x.n)}</b><p>${esc(x.t)}</p>${meta(x)}${x.ss?`<p class="sst">${esc(x.ss.t)}</p>`:''}<div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div></div></div>`).addTo(map);
+  .setHTML(`<div dir="rtl">${im?`<img src="${esc(im.s)}" alt="${esc(x.n)}" data-g="${esc(im.u)}">`:''}<div class="pp"><b><span>${i+1}</span>${esc(x.n)}</b><p>${esc(x.t)}</p>${meta(x)}${x.ss?`<p class="sst">${esc(x.ss.t)}</p>`:''}<button class="morebtn" data-am="${x.did}|${x.i}">לכל הפרטים ←</button><div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div></div></div>`).addTo(map);
  poiPop.on('close',()=>poiMk.forEach(m=>m.getElement().classList.remove('on')));
  const pi=poiPop.getElement().querySelector('img');if(pi)pi.onclick=()=>{const L=photos(d);lightbox(L,Math.max(0,L.findIndex(p=>p.u===pi.dataset.g)));};
  if(fly)map.flyTo({center:x.ll,zoom:Math.max(map.getZoom(),12.5),padding:padFor(),pitch:60,duration:1500,essential:true});
