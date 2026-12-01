@@ -1369,15 +1369,21 @@ async function makePdf(pages){if(PDFBUSY)return;PDFBUSY=true;
  const ov=document.createElement('div');ov.id='pdfov';ov.innerHTML='<div><span class="spin"></span><b>מכינים את הקובץ שלכם</b><small id="pdfst">טוענים...</small></div>';document.body.appendChild(ov);
  const st=t=>{const e=document.getElementById('pdfst');if(e)e.textContent=t;};
  const box=document.createElement('div');box.id='pdfsrc';box.innerHTML=`<div class="book">${pages.join('')}</div>`;document.body.appendChild(box);
+ const cache={};
  try{
   await ldJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
   await ldJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-  box.querySelectorAll('img').forEach(i=>{i.loading='eager';i.crossOrigin='anonymous';const u=i.src;i.src='';i.src=u;});
-  await Promise.all([...box.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth?1:new Promise(r=>{i.onload=r;i.onerror=()=>{i.style.display='none';r();};setTimeout(r,12000);})));
+  st('טוענים תמונות...');let done=0;
+  const toBlob=u=>{if(!u||u.startsWith('data:')||u.startsWith('blob:'))return Promise.resolve(u);if(cache[u])return cache[u];
+   const abs=new URL(u,location.href);const same=abs.origin===location.origin;if(!same)abs.searchParams.set('vpdf','1');
+   return cache[u]=fetch(abs.href,{mode:same?'same-origin':'cors',cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>URL.createObjectURL(b)).catch(()=>null);};
+  const imgs=[...box.querySelectorAll('img')],bgs=[...box.querySelectorAll('[style*="background-image"]')];const tot=imgs.length+bgs.length;const tick=()=>st(`טוענים תמונות... ${++done} מתוך ${tot}`);
+  await Promise.all([...imgs.map(async i=>{i.loading='eager';const b=await toBlob(i.getAttribute('src'));tick();if(!b){i.style.display='none';return;}i.src=b;if(!i.complete)await new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,8000);});}),
+   ...bgs.map(async e=>{const m=e.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/);const b=m&&await toBlob(m[1]);tick();if(b)e.style.backgroundImage=`url("${b}")`;})]);
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   const {jsPDF}=window.jspdf;const P=[...box.querySelectorAll('.bp')];const mob=innerWidth<700;const sc=mob?1.5:2;let pdf=null;
   for(let k=0;k<P.length;k++){st(`עמוד ${k+1} מתוך ${P.length}`);
-   const c=await html2canvas(P[k],{scale:sc,useCORS:true,backgroundColor:'#fffdf7',logging:false,windowWidth:900});
+   const c=await html2canvas(P[k],{scale:sc,useCORS:false,allowTaint:false,backgroundColor:'#fffdf7',logging:false,windowWidth:900});
    const wmm=210,hmm=Math.max(297,c.height/c.width*wmm);const img=c.toDataURL('image/jpeg',.86);
    if(!pdf)pdf=new jsPDF({unit:'mm',format:[wmm,hmm],orientation:'portrait',compress:true});else pdf.addPage([wmm,hmm],'portrait');
    pdf.addImage(img,'JPEG',0,0,wmm,hmm,undefined,'FAST');c.width=c.height=0;await new Promise(r=>setTimeout(r,0));}
@@ -1385,7 +1391,7 @@ async function makePdf(pages){if(PDFBUSY)return;PDFBUSY=true;
   if(mob&&navigator.canShare&&navigator.canShare({files:[file]})){ov.remove();try{await navigator.share({files:[file],title:'ספר הטיול שלי'});}catch(e){if(e&&e.name!=='AbortError')dlBlob(blob,name);}}
   else{dlBlob(blob,name);toastMsg('הקובץ ירד למכשיר שלכם.');}
  }catch(e){console.warn('pdf',e);toastMsg('לא הצלחנו ליצור קובץ. פותחים חלון הדפסה, ושם בוחרים "שמירה כ-PDF".');ov.remove();box.remove();PDFBUSY=false;printBook(pages);return;}
- ov.remove();box.remove();PDFBUSY=false;}
+ Object.values(cache).forEach(p=>p.then(u=>u&&u.startsWith('blob:')&&URL.revokeObjectURL(u)));ov.remove();box.remove();PDFBUSY=false;}
 function dlBlob(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 function printBook(pages){let b=document.getElementById('bprint');if(!b){b=document.createElement('div');b.id='bprint';document.body.appendChild(b);}
  b.innerHTML=`<div class="book">${pages.join('')}</div>`;document.body.classList.add('booking');
