@@ -554,12 +554,24 @@ const SIMILAR={sapa:['hagiang','caobang'],hagiang:['sapa','caobang'],caobang:['h
 const byId=id=>D.find(x=>x.id===id);
 const km=(a,b)=>{const R=6371,r=Math.PI/180,[x1,y1]=a.ll,[x2,y2]=b.ll;const dl=(y2-y1)*r,dn=(x2-x1)*r;const h=Math.sin(dl/2)**2+Math.cos(y1*r)*Math.cos(y2*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
 const MOUNT={hagiang:1,caobang:1,sapa:1,dalat:1,phongnha:1};
+// נמל התעופה הקרוב לכל יעד: [קוד, שם, שעות נסיעה מהיעד לשדה]
+const APT={hanoi:['HAN','נוי באי',.75],halong:['HAN','נוי באי',3],ninhbinh:['HAN','נוי באי',2.5],sapa:['HAN','נוי באי',5.5],hagiang:['HAN','נוי באי',6.5],caobang:['HAN','נוי באי',6.5],phongnha:['VDH','דונג הוי',1],hue:['HUI','פו באי',.5],danang:['DAD','דה נאנג',.3],hoian:['DAD','דה נאנג',.9],quynhon:['UIH','פו קאט',.8],nhatrang:['CXR','קאם ראן',.8],dalat:['DLI','ליין קואנג',.6],muine:['SGN','טאן סון נהאט',4],hcmc:['SGN','טאן סון נהאט',.6],mekong:['VCA','קאן טו',.4],phuquoc:['PQC','פו קוק',.3],condao:['VCS','קון דאו',.3]};
+const LEGM={};
+// קווים ישירים בין שדות (קירוב): האנוי, הו צ'י מין ודה נאנג הם המרכזים
+const HUB={HAN:['SGN','DAD','HUI','VDH','UIH','CXR','DLI','VCA','PQC','VCS'],SGN:['HAN','DAD','HUI','VDH','UIH','CXR','DLI','VCA','PQC','VCS'],DAD:['HAN','SGN','DLI','CXR','PQC','VCA']};
+function roadKm(a,b){const p=roadPath(a.id,b.id);if(!p)return km(a,b)*1.3;let s=0;for(let i=1;i<p.length;i++)s+=km({ll:p[i-1]},{ll:p[i]});return s*1.12;}
 function leg(a,b){
- const k=km(a,b);
- if(ISLAND[a.id]||ISLAND[b.id]||k>450)return{mode:'טיסה',h:'כחצי יום כולל העברות',cost:.5,fly:true};
- const sp=(MOUNT[a.id]||MOUNT[b.id])?40:55;const h=Math.max(1,Math.round(k*1.3/sp));
- return{mode:h>=6?'אוטובוס לילה או רכב':'רכב או אוטובוס',h:'כ-'+h+' שעות',cost:h>=5?.5:0,fly:false};
-}
+ const key=a.id+'>'+b.id;if(LEGM[key])return LEGM[key];
+ const A=APT[a.id],B=APT[b.id];
+ let fl=null;if(A&&B&&A[0]!==B[0]){const fh=km(a,b)/650+.6;const direct=HUB[A[0]]?.includes(B[0])||HUB[B[0]]?.includes(A[0]);
+  if(!(A[0]==='HUI'&&B[0]==='DAD'||A[0]==='DAD'&&B[0]==='HUI'))fl={h:A[2]+B[2]+fh+2.2+(direct?0:3),conn:!direct};}
+ let gr=null;if(!ISLAND[a.id]&&!ISLAND[b.id]){const k=roadKm(a,b);gr={h:Math.max(1,k/60+((MOUNT[a.id]||MOUNT[b.id])?1:.3)),k};}
+ let r;
+ const useFly=fl&&(!gr||(gr.h>=8&&fl.h<gr.h-1.5)||(gr.h>=12));
+ if(useFly){const h=Math.round(fl.h);r={mode:fl.conn?'טיסה עם החלפה':'טיסה',h:'כ-'+h+' שעות מדלת לדלת, כולל נסיעה לשדות',det:'טיסה מ'+A[1]+' ל'+B[1]+(fl.conn?' (דרך האנוי, הו צ\'י מין או דה נאנג)':''),cost:h<=5?.5:1,fly:true,hours:fl.h};}
+ else{const h=Math.round(gr.h);const night=h>=8;
+  r={mode:night?'אוטובוס לילה או רכבת לילה':h>=5?'רכב פרטי, אוטובוס או רכבת':'רכב או אוטובוס',h:'כ-'+h+' שעות'+(night?' (נוסעים בלילה)':''),cost:night?.5:h>=4?.5:h>=2.5?.25:0,fly:false,hours:gr.h};}
+ return LEGM[key]=r;}
 let R={days:14,land:'',must:[],stops:[]};
 try{const s=JSON.parse(localStorage.getItem('vp_route')||'null');if(s&&s.stops)R=s;}catch(e){}
 const saveR=()=>{try{localStorage.setItem('vp_route',JSON.stringify(R))}catch(e){}};
@@ -591,23 +603,28 @@ function why(d,chosen){
  const so=seasonOf(d);if(so&&so.g==='G')r.push('עונה מצוינת');if(so&&so.g==='B')r.push('שימו לב: פחות מומלץ בחודש הזה');
  return r.join(' · ')||'משלים את המסלול באזור';
 }
+// סדר אופטימלי: מינימום שעות נסיעה (תכנון דינמי), כולל הגעה מנמל תעופה בינלאומי ויציאה אליו
+const INTL=['hanoi','hcmc','danang'];
+const legH=(a,b)=>{const l=leg(byId(a),byId(b));return l.hours+(l.cost>=1?4:l.cost>=.5?2:0);};
+const gateH=id=>INTL.includes(id)?0:Math.min(...INTL.map(g=>legH(g,id)));
+const ORDM={};
 function orderStops(ids){
- const idx=id=>SPINE.indexOf(id);let s=[...ids].sort((a,b)=>idx(a)-idx(b));
- const L=R.land&&ids.includes(R.land)?R.land:'';
- if(!L){ // בלי נחיתה: מתחילים מהקצה שיש בו שער כניסה
-  if(!s.some(id=>GATE[id]))return s;
-  if(!GATE[s[0]]){const g=s.findIndex(id=>GATE[id]);if(REG[s[g]]!==REG[s[0]]&&GATE[s[s.length-1]])s.reverse();else{const x=s.splice(g,1)[0];s.unshift(x);}}
-  return s;}
- if(REG[L]==='S'&&s.some(id=>REG[id]!=='S'))s.reverse();
- else if(REG[L]==='C'){const c=s.filter(id=>REG[id]==='C'),n=s.filter(id=>REG[id]==='N'),so=s.filter(id=>REG[id]==='S');
-  // ממרכז: הולכים לאזור הגדול יותר אחרון
-  const cc=[...c].sort((a,b)=>Math.abs(idx(a)-idx(L))-Math.abs(idx(b)-idx(L)));
-  s=n.length>=so.length?[...so.reverse(),...c.reverse(),...n.reverse()]:[...n,...c,...so];
-  s=[L,...s.filter(x=>x!==L)];return s;}
- const li=s.indexOf(L);if(li>0){s.splice(li,1);s.unshift(L);}
- return s;
+ if(ids.length<2)return [...ids];
+ const key=[...ids].sort().join(',')+'|'+(R.land||'');if(ORDM[key])return [...ORDM[key]];
+ const n=ids.length,L=R.land&&ids.includes(R.land)?ids.indexOf(R.land):-1;
+ const C=ids.map(a=>ids.map(b=>a===b?0:legH(a,b)));
+ const startCost=i=>L>=0?(i===L?0:1e9):gateH(ids[i]);
+ const endCost=i=>gateH(ids[i])*.8;
+ const FULL=1<<n,dp=new Float64Array(FULL*n).fill(1e12),par=new Int16Array(FULL*n).fill(-1);
+ for(let i=0;i<n;i++)dp[(1<<i)*n+i]=startCost(i);
+ for(let m=1;m<FULL;m++)for(let i=0;i<n;i++){const v=dp[m*n+i];if(v>=1e11||!(m&(1<<i)))continue;
+  for(let j=0;j<n;j++){if(m&(1<<j))continue;const nm=m|(1<<j),nv=v+C[i][j];if(nv<dp[nm*n+j]){dp[nm*n+j]=nv;par[nm*n+j]=i;}}}
+ let best=-1,bv=1e12;for(let i=0;i<n;i++){const v=dp[(FULL-1)*n+i]+endCost(i);if(v<bv){bv=v;best=i;}}
+ const out=[];let m=FULL-1,i=best;while(i>=0){out.unshift(ids[i]);const p=par[m*n+i];m&=~(1<<i);i=p;}
+ ORDM[key]=out;return [...out];
 }
 function travelCost(stops){let c=0;for(let i=1;i<stops.length;i++)c+=leg(byId(stops[i-1].id),byId(stops[i].id)).cost;return c;}
+const hrs=st=>{let h=0;for(let i=1;i<st.length;i++)h+=legH(st[i-1].id,st[i].id);return h+(st.length?gateH(st[0].id)+gateH(st[st.length-1].id):0);};
 const total=stops=>stops.reduce((a,s)=>a+s.n,0)+travelCost(stops);
 const planDays=d=>prof&&prof.pace==='fast'?d.days[0]:prof&&prof.pace==='slow'?Math.min(d.days[2],d.days[1]+1):d.days[1];
 const mkStops=ids=>orderStops(ids).map(id=>({id,n:planDays(byId(id))}));
@@ -617,7 +634,7 @@ function plan(regions){ // בונה מסלול בתוך אזורים נתוני�
  for(;;){
   let best=null,bv=0;
   for(const id of pool){if(ids.includes(id))continue;const d=byId(id);
-   const st=mkStops([...ids,id]);const extra=total(st)-total(mkStops(ids));
+   const st=mkStops([...ids,id]);const extra=total(st)-total(mkStops(ids))+(hrs(st)-hrs(mkStops(ids)))/10;
    const minT=st.reduce((a,s)=>a+byId(s.id).days[0],0)+travelCost(st);const slack=prof&&prof.pace==='slow'?1:prof&&prof.pace==='fast'?1.25:1.12;
    if(minT>R.days||total(st)>R.days*slack)continue;
    const v=value(d,ids)/Math.max(1,extra);if(v>bv){bv=v;best=id;}}
@@ -685,7 +702,7 @@ function showRoute(){
  <div class="meter m-${L[0]}"><div class="mbar"><i style="width:${Math.min(100,total(R.stops)/R.days*100)}%"></i></div><b>${L[1]}</b><p>${esc(L[2])}${cut?` כדאי לשקול לוותר על <a href="#" id="rcut">${esc(byId(cut.id).he)}</a>.`:''}</p></div>
  <ol class="rlist">${R.stops.map((s,i)=>{const d=byId(s.id);const lg=i?leg(byId(R.stops[i-1].id),d):null;
   const alts=(SIMILAR[s.id]||[]).filter(a=>!ids.includes(a));
-  return `${lg?`<li class="rleg" style="--lc:${LEGC[(i-1)%LEGC.length]}"><i></i>${lg.fly?'✈':'⇣'} ${lg.mode} · ${lg.h}</li>`:''}<li class="rstop"><span class="rn">${i+1}</span><div><b>${esc(d.he)}${R.must.includes(s.id)?' <em class="rpin">חובה</em>':''}</b><small>${esc(why(d,ids.filter(x=>x!==s.id)))}</small></div>
+  return `${lg?`<li class="rleg" style="--lc:${LEGC[(i-1)%LEGC.length]}"><i></i>${lg.fly?'✈':'⇣'} <b>${lg.mode}</b> · ${lg.h}${lg.det?`<small>${esc(lg.det)}</small>`:''}${lg.cost>=1?'<em>יום נסיעה שלם</em>':lg.cost>=.5?'<em>חצי יום נסיעה</em>':''}</li>`:''}<li class="rstop"><span class="rn">${i+1}</span><div><b>${esc(d.he)}${R.must.includes(s.id)?' <em class="rpin">חובה</em>':''}</b><small>${esc(why(d,ids.filter(x=>x!==s.id)))}</small></div>
   <div class="rctl"><button data-a="-" data-i="${i}" aria-label="פחות יום">−</button><span>${s.n} ${s.n===1?'יום':'ימים'}${s.lock?' ✎':''}</span><button data-a="+" data-i="${i}" aria-label="עוד יום">+</button></div>
   <div class="rmv">${alts.length?`<button class="rtxt" data-a="sw" data-i="${i}">החלפה</button>`:''}<button data-a="up" data-i="${i}" aria-label="הזזה למעלה">▲</button><button data-a="dn" data-i="${i}" aria-label="הזזה למטה">▼</button><button data-a="x" data-i="${i}" aria-label="הסרה">✕</button></div>
   ${ui.swap===i?`<div class="rswap"><span>במקום ${esc(d.he)}:</span>${alts.map(a=>`<button class="chip" data-sw="${a}" data-i="${i}">${esc(byId(a).he)}</button>`).join('')}</div>`:''}</li>`}).join('')}</ol>
@@ -759,10 +776,10 @@ function showTrip(){
  if(!ids.length){el.innerHTML=head+`<div class="tempty"><p>כאן נאסף כל מה שבחרתם: המסלול, האטרקציות שסימנתם והמלונות. בסוף אפשר לשמור הכל כקובץ PDF.</p><ol><li>בונים מסלול בלשונית "בונה מסלול", או</li><li>פותחים יעד במפה, לוחצים על אטרקציה ובוחרים "להוסיף לטיול שלי".</li></ol><button class="cta" id="trgo">לבנות מסלול</button></div>`;
   $('#trback').onclick=()=>document.querySelector('.tab[data-view=map]').click();$('#trgo').onclick=()=>document.querySelector('.tab[data-view=route]').click();return;}
  let day=1;
- const blocks=ids.map((id,k)=>{const d=byId(id);const st=R.stops.find(s=>s.id===id);const A=ATT(d).filter(x=>isSaved(id,x.i));const so=seasonOf(d);
+ const blocks=ids.map((id,k)=>{const d=byId(id);const st=R.stops.find(s=>s.id===id);const ri=rIds.indexOf(id);const lg=ri>0?leg(byId(rIds[ri-1]),d):null;const legHtml=lg?`<p class="tleg">${lg.fly?'✈':'⇣'} ${esc(lg.mode)} · ${esc(lg.h)}${lg.det?' · '+esc(lg.det):''}</p>`:'';if(lg)day+=lg.cost>=1?1:lg.cost>=.5?.5:0;day=Math.round(day);const A=ATT(d).filter(x=>isSaved(id,x.i));const so=seasonOf(d);
   const H=(window.VP_HOTELS||{})[id];const tier=(prof&&prof.budget)||'mid';const h=H&&(H.list.find(x=>x[0]===tier)||H.list[0]);
   const dr=st?`ימים ${day}-${day+st.n-1}`:'לא במסלול';if(st)day+=st.n;
-  return `<section class="tday"><div class="thead"><span class="rn">${st?rIds.indexOf(id)+1:'·'}</span><div><h3>${esc(d.he)}</h3><small>${dr}${st?` · ${st.n} ${st.n===1?'לילה':'לילות'}`:''}${so?` · <em class="g-${so.g}">${SVERD[so.g]}</em>`:''}</small></div><button class="topen" data-open="${id}">לפתוח ביעד</button></div>
+  return `${legHtml}<section class="tday"><div class="thead"><span class="rn">${st?rIds.indexOf(id)+1:'·'}</span><div><h3>${esc(d.he)}</h3><small>${dr}${st?` · ${st.n} ${st.n===1?'לילה':'לילות'}`:''}${so?` · <em class="g-${so.g}">${SVERD[so.g]}</em>`:''}</small></div><button class="topen" data-open="${id}">לפתוח ביעד</button></div>
   ${A.length?`<ul class="tatt">${A.map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.mo||x.t)}</span>${meta(x)}${x.ss?`<p class="sst">${esc(x.ss.t)}</p>`:''}<div class="nav">${navBtns(x)}<button class="tdel" data-sd="${id}" data-si="${x.i}">הסרה</button></div></li>`).join('')}</ul>`:`<p class="tnone">עוד לא בחרתם אטרקציות ביעד הזה.</p>`}
   ${h?`<p class="thotel"><b>לינה:</b> ${esc(h[1])} <a href="${esc(bk(h[1]+', '+H.city))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></p>`:''}</section>`;}).join('');
  el.innerHTML=head+`<div class="tact"><button class="cta" id="trpdf">שמירה כ-PDF</button>${R.stops.length?'<button class="ghost" id="trshare">שיתוף המסלול</button>':''}<button class="ghost" id="trroute">עריכת המסלול</button></div>

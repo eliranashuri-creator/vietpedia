@@ -4,7 +4,7 @@
 window.VP_DEST = [
  {id:'hanoi',he:'האנוי',en:'Hanoi',region:'צפון',tier:'core',ll:[105.854,21.028],icon:'city',tags:['culture','food','nightlife'],days:[2,3,4],
   blurb:'הבירה: רובע עתיק סואן, אגמים, אוכל רחוב מהטובים באסיה. נקודת הנחיתה הטבעית לצפון.'},
- {id:'halong',he:'מפרץ האלונג',en:'Ha Long Bay',region:'צפון',tier:'core',ll:[107.184,20.91],icon:'bay',tags:['nature','relax'],days:[1,2,3],
+ {id:'halong',he:'מפרץ האלונג',en:'Ha Long Bay',region:'צפון',tier:'core',ll:[107.184,20.91],icon:'bay',tags:['nature','relax'],days:[2,2,3],
   blurb:'אלפי צוקי גיר מתוך מים ירוקים. שייט עם לינה על הסירה הוא החוויה עצמה.'},
  {id:'ninhbinh',he:'נין בין',en:'Ninh Binh',region:'צפון',tier:'core',ll:[105.975,20.25],icon:'karst',tags:['nature','culture'],days:[1,2,3],
   blurb:'"האלונג היבשתי": שדות אורז בין צוקים, שייט בסירות משוטים ומקדשים עתיקים.'},
