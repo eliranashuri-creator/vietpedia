@@ -1169,7 +1169,7 @@ function showPlan(n){n=Math.max(0,Math.min(6,+n||0));RET=null;
  el.innerHTML=n===0?hubHTML():stepHead(n)+`<div class="sbody">${[0,step1,0,step3,step4,step5][n]()}</div>`+stepFoot(n);
  const d1=$('#pd1');if(d1)d1.onchange=()=>{if(!d1.value)return;prof=prof||{skipped:true,likes:[]};prof.d1=d1.value;const e=new Date(d1.value+'T12:00');e.setDate(e.getDate()+R.stops.reduce((a,s)=>a+s.n,0));prof.d2=iso(e);prof.month=+d1.value.slice(5,7);
   R.stops.forEach(s=>delete HD[s.id]);try{localStorage.setItem('vp_hd',JSON.stringify(HD))}catch(x){}save();updPill();showPlan(4);};
- if(R.stops.length&&n>=3)drawRoute();else if(n<2)clearRoute();
+ if(R.stops.length&&(n===0||n>=3))drawRoute();else clearRoute();
  $('#panel').scrollTop=0;updPill();}
 function afterSave(did){if(curView==='plan3'){const c=document.querySelector(`[data-cnt="${did}"]`);const s=R.stops.find(x=>x.id===did);const k=(SV[did]||[]).length;if(c&&s)c.textContent=`${s.n} ימים · ${k?`${k} נבחרו`:'עוד לא נבחרו'}`;}updPill();}
 document.addEventListener('click',e=>{
