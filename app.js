@@ -1204,17 +1204,17 @@ function drawRoute(re){
 // מעבר עם העכבר (או נגיעה) על קו: מה אומר הקו
 let legPop=null;
 function legInfo(i){const a=byId(R.stops[i-1].id),b=byId(R.stops[i].id);const lg=leg(a,b);const o=lg.o||{};const chosen=!!((R.lm||{})[a.id+'>'+b.id]);
- const kind={fly:'טיסה',bus:'נסיעה באוטובוס',train:'נסיעה ברכבת',car:'נסיעה ברכב',boat:'נסיעה ומעבורת'}[lg.k]||'נסיעה';
+ const kind={fly:'טיסה',bus:'נסיעה',train:'רכבת',car:'נסיעה',boat:'נסיעה ומעבורת'}[lg.k]||'נסיעה';
  const kmv=lg.k==='fly'?Math.round(km(a,b)):Math.round(roadKm(a,b));
  const alt=legOptions(a,b).filter(x=>x.k!==lg.k).slice(0,3).map(x=>`${x.name} ${Math.round(x.h)} ש׳`).join(' · ');
  return `<div class="lp" style="--lc:${LEGC[(i-1)%LEGC.length]}"><div class="lph">${svg(KIC[lg.k]||'car')}<b>${esc(a.he)} ← ${esc(b.he)}</b></div>
- <p class="lpm"><em>${chosen?'בחרתם':'ההמלצה שלנו'}</em> ${esc(chosen?lg.mode:kind+(lg.mode&&lg.mode!==kind?': '+lg.mode:''))}</p>
+ <p class="lpm"><em>${chosen?'בחרתם':'ההמלצה שלנו'}</em> ${esc(chosen||!lg.mode||lg.mode.startsWith(kind)?lg.mode||kind:kind+': '+lg.mode)}</p>
  <p class="lpd">${esc(lg.h)}${lg.k==='fly'?` · כ-${kmv} ק"מ באוויר`:` · כ-${kmv} ק"מ בכביש`}${o.c?' · '+esc(o.c):''}</p>
  ${lg.det?`<p class="lpx">${esc(lg.det)}</p>`:''}${alt?`<p class="lpa">אפשר גם: ${esc(alt)}</p>`:''}
  <button type="button" class="lpb" data-legopen="${i}">${chosen?'לשנות':'לבחור'} אמצעי מעבר ←</button></div>`;}
 function bindLegHover(){if(bindLegHover.on||!map.on)return;bindLegHover.on=1;
  const show=(e,stick)=>{const f=e.features&&e.features[0];if(!f)return;const i=+f.properties.i;if(!(i>0&&i<R.stops.length))return;
-  if(!legPop)legPop=new maplibregl.Popup({closeButton:false,closeOnClick:true,maxWidth:'300px',className:'legpop',offset:12});
+  if(!legPop)legPop=new maplibregl.Popup({closeButton:false,closeOnClick:true,focusAfterOpen:false,maxWidth:'300px',className:'legpop',offset:12});
   if(legPop._i!==i||!legPop.isOpen()){legPop.setHTML(legInfo(i));legPop._i=i;}legPop.setLngLat(e.lngLat);if(!legPop.isOpen())legPop.addTo(map);legPop._stick=!!stick;};
  map.on('mousemove','route-hit',e=>{map.getCanvas().style.cursor='pointer';show(e);if(legPop)legPop._on=true;});
  map.on('mouseleave','route-hit',()=>{map.getCanvas().style.cursor='';if(legPop)legPop._on=false;setTimeout(()=>{if(legPop&&!legPop._stick&&!legPop._hover)legPop.remove();},120);});
