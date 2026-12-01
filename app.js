@@ -191,17 +191,30 @@ function setMonth(m){if(!prof)prof={skipped:true,likes:[]};prof.month=m;save();a
 
 /* ---------- הטיול שלי: אטרקציות שמורות ---------- */
 let SV={};try{SV=JSON.parse(localStorage.getItem('vp_saved')||'{}')}catch(e){}
+let TASTE={},EAT={};try{TASTE=JSON.parse(localStorage.getItem('vp_taste')||'{}');EAT=JSON.parse(localStorage.getItem('vp_eat')||'{}')}catch(e){}
+const saveTE=()=>{try{localStorage.setItem('vp_taste',JSON.stringify(TASTE));localStorage.setItem('vp_eat',JSON.stringify(EAT))}catch(e){}tcount();};
+const MEALS=[['','לא נבחר'],['b','בוקר'],['l','צהריים'],['d','ערב'],['s','נשנוש'],['x','קינוח']];
+function toggleTaste(id){if(TASTE[id]!=null)delete TASTE[id];else TASTE[id]=0;saveTE();}
+function toggleEat(did,n,info){EAT[did]=EAT[did]||{};if(EAT[did][n])delete EAT[did][n];else EAT[did][n]={m:'',i:info||''};if(!Object.keys(EAT[did]).length)delete EAT[did];saveTE();}
+const tasteBtn=id=>`<button class="tbtn${TASTE[id]!=null?' on':''}" data-taste="${id}" type="button">${TASTE[id]!=null?'♥ ברשימת הטעימות':'♡ חייב לטעום'}</button>`;
+const eatBtn=(did,n,info)=>{const on=EAT[did]&&EAT[did][n];return `<button class="ebtn${on?' on':''}" data-eatd="${did}" data-eatn="${esc(n)}" data-eati="${esc(info||'')}" type="button" title="${on?'בטיול שלי':'להוסיף לטיול שלי'}">${on?'✓':'+'}</button>`;};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-taste]');if(t){e.stopPropagation();toggleTaste(t.dataset.taste);document.querySelectorAll(`[data-taste="${t.dataset.taste}"]`).forEach(b=>{const on=TASTE[b.dataset.taste]!=null;b.classList.toggle('on',on);b.textContent=on?'♥ ברשימת הטעימות':'♡ חייב לטעום';});return;}
+ const b=e.target.closest('[data-eatd]');if(b){e.preventDefault();e.stopPropagation();toggleEat(b.dataset.eatd,b.dataset.eatn,b.dataset.eati);const on=!!(EAT[b.dataset.eatd]&&EAT[b.dataset.eatd][b.dataset.eatn]);b.classList.toggle('on',on);b.textContent=on?'✓':'+';b.title=on?'בטיול שלי':'להוסיף לטיול שלי';}},true);
+function dishCard(x){const im=x.img?(window.VP_DISHIMG||{})[x.img]:null;const TG={pork:'חזיר',sea:'פירות ים',beef:'בקר',chick:'עוף',veg:'יש גרסה צמחונית'};
+ return `<figure class="dish">${im?`<img src="${esc(im.s)}" data-du="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="${esc(x.n)}" loading="lazy">`:`<div class="noimg">${svg('food')}</div>`}
+ <figcaption><b>${esc(x.n)}</b><small lang="vi">${esc(x.vi)}</small><p>${esc(x.t)}</p><p class="eat2">${esc(x.eat)}</p><div class="dtags">${x.tags.map(t=>`<i class="t-${t}">${TG[t]}</i>`).join('')}</div>${tasteBtn(x.id)}${im?`<span class="dcred">צילום: ${esc(im.by)} · ${esc(im.lic)}</span>`:''}</figcaption></figure>`;}
+document.addEventListener('click',e=>{const im=e.target.closest('.dish img');if(!im)return;lightbox([{u:im.dataset.du,cap:im.alt,by:im.dataset.by,lic:im.dataset.lic,src:im.dataset.src}],0);});
 const saveSV=()=>{try{localStorage.setItem('vp_saved',JSON.stringify(SV))}catch(e){}tcount();};
 const isSaved=(did,i)=>(SV[did]||[]).includes(i);
 function toggleSave(did,i){const a=new Set(SV[did]||[]);a.has(i)?a.delete(i):a.add(i);SV[did]=[...a].sort((x,y)=>x-y);if(!SV[did].length)delete SV[did];saveSV();}
-function tcount(){const n=Object.values(SV).reduce((a,v)=>a+v.length,0)+(R.stops.length?1:0);const b=$('#tcount');if(b){b.hidden=!n;b.textContent=Object.values(SV).reduce((a,v)=>a+v.length,0)||'✓';}}
+function tcount(){const k=Object.values(SV).reduce((a,v)=>a+v.length,0)+Object.keys(TASTE).length+Object.values(EAT).reduce((a,v)=>a+Object.keys(v).length,0);const n=k+(R.stops.length?1:0);const b=$('#tcount');if(b){b.hidden=!n;b.textContent=k||'✓';}}
 const saveBtn=(did,i)=>`<button class="savebtn${isSaved(did,i)?' on':''}" data-sd="${did}" data-si="${i}" type="button">${isSaved(did,i)?'✓ בטיול שלי':'+ להוסיף לטיול שלי'}</button>`;
 document.addEventListener('click',e=>{const b=e.target.closest('.savebtn');if(!b)return;e.stopPropagation();toggleSave(b.dataset.sd,+b.dataset.si);
  document.querySelectorAll(`.savebtn[data-sd="${b.dataset.sd}"][data-si="${b.dataset.si}"]`).forEach(x=>{const on=isSaved(b.dataset.sd,+b.dataset.si);x.classList.toggle('on',on);x.textContent=on?'✓ בטיול שלי':'+ להוסיף לטיול שלי';});},true);
 
 /* ---------- אטרקציות: קושי, גיל, מיקום ---------- */
 function ATT(d){const C=(window.VP_CONTENT||{})[d.id]||{do:[]};const A=(window.VP_ATTR||{})[d.id]||[];const K=(window.VP_COST||{})[d.id]||[];const M=(window.VP_MORE||{})[d.id]||[];
- const DP=(window.VP_DEEP||{})[d.id]||[];const ex=i=>({did:d.id,c:K[i],mo:M[i],dp:DP[i],ss:attSeason(d.id,i)});
+ const DP=(window.VP_DEEP||{})[d.id]||[];const BY=(window.VP_BUY||{})[d.id]||{};const ex=i=>({did:d.id,c:K[i],mo:M[i],dp:Object.assign({},DP[i]||{},BY[i]?{buy:BY[i]}:{}),ss:attSeason(d.id,i)});
  const L=C.do.map((x,i)=>({...(A[i]||{}),n:x[0],t:x[1],i,...ex(i)}));
  A.slice(C.do.length).forEach((a,j)=>{const i=C.do.length+j;L.push({...a,i,...ex(i),extra:1});});return L;}
 const LV={1:'קל',2:'בינוני',3:'מאתגר'};
@@ -214,10 +227,10 @@ function meta(x){
  const m=curMonth();const ssl=x.ss?(x.ss.off?`<i class="soff">לא בעונה ב${MON[m-1]}</i>`:`<i class="ssoft">פחות מומלץ ב${MON[m-1]}</i>`):'';
  return `<div class="meta">${ssl}${x.boat?`<i class="boat">${esc(x.boat)}</i>`:''}<i class="lv l${x.lv||1}">${LV[x.lv||1]}</i><i class="age${w?' warn':''}">${age}</i>${x.dur?`<i>${esc(x.dur)}</i>`:''}${x.c?`<i class="cost">${esc(x.c)}</i>`:''}${w?`<em>${w}</em>`:''}</div>`;}
 const navBtns=x=>x.boat?'':`<a href="${esc(gmaps(x.q||x.n))}" class="nv" target="_blank" rel="noopener" title="פתיחה בגוגל מפות" aria-label="גוגל מפות">${svg('pin')}<span>מפות</span></a><a href="${esc(waze(x.q||x.n))}" class="nv" target="_blank" rel="noopener" title="ניווט ב-Waze" aria-label="Waze">${svg('nav')}<span>Waze</span></a>`;
-const DPL=[['why','מה זה ולמה ללכת'],['do','מה עושים שם'],['how','איך מגיעים'],['when','מתי הכי טוב'],['tip','טיפ של מקומי']];
+const DPL=[['why','מה זה ולמה ללכת'],['do','מה עושים שם'],['how','איך מגיעים'],['when','מתי הכי טוב'],['buy','כרטיסים ואיך קונים'],['tip','טיפ של מקומי']];
 function more(x,im){const dp=x.dp||{};const has=DPL.some(([k])=>dp[k]);
  return `<div class="more">${im?`<img class="mbig" src="${esc(im.m||im.s)}" data-g="${esc(im.u)}" alt="${esc(x.n)}" loading="lazy">`:''}${x.ss?`<p class="sst${x.ss.off?' off':''}">${esc(x.ss.t)}</p>`:''}
- ${has?`<dl class="deep">${DPL.filter(([k])=>dp[k]).map(([k,t])=>`<dt>${t}</dt><dd>${esc(dp[k])}</dd>`).join('')}</dl>`:(x.mo?`<p class="mo">${esc(x.mo)}</p>`:'')}${x.x?`<p class="mx">${esc(x.x)}</p>`:''}<div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div>${x.c?'<small>המחירים משוערים ומשתנים. כדאי לבדוק לפני ההגעה.</small>':''}</div>`;}
+ ${has?`<dl class="deep">${DPL.filter(([k])=>dp[k]).map(([k,t])=>`<dt>${t}</dt><dd>${esc(dp[k])}</dd>`).join('')}</dl>`:(x.mo?`<p class="mo">${esc(x.mo)}</p>`:'')}${x.x?`<p class="mx">${esc(x.x)}</p>`:''}<div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div>${x.c?'<small>המחירים הם מחירי תיירים זרים, משוערים ומשתנים. כדאי לבדוק לפני ההגעה.</small>':''}</div>`;}
 
 /* ---------- ציון התאמה ---------- */
 const KIDOK=['phuquoc','danang','hoian','halong','nhatrang'];
@@ -255,12 +268,13 @@ function matchBox(d){const m=match(d);
 /* ---------- איפה אוכלים ---------- */
 const PR={1:'זול',2:'בינוני',3:'יקר'};
 function food(d){const F=(window.VP_FOOD||{})[d.id]||{};const dish=(window.VP_DISH||{})[d.id];const S=window.VP_FOOD_SRC;
- const row=(r,cls)=>{const im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]):null;return `<li class="${cls}${im?' wim':''}">${im?`<img class="dimg" src="${esc(im.s)}" data-u="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="" loading="lazy" title="המנה, לא המסעדה עצמה">`:''}<a href="${esc(gmaps(r[0].replace(/\(.*\)/,'')+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></a><i class="pr p${r[2]}">${PR[r[2]]}</i></li>`;};
+ const row=(r,cls)=>{const im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]):null;return `<li class="${cls}${im?' wim':''}">${im?`<img class="dimg" src="${esc(im.s)}" data-u="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="" loading="lazy" title="המנה, לא המסעדה עצמה">`:''}<a href="${esc(gmaps(r[0].replace(/\(.*\)/,'')+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></a><i class="pr p${r[2]}">${PR[r[2]]}</i>${eatBtn(d.id,r[0],r[1])}</li>`;};
  const grp=(t,list,cls,sub)=>list&&list.length?`<h4 class="fh ${cls}">${t}${sub?`<small>${sub}</small>`:''}</h4><ul class="food">${list.map(r=>row(r,cls)).join('')}</ul>`:'';
  const any=F.star||F.bib||F.fam||F.loc;
  if(!dish&&!any)return '';
  const kos=prof&&['cert','chabad'].includes(prof.kosher);
- return `<section class="eat"><h3>איפה אוכלים</h3>${dish?`<p class="dish"><b>מה לטעום:</b> ${esc(dish)}</p>`:''}
+ const LD=(window.VP_DISHES||[]).filter(x=>x.reg.includes(d.id));
+ return `<section class="eat"><h3>איפה אוכלים</h3>${dish?`<p class="dishl"><b>מה לטעום:</b> ${esc(dish)}</p>`:''}${LD.length?`<div class="dishes">${LD.map(dishCard).join('')}</div>`:''}
  ${kos?'<p class="fnote">המסעדות כאן אינן כשרות. את האפשרויות הכשרות תמצאו בתיבת הכשרות למעלה.</p>':''}
  ${F.loc?`${grp('מה המקומיים ממליצים',F.loc.map(r=>[r[0],r[1],r[2]]),'loc','מתוך מדריכי אוכל וייטנאמיים')}<p class="fnote">מקורות: ${(window.VP_FOOD_LOC_SRC||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p>`:''}
  ${grp('כוכב מישלן',F.star,'st','ארוחה מיוחדת. מזמינים מראש')}${grp('כוכב ירוק של מישלן',F.green,'gr','מסעדות עם דגש על קיימות')}${grp('ביב גורמן: טעים וזול',F.bib,'bib','בחירות מישלן לאוכל טוב במחיר נמוך')}${grp('מוסדות מפורסמים',F.fam,'fam','')}
@@ -816,16 +830,23 @@ function budgetBox(){const b=budget();const T={low:'חסכוני',mid:'בינו�
  <div class="blegend">${[...L,'נסיעות בין יעדים'].map((x,i)=>`<span><i class="c${i}"></i>${x}</span>`).join('')}</div>
  <small>ברמת "${T[b.t]}", לפי ${b.nights} לילות, ${b.fl} טיסות פנים ו-${b.rides} נסיעות ארוכות. בלי טיסות מישראל וביטוח. הערכה בלבד: המחירים בפועל משתנים לפי עונה ובחירות.</small></section>`;}
 
+/* ---------- הטיול שלי: אוכל ---------- */
+function eatBlock(did){const E=EAT[did];if(!E||!Object.keys(E).length)return '';
+ const ord={b:1,l:2,d:3,s:4,x:5,'':6};const L=Object.entries(E).sort((a,b)=>ord[a[1].m]-ord[b[1].m]);
+ return `<div class="teat"><h4>איפה אוכלים</h4>${L.map(([n,v])=>`<div class="terow"><div><b dir="ltr">${esc(n)}</b>${v.i?`<small>${esc(v.i)}</small>`:''}</div><div class="meals">${MEALS.slice(1).map(([k,t])=>`<button class="${v.m===k?'on':''}" data-meal="${k}" data-md="${did}" data-mn="${esc(n)}">${t}</button>`).join('')}<button class="tdel" data-edel data-md="${did}" data-mn="${esc(n)}">הסרה</button></div></div>`).join('')}<small class="tnote">בוחרים לאיזו ארוחה כל מקום מתאים (לא חובה). הרשימה מסתדרת לפי סדר היום.</small></div>`;}
+function tasteBlock(){const K=Object.keys(TASTE);if(!K.length)return '';const D=(window.VP_DISHES||[]).filter(x=>K.includes(x.id));const done=D.filter(x=>TASTE[x.id]).length;
+ return `<section class="ttaste"><h3>חייבים לטעום <small>${done}/${D.length} טעמנו</small></h3><div class="tlist">${D.map(x=>{const im=x.img?(window.VP_DISHIMG||{})[x.img]:null;return `<label class="titem${TASTE[x.id]?' done':''}">${im?`<img src="${esc(im.s)}" alt="">`:''}<input type="checkbox" data-tasted="${x.id}"${TASTE[x.id]?' checked':''}><span><b>${esc(x.n)}</b><small dir="ltr">${esc(x.vi)}</small></span><button class="tdel" data-tdel="${x.id}" type="button">הסרה</button></label>`;}).join('')}</div></section>`;}
+
 /* ---------- הטיול שלי ---------- */
 function showTrip(){
  $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
  const m=curMonth();const p=party();const rIds=R.stops.map(s=>s.id);
- const ids=[...rIds,...Object.keys(SV).filter(id=>!rIds.includes(id)&&byId(id))];
+ const ids=[...rIds,...[...new Set([...Object.keys(SV),...Object.keys(EAT)])].filter(id=>!rIds.includes(id)&&byId(id))];
  const total=R.stops.reduce((a,s)=>a+s.n,0);
  const nSaved=Object.values(SV).reduce((a,v)=>a+v.length,0);
  const head=`<button class="back" id="trback">→ חזרה למפה</button><h2>הטיול שלי</h2>
  <div class="tsum">${R.stops.length?`<span><b>${total}</b> ימים</span><span><b>${R.stops.length}</b> יעדים</span>`:''}<span><b>${nSaved}</b> אטרקציות</span>${m?`<span>ב<b>${MON[m-1]}</b></span>`:''}<span><b>${p.ad}</b> מבוגרים${p.ch.length?` ו-<b>${p.ch.length}</b> ילדים`:''}</span></div>`;
- if(!ids.length){el.innerHTML=head+`<div class="tempty"><p>כאן נאסף כל מה שבחרתם: המסלול, האטרקציות שסימנתם והמלונות. בסוף אפשר לשמור הכל כקובץ PDF.</p><ol><li>בונים מסלול בלשונית "בונה מסלול", או</li><li>פותחים יעד במפה, לוחצים על אטרקציה ובוחרים "להוסיף לטיול שלי".</li></ol><button class="cta" id="trgo">לבנות מסלול</button></div>`;
+ if(!ids.length&&!Object.keys(TASTE).length){el.innerHTML=head+`<div class="tempty"><p>כאן נאסף כל מה שבחרתם: המסלול, האטרקציות שסימנתם והמלונות. בסוף אפשר לשמור הכל כקובץ PDF.</p><ol><li>בונים מסלול בלשונית "בונה מסלול", או</li><li>פותחים יעד במפה, לוחצים על אטרקציה ובוחרים "להוסיף לטיול שלי".</li></ol><button class="cta" id="trgo">לבנות מסלול</button></div>`;
   $('#trback').onclick=()=>document.querySelector('.tab[data-view=map]').click();$('#trgo').onclick=()=>document.querySelector('.tab[data-view=route]').click();return;}
  let day=1;
  const blocks=ids.map((id,k)=>{const d=byId(id);const st=R.stops.find(s=>s.id===id);const ri=rIds.indexOf(id);const lg=ri>0?leg(byId(rIds[ri-1]),d):null;const legHtml=lg?`<p class="tleg">${lg.fly?'✈':'⇣'} ${esc(lg.mode)} · ${esc(lg.h)}${lg.det?' · '+esc(lg.det):''}</p>`:'';if(lg)day+=lg.cost>=1?1:lg.cost>=.5?.5:0;day=Math.round(day);const A=ATT(d).filter(x=>isSaved(id,x.i));const so=seasonOf(d);
@@ -833,14 +854,19 @@ function showTrip(){
   const dr=st?`ימים ${day}-${day+st.n-1}`:'לא במסלול';if(st)day+=st.n;
   return `${legHtml}<section class="tday"><div class="thead"><span class="rn">${st?rIds.indexOf(id)+1:'·'}</span><div><h3>${esc(d.he)}</h3><small>${dr}${st?` · ${st.n} ${st.n===1?'לילה':'לילות'}`:''}${so?` · <em class="g-${so.g}">${SVERD[so.g]}</em>`:''}</small></div><button class="topen" data-open="${id}">לפתוח ביעד</button></div>
   ${A.length?`<ul class="tatt">${A.map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.mo||x.t)}</span>${meta(x)}${x.ss?`<p class="sst">${esc(x.ss.t)}</p>`:''}<div class="nav">${navBtns(x)}<button class="tdel" data-sd="${id}" data-si="${x.i}">הסרה</button></div></li>`).join('')}</ul>`:`<p class="tnone">עוד לא בחרתם אטרקציות ביעד הזה.</p>`}
+  ${eatBlock(id)}
   ${h?`<p class="thotel"><b>לינה:</b> ${esc(h[1])} <a href="${esc(bk(h[1]+', '+H.city))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></p>`:''}</section>`;}).join('');
  el.innerHTML=head+`<div class="tact"><button class="cta" id="trpdf">שמירה כ-PDF</button>${R.stops.length?'<button class="ghost" id="trshare">שיתוף המסלול</button>':''}<button class="ghost" id="trroute">עריכת המסלול</button></div>
- ${R.stops.length?budgetBox():''}${blocks}<p class="tfoot">המחירים, הזמנים והעונות משוערים ונכונים ל${esc(window.VP_CHECKED||'')}. כדאי לאמת לפני הנסיעה.</p>`;
+ ${R.stops.length?budgetBox():''}${tasteBlock()}${blocks}<p class="tfoot">המחירים, הזמנים והעונות משוערים ונכונים ל${esc(window.VP_CHECKED||'')}. כדאי לאמת לפני הנסיעה.</p>`;
  $('#trback').onclick=()=>document.querySelector('.tab[data-view=map]').click();
  $('#trroute').onclick=()=>document.querySelector('.tab[data-view=route]').click();
  $('#trpdf').onclick=()=>{document.body.classList.add('printing');setTimeout(()=>{window.print();document.body.classList.remove('printing');},50);};
  const sh=$('#trshare');if(sh)sh.onclick=()=>{const u=shareUrl();if(navigator.share)navigator.share({title:'המסלול שלי בווייטנאם',url:u}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(u);sh.textContent='הקישור הועתק';}};
  el.querySelectorAll('.tdel').forEach(b=>b.onclick=()=>{toggleSave(b.dataset.sd,+b.dataset.si);showTrip();});
+ el.querySelectorAll('[data-meal]').forEach(b=>b.onclick=()=>{const [did,n]=[b.dataset.md,b.dataset.mn];if(EAT[did]&&EAT[did][n]){EAT[did][n].m=EAT[did][n].m===b.dataset.meal?'':b.dataset.meal;saveTE();showTrip();}});
+ el.querySelectorAll('[data-edel]').forEach(b=>b.onclick=()=>{toggleEat(b.dataset.md,b.dataset.mn);showTrip();});
+ el.querySelectorAll('[data-tasted]').forEach(c=>c.onchange=()=>{TASTE[c.dataset.tasted]=c.checked?1:0;saveTE();});
+ el.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{toggleTaste(b.dataset.tdel);showTrip();});
  el.querySelectorAll('.topen').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view==='map'));showDest(byId(b.dataset.open));});
  if(R.stops.length)drawRoute();
  $('#panel').scrollTop=0;
@@ -858,6 +884,8 @@ function guideSecs(sec){const G=window.VP_GUIDE;if(!G)return '';
   +sec('scams','עוקצים נפוצים ואיך להימנע',tl(G.scams))
   +sec('moto','אם שוכרים קטנוע או אופנוע',`<p>${esc(G.moto.intro)}</p>${tl(G.moto.items)}`)
   +sec('culture','האנשים, התרבות והאווירה',tl(G.culture))
+  +sec('dishes','מאכלים שחייבים לטעום',`<p class="tnote">לוחצים על "חייב לטעום", והמאכל נכנס לרשימה ב"הטיול שלי". רוב המאכלים מכילים בשר או פירות ים. מי ששומר כשרות ימצא אפשרויות בבתי חב"ד.</p><div class="dishes grid">${(window.VP_DISHES||[]).map(dishCard).join('')}</div>`)
+  +sec('buy','טיפים לרכישת כרטיסים',tl(G.buy||[]))
   +sec('arrival','רגע הנחיתה',tl(G.arrival||[]))
   +sec('health','בריאות',tl(G.health||[]))
   +sec('phrases','מילים שימושיות בווייטנאמית',`<p class="tnote">ההגייה בעברית היא קירוב. בווייטנאמית יש טונים, אז חיוך ותנועות ידיים עוזרים.</p><div class="phr">${(G.phrases||[]).map(x=>`<div><b>${esc(x[2])}</b><span>${esc(x[1])}</span><small lang="vi">${esc(x[0])}</small></div>`).join('')}</div>`)
@@ -880,7 +908,7 @@ function showTips(){
   <a class="cta tcta" id="fgo" href="#" target="_blank" rel="noopener">חיפוש טיסות</a><small>החיפוש נפתח באתר השוואת הטיסות Aviasales, ל-${party().ad} מבוגרים${party().ch.length?' ו-'+party().ch.length+' ילדים ותינוקות':''}.</small></div>`)}
  ${guideSecs(sec)}
  ${sec('move','איך מתניידים',`<ul class="tl">${T.transport.map(v=>`<li><b>${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul>`)}
- ${sec('apps','אפליקציות שכדאי להתקין',`<ul class="tl">${T.apps.map(v=>`<li><b>${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul>`)}
+ ${sec('apps','אפליקציות שכדאי להתקין',`<div class="apps">${T.apps.map(v=>`<div class="app"><b>${esc(v[0])}</b><span>${esc(v[1])}</span><div class="st"><a href="https://play.google.com/store/apps/details?id=${esc(v[2])}" target="_blank" rel="noopener">Android</a><a href="https://apps.apple.com/app/${esc(v[3])}" target="_blank" rel="noopener">iPhone</a></div></div>`).join('')}</div>`)}
  ${sec('check','צ\'ק ליסט לנסיעה',T.checklist.map((g,gi)=>`<h4>${esc(g[0])}</h4>${g[1].map((x,xi)=>{const k=gi+'-'+xi;return `<label class="chk"><input type="checkbox" data-c="${k}"${done[k]?' checked':''}><span>${esc(x)}</span></label>`}).join('')}`).join('')+'<small>הסימונים נשמרים בדפדפן שלכם.</small>')}
  ${sec('pack','מה לארוז',`<h4>בכל עונה</h4><ul class="dots">${T.packing.base.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${T.packing.season.map(v=>`<h4>${esc(v[0])}</h4><p>${esc(v[1])}</p>`).join('')}`)}
  ${sec('tet','חג טט',`<p>${esc(T.tet)}</p>`)}
