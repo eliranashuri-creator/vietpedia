@@ -80,6 +80,9 @@ let st=0, draft={};
 const QIMG={who:'who',likes:'like',pace:'pace',budget:'budget',kosher:'kosher'};
 const QMAP={veg:'vegetarian',cert:'certified',romantic:'romantic'};
 const CR=window.VP_CREDITS||{};
+const LICU=l=>{const m=String(l||'').match(/CC (BY(?:-SA)?|BY-NC(?:-SA)?) (\d\.\d)/);if(m)return `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/`;if(/CC0/.test(l))return 'https://creativecommons.org/publicdomain/zero/1.0/';return '';};
+const AIT='<span class="aitag">הדמיית AI</span>';
+const CRD=p=>p.ai||p.lic==='הדמיית AI'?`${AIT} המקום או המנה בפועל עשויים להיראות אחרת`:p.by||p.lic?`צילום: ${esc(p.by||'')} · ${p.src?`<a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.lic||'')}</a>`:esc(p.lic||'')}`:'';
 const credit=k=>{const c=CR[k];return c?`צילום: ${esc(c.by)} · <a href="${esc(c.src)}" target="_blank" rel="noopener">${esc(c.lic)}</a>`:'';};
 
 function renderTrack(){
@@ -201,8 +204,8 @@ const eatBtn=(did,n,info)=>{const on=EAT[did]&&EAT[did][n];return `<button class
 document.addEventListener('click',e=>{const t=e.target.closest('[data-taste]');if(t){e.stopPropagation();toggleTaste(t.dataset.taste);document.querySelectorAll(`[data-taste="${t.dataset.taste}"]`).forEach(b=>{const on=TASTE[b.dataset.taste]!=null;b.classList.toggle('on',on);b.textContent=on?'♥ ברשימת הטעימות':'♡ חייב לטעום';});return;}
  const b=e.target.closest('[data-eatd]');if(b){e.preventDefault();e.stopPropagation();toggleEat(b.dataset.eatd,b.dataset.eatn,b.dataset.eati);const on=!!(EAT[b.dataset.eatd]&&EAT[b.dataset.eatd][b.dataset.eatn]);b.classList.toggle('on',on);b.textContent=on?'✓':'+';b.title=on?'בטיול שלי':'להוסיף לטיול שלי';}},true);
 function dishCard(x){const im=x.img?(window.VP_DISHIMG||{})[x.img]:null;const TG={pork:'חזיר',sea:'פירות ים',beef:'בקר',chick:'עוף',veg:'יש גרסה צמחונית'};
- return `<figure class="dish">${im?`<img src="${esc(im.s)}" data-du="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="${esc(x.n)}" loading="lazy">`:`<div class="noimg">${svg('food')}</div>`}
- <figcaption><b>${esc(x.n)}</b><small lang="vi">${esc(x.vi)}</small><p>${esc(x.t)}</p><p class="eat2">${esc(x.eat)}</p><div class="dtags">${x.tags.map(t=>`<i class="t-${t}">${TG[t]}</i>`).join('')}</div>${tasteBtn(x.id)}${im?`<span class="dcred">צילום: ${esc(im.by)} · ${esc(im.lic)}</span>`:''}</figcaption></figure>`;}
+ return `<figure class="dish${im&&im.ai?' isai':''}">${im?`<img src="${esc(im.s)}" data-du="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="${esc(x.n)}" loading="lazy">`:`<div class="noimg">${svg('food')}</div>`}
+ <figcaption><b>${esc(x.n)}</b><small lang="vi">${esc(x.vi)}</small><p>${esc(x.t)}</p><p class="eat2">${esc(x.eat)}</p><div class="dtags">${x.tags.map(t=>`<i class="t-${t}">${TG[t]}</i>`).join('')}</div>${tasteBtn(x.id)}${im?`<span class="dcred">${CRD(im)}</span>`:''}</figcaption></figure>`;}
 document.addEventListener('click',e=>{const im=e.target.closest('.dish img');if(!im)return;lightbox([{u:im.dataset.du,cap:im.alt,by:im.dataset.by,lic:im.dataset.lic,src:im.dataset.src}],0);});
 const saveSV=()=>{try{localStorage.setItem('vp_saved',JSON.stringify(SV))}catch(e){}tcount();};
 const isSaved=(did,i)=>(SV[did]||[]).includes(i);
@@ -269,7 +272,7 @@ function matchBox(d){const m=match(d);
 const PR={1:'זול',2:'בינוני',3:'יקר'};
 function food(d){const F=(window.VP_FOOD||{})[d.id]||{};const dish=(window.VP_DISH||{})[d.id];const S=window.VP_FOOD_SRC;
  const dishInfo=t=>{const im=window.VP_DISHOF?window.VP_DISHOF(t):null;if(!im)return null;const key=Object.keys(window.VP_DISHIMG).find(k=>window.VP_DISHIMG[k]===im);return (window.VP_DISHES||[]).find(x=>x.img===key)||null;};
- const row=(r,cls)=>{const im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]):null;return `<li class="${cls}${im?' wim':''}">${im?`<img class="dimg" src="${esc(im.s)}" data-u="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="" loading="lazy" title="המנה, לא המסעדה עצמה">`:''}<a href="${esc(gmaps(r[0].replace(/\(.*\)/,'')+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[1])}</span>${(()=>{const dd=dishInfo(r[0]+' '+r[1]);return dd?`<small class="dwhat"><b>${esc(dd.n)}:</b> ${esc(dd.t.split('. ')[0])}.</small>`:'';})()}</a><i class="pr p${r[2]}">${PR[r[2]]}</i>${eatBtn(d.id,r[0],r[1])}</li>`;};
+ const row=(r,cls)=>{const im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]):null;return `<li class="${cls}${im?' wim':''}">${im?`<img class="dimg" src="${esc(im.s)}" data-u="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="" loading="lazy" title="${im.ai?'הדמיית AI של מנת הדגל':'המנה, לא המסעדה עצמה'}">`:''}<a href="${esc(gmaps(r[0].replace(/\(.*\)/,'')+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[1])}</span>${(()=>{const dd=dishInfo(r[0]+' '+r[1]);return dd?`<small class="dwhat"><b>${esc(dd.n)}:</b> ${esc(dd.t.split('. ')[0])}.</small>`:'';})()}</a><i class="pr p${r[2]}">${PR[r[2]]}</i>${eatBtn(d.id,r[0],r[1])}</li>`;};
  const grp=(t,list,cls,sub)=>list&&list.length?`<h4 class="fh ${cls}">${t}${sub?`<small>${sub}</small>`:''}</h4><ul class="food">${list.map(r=>row(r,cls)).join('')}</ul>`:'';
  const any=F.star||F.bib||F.fam||F.loc;
  if(!dish&&!any)return '';
@@ -369,7 +372,7 @@ function shopBox(d){const S=(window.VP_SHOP||{})[d.id];const SP=(window.VP_SPA||
  return `<section class="shop"><h3>קניות ומזכרות</h3>${S?`<p>${esc(S)}</p>`:''}
  ${SV_.length?`<div class="souvs">${SV_.map(([o,i])=>souvCard(o,i)).join('')}</div>`:''}
  ${SP?`<h3>עיסוי טוב</h3><p class="fnote">מקומות שמופיעים בכמה רשימות המלצה של אתרים וייטנאמיים, ולא רק באתרים לתיירים.</p><ul class="food">${SP.map(r=>`<li><a href="${esc(gmaps(r[0]+' '+r[1].replace(/,.*$/,'').replace(/\(.*\)/,'')+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[2])}</span><small class="addr">${esc(r[1])}</small></a><i class="pr p${r[3]}">${PR[r[3]]}</i></li>`).join('')}</ul><p class="fnote">מקורות: ${(window.VP_SPA_SRC||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p><p class="fnote">${esc(window.VP_SPA_TIPS||'')}</p>`:''}</section>`;}
-document.addEventListener('click',e=>{const im=e.target.closest('.dimg');if(!im)return;lightbox([{u:im.dataset.u,cap:'המנה (צילום להמחשה, לא מהמסעדה)',by:im.dataset.by,lic:im.dataset.lic,src:im.dataset.src}],0);});
+document.addEventListener('click',e=>{const im=e.target.closest('.dimg');if(!im)return;lightbox([{u:im.dataset.u,cap:im.dataset.lic==='הדמיית AI'?'מנת הדגל (הדמיית AI, לא מהמסעדה)':'המנה (צילום להמחשה, לא מהמסעדה)',by:im.dataset.by,lic:im.dataset.lic,src:im.dataset.src}],0);});
 function bindSouv(){const L=(window.VP_SOUV||[]).map(o=>({u:o.img.u,cap:o.n,by:o.img.by,lic:o.img.lic,src:o.img.src}));
  document.querySelectorAll('.souv img').forEach(im=>{im.style.cursor='zoom-in';im.onclick=()=>lightbox(L,+im.dataset.si);});}
 
@@ -394,7 +397,7 @@ function body(d){
  return `${kpref&&!kskip?kbox:''}
  ${matchBox(d)}
  ${ddeep(d)}
- <h3>מה עושים <small class="gcount">${ATT(d).length}</small></h3><p class="maphint">${svg('road')}<span>כל המקומות מסומנים במספרים על המפה. לוחצים על מקום כדי לראות אותו.</span></p><ol class="todo">${ATT(d).map(x=>{const im=photos(d).find(e=>e.a===x.i);return `<li data-i="${x.i}" class="${im?'wimg':''}${x.ss&&x.ss.off?' off':''}"><b>${esc(x.n)}<u aria-hidden="true">⌄</u></b><span>${esc(x.t)}</span>${meta(x)}${more(x,im)}${im?`<button class="tthumb" data-g="${esc(im.u)}"><img src="${esc(im.s)}" alt="${esc(x.n)}" loading="lazy"></button>`:''}</li>`}).join('')}</ol>
+ <h3>מה עושים <small class="gcount">${ATT(d).length}</small></h3><p class="maphint">${svg('road')}<span>כל המקומות מסומנים במספרים על המפה. לוחצים על מקום כדי לראות אותו.</span></p><ol class="todo">${ATT(d).map(x=>{const im=photos(d).find(e=>e.a===x.i);return `<li data-i="${x.i}" class="${im?'wimg':''}${x.ss&&x.ss.off?' off':''}"><b>${esc(x.n)}<u aria-hidden="true">⌄</u></b><span>${esc(x.t)}</span>${meta(x)}${more(x,im)}${im?`<button class="tthumb" data-g="${esc(im.u)}"><img src="${esc(im.s)}" alt="${esc(x.n)}" loading="lazy">${im.ai?'<i class="aib">AI</i>':''}</button>`:''}</li>`}).join('')}</ol>
  ${kids}
  ${d.id==='halong'?cruiseBox():''}
  ${whenBox(d,C)}
@@ -402,7 +405,7 @@ function body(d){
  ${kpref||kskip?'':kbox}
  ${food(d)}
  ${shopBox(d)}
- <h3>תמונות <small class="gcount">${photos(d).length}</small></h3><div class="gal">${photos(d).slice(1).map(e=>`<figure><img src="${esc(e.s)}" data-g="${esc(e.u)}" alt="${esc(e.cap)}" loading="lazy"><figcaption><b>${esc(e.cap)}</b> · צילום: ${esc(e.by||'')} · <a href="${esc(e.src||'#')}" target="_blank" rel="noopener">${esc(e.lic||'')}</a></figcaption></figure>`).join('')}</div>
+ <h3>תמונות <small class="gcount">${photos(d).length}</small></h3><div class="gal">${photos(d).slice(1).map(e=>`<figure><img src="${esc(e.s)}" data-g="${esc(e.u)}" alt="${esc(e.cap)}" loading="lazy"><figcaption><b>${esc(e.cap)}</b> · ${CRD(e)}</figcaption></figure>`).join('')}</div><button class="crlink" data-cr="${d.id}">קרדיטים ורישיונות לתמונות</button>
  ${src.length?`<p class="srcs">מקורות: ${src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`:''}
  ${hotels(d)}`;
 }
@@ -413,15 +416,26 @@ function body(d){
 const EX=d=>(window.VP_EXTRA||{})[d.id]||[];
 function photos(d){const C=(window.VP_CONTENT||{})[d.id];const ln=(window.VP_LOCAL||{})[d.id]||[];
  const loc=k=>{const c=CR[k]||{};return{u:'img/dest/'+k+'.webp',s:'img/dest/s/'+k+'.webp',m:'img/dest/s/'+k+'-m.webp',by:c.by,lic:c.lic,src:c.src};};
- const cap=a=>a!=null&&C&&C.do[a]?C.do[a][0]:d.he;
- return [{...loc(d.id+'-hero'),cap:d.he,a:null,did:d.id},...ln.map(([n,a])=>({...loc(d.id+'-'+n),cap:cap(a),a,did:d.id})),...EX(d).map(e=>({u:e.u,s:e.s,m:e.s,cap:cap(e.a),a:e.a,by:e.by,lic:e.lic,src:e.src,did:d.id}))];}
+ const AT=ATT(d);const cap=a=>{if(a==null)return d.he;const x=AT.find(t=>t.i===a);return x?x.n:d.he;};
+ return [{...loc(d.id+'-hero'),cap:d.he,a:null,did:d.id},...ln.map(([n,a])=>({...loc(d.id+'-'+n),cap:cap(a),a,did:d.id})),...EX(d).map(e=>({u:e.u,s:e.s,m:e.s,cap:cap(e.a),a:e.a,by:e.by,lic:e.lic,src:e.src,did:d.id})),...((window.VP_AIPLACES||{})[d.id]||[]).map(a=>({...window.VP_AIPIMG(d.id,a),cap:cap(a),a,did:d.id}))];}
+/* ---------- קרדיטים לתמונות ---------- */
+function creditsModal(did){const d=byId(did);if(!d)return;const L=photos(d);
+ let m=document.getElementById('am');if(!m){m=document.createElement('div');m.id='am';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m);}
+ const real=L.filter(p=>!p.ai),ai=L.filter(p=>p.ai);
+ const row=p=>{const lu=LICU(p.lic);return `<li><img src="${esc(p.s)}" alt="" loading="lazy"><div><b>${esc(p.cap)}</b>${p.ai?`<span>${AIT} נוצרה בבינה מלאכותית (OpenAI) להמחשה. המקום בפועל עשוי להיראות אחרת.</span>`:`<span>צילום: ${esc(p.by||'לא ידוע')}</span><span>רישיון: ${lu?`<a href="${esc(lu)}" target="_blank" rel="noopener">${esc(p.lic)}</a>`:esc(p.lic||'')}${p.src?` · <a href="${esc(p.src)}" target="_blank" rel="noopener">מקור התמונה</a>`:''}</span><small>שינויים: הוקטנה, נחתכה והומרה ל-WebP.</small>`}</div></li>`;};
+ m.innerHTML=`<div class="amc crm"><button class="amx" aria-label="סגירה">✕</button><div class="amb"><h2>קרדיטים לתמונות: ${esc(d.he)}</h2>
+ <p class="crnote">התצלומים לקוחים מ-Wikimedia Commons ומשמשים לפי תנאי הרישיון של כל אחד. תמונות CC BY-SA שעיבדנו (הקטנה וחיתוך) זמינות באותו רישיון. תמונות שמסומנות "הדמיית AI" אינן צילום של המקום.</p>
+ <ol class="crl">${real.map(row).join('')}</ol>${ai.length?`<h3>הדמיות AI</h3><ol class="crl">${ai.map(row).join('')}</ol>`:''}</div></div>`;
+ m.hidden=false;document.body.classList.add('lb-open');m.scrollTop=0;
+ const close=()=>{m.hidden=true;document.body.classList.remove('lb-open');};m.querySelector('.amx').onclick=close;m.onclick=e=>{if(e.target===m)close();};}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cr]');if(b){e.preventDefault();creditsModal(b.dataset.cr);}});
 /* ---------- דף אטרקציה מלא ---------- */
 const DPI={why:'sun',hist:'temple',do:'leaf',how:'road',when:'moon',buy:'coin',tip:'heart'};
 function attModal(did,i){const d=byId(did);const x=ATT(d).find(a=>a.i===i);if(!x)return;const dp=x.dp||{};
  const P=photos(d).filter(p=>p.a===i);const hero=P[0]||photos(d)[0];const H=(window.VP_HIST||{})[did];
  let m=document.getElementById('am');if(!m){m=document.createElement('div');m.id='am';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m);}
  m.innerHTML=`<div class="amc"><button class="amx" aria-label="סגירה">✕</button>
- <div class="amhero">${hero?`<img src="${esc(hero.m||hero.u)}" data-g="${esc(hero.u)}" alt="${esc(x.n)}">`:''}<div class="amt"><span>${esc(d.he)}</span><h2>${esc(x.n)}</h2></div></div>
+ <div class="amhero">${hero?`<img src="${esc(hero.m||hero.u)}" data-g="${esc(hero.u)}" alt="${esc(x.n)}">${hero.ai?'<i class="aib aibig">הדמיית AI</i>':''}`:''}<div class="amt"><span>${esc(d.he)}</span><h2>${esc(x.n)}</h2></div></div>
  ${P.length>1?`<div class="amgal">${P.map(p=>`<img src="${esc(p.s)}" data-g="${esc(p.u)}" alt="" loading="lazy">`).join('')}</div>`:''}
  <div class="amb"><p class="amlead">${esc(x.t)}</p>${meta(x)}${x.ss?`<p class="sst${x.ss.off?' off':''}">${esc(x.ss.t)}</p>`:''}${x.x?`<p class="mx">${esc(x.x)}</p>`:''}
  <div class="nav amnav">${saveBtn(x.did,x.i)}${navBtns(x)}</div>
@@ -433,16 +447,17 @@ function attModal(did,i){const d=byId(did);const x=ATT(d).find(a=>a.i===i);if(!x
  const close=()=>{m.hidden=true;document.body.classList.remove('lb-open');};
  m.querySelector('.amx').onclick=close;m.onclick=e=>{if(e.target===m)close();};
  const L=photos(d);m.querySelectorAll('.amhero img,.amgal img').forEach(im=>im.onclick=()=>lightbox(L,Math.max(0,L.findIndex(p=>p.u===im.dataset.g))));}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;e.stopPropagation();const [did,i]=b.dataset.am.split('|');attModal(did,+i);},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;e.stopPropagation();const lb=document.getElementById('lb');if(lb&&!lb.hidden&&lb.contains(b))lb.querySelector('.lbx')?.click();const [did,i]=b.dataset.am.split('|');attModal(did,+i);},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('am');if(m&&!m.hidden){m.hidden=true;document.body.classList.remove('lb-open');}}});
 
 function lbInfo(p){if(!p.did)return '';const d=byId(p.did);if(!d)return '';
  if(p.a==null){return `<div class="linf"><b>${esc(d.he)}</b><span class="lreg">${esc(d.region)}</span><p>${esc(d.blurb)}</p></div>`;}
  const x=ATT(d).find(a=>a.i===p.a);if(!x)return '';
- return `<div class="linf"><b>${esc(x.n)}</b><span class="lreg">${esc(d.he)}</span><p>${esc(x.mo||x.t)}</p>${meta(x)}<div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div></div>`;}
+ const dp=x.dp||{};const sec=(k,t)=>dp[k]?`<h4>${t}</h4><p>${esc(dp[k])}</p>`:'';
+ return `<div class="linf"><b>${esc(x.n)}</b><span class="lreg">${esc(d.he)}</span><p class="llead">${esc(x.t)}</p>${meta(x)}${sec('why','למה ללכת')}${sec('do','מה עושים שם')}${sec('tip','טיפ של מקומי')}${!dp.why&&!dp.do&&x.mo?`<p>${esc(x.mo)}</p>`:''}<button class="morebtn" data-am="${x.did}|${x.i}">לדף המלא: היסטוריה, הגעה, כרטיסים ←</button><div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div></div>`;}
 function lightbox(list,start){
  let lb=document.getElementById('lb');if(!lb){lb=document.createElement('div');lb.id='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');document.body.appendChild(lb);}
- lb.innerHTML=`<button class="lbx" aria-label="סגירה">✕</button><div class="lbs">${list.map(p=>{const inf=lbInfo(p);return `<figure class="${inf?'winfo':''}"><img src="${esc(p.u)}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${inf||`<b>${esc(p.cap)}</b>`}<small class="lcred">${p.by?`צילום: ${esc(p.by)} · <a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.lic)}</a>`:''}</small></figcaption></figure>`;}).join('')}</div><button class="lbp" aria-label="הקודמת">›</button><button class="lbn" aria-label="הבאה">‹</button><div class="lbc"></div>`;
+ lb.innerHTML=`<button class="lbx" aria-label="סגירה">✕</button><div class="lbs">${list.map(p=>{const inf=lbInfo(p);return `<figure class="${inf?'winfo':''}"><img src="${esc(p.u)}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${inf||`<b>${esc(p.cap)}</b>`}<small class="lcred">${CRD(p)}</small></figcaption></figure>`;}).join('')}</div><button class="lbp" aria-label="הקודמת">›</button><button class="lbn" aria-label="הבאה">‹</button><div class="lbc"></div>`;
  lb.hidden=false;document.body.classList.add('lb-open');
  const s=lb.querySelector('.lbs'),figs=[...s.children];const go=i=>{i=Math.max(0,Math.min(figs.length-1,i));figs[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});};
  const cur=()=>{const r=s.getBoundingClientRect();let b=0,bd=1e9;figs.forEach((f,i)=>{const d=Math.abs(f.getBoundingClientRect().left-r.left);if(d<bd){bd=d;b=i;}});return b;};
@@ -525,9 +540,9 @@ function openPoi(d,i,fly=true){
  const im=photos(d).find(e=>e.a===i);
  if(poiPop)poiPop.remove();
  poiPop=new maplibregl.Popup({offset:18,maxWidth:'290px',className:'poipop',closeButton:true,focusAfterOpen:false}).setLngLat(x.ll)
-  .setHTML(`<div dir="rtl">${im?`<img src="${esc(im.s)}" alt="${esc(x.n)}" data-g="${esc(im.u)}">`:''}<div class="pp"><b><span>${i+1}</span>${esc(x.n)}</b><p>${esc(x.t)}</p>${meta(x)}${x.ss?`<p class="sst">${esc(x.ss.t)}</p>`:''}<button class="morebtn" data-am="${x.did}|${x.i}">לכל הפרטים ←</button><div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div></div></div>`).addTo(map);
+  .setHTML(`<div dir="rtl">${im?`<div class="ppim"><img src="${esc(im.s)}" alt="${esc(x.n)}" data-g="${esc(im.u)}">${im.ai?'<i class="aib">AI</i>':''}<span class="ppz">לדף המלא ⤢</span></div>`:''}<div class="pp"><b><span>${i+1}</span>${esc(x.n)}</b><p class="ppt">${esc(x.t)}</p>${meta(x)}${x.ss?`<p class="sst">${esc(x.ss.t)}</p>`:''}<button class="morebtn" data-am="${x.did}|${x.i}">לכל הפרטים ←</button><div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div></div></div>`).addTo(map);
  poiPop.on('close',()=>poiMk.forEach(m=>m.getElement().classList.remove('on')));
- const pi=poiPop.getElement().querySelector('img');if(pi)pi.onclick=()=>{const L=photos(d);lightbox(L,Math.max(0,L.findIndex(p=>p.u===pi.dataset.g)));};
+ const pi=poiPop.getElement().querySelector('img');if(pi)pi.onclick=()=>attModal(x.did,x.i);
  if(fly)map.flyTo({center:x.ll,zoom:Math.max(map.getZoom(),12.5),padding:padFor(),pitch:60,duration:1500,essential:true});
 }
 function bindAtt(d){
@@ -579,6 +594,7 @@ function initMap(){
  if(!window.maplibregl){$('#map').innerHTML='<p style="padding:24px">המפה לא נטענה. נסו לרענן.</p>';return;}
  map=new maplibregl.Map({container:'map',style:STYLE,pixelRatio:Math.min(devicePixelRatio||1,innerWidth<980?1.5:2),renderWorldCopies:false,fadeDuration:200,center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,maxPitch:75,minZoom:3.5,maxZoom:14,
   maxBounds:[[96,4],[116,27]],attributionControl:{compact:true,customAttribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap'}});
+ map.on('load',()=>setTimeout(()=>document.querySelectorAll('.maplibregl-ctrl-attrib').forEach(a=>a.classList.remove('maplibregl-compact-show')),50));
  const far=()=>$('#map').classList.toggle('far',map.getZoom()<6.3);
  map.on('zoom',far);
  map.on('load',()=>{far();$('#mapcard').classList.add('ready');
