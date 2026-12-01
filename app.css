@@ -1,6 +1,7 @@
 /* ויאטפדיה - "לילה טרופי" */
 :root{--deep:#04181d;--night:#062a31;--lagoon:#0b4a52;--sea:#127a80;--jade:#2fbf9b;--gold:#f5a524;--ember:#ff7a3d;--rice:#f3efe4;--mist:#9cb8b4;--glass:rgba(255,255,255,.06);--edge:rgba(255,255,255,.12);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--deep);color:var(--rice);font:16px/1.55 Assistant,Arial,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
 button{font:inherit;color:inherit;cursor:pointer}
