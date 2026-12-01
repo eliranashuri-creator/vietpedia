@@ -1084,3 +1084,12 @@ html,.book{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .hspec .hbtn{justify-self:start}
 .phot.pspec{background:rgba(245,165,36,.1);border-radius:12px;padding:8px 10px;border:1px solid rgba(245,165,36,.4)}
 .phot.pspec b{color:var(--gold)}
+/* תגיות אמצעי מעבר על קווי המסלול */
+.lgb{display:flex;align-items:center;gap:4px;padding:3px 8px 3px 4px;border-radius:99px;background:rgba(4,24,29,.92);border:2px solid var(--lc);box-shadow:0 4px 12px rgba(0,0,0,.55),0 0 0 3px rgba(4,24,29,.35);pointer-events:none;direction:rtl}
+.lgb svg{width:20px;height:20px;padding:3px;border-radius:50%;background:var(--lc);stroke:#041a1f;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lgb b{font:700 12px/1 Rubik,sans-serif;color:#fff;white-space:nowrap}
+.lgb-fly{border-style:dashed}
+.far .lgb{transform:scale(.85)}
+.pin.inroute .ic{box-shadow:0 0 0 3px #041a1f,0 0 0 6px rgba(245,165,36,.55),0 0 24px rgba(245,165,36,.6)}
+.pin.inroute::after{top:-8px;right:-8px;min-width:24px;height:24px;border-radius:12px;font:800 13px/20px Rubik,sans-serif;border:2px solid #041a1f;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.pin.rstart::after{background:var(--jade);color:#032}

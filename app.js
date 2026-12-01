@@ -980,27 +980,56 @@ function roadPath(a,b){const {P,adj}=roadGraph();if(!adj[a]||!adj[b])return null
 function smooth(pts,n=3){for(let k=0;k<n;k++){if(pts.length<3)return pts;const o=[pts[0]];
  for(let i=0;i<pts.length-1;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1];o.push([x0*.75+x1*.25,y0*.75+y1*.25],[x0*.25+x1*.75,y0*.25+y1*.75]);}
  o.push(pts[pts.length-1]);pts=o;}return pts;}
-function arc(a,b){const [x0,y0]=a,[x1,y1]=b;const mx=(x0+x1)/2,my=(y0+y1)/2,dx=x1-x0,dy=y1-y0;const cx=mx+dy*.18,cy=my-dx*.18;
- const o=[];for(let t=0;t<=1.0001;t+=.05)o.push([(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x1,(1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y1]);return o;}
-function legGeom(a,b){const lg=leg(a,b);if(lg.fly)return{c:arc(a.ll,b.ll),fly:1};
- const p=roadPath(a.id,b.id);return{c:p?smooth(p):[a.ll,b.ll],fly:0};}
-function drawRoute(){
+// קווי מסלול: נסיעות לאורך הכבישים האמיתיים (routes.json, מחושב מראש מ-OSRM/OpenStreetMap), טיסות בקשת, מעבורות בנקודות
+let legMk=[],routeOn=false;const RJ=window.VP_RJ||{};
+function dePl(s){const o=[];let i=0,x=0,y=0;while(i<s.length){for(const k of [0,1]){let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5;}while(b>=32);const v=(r&1)?~(r>>1):(r>>1);if(k)x+=v;else y+=v;}o.push([x/1e3,y/1e3]);}return o;}
+function rj1(a,b){let r=RJ[a+'>'+b],rev=false;if(!r){r=RJ[b+'>'+a];rev=true;}if(!r)return null;if(!r.c)r.c=dePl(r[2]);return rev?r.c.slice().reverse():r.c;}
+// זוג בלי מסלול ישיר (נסיעה ארוכה מאוד): מחברים מקטעים אמיתיים דרך היעדים שבדרך
+function rjPath(a,b){const d=rj1(a,b);if(d)return d;const adj={};for(const k in RJ){const [x,y]=k.split('>');(adj[x]=adj[x]||[]).push([y,RJ[k][0]]);(adj[y]=adj[y]||[]).push([x,RJ[k][0]]);}
+ if(!adj[a]||!adj[b])return null;const dist={[a]:0},prev={},done=new Set();
+ while(true){let u=null,bs=1e18;for(const k in dist)if(!done.has(k)&&dist[k]<bs){bs=dist[k];u=k;}if(u===null)return null;if(u===b)break;done.add(u);
+  for(const [v,w] of adj[u]){if(PORTLL[v]&&v!==b)continue;const nd=bs+w;if(dist[v]===undefined||nd<dist[v]){dist[v]=nd;prev[v]=u;}}}
+ const ids=[b];while(ids[0]!==a)ids.unshift(prev[ids[0]]);let o=[];for(let i=1;i<ids.length;i++)o=o.concat(rj1(ids[i-1],ids[i]));return o;}
+const FERRY={phuquoc:{hcmc:['rachgia',[104.047,10.158]],mekong:['rachgia',[104.047,10.158]]},condao:{hcmc:['vungtau',[106.565,8.658]],mekong:['trande',[106.565,8.658]]}};
+const PORTLL={rachgia:[105.075,10.012],vungtau:[107.085,10.36],trande:[106.205,9.5]};
+function arc(a,b,k=.16){const [x0,y0]=a,[x1,y1]=b;const mx=(x0+x1)/2,my=(y0+y1)/2,dx=x1-x0,dy=y1-y0;
+ let ox=dy*k,oy=-dx*k;if(ox<0||(Math.abs(ox)<.05&&oy<0)){ox=-ox;oy=-oy;}// הקשת תמיד נוטה מזרחה, אל הים, ולא מעל לאוס וקמבודיה
+ const cx=mx+ox,cy=my+oy;const o=[];for(let t=0;t<=1.0001;t+=.04)o.push([(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x1,(1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y1]);return o;}
+function road(a,b){const p=rjPath(a.id,b.id);if(p)return smooth([a.ll,...p,b.ll],1);const q=roadPath(a.id,b.id);return q?smooth(q):[a.ll,b.ll];}
+function legGeom(a,b){const lg=leg(a,b);
+ if(lg.fly)return{k:'fly',seg:[{m:'fly',c:arc(a.ll,b.ll)}]};
+ if(lg.k==='boat'){let isl=a,land=b,rev=false;if(!FERRY[isl.id]){isl=b;land=a;rev=true;}const f=(FERRY[isl.id]||{})[land.id];
+  if(f){const port=PORTLL[f[0]];const p=rjPath(land.id,f[0]);const r=p?smooth([land.ll,...p],1):[land.ll,port];const sea=[...arc(port,f[1],.08),isl.ll];
+   const seg=[{m:'road',c:r},{m:'sea',c:sea}];if(!rev){seg.reverse();seg.forEach(x=>x.c=x.c.slice().reverse());}return{k:'boat',seg};}}
+ return{k:lg.k,seg:[{m:lg.k==='train'?'rail':'road',c:road(a,b)}]};}
+function midOf(c){let L=0;const d=[];for(let i=1;i<c.length;i++){const s=Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]);d.push(s);L+=s;}let h=L/2;for(let i=0;i<d.length;i++){if(h<=d[i]){const t=d[i]?h/d[i]:0;return[c[i][0]+(c[i+1][0]-c[i][0])*t,c[i][1]+(c[i+1][1]-c[i][1])*t];}h-=d[i];}return c[0];}
+const LW=(w)=>['interpolate',['linear'],['zoom'],4,w*.6,7,w,10,w*1.5];
+function drawRoute(re){
  if(!map||!map.isStyleLoaded||!map.isStyleLoaded()){setTimeout(drawRoute,400);return;}
- const feats=[];
- for(let i=1;i<R.stops.length;i++){const g=legGeom(byId(R.stops[i-1].id),byId(R.stops[i].id));
-  feats.push({type:'Feature',properties:{c:LEGC[(i-1)%LEGC.length],fly:g.fly},geometry:{type:'LineString',coordinates:g.c}});}
+ routeOn=true;const feats=[];legMk.forEach(m=>m.remove());legMk=[];
+ for(let i=1;i<R.stops.length;i++){const a=byId(R.stops[i-1].id),b=byId(R.stops[i].id);const g=legGeom(a,b),c=LEGC[(i-1)%LEGC.length];
+  g.seg.forEach(s=>feats.push({type:'Feature',properties:{c,m:s.m},geometry:{type:'LineString',coordinates:s.c}}));
+  const all=g.seg.length>1?g.seg.find(s=>s.m==='sea').c:g.seg[0].c;const lg=leg(a,b);
+  const el=document.createElement('div');el.className='lgb lgb-'+g.k;el.style.setProperty('--lc',c);el.setAttribute('aria-hidden','true');
+  el.innerHTML=svg(KIC[g.k]||'car')+`<b>${Math.max(1,Math.round(lg.hours))} ש׳</b>`;
+  legMk.push(new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(midOf(all)).addTo(map));}
  const data={type:'FeatureCollection',features:feats};
  if(map.getSource('route'))map.getSource('route').setData(data);
  else{map.addSource('route',{type:'geojson',data});
-  map.addLayer({id:'route-glow',type:'line',source:'route',filter:['==',['get','fly'],0],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':12,'line-opacity':.22,'line-blur':5}});
-  map.addLayer({id:'route-casing',type:'line',source:'route',filter:['==',['get','fly'],0],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#041a1f','line-width':6.5,'line-opacity':.85}});
-  map.addLayer({id:'route',type:'line',source:'route',filter:['==',['get','fly'],0],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':4}});
-  map.addLayer({id:'route-fly',type:'line',source:'route',filter:['==',['get','fly'],1],layout:{'line-cap':'round'},paint:{'line-color':['get','c'],'line-width':2.5,'line-dasharray':[1,2],'line-opacity':.9}});}
- const rk=R.stops.map(x=>x.id).join(',');if(rk&&rk!==drawRoute.k&&curView==='plan2'){drawRoute.k=rk;const b=new maplibregl.LngLatBounds();R.stops.forEach(x=>b.extend(byId(x.id).ll));
+  const M=(...m)=>['in',['get','m'],['literal',m]],RL={'line-cap':'round','line-join':'round'};
+  map.addLayer({id:'route-glow',type:'line',source:'route',filter:M('road','rail'),layout:RL,paint:{'line-color':['get','c'],'line-width':LW(16),'line-opacity':.2,'line-blur':6}});
+  map.addLayer({id:'route-casing',type:'line',source:'route',filter:M('road','rail'),layout:RL,paint:{'line-color':'#041a1f','line-width':LW(8),'line-opacity':.9}});
+  map.addLayer({id:'route',type:'line',source:'route',filter:M('road','rail'),layout:RL,paint:{'line-color':['get','c'],'line-width':LW(5)}});
+  map.addLayer({id:'route-hi',type:'line',source:'route',filter:M('road'),layout:RL,paint:{'line-color':'#fff','line-width':LW(1.2),'line-opacity':.45}});
+  map.addLayer({id:'route-rail',type:'line',source:'route',filter:M('rail'),layout:{'line-join':'round'},paint:{'line-color':'#041a1f','line-width':LW(2.4),'line-dasharray':[1.4,1.4]}});
+  map.addLayer({id:'route-sea',type:'line',source:'route',filter:M('sea'),layout:RL,paint:{'line-color':['get','c'],'line-width':LW(5),'line-dasharray':[0,2]}});
+  map.addLayer({id:'route-fly-glow',type:'line',source:'route',filter:M('fly'),layout:RL,paint:{'line-color':['get','c'],'line-width':LW(8),'line-opacity':.18,'line-blur':4}});
+  map.addLayer({id:'route-fly',type:'line',source:'route',filter:M('fly'),layout:{'line-cap':'butt'},paint:{'line-color':['get','c'],'line-width':LW(2.8),'line-dasharray':[3,2.5]}});}
+ const rk=R.stops.map(x=>x.id).join(',');if(!re&&rk&&rk!==drawRoute.k&&curView==='plan2'){drawRoute.k=rk;const b=new maplibregl.LngLatBounds();R.stops.forEach(x=>b.extend(byId(x.id).ll));
   map.fitBounds(b,{padding:innerWidth<980?{top:60,bottom:Math.round(innerHeight*.5),left:30,right:30}:{top:70,bottom:50,left:60,right:60},maxZoom:8,pitch:30,duration:1100,essential:true});}
- for(const d of D){const el=pins[d.id];if(!el)continue;const i=R.stops.findIndex(s=>s.id===d.id);el.classList.toggle('inroute',i>=0);el.dataset.n=i>=0?i+1:'';el.classList.toggle('dim',R.stops.length>0&&i<0);}
+ for(const d of D){const el=pins[d.id];if(!el)continue;const i=R.stops.findIndex(s=>s.id===d.id);el.classList.toggle('inroute',i>=0);el.classList.toggle('rstart',i===0);el.dataset.n=i>=0?i+1:'';el.classList.toggle('dim',R.stops.length>0&&i<0);}
 }
-function clearRoute(){if(map&&map.getSource&&map.getSource('route'))map.getSource('route').setData({type:'FeatureCollection',features:[]});for(const d of D){const el=pins[d.id];if(el){el.classList.remove('inroute');el.dataset.n='';}}refreshPins();}
+function clearRoute(){routeOn=false;legMk.forEach(m=>m.remove());legMk=[];if(map&&map.getSource&&map.getSource('route'))map.getSource('route').setData({type:'FeatureCollection',features:[]});for(const d of D){const el=pins[d.id];if(el){el.classList.remove('inroute','rstart');el.dataset.n='';}}refreshPins();}
 
 
 /* ---------- הערכת תקציב ---------- */
