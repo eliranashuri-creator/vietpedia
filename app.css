@@ -761,3 +761,13 @@ body.poi-open .panel.sheet{visibility:hidden}
 .vserv{margin:14px 0 6px;padding:12px 14px;border:1px solid var(--edge);border-radius:14px;background:rgba(255,255,255,.03)}
 .vserv b{display:block;color:var(--rice);font-size:15px}.vserv p{margin:4px 0 8px;font-size:14px;line-height:1.55}
 .vserv a{color:var(--gold);font-weight:700;text-decoration:none}.vserv small{display:block;margin-top:8px;font-size:12px;color:var(--mist)}
+
+.fx{display:flex;flex-direction:column;gap:10px}
+.fxin{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fxin input{flex:1 1 160px;min-width:0;font:700 22px Rubik,sans-serif;direction:ltr;text-align:right;background:rgba(0,0,0,.25);color:var(--rice);border:1px solid var(--edge);border-radius:12px;padding:10px 12px}
+.fxc{display:flex;gap:6px}.fxc button,.fxq button{border:1px solid var(--edge);background:none;color:var(--mist);border-radius:99px;padding:7px 12px;font:600 14px Assistant,sans-serif;cursor:pointer}
+.fxc button.on{background:var(--gold);color:#2a1600;border-color:var(--gold)}
+.fxout{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fxout div{border:1px solid var(--edge);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.03)}
+.fxout b{display:block;font:800 22px Rubik,sans-serif;color:var(--rice);text-align:right}.fxout span{font-size:13px;color:var(--mist)}
+.fxq{display:flex;flex-wrap:wrap;gap:6px}.fxq button{font-size:13px;padding:5px 10px}
+.fxt{font-size:12.5px;color:var(--mist);margin:0;line-height:1.55}.fxt a{color:var(--mist)}

@@ -977,9 +977,29 @@ const AIR={HAN:'האנוי',SGN:'הו צ\'י מין',DAD:'דה נאנג',PQC:'פ
 function avUrl(to,d1,d2){const p=party();const kids=p.ch.filter(a=>a>=2).length,inf=p.ch.filter(a=>a<2).length;
  const dm=s=>{const[y,m,d]=s.split('-');return d+m;};
  return 'https://www.aviasales.com/search/TLV'+dm(d1)+to+(d2?dm(d2):'')+p.ad+(kids||inf?''+kids+inf:'');}
+/* ---------- מחשבון מטבע ---------- */
+const FXC={VND:['דונג','₫'],USD:['דולר','$'],ILS:['שקל','₪']};
+let FX={t:0,r:{USD:1,VND:26300,ILS:3.6},live:0};try{const c=JSON.parse(localStorage.getItem('vp_fx')||'null');if(c&&c.r&&c.r.VND)FX={...c,live:1};}catch(e){}
+let fxS={amt:100000,cur:'VND'};
+const fmtN=(n,c)=>{const d=c==='VND'?0:n<10?2:n<100?1:0;return n.toLocaleString('he-IL',{maximumFractionDigits:d,minimumFractionDigits:0});};
+function fxLoad(){if(FX.live&&Date.now()-FX.t<6*36e5)return Promise.resolve();
+ return fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.result==='success'&&j.rates&&j.rates.VND&&j.rates.ILS){FX={t:j.time_last_update_unix*1000||Date.now(),r:{USD:1,VND:j.rates.VND,ILS:j.rates.ILS},live:1};try{localStorage.setItem('vp_fx',JSON.stringify(FX))}catch(e){}}}).catch(()=>{});}
+function fxBox(){return `<div class="fx" id="fx"><div class="fxin"><input type="text" inputmode="decimal" id="fxa" aria-label="סכום" value="${fxS.amt.toLocaleString('en-US')}"><div class="fxc">${Object.keys(FXC).map(c=>`<button type="button" data-fx="${c}" class="${fxS.cur===c?'on':''}">${FXC[c][1]} ${FXC[c][0]}</button>`).join('')}</div></div>
+ <div class="fxout" id="fxo"></div><div class="fxq">${[20000,50000,100000,500000,1000000].map(v=>`<button type="button" data-fq="${v}">${v>=1e6?'מיליון':v/1000+' אלף'} ₫</button>`).join('')}</div>
+ <p class="fxt" id="fxt"></p></div>`;}
+function fxRender(){const o=$('#fxo');if(!o)return;const usd=fxS.amt/FX.r[fxS.cur];
+ o.innerHTML=Object.keys(FXC).filter(c=>c!==fxS.cur).map(c=>`<div><b dir="ltr">${FXC[c][1]}${fmtN(usd*FX.r[c],c)}</b><span>${FXC[c][0]}</span></div>`).join('');
+ const k=100000/FX.r.VND*FX.r.ILS;
+ $('#fxt').innerHTML=`כלל אצבע: 100 אלף דונג ≈ ${fmtN(k,'ILS')} ש"ח ≈ ${fmtN(100000/FX.r.VND,'USD')} דולר. `+(FX.live?`שער עדכני מ-${new Date(FX.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}, <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates by Exchange Rate API</a>. בצ'נג' ובכרטיס השער שונה מעט.`:'שער משוער, בלי חיבור לרשת. בצ\'נג\' ובכרטיס השער שונה מעט.');}
+function bindFx(){const a=$('#fxa');if(!a)return;
+ const parse=()=>{const v=parseFloat(a.value.replace(/[^\d.]/g,''));fxS.amt=isFinite(v)?v:0;fxRender();};
+ a.oninput=parse;a.onfocus=()=>a.select();a.onblur=()=>{a.value=fxS.amt.toLocaleString('en-US');};
+ document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fxS.cur=b.dataset.fx;document.querySelectorAll('[data-fx]').forEach(x=>x.classList.toggle('on',x===b));fxRender();});
+ document.querySelectorAll('[data-fq]').forEach(b=>b.onclick=()=>{fxS={amt:+b.dataset.fq,cur:'VND'};a.value=fxS.amt.toLocaleString('en-US');document.querySelectorAll('[data-fx]').forEach(x=>x.classList.toggle('on',x.dataset.fx==='VND'));fxRender();});
+ fxRender();fxLoad().then(fxRender);}
 function guideSecs(sec){const G=window.VP_GUIDE;if(!G)return '';
  const tl=L=>`<ul class="tl">${L.map(v=>`<li><b>${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul>`;
- return sec('money','כסף, כרטיסים והמרה',`<p>${esc(G.money.intro)}</p>${tl(G.money.items)}`)
+ return sec('money','כסף, כרטיסים והמרה',`<p>${esc(G.money.intro)}</p><p><a href="#t-fx" class="fxlink" onclick="const t=document.getElementById('t-fx');if(t){t.open=true;t.scrollIntoView({behavior:'smooth'});}return false;">למחשבון המטבע ←</a></p>${tl(G.money.items)}`)
   +sec('tipping','טיפים (תשר): כמה ולמי',tl(G.tips||[]))
   +sec('expert','מה שמומחה היה אומר לכם',tl(G.expert))
   +sec('scams','עוקצים נפוצים ואיך להימנע',tl(G.scams))
@@ -1002,6 +1022,7 @@ function showTips(){
  const sec=(id,t,body,open)=>`<details class="tsec"${open?' open':''} id="t-${id}"><summary>${t}</summary><div class="tbody">${body}</div></details>`;
  el.innerHTML=`<button class="back" id="tback">→ חזרה למפה</button><h2>טיפים וויזה</h2><p>כל מה שצריך לסגור לפני הנסיעה. המידע נבדק ב${esc(T.checked)}.</p>
  ${sec('visa','ויזה',`<ul class="tl">${T.visa.map(v=>`<li><b>${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul><a class="cta tcta" href="https://evisa.gov.vn" target="_blank" rel="noopener">לפורטל הוויזה הרשמי</a>${AFF.visaLive?`<div class="vserv"><b>לא בא לכם להתעסק עם טופס באנגלית?</b><p>נמלא אותו בשבילכם, נבדוק כל פרט מול הדרכון, והוויזה תגיע אליכם למייל. 149 ש"ח לכניסה אחת, כולל האגרה הממשלתית.</p><a href="${esc(AFF.visaForm)}" target="_blank" rel="noopener">ממלאים בשבילי ←</a><small>שירות פרטי של ויאטפדיה, לא קשור לממשלת וייטנאם. אפשר תמיד להגיש לבד באתר הרשמי ב-25 דולר.</small></div>`:''}<p class="srcs">מקורות: ${T.visaSrc.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`,true)}
+ ${sec('fx','מחשבון מטבע: דונג, דולר ושקל',fxBox(),true)}
  ${sec('fly','טיסות מישראל',`<h4>טיסות ישירות</h4><ul class="tl">${T.flights.direct.map(f=>`<li><b>${esc(f[0])} · ${esc(f[1])}</b>${esc(f[2])}</li>`).join('')}</ul><p class="tnote">${esc(T.flights.directNote)}</p>
   <h4>עם עצירה</h4><ul class="tl">${T.flights.connect.map(f=>`<li><b>דרך ${esc(f[0])}</b><small>${esc(f[1])}</small>${esc(f[2])}</li>`).join('')}</ul>${T.flights.connectNote?`<p class="tnote">${esc(T.flights.connectNote)}</p>`:''}<h4>הדרך הביתה</h4><ul class="tl">${Object.entries(T.flights.home).map(([k,v])=>`<li><b>מ${esc(LAND[k])}: ${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul><ul class="tl">${T.flights.homeTips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>${esc(T.flights.inside)}</p>
   <div class="fsearch"><h4>חיפוש טיסה</h4><label>לאן<select id="fto">${Object.entries(AIR).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
@@ -1016,7 +1037,7 @@ function showTips(){
  ${kos?sec('kosher','כשרות בווייטנאם',`<p>בתי חב"ד עם אוכל כשר יש בהאנוי, בסאפה, בהוי אן ובהו צ'י מין, בהשגחת Kosher Vietnam. לשאר היעדים אפשר להזמין משלוח מ-Kosher Saigon. הפרטים המלאים מופיעים בדף כל יעד.</p><a href="https://www.jewishvietnam.com/5158433" target="_blank" rel="noopener">חב"ד וייטנאם ↗</a>`):''}
  ${sec('sos','חירום',`<div class="sos">${T.emergency.map(e=>`<div><b>${esc(e[1])}</b><span>${esc(e[0])}</span></div>`).join('')}</div><p><a href="${esc(T.embassy[1])}" target="_blank" rel="noopener">${esc(T.embassy[0])} ↗</a></p>`)}`;
  const upd=()=>{$('#fgo').href=avUrl($('#fto').value,$('#fd1').value,$('#fd2').value);};
- ['fto','fd1','fd2'].forEach(i=>$('#'+i).onchange=upd);upd();
+ ['fto','fd1','fd2'].forEach(i=>$('#'+i).onchange=upd);upd();bindFx();
  bindSouv();
  el.querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{done[c.dataset.c]=c.checked;try{localStorage.setItem('vp_check',JSON.stringify(done))}catch(e){}});
  $('#tback').onclick=()=>document.querySelector('.tab[data-view=map]').click();
@@ -1040,7 +1061,7 @@ function sIndex(){if(SIDX)return SIDX;SIDX=[];
   ATT(d).forEach(x=>SIDX.push({t:x.n,s:d.he+' '+(x.q||''),k:'אטרקציה · '+d.he,d,i:x.i}));
   const F=(window.VP_FOOD||{})[d.id]||{};['loc','star','green','bib','fam'].forEach(g=>(F[g]||[]).forEach(r=>SIDX.push({t:r[0],s:r[1]+' '+d.he,k:'אוכל · '+d.he,d,sec:'.eat'})));
   ((window.VP_SPA||{})[d.id]||[]).forEach(r=>SIDX.push({t:r[0],s:'ספא עיסוי '+d.he,k:'עיסוי · '+d.he,d,sec:'.shop'}));}
- [['טיפ תשר','tipping'],['כסף','money'],['עוקצים','scams'],['ויזה','visa'],['טיסות','fly'],['אופנוע קטנוע','moto'],['בריאות חיסונים','health'],['מילים שימושיות','phrases'],['חגים','events'],['צ\'ק ליסט','check'],['ציוד לארוז','pack'],['נחיתה שדה תעופה','arrival'],['אפליקציות','apps']].forEach(([t,id])=>SIDX.push({t,s:'טיפים',k:'טיפים',tip:id}));
+ [['מחשבון מטבע: דונג, דולר, שקל','fx'],['טיפ תשר','tipping'],['כסף','money'],['עוקצים','scams'],['ויזה','visa'],['טיסות','fly'],['אופנוע קטנוע','moto'],['בריאות חיסונים','health'],['מילים שימושיות','phrases'],['חגים','events'],['צ\'ק ליסט','check'],['ציוד לארוז','pack'],['נחיתה שדה תעופה','arrival'],['אפליקציות','apps']].forEach(([t,id])=>SIDX.push({t,s:'טיפים',k:'טיפים',tip:id}));
  return SIDX;}
 function sRun(q){q=q.trim().toLowerCase();const r=$('#sres');if(!q){r.innerHTML='';return;}
  const L=sIndex().map(x=>({x,sc:x.t.toLowerCase().startsWith(q)?3:x.t.toLowerCase().includes(q)?2:x.s.toLowerCase().includes(q)?1:0})).filter(o=>o.sc).sort((a,b)=>b.sc-a.sc).slice(0,24);
