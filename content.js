@@ -2,7 +2,7 @@
 // כשרות: נבדק מול אתרי חב"ד וייטנאם, דצמבר 2026. פרטים משתנים - תמיד לאמת מול הבית לפני ההגעה.
 window.VP_CHECKED = 'דצמבר 2026';
 
-const UNESCO = id => ['אונסק"ו - אתר מורשת עולמית', 'https://whc.unesco.org/en/list/' + id];
+const UNESCO = (id, n) => ['אונסק"ו - ' + n, 'https://whc.unesco.org/en/list/' + id];
 const VNT = (t, u) => ['רשות התיירות של וייטנאם - ' + t, 'https://vietnam.travel/' + u];
 const CHABAD_VN = ['חב"ד וייטנאם - אוכל כשר', 'https://www.jewishvietnam.com/5158433'];
 const DELIVERY = 'אין כאן בית חב"ד. Kosher Saigon של חב"ד בהו צ\'י מין שולחים משלוחים לכל וייטנאם - כדאי להזמין מראש (koshersaigon.com, ‎+84 90 133 1770). אוכל צמחוני יש בשפע: מסעדות "צ\'אי" (Chay) בודהיסטיות מגישות רק צמחוני.';
@@ -30,7 +30,7 @@ window.VP_CONTENT = {
   getting:'כשעתיים וחצי-שלוש בכביש המהיר מהאנוי. רוב חברות השייט כוללות הסעה.',
   kids:'מתאים למשפחות. לבחור סירה עם מעקות גבוהים ולוודא שיש אפודי הצלה במידות ילדים.',
   kosher:{level:'none',note:'אין בית חב"ד. אפשר להזמין אוכל מחב"ד האנוי לפני היציאה. בסירות אפשר לבקש תפריט צמחוני ודגים - לתאם מראש עם חברת השייט.'},
-  sources:[UNESCO(672),VNT('הא לונג','place-to-go/red-river-delta/ha-long/')]
+  sources:[UNESCO(672,'מפרץ הא לונג'),VNT('הא לונג','place-to-go/red-river-delta/ha-long/')]
  },
  ninhbinh:{
   do:[
@@ -41,7 +41,7 @@ window.VP_CONTENT = {
   season:'מרץ-מאי וספטמבר-נובמבר. בסוף מאי-תחילת יוני האורז מבשיל וצהוב.',
   getting:'כשעתיים מהאנוי ברכב או ברכבת. אפשר כטיול יום, אבל לילה אחד שווה את זה.',
   kosher:{level:'none',note:'אין בית חב"ד. חב"ד האנוי במרחק כשעתיים - אפשר לקחת אוכל מוכן לדרך.'},
-  sources:[UNESCO(1438)]
+  sources:[UNESCO(1438,'טראנג אן')]
  },
  sapa:{
   do:[
@@ -88,7 +88,7 @@ window.VP_CONTENT = {
   getting:'טיסה או רכבת לדונג הוי, ומשם כשעה ברכב.',
   kids:'מערות גן עדן ופונג נה מתאימות למשפחות. בסיורי המערות הקשים יש מגבלות גיל.',
   kosher:{level:'none',note:'אין בית חב"ד. כדאי להזמין משלוח מראש.'},
-  sources:[UNESCO(951),VNT('המדריך לפונג נה','things-to-do/complete-guide-phong-nha/')]
+  sources:[UNESCO(951,'פונג נה-קה באנג'),VNT('המדריך לפונג נה','things-to-do/complete-guide-phong-nha/')]
  },
  hue:{
   do:[
@@ -99,7 +99,7 @@ window.VP_CONTENT = {
   season:'פברואר-אוגוסט. בספטמבר-דצמבר גשום מאוד, ולפעמים יש שיטפונות בעיר.',
   getting:'טיסה, או רכבת מהאנוי (לילה) ומדה נאנג (כשלוש שעות, נוף מטורף). מדה נאנג כשעתיים וחצי ברכב.',
   kosher:{level:'none',note:'אין בית חב"ד. חב"ד הוי אן במרחק כשלוש שעות.'},
-  sources:[UNESCO(678),VNT('קברי הקיסרים','things-to-do/an-inside-guide-hue-tombs/')]
+  sources:[UNESCO(678,'אתרי הואה'),VNT('קברי הקיסרים','things-to-do/an-inside-guide-hue-tombs/')]
  },
  danang:{
   do:[
@@ -124,7 +124,7 @@ window.VP_CONTENT = {
   getting:'כ-45 דקות מנמל התעופה של דה נאנג.',
   kids:'מתאים מאוד למשפחות. העיר העתיקה שטוחה ונוחה לעגלות.',
   kosher:{level:'cert',name:'בית חב"ד הוי אן',addr:'570A Cửa Đại, Cẩm Châu',note:'מסעדה כשרה: ראשון-חמישי 12:00-21:00, שישי 11:30-14:30. ארוחות שבת בהרשמה. הבית בתקופת מעבר, והפרטים יכולים להשתנות. טלפון: ‎+84 90 135 6770.',src:['חב"ד הוי אן','https://www.jewishvietnam.com/5715178']},
-  sources:[UNESCO(948),UNESCO(949),VNT('העיר העתיקה','things-to-do/the-best-ways-to-explore-the-ancient-town-of-hoi-an/')]
+  sources:[UNESCO(948,'העיר העתיקה הוי אן'),UNESCO(949,'מיי סון'),VNT('העיר העתיקה','things-to-do/the-best-ways-to-explore-the-ancient-town-of-hoi-an/')]
  },
  quynhon:{
   do:[

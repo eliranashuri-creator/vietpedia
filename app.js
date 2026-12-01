@@ -62,7 +62,7 @@ const STEPS=[
  {k:'pace',t:'באיזה קצב?',s:'זה קובע כמה ימים נמליץ בכל יעד',multi:false,o:[
   ['slow','רגוע','snail','פחות יעדים, יותר זמן'],['balanced','מאוזן','bike','קצב נוח'],['fast','אינטנסיבי','bolt','לראות כמה שיותר']]},
  {k:'budget',t:'תקציב ללילה, לכל ההרכב',s:'נציג מלונות ברמה שמתאימה לכם',multi:false,o:[
-  ['low','חסכוני','coin','עד כ-$40'],['mid','בינוני','case','כ-$40-120'],['high','מפנק','gem','מעל $120']]},
+  ['low','חסכוני','coin','עד 40 דולר ללילה'],['mid','בינוני','case','40-120 דולר ללילה'],['high','מפנק','gem','מעל 120 דולר ללילה']]},
  {k:'kosher',t:'כשרות',s:'נדגיש בכל יעד בתי חב"ד ומסעדות שמתאימים לכם',multi:false,o:[
   ['none','לא רלוונטי','road2'],['veg','מספיק צמחוני','veg'],['nopork','בלי חזיר ופירות ים','fish'],['cert','רק עם תעודת כשרות','seal'],['chabad','קרוב לבית חב"ד','house']]}
 ];
@@ -165,8 +165,32 @@ function body(d){
  ${kpref?'':kbox}
  <div class="gal">${[1,2].map(n=>`<figure><img src="img/dest/${d.id}-${n}.webp" alt="${esc(d.he)}" loading="lazy"><figcaption>${credit(d.id+'-'+n)}</figcaption></figure>`).join('')}</div>
  ${src.length?`<p class="srcs">מקורות: ${src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`:''}
- <div class="soon">בקרוב: מלונות לפי התקציב שלכם.</div>`;
+ ${hotels(d)}`;
 }
+
+
+/* ---------- מלונות ---------- */
+const AFF={bookingAid:''};
+const TIER={low:['חסכוני','עד 40 דולר'],mid:['בינוני','40-120 דולר'],high:['מפנק','מעל 120 דולר']};
+const PRICE={low:'0-40',mid:'40-120',high:'120-2000'};
+function party(){const w=prof&&prof.who;const a=prof&&prof.ages||[30,30];
+ if(w==='solo')return{ad:1,ch:[]};if(w==='family'){const k=Math.max(0,Math.min(17,a[0]));return{ad:2,ch:[k,Math.min(17,k+3)]};}
+ if(w==='friends'||w==='backpackers')return{ad:4,ch:[]};return{ad:2,ch:[]};}
+function bk(q,tier){const p=party();let u='https://www.booking.com/searchresults.he.html?ss='+encodeURIComponent(q)+'&group_adults='+p.ad+'&no_rooms=1&group_children='+p.ch.length+p.ch.map(a=>'&age='+a).join('');
+ if(tier)u+='&nflt='+encodeURIComponent('price=USD-'+PRICE[tier]+'-1');if(AFF.bookingAid)u+='&aid='+encodeURIComponent(AFF.bookingAid);return u;}
+let htier=null;
+function hotels(d){
+ const H=(window.VP_HOTELS||{})[d.id];if(!H)return '';
+ const t=htier||(prof&&prof.budget)||'mid';
+ const list=H.list.filter(h=>h[0]===t);
+ const p=party();
+ return `<section class="hotels" id="hotels"><h3>איפה לישון</h3>
+ <div class="htabs">${Object.keys(TIER).map(k=>`<button class="htab${k===t?' on':''}" data-t="${k}">${TIER[k][0]}<small>${TIER[k][1]}</small></button>`).join('')}</div>
+ ${list.length?list.map(h=>`<div class="hcard"><div><b>${esc(h[1])}</b><p>${esc(h[2])}</p></div><a class="hbtn" href="${esc(bk(h[1]+', '+H.city))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></div>`).join(''):`<p class="hnone">עוד לא בחרנו מלון ברמה הזו ביעד. החיפוש למטה מציג את כל האפשרויות.</p>`}
+ <a class="hall" href="${esc(bk(H.city,t))}" target="_blank" rel="sponsored noopener">כל המלונות ב${esc(d.he)} ברמת ${TIER[t][0]} ←</a>
+ <p class="hnote">החיפוש נפתח ל-${p.ad} מבוגרים${p.ch.length?' ו-'+p.ch.length+' ילדים':''}. את התאריכים והמספר המדויק משנים בבוקינג. המחירים, הזמינות והתנאים נקבעים שם. זה קישור שותפים: ההזמנה לא עולה לכם יותר.</p></section>`;
+}
+function bindHotels(d){document.querySelectorAll('.htab').forEach(b=>b.onclick=()=>{htier=b.dataset.t;const s=document.getElementById('hotels');s.outerHTML=hotels(d);bindHotels(d);});}
 
 /* ---------- פאנל יעד ---------- */
 let curDest=null;
@@ -182,6 +206,7 @@ function showDest(d,fly=true){
  <div class="days"><b>${r.n}</b><span>${r.n===1?'יום':'ימים'} מומלצים<small>${r.why.length?esc(r.why.join(' · ')):'בקצב מאוזן · '+d.days[0]+'-'+d.days[2]+' ימים'}</small></span></div>
  <div class="tagrow">${d.tags.map(t=>`<span class="${prof&&(prof.likes||[]).includes(t)?'hit':''}">${TAGS[t]}</span>`).join('')}</div>
  ${body(d)}`;
+ bindHotels(d);
  $('#pback').onclick=()=>{$('#panel').classList.remove('sheet');document.body.classList.remove('sheet-open');curDest=null;el.hidden=true;$('#pintro').hidden=false;refreshPins();map&&map.flyTo({padding:{top:0,bottom:0,left:0,right:0},center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,duration:1600});};
  refreshPins();
  if(fly&&map)map.flyTo({padding:innerWidth<980?{bottom:innerHeight*.55,top:0,left:0,right:0}:{top:0,bottom:0,left:0,right:0},center:d.ll,zoom:d.id==='halong'||d.id==='phuquoc'?9:9.6,pitch:62,bearing:-20,duration:2200,essential:true});
