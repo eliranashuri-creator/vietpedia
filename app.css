@@ -18,7 +18,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mapwrap{perspective:1800px;min-height:520px;display:flex}
 .mapcard{position:relative;flex:1;border-radius:28px;overflow:hidden;border:1px solid var(--edge);transform:rotateX(6deg) translateY(-4px);transform-origin:50% 100%;box-shadow:0 40px 80px -20px rgba(0,0,0,.7),0 0 0 1px rgba(245,165,36,.08),0 0 80px -10px rgba(18,122,128,.45);transition:transform .6s cubic-bezier(.2,.8,.2,1);animation:float 9s ease-in-out infinite}
 @keyframes float{50%{translate:0 -8px}}
-#map{position:absolute;inset:0;background:var(--night)}
+#map{position:absolute;inset:0;background:var(--night);direction:ltr}
+.pin .nm{direction:rtl}
 .legend{position:absolute;bottom:14px;left:14px;display:flex;gap:14px;background:rgba(4,24,29,.72);border:1px solid var(--edge);border-radius:12px;padding:8px 12px;font-size:14px;backdrop-filter:blur(12px)}
 .legend span{display:flex;align-items:center;gap:6px}
 .lg{width:12px;height:12px;border-radius:50%;display:inline-block}
@@ -123,7 +124,6 @@ figcaption a{color:var(--mist)}
 .gal figcaption{padding:3px 0 0}
 .pin .peek{position:absolute;bottom:calc(100% + 6px);width:150px;aspect-ratio:3/2;border-radius:12px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 12px 24px rgba(0,0,0,.6);opacity:0;transform:translateY(6px) scale(.9);transition:all .25s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
 .pin .peek img{width:100%;height:100%;object-fit:cover}
-.pin{position:relative}
 .pin:hover .peek{opacity:1;transform:none}
 .sky{background-image:radial-gradient(1200px 700px at 70% -10%,rgba(13,90,99,.9) 0%,transparent 60%),url(img/bg/lantern-bokeh.webp);background-size:auto,cover;background-position:center}
 @media(max-width:640px){.opt img{width:72px;height:72px}.hero{margin:0 -18px 14px}figcaption{padding-inline:18px}}
