@@ -1003,7 +1003,7 @@ function legGeom(a,b){const lg=leg(a,b);
    const seg=[{m:'road',c:r},{m:'sea',c:sea}];if(!rev){seg.reverse();seg.forEach(x=>x.c=x.c.slice().reverse());}return{k:'boat',seg};}}
  return{k:lg.k,seg:[{m:lg.k==='train'?'rail':'road',c:road(a,b)}]};}
 function midOf(c){let L=0;const d=[];for(let i=1;i<c.length;i++){const s=Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]);d.push(s);L+=s;}let h=L/2;for(let i=0;i<d.length;i++){if(h<=d[i]){const t=d[i]?h/d[i]:0;return[c[i][0]+(c[i+1][0]-c[i][0])*t,c[i][1]+(c[i+1][1]-c[i][1])*t];}h-=d[i];}return c[0];}
-const LW=(w)=>['interpolate',['linear'],['zoom'],4,w*.6,7,w,10,w*1.5];
+const LW=(w)=>['interpolate',['linear'],['zoom'],4,w*.8,6,w,9,w*1.4];
 function drawRoute(re){
  if(!map||!map.isStyleLoaded||!map.isStyleLoaded()){setTimeout(drawRoute,400);return;}
  routeOn=true;const feats=[];legMk.forEach(m=>m.remove());legMk=[];
@@ -1020,7 +1020,7 @@ function drawRoute(re){
   const M=(...m)=>['in',['get','m'],['literal',m]],RL={'line-cap':'round','line-join':'round'};
   map.addLayer({id:'route-glow',type:'line',source:'route',filter:M('road','rail'),layout:RL,paint:{'line-color':['get','c'],'line-width':LW(16),'line-opacity':.2,'line-blur':6}});
   map.addLayer({id:'route-casing',type:'line',source:'route',filter:M('road','rail'),layout:RL,paint:{'line-color':'#041a1f','line-width':LW(8),'line-opacity':.9}});
-  map.addLayer({id:'route',type:'line',source:'route',filter:M('road','rail'),layout:RL,paint:{'line-color':['get','c'],'line-width':LW(5)}});
+  map.addLayer({id:'route',type:'line',source:'route',filter:M('road','rail'),layout:RL,paint:{'line-color':['get','c'],'line-width':LW(6)}});
   map.addLayer({id:'route-hi',type:'line',source:'route',filter:M('road'),layout:RL,paint:{'line-color':'#fff','line-width':LW(1.2),'line-opacity':.45}});
   map.addLayer({id:'route-rail',type:'line',source:'route',filter:M('rail'),layout:{'line-join':'round'},paint:{'line-color':'#041a1f','line-width':LW(2.4),'line-dasharray':[1.4,1.4]}});
   map.addLayer({id:'route-sea',type:'line',source:'route',filter:M('sea'),layout:RL,paint:{'line-color':['get','c'],'line-width':LW(5),'line-dasharray':[0,2]}});
