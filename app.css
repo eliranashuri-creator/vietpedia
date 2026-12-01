@@ -748,3 +748,16 @@ body.sheet-open #fres{display:none}
 #poid.pmob .phd::before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:44px;height:5px;border-radius:5px;background:rgba(255,255,255,.28)}
 #poid.pmob .amt h2{font-size:24px}
 body.poi-open .panel.sheet{visibility:hidden}
+
+.hdates{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 12px;padding:10px 12px;border:1px solid var(--edge);border-radius:14px;background:rgba(255,255,255,.03)}
+.hdates .hdl{flex-basis:100%;font-size:12.5px;font-weight:700;color:var(--jade)}
+.hdates label{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mist)}
+.hdates input[type=date]{background:rgba(0,0,0,.25);color:var(--rice);border:1px solid var(--edge);border-radius:10px;padding:6px 8px;font:inherit;color-scheme:dark}
+.hdates .hn{display:flex;align-items:center;gap:6px;font-size:14px}
+.hdates .hn button{width:30px;height:30px;border-radius:50%;border:1px solid var(--edge);background:none;color:var(--rice);font-size:16px;cursor:pointer}
+.hdates .hn span{color:var(--mist)}
+.hdates small{flex-basis:100%;font-size:12px;color:var(--mist)}
+
+.vserv{margin:14px 0 6px;padding:12px 14px;border:1px solid var(--edge);border-radius:14px;background:rgba(255,255,255,.03)}
+.vserv b{display:block;color:var(--rice);font-size:15px}.vserv p{margin:4px 0 8px;font-size:14px;line-height:1.55}
+.vserv a{color:var(--gold);font-weight:700;text-decoration:none}.vserv small{display:block;margin-top:8px;font-size:12px;color:var(--mist)}

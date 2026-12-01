@@ -491,28 +491,50 @@ function bindPhotos(d){
 }
 
 /* ---------- מלונות ---------- */
-const AFF={bookingAid:''};
+const AFF={bookingAid:'',visaForm:'https://tally.so/r/Dqd7Wl',visaLive:false}; // visaLive: להדליק אחרי פרסום הטופס וחיבור תשלום
 const TIER={low:['חסכוני','עד 40 דולר'],mid:['בינוני','40-120 דולר'],high:['מפנק','מעל 120 דולר']};
 const PRICE={low:'0-40',mid:'40-120',high:'120-2000'};
 function party(){const w=prof&&prof.who;const P=prof&&prof.party;
  if(w==='solo')return{ad:1,ch:[]};if(['romantic','couple'].includes(w)||!w)return{ad:2,ch:[]};
  if(P)return{ad:P.ad,ch:[...Array(P.ch||0).fill(7),...Array(P.inf||0).fill(1)]};
  return w==='family'?{ad:2,ch:[7,7]}:{ad:2,ch:[]};}
-function bk(q,tier){const p=party();let u='https://www.booking.com/searchresults.he.html?ss='+encodeURIComponent(q)+'&group_adults='+p.ad+'&no_rooms=1&group_children='+p.ch.length+p.ch.map(a=>'&age='+a).join('');
+/* תאריכי מלון: תמיד שולחים תאריכים, כדי שבוקינג יציג מחירים מיד */
+let HD={};try{HD=JSON.parse(localStorage.getItem('vp_hd')||'{}')}catch(e){}
+const iso=t=>{const z=new Date(t);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0');};
+function hDates(d){const today=new Date();today.setHours(12,0,0,0);
+ if(HD[d.id]&&new Date(HD[d.id].ci+'T12:00')>=today)return{...HD[d.id],set:1};
+ const st=R.stops.findIndex(s=>s.id===d.id);const n=st>=0?R.stops[st].n:recDays(d).n;let ci;
+ if(prof&&prof.d1){ci=new Date(prof.d1+'T12:00');if(st>0)ci.setDate(ci.getDate()+R.stops.slice(0,st).reduce((a,x)=>a+x.n,0));}
+ else if(curMonth()){const m=curMonth()-1;ci=new Date(today.getFullYear(),m,10,12);if(ci<today)ci=new Date(today.getFullYear()+1,m,10,12);if(ci-today<7*864e5)ci=new Date(+today+14*864e5);}
+ else ci=new Date(+today+30*864e5);
+ if(ci<today)ci=new Date(+today+14*864e5);
+ return{ci:iso(ci),n:Math.max(1,Math.round(n)),set:0,guess:!(prof&&prof.d1)};}
+const coOf=h=>{const z=new Date(h.ci+'T12:00');z.setDate(z.getDate()+h.n);return iso(z);};
+const fmtD=t=>new Date(t+'T12:00').toLocaleDateString('he-IL',{day:'numeric',month:'short'});
+function bk(q,tier,hd){const p=party();let u='https://www.booking.com/searchresults.he.html?ss='+encodeURIComponent(q)+'&group_adults='+p.ad+'&no_rooms=1&group_children='+p.ch.length+p.ch.map(a=>'&age='+a).join('');
+ if(hd)u+='&checkin='+hd.ci+'&checkout='+coOf(hd);
  if(tier)u+='&nflt='+encodeURIComponent('price=USD-'+PRICE[tier]+'-1');if(AFF.bookingAid)u+='&aid='+encodeURIComponent(AFF.bookingAid);return u;}
 let htier=null;
 function hotels(d){
  const H=(window.VP_HOTELS||{})[d.id];if(!H)return '';
  const t=htier||(prof&&prof.budget)||'mid';
  const list=H.list.filter(h=>h[0]===t);
- const p=party();
+ const p=party();const hd=hDates(d);
  return `<section class="hotels" id="hotels"><h3>איפה לישון</h3>
+ <div class="hdates"><span class="hdl">${hd.set||!hd.guess?'התאריכים שלכם':'תאריכים לדוגמה, כדי שתראו מחירים מיד'}</span>
+  <label>כניסה<input type="date" id="hci" value="${hd.ci}" min="${iso(Date.now())}"></label>
+  <div class="hn"><button type="button" data-hn="-1" aria-label="פחות לילות">−</button><b>${hd.n}</b> <span>${hd.n===1?'לילה':'לילות'}</span><button type="button" data-hn="1" aria-label="עוד לילה">+</button></div>
+  <small>${fmtD(hd.ci)} - ${fmtD(coOf(hd))}${!hd.set&&hd.guess?' · אפשר לשנות כאן או בבוקינג':''}</small></div>
  <div class="htabs">${Object.keys(TIER).map(k=>`<button class="htab${k===t?' on':''}" data-t="${k}">${TIER[k][0]}<small>${TIER[k][1]}</small></button>`).join('')}</div>
- ${list.length?list.map(h=>`<div class="hcard"><div><b>${esc(h[1])}</b><p>${esc(h[2])}</p></div><a class="hbtn" href="${esc(bk(h[1]+', '+H.city))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></div>`).join(''):`<p class="hnone">עוד לא בחרנו מלון ברמה הזו ביעד. החיפוש למטה מציג את כל האפשרויות.</p>`}
- <a class="hall" href="${esc(bk(H.city,t))}" target="_blank" rel="sponsored noopener">כל המלונות ב${esc(d.he)} ברמת ${TIER[t][0]} ←</a>
- <p class="hnote">החיפוש נפתח ל-${p.ad} מבוגרים${p.ch.length?' ו-'+p.ch.length+' ילדים ותינוקות':''}. את התאריכים והמספר המדויק משנים בבוקינג. המחירים, הזמינות והתנאים נקבעים שם. זה קישור שותפים: ההזמנה לא עולה לכם יותר.</p></section>`;
+ ${list.length?list.map(h=>`<div class="hcard"><div><b>${esc(h[1])}</b><p>${esc(h[2])}</p></div><a class="hbtn" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></div>`).join(''):`<p class="hnone">עוד לא בחרנו מלון ברמה הזו ביעד. החיפוש למטה מציג את כל האפשרויות.</p>`}
+ <a class="hall" href="${esc(bk(H.city,t,hd))}" target="_blank" rel="sponsored noopener">כל המלונות ב${esc(d.he)} ברמת ${TIER[t][0]} ←</a>
+ <p class="hnote">החיפוש נפתח ל-${p.ad} מבוגרים${p.ch.length?' ו-'+p.ch.length+' ילדים ותינוקות':''}. את מספר האורחים משנים בבוקינג. המחירים, הזמינות והתנאים נקבעים שם. זה קישור שותפים: ההזמנה לא עולה לכם יותר.</p></section>`;
 }
-function bindHotels(d){document.querySelectorAll('.htab').forEach(b=>b.onclick=()=>{htier=b.dataset.t;const s=document.getElementById('hotels');s.outerHTML=hotels(d);bindHotels(d);});}
+function bindHotels(d){const re=()=>{const s=document.getElementById('hotels');s.outerHTML=hotels(d);bindHotels(d);};
+ const sv=h=>{HD[d.id]={ci:h.ci,n:h.n};try{localStorage.setItem('vp_hd',JSON.stringify(HD))}catch(e){}re();};
+ document.querySelectorAll('.htab').forEach(b=>b.onclick=()=>{htier=b.dataset.t;re();});
+ const ci=$('#hci');if(ci)ci.onchange=()=>{if(ci.value)sv({...hDates(d),ci:ci.value});};
+ document.querySelectorAll('[data-hn]').forEach(b=>b.onclick=()=>{const h=hDates(d);sv({...h,n:Math.min(30,Math.max(1,h.n+ +b.dataset.hn))});});}
 
 /* ---------- פאנל יעד ---------- */
 let curDest=null;
@@ -933,7 +955,7 @@ function showTrip(){
   return `${legHtml}<section class="tday"><div class="thead"><span class="rn">${st?rIds.indexOf(id)+1:'·'}</span><div><h3>${esc(d.he)}</h3><small>${dr}${st?` · ${st.n} ${st.n===1?'לילה':'לילות'}`:''}${so?` · <em class="g-${so.g}">${SVERD[so.g]}</em>`:''}</small></div><button class="topen" data-open="${id}">לפתוח ביעד</button></div>
   ${A.length?`<ul class="tatt">${A.map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.mo||x.t)}</span>${meta(x)}${x.ss?`<p class="sst">${esc(x.ss.t)}</p>`:''}<div class="nav">${navBtns(x)}<button class="tdel" data-sd="${id}" data-si="${x.i}">הסרה</button></div></li>`).join('')}</ul>`:`<p class="tnone">עוד לא בחרתם אטרקציות ביעד הזה.</p>`}
   ${eatBlock(id)}
-  ${h?`<p class="thotel"><b>לינה:</b> ${esc(h[1])} <a href="${esc(bk(h[1]+', '+H.city))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></p>`:''}</section>`;}).join('');
+  ${h?`<p class="thotel"><b>לינה:</b> ${esc(h[1])} <a href="${esc(bk(h[1]+', '+H.city,null,hDates(d)))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></p>`:''}</section>`;}).join('');
  el.innerHTML=head+`<div class="tact"><button class="cta" id="trpdf">שמירה כ-PDF</button>${R.stops.length?'<button class="ghost" id="trshare">שיתוף המסלול</button>':''}<button class="ghost" id="trroute">עריכת המסלול</button></div>
  ${R.stops.length?budgetBox():''}${tasteBlock()}${blocks}<p class="tfoot">המחירים, הזמנים והעונות משוערים ונכונים ל${esc(window.VP_CHECKED||'')}. כדאי לאמת לפני הנסיעה.</p>`;
  $('#trback').onclick=()=>document.querySelector('.tab[data-view=map]').click();
@@ -979,7 +1001,7 @@ function showTips(){
  const kos=prof&&prof.kosher&&prof.kosher!=='none';
  const sec=(id,t,body,open)=>`<details class="tsec"${open?' open':''} id="t-${id}"><summary>${t}</summary><div class="tbody">${body}</div></details>`;
  el.innerHTML=`<button class="back" id="tback">→ חזרה למפה</button><h2>טיפים וויזה</h2><p>כל מה שצריך לסגור לפני הנסיעה. המידע נבדק ב${esc(T.checked)}.</p>
- ${sec('visa','ויזה',`<ul class="tl">${T.visa.map(v=>`<li><b>${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul><a class="cta tcta" href="https://evisa.gov.vn" target="_blank" rel="noopener">לפורטל הוויזה הרשמי</a><p class="srcs">מקורות: ${T.visaSrc.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`,true)}
+ ${sec('visa','ויזה',`<ul class="tl">${T.visa.map(v=>`<li><b>${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul><a class="cta tcta" href="https://evisa.gov.vn" target="_blank" rel="noopener">לפורטל הוויזה הרשמי</a>${AFF.visaLive?`<div class="vserv"><b>לא בא לכם להתעסק עם טופס באנגלית?</b><p>נמלא אותו בשבילכם, נבדוק כל פרט מול הדרכון, והוויזה תגיע אליכם למייל. 149 ש"ח לכניסה אחת, כולל האגרה הממשלתית.</p><a href="${esc(AFF.visaForm)}" target="_blank" rel="noopener">ממלאים בשבילי ←</a><small>שירות פרטי של ויאטפדיה, לא קשור לממשלת וייטנאם. אפשר תמיד להגיש לבד באתר הרשמי ב-25 דולר.</small></div>`:''}<p class="srcs">מקורות: ${T.visaSrc.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`,true)}
  ${sec('fly','טיסות מישראל',`<h4>טיסות ישירות</h4><ul class="tl">${T.flights.direct.map(f=>`<li><b>${esc(f[0])} · ${esc(f[1])}</b>${esc(f[2])}</li>`).join('')}</ul><p class="tnote">${esc(T.flights.directNote)}</p>
   <h4>עם עצירה</h4><ul class="tl">${T.flights.connect.map(f=>`<li><b>דרך ${esc(f[0])}</b><small>${esc(f[1])}</small>${esc(f[2])}</li>`).join('')}</ul>${T.flights.connectNote?`<p class="tnote">${esc(T.flights.connectNote)}</p>`:''}<h4>הדרך הביתה</h4><ul class="tl">${Object.entries(T.flights.home).map(([k,v])=>`<li><b>מ${esc(LAND[k])}: ${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul><ul class="tl">${T.flights.homeTips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>${esc(T.flights.inside)}</p>
   <div class="fsearch"><h4>חיפוש טיסה</h4><label>לאן<select id="fto">${Object.entries(AIR).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
