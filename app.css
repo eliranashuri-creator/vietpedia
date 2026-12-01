@@ -1093,3 +1093,5 @@ html,.book{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pin.inroute .ic{box-shadow:0 0 0 3px #041a1f,0 0 0 6px rgba(245,165,36,.55),0 0 24px rgba(245,165,36,.6)}
 .pin.inroute::after{top:-8px;right:-8px;min-width:24px;height:24px;border-radius:12px;font:800 13px/20px Rubik,sans-serif;border:2px solid #041a1f;box-shadow:0 3px 8px rgba(0,0,0,.5)}
 .pin.rstart::after{background:var(--jade);color:#032}
+.lgb.hid{opacity:0;visibility:hidden}
+.lgb{transition:opacity .25s}

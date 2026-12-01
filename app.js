@@ -1012,7 +1012,8 @@ function drawRoute(re){
   const all=g.seg.length>1?g.seg.find(s=>s.m==='sea').c:g.seg[0].c;const lg=leg(a,b);
   const el=document.createElement('div');el.className='lgb lgb-'+g.k;el.style.setProperty('--lc',c);el.setAttribute('aria-hidden','true');
   el.innerHTML=svg(KIC[g.k]||'car')+`<b>${Math.max(1,Math.round(lg.hours))} ש׳</b>`;
-  legMk.push(new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(midOf(all)).addTo(map));}
+  const mk=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(midOf(all)).addTo(map);mk._ab=[a.ll,b.ll];legMk.push(mk);}
+ if(!drawRoute.ev){drawRoute.ev=1;map.on('zoomend',legVis);}legVis();
  const data={type:'FeatureCollection',features:feats};
  if(map.getSource('route'))map.getSource('route').setData(data);
  else{map.addSource('route',{type:'geojson',data});
@@ -1029,6 +1030,8 @@ function drawRoute(re){
   map.fitBounds(b,{padding:innerWidth<980?{top:60,bottom:Math.round(innerHeight*.5),left:30,right:30}:{top:70,bottom:50,left:60,right:60},maxZoom:8,pitch:30,duration:1100,essential:true});}
  for(const d of D){const el=pins[d.id];if(!el)continue;const i=R.stops.findIndex(s=>s.id===d.id);el.classList.toggle('inroute',i>=0);el.classList.toggle('rstart',i===0);el.dataset.n=i>=0?i+1:'';el.classList.toggle('dim',R.stops.length>0&&i<0);}
 }
+// תגית מעבר מוצגת רק כשיש לה מקום על המסך, כדי שלא תסתיר את היעדים
+function legVis(){for(const m of legMk){const p=map.project(m._ab[0]),q=map.project(m._ab[1]);m.getElement().classList.toggle('hid',Math.hypot(p.x-q.x,p.y-q.y)<120);}}
 function clearRoute(){routeOn=false;legMk.forEach(m=>m.remove());legMk=[];if(map&&map.getSource&&map.getSource('route'))map.getSource('route').setData({type:'FeatureCollection',features:[]});for(const d of D){const el=pins[d.id];if(el){el.classList.remove('inroute','rstart');el.dataset.n='';}}refreshPins();}
 
 
