@@ -882,6 +882,7 @@ function avUrl(to,d1,d2){const p=party();const kids=p.ch.filter(a=>a>=2).length,
 function guideSecs(sec){const G=window.VP_GUIDE;if(!G)return '';
  const tl=L=>`<ul class="tl">${L.map(v=>`<li><b>${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul>`;
  return sec('money','כסף, כרטיסים והמרה',`<p>${esc(G.money.intro)}</p>${tl(G.money.items)}`)
+  +sec('tipping','טיפים (תשר): כמה ולמי',tl(G.tips||[]))
   +sec('expert','מה שמומחה היה אומר לכם',tl(G.expert))
   +sec('scams','עוקצים נפוצים ואיך להימנע',tl(G.scams))
   +sec('moto','אם שוכרים קטנוע או אופנוע',`<p>${esc(G.moto.intro)}</p>${tl(G.moto.items)}`)
@@ -941,7 +942,7 @@ function sIndex(){if(SIDX)return SIDX;SIDX=[];
   ATT(d).forEach(x=>SIDX.push({t:x.n,s:d.he+' '+(x.q||''),k:'אטרקציה · '+d.he,d,i:x.i}));
   const F=(window.VP_FOOD||{})[d.id]||{};['loc','star','green','bib','fam'].forEach(g=>(F[g]||[]).forEach(r=>SIDX.push({t:r[0],s:r[1]+' '+d.he,k:'אוכל · '+d.he,d,sec:'.eat'})));
   ((window.VP_SPA||{})[d.id]||[]).forEach(r=>SIDX.push({t:r[0],s:'ספא עיסוי '+d.he,k:'עיסוי · '+d.he,d,sec:'.shop'}));}
- [['כסף','money'],['עוקצים','scams'],['ויזה','visa'],['טיסות','fly'],['אופנוע קטנוע','moto'],['בריאות חיסונים','health'],['מילים שימושיות','phrases'],['חגים','events'],['צ\'ק ליסט','check'],['ציוד לארוז','pack'],['נחיתה שדה תעופה','arrival'],['אפליקציות','apps']].forEach(([t,id])=>SIDX.push({t,s:'טיפים',k:'טיפים',tip:id}));
+ [['טיפ תשר','tipping'],['כסף','money'],['עוקצים','scams'],['ויזה','visa'],['טיסות','fly'],['אופנוע קטנוע','moto'],['בריאות חיסונים','health'],['מילים שימושיות','phrases'],['חגים','events'],['צ\'ק ליסט','check'],['ציוד לארוז','pack'],['נחיתה שדה תעופה','arrival'],['אפליקציות','apps']].forEach(([t,id])=>SIDX.push({t,s:'טיפים',k:'טיפים',tip:id}));
  return SIDX;}
 function sRun(q){q=q.trim().toLowerCase();const r=$('#sres');if(!q){r.innerHTML='';return;}
  const L=sIndex().map(x=>({x,sc:x.t.toLowerCase().startsWith(q)?3:x.t.toLowerCase().includes(q)?2:x.s.toLowerCase().includes(q)?1:0})).filter(o=>o.sc).sort((a,b)=>b.sc-a.sc).slice(0,24);
