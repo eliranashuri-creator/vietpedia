@@ -522,7 +522,7 @@ function initMap(){
  map.on('zoom',far);
  map.on('load',()=>{far();$('#mapcard').classList.add('ready');
   // תלת-ממד רק כשמתקרבים: חוסך עשרות אריחי גובה וזמן עיבוד בתצוגת המדינה
-  let ter=false;const terr=()=>{const z=map.getZoom();if(z>=6.8&&!ter){ter=true;map.setTerrain({source:'dem',exaggeration:1.6});}else if(z<6.2&&ter){ter=false;map.setTerrain(null);}};
+  let ter=false;const terr=()=>{const z=map.getZoom();if(z>=6.8&&!ter&&innerWidth>=980&&!matchMedia('(pointer:coarse)').matches){ter=true;map.setTerrain({source:'dem',exaggeration:1.6});}else if(z<6.2&&ter){ter=false;map.setTerrain(null);}};
   map.on('zoomend',terr);terr();
   for(const d of D){
    const el=document.createElement('button');el.className='pin '+d.tier;el.type='button';el.setAttribute('aria-label',d.he);
@@ -535,8 +535,7 @@ function initMap(){
  });
  // הטיה עדינה עם העכבר
  const card=$('#mapcard');
- $('#mapwrap').addEventListener('mousemove',e=>{if(innerWidth<640)return;const r=card.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform=`rotateX(${6-y*3}deg) rotateY(${x*3}deg) translateY(-4px)`;});
- $('#mapwrap').addEventListener('mouseleave',()=>card.style.transform='');
+ // הוסרה הטיית העכבר: כל תזוזה גרמה לציור מחדש של המפה
 }
 
 /* ---------- בונה מסלול ---------- */
