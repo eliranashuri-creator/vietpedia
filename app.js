@@ -332,6 +332,17 @@ function showZones(){if(!map||!window.VP_CRUISE)return;const K=window.VP_CRUISE;
  K.ports.forEach(p=>lab([p[0],p[1]],'⚓ '+p[2],'#fff','plab'));}
 function clearZones(){zoneMk.forEach(m=>m.remove());zoneMk=[];try{if(map&&map.getSource&&map.getSource('zones'))map.getSource('zones').setData({type:'FeatureCollection',features:[]});}catch(e){}}
 
+/* ---------- קניות ועיסויים ---------- */
+const SOUVD=[['hoian'],['hue','hoian','hanoi'],['hanoi','hcmc'],['hanoi'],['dalat','hcmc','hanoi'],['sapa','hagiang'],['phuquoc'],['hcmc','hanoi']];
+const souvCard=(o,i)=>`<figure class="souv"><img src="${esc(o.img.u)}" alt="${esc(o.n)}" data-si="${i}" loading="lazy"><figcaption><b>${esc(o.n)}</b><span>${esc(o.t)}</span><small>צילום: ${esc(o.img.by)} · <a href="${esc(o.img.src)}" target="_blank" rel="noopener">${esc(o.img.lic)}</a></small></figcaption></figure>`;
+function shopBox(d){const S=(window.VP_SHOP||{})[d.id];const SP=(window.VP_SPA||{})[d.id];const SV_=(window.VP_SOUV||[]).map((o,i)=>[o,i]).filter(([o,i])=>(SOUVD[i]||[]).includes(d.id));
+ if(!S&&!SP)return '';
+ return `<section class="shop"><h3>קניות ומזכרות</h3>${S?`<p>${esc(S)}</p>`:''}
+ ${SV_.length?`<div class="souvs">${SV_.map(([o,i])=>souvCard(o,i)).join('')}</div>`:''}
+ ${SP?`<h3>עיסוי טוב</h3><p class="fnote">רק מקומות שמומלצים בכמה מקורות ומדורגים גבוה בהרבה ביקורות.</p><ul class="food">${SP.map(r=>`<li><a href="${esc(gmaps(r[0]+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></a><i class="pr p${r[2]}">${PR[r[2]]}</i></li>`).join('')}</ul><p class="fnote">${esc(window.VP_SPA_TIPS||'')}</p>`:''}</section>`;}
+function bindSouv(){const L=(window.VP_SOUV||[]).map(o=>({u:o.img.u,cap:o.n,by:o.img.by,lic:o.img.lic,src:o.img.src}));
+ document.querySelectorAll('.souv img').forEach(im=>{im.style.cursor='zoom-in';im.onclick=()=>lightbox(L,+im.dataset.si);});}
+
 function body(d){
  const C=(window.VP_CONTENT||{})[d.id];if(!C)return '';
  const kpref=prof&&prof.kosher&&prof.kosher!=='none';
@@ -352,6 +363,7 @@ function body(d){
  ${getto(d,C)}
  ${kpref||kskip?'':kbox}
  ${food(d)}
+ ${shopBox(d)}
  <h3>תמונות <small class="gcount">${photos(d).length}</small></h3><div class="gal">${photos(d).slice(1).map(e=>`<figure><img src="${esc(e.s)}" data-g="${esc(e.u)}" alt="${esc(e.cap)}" loading="lazy"><figcaption><b>${esc(e.cap)}</b> · צילום: ${esc(e.by||'')} · <a href="${esc(e.src||'#')}" target="_blank" rel="noopener">${esc(e.lic||'')}</a></figcaption></figure>`).join('')}</div>
  ${src.length?`<p class="srcs">מקורות: ${src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`:''}
  ${hotels(d)}`;
@@ -422,7 +434,7 @@ function showDest(d,fly=true){
  <div class="days"><b>${r.n}</b><span>${r.n===1?'יום':'ימים'} מומלצים<small>${r.why.length?esc(r.why.join(' · ')):'בקצב מאוזן · '+d.days[0]+'-'+d.days[2]+' ימים'}</small></span></div>
  <div class="tagrow">${d.tags.map(t=>`<span class="${prof&&(prof.likes||[]).includes(t)?'hit':''}">${TAGS[t]}</span>`).join('')}</div>
  ${body(d)}`;
- bindHotels(d);bindPhotos(d);bindAtt(d);bindWhen(d);bindCruise();
+ bindHotels(d);bindPhotos(d);bindAtt(d);bindWhen(d);bindCruise();bindSouv();
  $('#pback').onclick=()=>{clearPois();$('#panel').classList.remove('sheet');document.body.classList.remove('sheet-open');curDest=null;el.hidden=true;$('#pintro').hidden=false;refreshPins();map&&map.flyTo({padding:{top:0,bottom:0,left:0,right:0},center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,duration:1600});};
  refreshPins();
  showPois(d,fly);
@@ -772,7 +784,8 @@ function guideSecs(sec){const G=window.VP_GUIDE;if(!G)return '';
   +sec('expert','מה שמומחה היה אומר לכם',tl(G.expert))
   +sec('scams','עוקצים נפוצים ואיך להימנע',tl(G.scams))
   +sec('moto','אם שוכרים קטנוע או אופנוע',`<p>${esc(G.moto.intro)}</p>${tl(G.moto.items)}`)
-  +sec('culture','האנשים, התרבות והאווירה',tl(G.culture));}
+  +sec('culture','האנשים, התרבות והאווירה',tl(G.culture))
+  +sec('shop','קניות ומזכרות',`<div class="souvs grid">${(window.VP_SOUV||[]).map(souvCard).join('')}</div><h4>כדאי לדעת</h4><ul class="dots">${(window.VP_SOUV_TIPS||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);}
 function showTips(){
  const T=window.VP_TIPS;if(!T)return;
  $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
@@ -797,6 +810,7 @@ function showTips(){
  ${sec('sos','חירום',`<div class="sos">${T.emergency.map(e=>`<div><b>${esc(e[1])}</b><span>${esc(e[0])}</span></div>`).join('')}</div><p><a href="${esc(T.embassy[1])}" target="_blank" rel="noopener">${esc(T.embassy[0])} ↗</a></p>`)}`;
  const upd=()=>{$('#fgo').href=avUrl($('#fto').value,$('#fd1').value,$('#fd2').value);};
  ['fto','fd1','fd2'].forEach(i=>$('#'+i).onchange=upd);upd();
+ bindSouv();
  el.querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{done[c.dataset.c]=c.checked;try{localStorage.setItem('vp_check',JSON.stringify(done))}catch(e){}});
  $('#tback').onclick=()=>document.querySelector('.tab[data-view=map]').click();
  $('#panel').scrollTop=0;

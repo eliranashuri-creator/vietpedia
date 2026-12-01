@@ -497,3 +497,15 @@ body.lb-open{overflow:hidden}
 .zlab{font:800 13px Rubik,sans-serif;color:var(--zc);text-shadow:0 1px 3px #000,0 0 10px #000;pointer-events:none;white-space:nowrap}
 .plab{font:600 11.5px Rubik,sans-serif;color:#fff;background:rgba(4,24,29,.8);padding:3px 8px;border-radius:8px;pointer-events:none;white-space:nowrap}
 @media(max-width:640px){.tab{padding:8px 3px;font-size:13px;white-space:nowrap;flex:1 1 auto}.tab .tcount{margin-inline-start:3px;min-width:16px;height:16px;font-size:10px}}
+
+.shop{margin:22px 0}
+.souvs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:10px 0}
+.souvs.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));overflow:visible}
+.souv{flex:0 0 72%;max-width:260px;margin:0;scroll-snap-align:start;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(156,184,180,.15)}
+.souvs.grid .souv{max-width:none}
+.souv img{width:100%;height:140px;object-fit:cover;display:block}
+.souv figcaption{padding:8px 10px 10px;display:grid;gap:3px}
+.souv b{font:700 15px Rubik,sans-serif}
+.souv span{font-size:13.5px;color:var(--mist);line-height:1.45}
+.souv small{font-size:11px;color:var(--mist);opacity:.8}
+.souv small a{color:inherit}
