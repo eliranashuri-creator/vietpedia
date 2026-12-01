@@ -250,7 +250,7 @@ function matchBox(d){const m=match(d);
 /* ---------- איפה אוכלים ---------- */
 const PR={1:'זול',2:'בינוני',3:'יקר'};
 function food(d){const F=(window.VP_FOOD||{})[d.id]||{};const dish=(window.VP_DISH||{})[d.id];const S=window.VP_FOOD_SRC;
- const row=(r,cls)=>`<li class="${cls}"><a href="${esc(gmaps(r[0]+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></a><i class="pr p${r[2]}">${PR[r[2]]}</i></li>`;
+ const row=(r,cls)=>{const im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]):null;return `<li class="${cls}${im?' wim':''}">${im?`<img class="dimg" src="${esc(im.s)}" data-u="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="" loading="lazy" title="המנה, לא המסעדה עצמה">`:''}<a href="${esc(gmaps(r[0].replace(/\(.*\)/,'')+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></a><i class="pr p${r[2]}">${PR[r[2]]}</i></li>`;};
  const grp=(t,list,cls,sub)=>list&&list.length?`<h4 class="fh ${cls}">${t}${sub?`<small>${sub}</small>`:''}</h4><ul class="food">${list.map(r=>row(r,cls)).join('')}</ul>`:'';
  const any=F.star||F.bib||F.fam||F.loc;
  if(!dish&&!any)return '';
@@ -341,6 +341,7 @@ function shopBox(d){const S=(window.VP_SHOP||{})[d.id];const SP=(window.VP_SPA||
  return `<section class="shop"><h3>קניות ומזכרות</h3>${S?`<p>${esc(S)}</p>`:''}
  ${SV_.length?`<div class="souvs">${SV_.map(([o,i])=>souvCard(o,i)).join('')}</div>`:''}
  ${SP?`<h3>עיסוי טוב</h3><p class="fnote">מקומות שמופיעים בכמה רשימות המלצה של אתרים וייטנאמיים, ולא רק באתרים לתיירים.</p><ul class="food">${SP.map(r=>`<li><a href="${esc(gmaps(r[0]+' '+r[1].replace(/,.*$/,'').replace(/\(.*\)/,'')+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[2])}</span><small class="addr">${esc(r[1])}</small></a><i class="pr p${r[3]}">${PR[r[3]]}</i></li>`).join('')}</ul><p class="fnote">מקורות: ${(window.VP_SPA_SRC||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p><p class="fnote">${esc(window.VP_SPA_TIPS||'')}</p>`:''}</section>`;}
+document.addEventListener('click',e=>{const im=e.target.closest('.dimg');if(!im)return;lightbox([{u:im.dataset.u,cap:'המנה (צילום להמחשה, לא מהמסעדה)',by:im.dataset.by,lic:im.dataset.lic,src:im.dataset.src}],0);});
 function bindSouv(){const L=(window.VP_SOUV||[]).map(o=>({u:o.img.u,cap:o.n,by:o.img.by,lic:o.img.lic,src:o.img.src}));
  document.querySelectorAll('.souv img').forEach(im=>{im.style.cursor='zoom-in';im.onclick=()=>lightbox(L,+im.dataset.si);});}
 
@@ -697,6 +698,7 @@ function showRoute(){
   <div class="rland">${[['','לא משנה'],...Object.entries(LAND)].map(([k,v])=>`<button class="chip${R.land===k?' on':''}" data-l="${k}">${esc(v)}</button>`).join('')}</div>
   <details class="rmust"${R.must.length?' open':''}><summary>יעדי חובה ${R.must.length?'('+R.must.length+')':''}</summary><div class="rland">${SPINE.map(id=>`<button class="chip${R.must.includes(id)?' on':''}" data-m="${id}">${esc(byId(id).he)}</button>`).join('')}</div></details>
   <button class="cta" id="rgo">${R.stops.length?'בנו לי מסלול מחדש':'תמליצו לי מסלול'}</button>
+  <details class="rpre"${R.stops.length?'':' open'}><summary>או בחרו מסלול מוכן</summary><div class="rpres">${(window.VP_PRESETS||[]).map((p,i)=>`<button class="rpbtn" data-pre="${i}"><b>${esc(p[0])}</b><small>${esc(p[1])}</small></button>`).join('')}</div></details>
  </div>
  ${R.stops.length?`<p class="rsum">${R.stops.length} יעדים ${regs.map(r=>RIN[r]).join(' ו')}${first&&GATE[first.id]?` · נחיתה ב${esc(byId(first.id).he)}`:''}${exitGate&&exitGate!==first.id?` · טיסה הביתה מ${esc(byId(exitGate).he)}`:''}</p>
  <div class="meter m-${L[0]}"><div class="mbar"><i style="width:${Math.min(100,total(R.stops)/R.days*100)}%"></i></div><b>${L[1]}</b><p>${esc(L[2])}${cut?` כדאי לשקול לוותר על <a href="#" id="rcut">${esc(byId(cut.id).he)}</a>.`:''}</p></div>
@@ -706,7 +708,8 @@ function showRoute(){
   <div class="rctl"><button data-a="-" data-i="${i}" aria-label="פחות יום">−</button><span>${s.n} ${s.n===1?'יום':'ימים'}${s.lock?' ✎':''}</span><button data-a="+" data-i="${i}" aria-label="עוד יום">+</button></div>
   <div class="rmv">${alts.length?`<button class="rtxt" data-a="sw" data-i="${i}">החלפה</button>`:''}<button data-a="up" data-i="${i}" aria-label="הזזה למעלה">▲</button><button data-a="dn" data-i="${i}" aria-label="הזזה למטה">▼</button><button data-a="x" data-i="${i}" aria-label="הסרה">✕</button></div>
   ${ui.swap===i?`<div class="rswap"><span>במקום ${esc(d.he)}:</span>${alts.map(a=>`<button class="chip" data-sw="${a}" data-i="${i}">${esc(byId(a).he)}</button>`).join('')}</div>`:''}</li>`}).join('')}</ol>
- <p class="rtot">סה"כ ${R.stops.reduce((a,s)=>a+s.n,0)} ימים ביעדים + כ-${travelCost(R.stops)} ימי מעבר, מתוך ${R.days}. ✎ = ימים שקבעתם בעצמכם, ההמלצה לא תשנה אותם.</p>
+ <p class="rtot">סה"כ ${R.stops.reduce((a,s)=>a+s.n,0)} ימים ביעדים + כ-${Math.round(travelCost(R.stops)*2)/2} ימי מעבר, מתוך ${R.days}. ✎ = ימים שקבעתם בעצמכם, ההמלצה לא תשנה אותם.</p>
+ ${R.stops.length?budgetBox():''}
  <button class="ghost radd" id="radd">${ui.add?'סגירה':'+ הוספת יעד'}</button>
  ${ui.add?`<div class="raddl">${addCandidates().slice(0,10).map(c=>`<button class="addc" data-add="${c.d.id}"><b>${esc(c.d.he)}</b><small>${c.near?'באזור שכבר במסלול':RNAME[REG[c.d.id]]} · מוסיף כ-${c.extra} ימים</small></button>`).join('')}</div>`:''}
  <div class="rshare"><a class="cta" id="rwa" href="https://wa.me/?text=${encodeURIComponent('המסלול שלי בווייטנאם: '+R.stops.map(s=>byId(s.id).he+' '+s.n).join(' ← ')+'\n'+shareUrl())}" target="_blank" rel="noopener">שליחה בוואטסאפ</a><button class="ghost" id="rcopy">העתקת קישור</button></div>`:`<p class="rhint">בחרו מספר ימים ונבנה מסלול לפי הפרופיל שלכם. המערכת בוחרת אזורים לפי משך הטיול: בשבוע מתמקדים באזור אחד, ובשלושה שבועות אפשר את כל המדינה.</p>`}`;
@@ -714,6 +717,7 @@ function showRoute(){
  $('#rdays').onchange=e=>{R.days=+e.target.value;if(R.stops.length)fit();saveR();showRoute();};
  el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{R.land=b.dataset.l;if(R.stops.length){if(R.land&&!R.stops.find(s=>s.id===R.land))insertStop(R.land);else{R.stops=orderStops(R.stops.map(s=>s.id)).map(id=>R.stops.find(s=>s.id===id));fit();}}saveR();showRoute();});
  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const id=b.dataset.m;R.must=R.must.includes(id)?R.must.filter(x=>x!==id):[...R.must,id];if(R.stops.length&&R.must.includes(id)&&!R.stops.find(s=>s.id===id))insertStop(id);saveR();showRoute();});
+ el.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const P=window.VP_PRESETS[+b.dataset.pre];R.stops=orderStops(P[2].map(x=>x[0])).map(id=>({id,n:P[2].find(x=>x[0]===id)[1],lock:true}));R.days=Math.max(5,Math.ceil(total(R.stops)));R.land=R.stops[0].id in LAND?R.stops[0].id:'';saveR();ui={add:false,swap:-1};showRoute();});
  $('#rgo').onclick=()=>{R.stops.forEach(s=>delete s.lock);autoRoute();ui={add:false,swap:-1};showRoute();};
  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,a=b.dataset.a,s=R.stops[i];
   if(a==='+'){s.n=Math.min(9,s.n+1);s.lock=true;}if(a==='-'){s.n=Math.max(1,s.n-1);s.lock=true;}
@@ -764,6 +768,17 @@ function drawRoute(){
 function clearRoute(){if(map&&map.getSource&&map.getSource('route'))map.getSource('route').setData({type:'FeatureCollection',features:[]});for(const d of D){const el=pins[d.id];if(el){el.classList.remove('inroute');el.dataset.n='';}}refreshPins();}
 
 
+/* ---------- הערכת תקציב ---------- */
+function budget(){const B=window.VP_BUDGET;const t=(prof&&prof.budget)||'mid';const c=B[t];const p=party();const ppl=p.ad+p.ch.filter(a=>a>=2).length;
+ const nights=R.stops.reduce((a,s)=>a+s.n,0);let fl=0,rides=0;for(let i=1;i<R.stops.length;i++){const l=leg(byId(R.stops[i-1].id),byId(R.stops[i].id));if(l.fly)fl++;else if(l.hours>=3)rides++;}
+ const day=c.reduce((a,x)=>a+x,0);const per=Math.round(nights*day+fl*B.flight+rides*B.longRide);
+ return {t,per,all:per*ppl,ppl,fl,rides,nights,parts:c.map(x=>x*nights)};}
+function budgetBox(){const b=budget();const T={low:'חסכוני',mid:'בינוני',high:'מפנק'};const L=['לינה','אוכל','תחבורה בעיר','אטרקציות'];
+ return `<section class="rbud"><h3>כמה זה יעלה, בערך</h3><div class="bnum"><b>${b.per.toLocaleString('he-IL')}</b><span>דולר לאדם</span>${b.ppl>1?`<em>כ-${b.all.toLocaleString('he-IL')} דולר ל-${b.ppl} מטיילים</em>`:''}</div>
+ <div class="bbar">${b.parts.map((x,i)=>`<i style="flex:${x}" title="${L[i]}"></i>`).join('')}<i style="flex:${b.fl*window.VP_BUDGET.flight+b.rides*window.VP_BUDGET.longRide}" title="נסיעות בין יעדים"></i></div>
+ <div class="blegend">${[...L,'נסיעות בין יעדים'].map((x,i)=>`<span><i class="c${i}"></i>${x}</span>`).join('')}</div>
+ <small>ברמת "${T[b.t]}", לפי ${b.nights} לילות, ${b.fl} טיסות פנים ו-${b.rides} נסיעות ארוכות. בלי טיסות מישראל וביטוח. הערכה בלבד: המחירים בפועל משתנים לפי עונה ובחירות.</small></section>`;}
+
 /* ---------- הטיול שלי ---------- */
 function showTrip(){
  $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
@@ -783,7 +798,7 @@ function showTrip(){
   ${A.length?`<ul class="tatt">${A.map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.mo||x.t)}</span>${meta(x)}${x.ss?`<p class="sst">${esc(x.ss.t)}</p>`:''}<div class="nav">${navBtns(x)}<button class="tdel" data-sd="${id}" data-si="${x.i}">הסרה</button></div></li>`).join('')}</ul>`:`<p class="tnone">עוד לא בחרתם אטרקציות ביעד הזה.</p>`}
   ${h?`<p class="thotel"><b>לינה:</b> ${esc(h[1])} <a href="${esc(bk(h[1]+', '+H.city))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></p>`:''}</section>`;}).join('');
  el.innerHTML=head+`<div class="tact"><button class="cta" id="trpdf">שמירה כ-PDF</button>${R.stops.length?'<button class="ghost" id="trshare">שיתוף המסלול</button>':''}<button class="ghost" id="trroute">עריכת המסלול</button></div>
- ${blocks}<p class="tfoot">המחירים, הזמנים והעונות משוערים ונכונים ל${esc(window.VP_CHECKED||'')}. כדאי לאמת לפני הנסיעה.</p>`;
+ ${R.stops.length?budgetBox():''}${blocks}<p class="tfoot">המחירים, הזמנים והעונות משוערים ונכונים ל${esc(window.VP_CHECKED||'')}. כדאי לאמת לפני הנסיעה.</p>`;
  $('#trback').onclick=()=>document.querySelector('.tab[data-view=map]').click();
  $('#trroute').onclick=()=>document.querySelector('.tab[data-view=route]').click();
  $('#trpdf').onclick=()=>{document.body.classList.add('printing');setTimeout(()=>{window.print();document.body.classList.remove('printing');},50);};
@@ -806,6 +821,11 @@ function guideSecs(sec){const G=window.VP_GUIDE;if(!G)return '';
   +sec('scams','עוקצים נפוצים ואיך להימנע',tl(G.scams))
   +sec('moto','אם שוכרים קטנוע או אופנוע',`<p>${esc(G.moto.intro)}</p>${tl(G.moto.items)}`)
   +sec('culture','האנשים, התרבות והאווירה',tl(G.culture))
+  +sec('arrival','רגע הנחיתה',tl(G.arrival||[]))
+  +sec('health','בריאות',tl(G.health||[]))
+  +sec('phrases','מילים שימושיות בווייטנאמית',`<p class="tnote">ההגייה בעברית היא קירוב. בווייטנאמית יש טונים, אז חיוך ותנועות ידיים עוזרים.</p><div class="phr">${(G.phrases||[]).map(x=>`<div><b>${esc(x[2])}</b><span>${esc(x[1])}</span><small lang="vi">${esc(x[0])}</small></div>`).join('')}</div>`)
+  +sec('events','חגים ואירועים',tl(G.events||[]))
+  +sec('faq','שאלות נפוצות',tl(G.faq||[]))
   +sec('shop','קניות ומזכרות',`<div class="souvs grid">${(window.VP_SOUV||[]).map(souvCard).join('')}</div><h4>כדאי לדעת</h4><ul class="dots">${(window.VP_SOUV_TIPS||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);}
 function showTips(){
  const T=window.VP_TIPS;if(!T)return;
@@ -847,7 +867,28 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{clearPois();
 });
 $('#recBtn').onclick=()=>{document.querySelector('.tab[data-view=route]').click();if(!R.stops.length){autoRoute();showRoute();}};
 
-renderFilters();initMap();applyProfile();tcount();$('#wxBtn').onclick=wxMap;
+/* ---------- חיפוש ---------- */
+let SIDX=null;
+function sIndex(){if(SIDX)return SIDX;SIDX=[];
+ for(const d of D){SIDX.push({t:d.he,s:d.en+' '+d.region,k:'יעד',d});
+  ATT(d).forEach(x=>SIDX.push({t:x.n,s:d.he+' '+(x.q||''),k:'אטרקציה · '+d.he,d,i:x.i}));
+  const F=(window.VP_FOOD||{})[d.id]||{};['loc','star','green','bib','fam'].forEach(g=>(F[g]||[]).forEach(r=>SIDX.push({t:r[0],s:r[1]+' '+d.he,k:'אוכל · '+d.he,d,sec:'.eat'})));
+  ((window.VP_SPA||{})[d.id]||[]).forEach(r=>SIDX.push({t:r[0],s:'ספא עיסוי '+d.he,k:'עיסוי · '+d.he,d,sec:'.shop'}));}
+ [['כסף','money'],['עוקצים','scams'],['ויזה','visa'],['טיסות','fly'],['אופנוע קטנוע','moto'],['בריאות חיסונים','health'],['מילים שימושיות','phrases'],['חגים','events'],['צ\'ק ליסט','check'],['ציוד לארוז','pack'],['נחיתה שדה תעופה','arrival'],['אפליקציות','apps']].forEach(([t,id])=>SIDX.push({t,s:'טיפים',k:'טיפים',tip:id}));
+ return SIDX;}
+function sRun(q){q=q.trim().toLowerCase();const r=$('#sres');if(!q){r.innerHTML='';return;}
+ const L=sIndex().map(x=>({x,sc:x.t.toLowerCase().startsWith(q)?3:x.t.toLowerCase().includes(q)?2:x.s.toLowerCase().includes(q)?1:0})).filter(o=>o.sc).sort((a,b)=>b.sc-a.sc).slice(0,24);
+ r.innerHTML=L.length?L.map((o,i)=>`<button data-si="${SIDX.indexOf(o.x)}"><b>${esc(o.x.t)}</b><small>${esc(o.x.k)}</small></button>`).join(''):'<p>לא מצאנו. נסו מילה אחרת.</p>';
+ r.querySelectorAll('[data-si]').forEach(b=>b.onclick=()=>{const x=SIDX[+b.dataset.si];$('#sbox').hidden=true;
+  if(x.tip){document.querySelector('.tab[data-view=tips]').click();setTimeout(()=>{const t=document.getElementById('t-'+x.tip);if(t){t.open=true;t.scrollIntoView({behavior:'smooth'});}},80);return;}
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view==='map'));showDest(x.d);
+  setTimeout(()=>{if(x.i!=null){const li=document.querySelector(`#pdest .todo li[data-i="${x.i}"]`);if(li){li.click();li.scrollIntoView({behavior:'smooth',block:'center'});}}else if(x.sec){document.querySelector('#pdest '+x.sec)?.scrollIntoView({behavior:'smooth'});}},350);});}
+$('#srchBtn').onclick=()=>{$('#sbox').hidden=false;$('#sq').value='';$('#sres').innerHTML='';setTimeout(()=>$('#sq').focus(),30);};
+$('#sx').onclick=()=>$('#sbox').hidden=true;$('#sbox').onclick=e=>{if(e.target.id==='sbox')$('#sbox').hidden=true;};
+$('#sq').oninput=e=>sRun(e.target.value);document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sbox').hidden=true;});
+
+renderFilters();initMap();applyProfile();tcount();
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));$('#wxBtn').onclick=wxMap;
 if(readHash()){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view==='route'));showRoute();}
 if(!prof&&!location.hash.startsWith('#r='))openQuiz();
 }

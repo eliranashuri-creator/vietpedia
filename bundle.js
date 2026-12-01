@@ -1125,6 +1125,49 @@ window.VP_GUIDE={
   ['קפה','מעבר לקפה הביצה של האנוי: קפה מלח בהואה, קפה קוקוס בחום של הדרום, וקפה עם חלב מרוכז וקרח בכל מקום. הקפה הווייטנאמי חזק מאוד.'],
   ['רפואה','בכל רחוב יש בית מרקחת (Nhà thuốc). בערים הגדולות יש מרפאות בינלאומיות עם רופאים דוברי אנגלית. שומרים בטלפון את מספר מוקד הסיוע של ביטוח הנסיעות.']]
 };
+Object.assign(window.VP_GUIDE,{
+ arrival:[
+  ['נוחתים בהאנוי (נוי באי)','לרובע העתיק כ-45 דקות. Grab או מונית רשמית: כ-300-400 אלף דונג. האוטובוס הציבורי 86 (הכתום) עוצר ליד הרובע העתיק ועולה כ-45 אלף דונג לאדם.'],
+  ['נוחתים בהו צ\'י מין (טאן סון נהאט)','לרובע 1 כ-30-60 דקות, תלוי בפקקים. Grab: כ-150-250 אלף דונג. אוטובוס 109 נוסע לשוק בן טאן.'],
+  ['נוחתים בדה נאנג','שדה התעופה בתוך העיר: 10-15 דקות לחוף, וכ-45 דקות להוי אן.'],
+  ['בביקורת הגבולות','מציגים דרכון ואת אישור הוויזה המודפס. בשעות עומס התור ארוך, אז שווה להיות בין הראשונים לצאת מהמטוס.'],
+  ['סים, כסף ואפליקציות','בשדה יש דוכני סים (Viettel ו-Vinaphone) וכספומטים. אם קניתם eSIM מראש, מפעילים אותו לפני היציאה מהשדה ומזמינים Grab מהאפליקציה.']],
+ health:[
+  ['לפני הנסיעה','קובעים תור במרפאת מטיילים 4-6 שבועות לפני. שם יתאימו לכם חיסונים (בדרך כלל דלקת כבד A וטיפוס, ולפעמים עוד לפי המסלול).'],
+  ['יתושים','קדחת דנגי נפוצה, בעיקר בעונת הגשמים. מורחים דוחה יתושים עם DEET או איקרידין, גם ביום. הסיכון למלריה באזורי התיירות נמוך.'],
+  ['מים ואוכל','שותים רק מים בבקבוק. הקרח בערים מגיע בדרך כלל ממפעל (קוביות עם חור באמצע). אוכל רחוב טרי ומבושל מול העיניים הוא בדרך כלל בטוח.'],
+  ['זיהום אוויר','בחורף בהאנוי איכות האוויר לפעמים גרועה. בודקים את מדד ה-AQI באפליקציה, ובימים קשים כדאי מסכה.'],
+  ['איפה מקבלים טיפול','בערים הגדולות יש מרפאות ובתי חולים בינלאומיים, כמו Family Medical Practice ו-Vinmec. מתקשרים קודם למוקד של ביטוח הנסיעות. מספר האמבולנס הוא 115.']],
+ phrases:[
+  ['Xin chào','סין צ\'או','שלום'],['Cảm ơn','גאם און','תודה'],['Không, cảm ơn','חוֹנג, גאם און','לא, תודה'],['Xin lỗi','סין לוֹי','סליחה'],
+  ['Bao nhiêu tiền?','באו ניֶאוּ טיֶן?','כמה זה עולה?'],['Đắt quá','דאט קוואה','יקר מדי'],['Tính tiền','טין טיֶן','חשבון, בבקשה'],
+  ['Ngon quá','נגון קוואה','טעים מאוד'],['Không cay','חוֹנג קאי','בלי חריף'],['Tôi ăn chay','טוֹי אן צ\'אי','אני צמחוני'],
+  ['Không thịt heo','חוֹנג טִית הֶאוּ','בלי חזיר'],['Không hải sản','חוֹנג האי סאן','בלי פירות ים'],['Không đá','חוֹנג דא','בלי קרח'],
+  ['Nhà vệ sinh ở đâu?','ניָה וֶה סין או דאו?','איפה השירותים?'],['Dừng ở đây','זוּנג או דאי','עצור כאן'],
+  ['Một, hai, ba, dô!','מוֹט, האי, באה, דוֹ!','אחת, שתיים, שלוש, לחיים!'],['Giúp tôi với!','זוּפ טוֹי ווֹי!','עזרה!'],['Bệnh viện','בֶּן וִיֶן','בית חולים']],
+ events:[
+  ['טט - השנה החדשה','סוף ינואר או פברואר, לפי לוח השנה הירחי. אווירה חגיגית ופריחה, אבל הרבה עסקים סגורים כשבוע, והתחבורה עמוסה ויקרה.'],
+  ['הירח המלא בהוי אן','בכל חודש, ביום ה-14 בחודש הירחי. העיר העתיקה מכבה את האורות ומדליקה פנסים.'],
+  ['חג אמצע הסתיו (טט טרונג טו)','בערך בספטמבר. פנסים, תהלוכות ריקודי אריות ועוגות ירח. חג של ילדים, והרחוב האנג מה בהאנוי חוגג במיוחד.'],
+  ['30 באפריל ו-1 במאי','יום האיחוד ויום הפועלים. כל המדינה בחופשה, החופים מלאים והמחירים עולים.'],
+  ['2 בספטמבר','היום הלאומי. דגלים בכל מקום, ותנועה פנימית גדולה.']],
+ faq:[
+  ['כמה ימים צריך?','שבוע מספיק לצפון (האנוי, נין בין והאלונג). שבועיים מאפשרים צפון ומרכז, או צפון וחוף בדרום. שלושה שבועות מספיקים לכל המדינה בקצב סביר.'],
+  ['מתי הכי טוב לנסוע?','אין חודש מושלם לכל המדינה. מרץ-אפריל ואוקטובר-נובמבר טובים לצפון, פברואר-אוגוסט למרכז, ודצמבר-אפריל לדרום. במפה, בכל יעד, מופיע גרף לכל חודש.'],
+  ['האם בטוח לטייל?','וייטנאם נחשבת בטוחה למטיילים. הסכנות העיקריות הן תאונות דרכים, בעיקר על קטנועים, וגניבה מהירה של טלפונים ברחוב בערים הגדולות.'],
+  ['מה עם אוכל כשר?','יש בתי חב"ד עם אוכל כשר בהאנוי, בסאפה, בהוי אן ובהו צ\'י מין. בדף כל יעד מופיע מה יש בו.'],
+  ['צריך לדעת וייטנאמית?','לא. באזורי תיירות מסתדרים באנגלית ובאפליקציית תרגום. כמה מילים בסיסיות משמחות מאוד את המקומיים.']]
+});
+// מסלולים מוכנים: [שם, תיאור, [[יעד, ימים]]]
+window.VP_PRESETS=[
+ ['שבוע בצפון','האנוי, הנופים של נין בין ולילה על שייט במפרץ',[['hanoi',3],['ninhbinh',2],['halong',2]]],
+ ['10 ימים: צפון ומרכז','הצפון הקלאסי, וטיסה להוי אן',[['hanoi',3],['ninhbinh',2],['halong',2],['hoian',3]]],
+ ['שבועיים קלאסי','מהאנוי עד סייגון, בלי לרוץ',[['hanoi',3],['ninhbinh',2],['halong',2],['hue',2],['hoian',3],['hcmc',2]]],
+ ['שבועיים עם חופים','הצפון, הוי אן, ומנוחה בפו קוק',[['hanoi',3],['ninhbinh',2],['halong',2],['hoian',3],['phuquoc',4]]],
+ ['משפחה עם ילדים','מעט מעברים, הרבה ים ומים',[['hanoi',3],['halong',2],['hoian',4],['phuquoc',4]]],
+ ['שלושה שבועות, כל המדינה','מההרים בצפון ועד הדלתא',[['hanoi',3],['sapa',3],['ninhbinh',2],['halong',2],['hue',2],['hoian',3],['dalat',2],['hcmc',2],['mekong',2]]]];
+// עלות משוערת ליום לאדם בדולרים לפי רמת תקציב: [לינה (חצי חדר זוגי), אוכל, תחבורה מקומית, אטרקציות]
+window.VP_BUDGET={low:[15,10,5,8],mid:[45,22,10,18],high:[130,50,25,40],flight:60,longRide:15};
 
 ;
 /* extra.js */
@@ -1412,6 +1455,13 @@ condao:[[25,25,28,3],[26,25,4,1],[27,26,10,2],[29,27,38,7],[30,28,158,20],[29,27
 };
 
 ;
+/* dishes.js */
+// תמונות של המנות (לא של המסעדות עצמן), מ-Wikimedia Commons ברישיון חופשי
+window.VP_DISHIMG={"pho": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Pho_on_the_window_table.jpg/320px-Pho_on_the_window_table.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Pho_on_the_window_table.jpg/960px-Pho_on_the_window_table.jpg", "by": "Andy Li", "lic": "CC0", "src": "https://commons.wikimedia.org/wiki/File:Pho_on_the_window_table.jpg"}, "buncha": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Bun_cha_Hanoi.jpg/320px-Bun_cha_Hanoi.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Bun_cha_Hanoi.jpg/960px-Bun_cha_Hanoi.jpg", "by": "Weetjesman", "lic": "CC BY-SA 4.0", "src": "https://commons.wikimedia.org/wiki/File:Bun_cha_Hanoi.jpg"}, "chaca": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Cha_ca_La_Vong.jpg/320px-Cha_ca_La_Vong.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/0/02/Cha_ca_La_Vong.jpg", "by": "tuhang", "lic": "CC BY-SA 4.0", "src": "https://commons.wikimedia.org/wiki/File:Cha_ca_La_Vong.jpg"}, "banhcuon": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Banh_cuon_nhan_thit_cha_lua%2C_Banh_Cuon_Thang_Long.jpg/320px-Banh_cuon_nhan_thit_cha_lua%2C_Banh_Cuon_Thang_Long.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Banh_cuon_nhan_thit_cha_lua%2C_Banh_Cuon_Thang_Long.jpg/960px-Banh_cuon_nhan_thit_cha_lua%2C_Banh_Cuon_Thang_Long.jpg", "by": "Ser Amantio di Nicolao", "lic": "CC BY-SA 4.0", "src": "https://commons.wikimedia.org/wiki/File:Banh_cuon_nhan_thit_cha_lua%2C_Banh_Cuon_Thang_Long.jpg"}, "caolau": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Cao_l%E1%BA%A7u_H%E1%BB%99i_An_%282024%29.jpg/320px-Cao_l%E1%BA%A7u_H%E1%BB%99i_An_%282024%29.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Cao_l%E1%BA%A7u_H%E1%BB%99i_An_%282024%29.jpg/960px-Cao_l%E1%BA%A7u_H%E1%BB%99i_An_%282024%29.jpg", "by": "Chainwit.", "lic": "CC BY 4.0", "src": "https://commons.wikimedia.org/wiki/File:Cao_l%E1%BA%A7u_H%E1%BB%99i_An_%282024%29.jpg"}, "miquang": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Mi_Quang_1A_Danang.jpg/320px-Mi_Quang_1A_Danang.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Mi_Quang_1A_Danang.jpg/960px-Mi_Quang_1A_Danang.jpg", "by": "Jpatokal", "lic": "CC BY-SA 4.0", "src": "https://commons.wikimedia.org/wiki/File:Mi_Quang_1A_Danang.jpg"}, "bunbohue": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/B%C3%BAn_b%C3%B2_Hu%E1%BA%BF_minh28397.jpg/320px-B%C3%BAn_b%C3%B2_Hu%E1%BA%BF_minh28397.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/B%C3%BAn_b%C3%B2_Hu%E1%BA%BF_minh28397.jpg/960px-B%C3%BAn_b%C3%B2_Hu%E1%BA%BF_minh28397.jpg", "by": "Minh28397", "lic": "CC BY-SA 4.0", "src": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_b%C3%B2_Hu%E1%BA%BF_minh28397.jpg"}, "banhxeo": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/B%C3%A1nh_x%C3%A8o_1.jpg/320px-B%C3%A1nh_x%C3%A8o_1.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/B%C3%A1nh_x%C3%A8o_1.jpg/960px-B%C3%A1nh_x%C3%A8o_1.jpg", "by": "Kent Wang", "lic": "CC BY-SA 2.0", "src": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_x%C3%A8o_1.jpg"}, "comtam": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/C%C6%A1m_T%E1%BA%A5m%2C_Da_Nang%2C_Vietnam.jpg/320px-C%C6%A1m_T%E1%BA%A5m%2C_Da_Nang%2C_Vietnam.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/C%C6%A1m_T%E1%BA%A5m%2C_Da_Nang%2C_Vietnam.jpg/960px-C%C6%A1m_T%E1%BA%A5m%2C_Da_Nang%2C_Vietnam.jpg", "by": "Christopher Crouzet", "lic": "CC BY-SA 4.0", "src": "https://commons.wikimedia.org/wiki/File:C%C6%A1m_T%E1%BA%A5m%2C_Da_Nang%2C_Vietnam.jpg"}, "hutieu": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/H%E1%BB%A7_ti%E1%BA%BFu_Nam_vang_gi%C3%B2.jpg/320px-H%E1%BB%A7_ti%E1%BA%BFu_Nam_vang_gi%C3%B2.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/H%E1%BB%A7_ti%E1%BA%BFu_Nam_vang_gi%C3%B2.jpg/960px-H%E1%BB%A7_ti%E1%BA%BFu_Nam_vang_gi%C3%B2.jpg", "by": "Phương Huy", "lic": "Public domain", "src": "https://commons.wikimedia.org/wiki/File:H%E1%BB%A7_ti%E1%BA%BFu_Nam_vang_gi%C3%B2.jpg"}, "xoi": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/X%C3%B4i_G%C3%A0_Tr%E1%BB%A9ng_Non_L%E1%BA%A1p_X%C6%B0%E1%BB%9Bng_%28Sticky_rice_with_chicken_and_eggs%2C_and_chinese_sausages%29.jpg/320px-X%C3%B4i_G%C3%A0_Tr%E1%BB%A9ng_Non_L%E1%BA%A1p_X%C6%B0%E1%BB%9Bng_%28Sticky_rice_with_chicken_and_eggs%2C_and_chinese_sausages%29.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/X%C3%B4i_G%C3%A0_Tr%E1%BB%A9ng_Non_L%E1%BA%A1p_X%C6%B0%E1%BB%9Bng_%28Sticky_rice_with_chicken_and_eggs%2C_and_chinese_sausages%29.jpg/960px-X%C3%B4i_G%C3%A0_Tr%E1%BB%A9ng_Non_L%E1%BA%A1p_X%C6%B0%E1%BB%9Bng_%28Sticky_rice_with_chicken_and_eggs%2C_and_chinese_sausages%29.jpg", "by": "Souradeep.Dasgupta", "lic": "CC0", "src": "https://commons.wikimedia.org/wiki/File:X%C3%B4i_G%C3%A0_Tr%E1%BB%A9ng_Non_L%E1%BA%A1p_X%C6%B0%E1%BB%9Bng_%28Sticky_rice_with_chicken_and_eggs%2C_and_chinese_sausages%29.jpg"}, "bunrieu": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/B%C3%BAn_ri%C3%AAu_%C4%91%E1%BA%B7c_bi%E1%BB%87t.jpg/320px-B%C3%BAn_ri%C3%AAu_%C4%91%E1%BA%B7c_bi%E1%BB%87t.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/B%C3%BAn_ri%C3%AAu_%C4%91%E1%BA%B7c_bi%E1%BB%87t.jpg/960px-B%C3%BAn_ri%C3%AAu_%C4%91%E1%BA%B7c_bi%E1%BB%87t.jpg", "by": "TarnishedPath", "lic": "CC BY-SA 4.0", "src": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_ri%C3%AAu_%C4%91%E1%BA%B7c_bi%E1%BB%87t.jpg"}, "banhbeo": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/B%C3%A1nh_b%C3%A8o_sucr%C3%A9.jpg/320px-B%C3%A1nh_b%C3%A8o_sucr%C3%A9.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/B%C3%A1nh_b%C3%A8o_sucr%C3%A9.jpg/960px-B%C3%A1nh_b%C3%A8o_sucr%C3%A9.jpg", "by": "Vietcuongdao", "lic": "CC BY-SA 4.0", "src": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_b%C3%A8o_sucr%C3%A9.jpg"}, "eggcoffee": {"s": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Egg_Coffee_%286923068614%29.jpg/320px-Egg_Coffee_%286923068614%29.jpg", "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Egg_Coffee_%286923068614%29.jpg/960px-Egg_Coffee_%286923068614%29.jpg", "by": "David McKelvey", "lic": "CC BY 2.0", "src": "https://commons.wikimedia.org/wiki/File:Egg_Coffee_%286923068614%29.jpg"}};
+window.VP_DISHRX=[['pho',/ph[oở]|פו /i],['buncha',/b[uú]n ch[aả](?! c)|בון צ'ה/i],['chaca',/ch[aả] c[aá]|צ'ה קה|דג עם שמיר/i],['banhcuon',/cu[oố]n|בן קואן|באן קואן/i],['caolau',/cao l[aầ]u|קאו לאו/i],['miquang',/m[iìỳ] qu[aả]ng|מי קואנג/i],['bunbohue',/b[uú]n b[oò]|בון בו|בשר בקר חריף|בסגנון הואה/i],['banhxeo',/x[eè]o|באן שאו|פנקייק/i],['comtam',/c[oơ]m t[aấ]m|אורז שבור/i],['hutieu',/h[uủ] t[iíi]|פנום פן/i],['xoi',/x[oô]i|אורז דביק/i],['bunrieu',/ri[eê]u|סרטנים/i],['banhbeo',/b[eè]o|עוגיות אורז מאודות/i],['eggcoffee',/caf[eé] gi[aả]ng|קפה הביצה/i]];
+window.VP_DISHOF=t=>{for(const [k,r] of window.VP_DISHRX)if(r.test(t))return window.VP_DISHIMG[k];return null;};
+
+;
 /* app.js */
 // ויאטפדיה - שלב 1: שאלון, מפה תלת-ממדית, פאנל יעד
 {
@@ -1665,7 +1715,7 @@ function matchBox(d){const m=match(d);
 /* ---------- איפה אוכלים ---------- */
 const PR={1:'זול',2:'בינוני',3:'יקר'};
 function food(d){const F=(window.VP_FOOD||{})[d.id]||{};const dish=(window.VP_DISH||{})[d.id];const S=window.VP_FOOD_SRC;
- const row=(r,cls)=>`<li class="${cls}"><a href="${esc(gmaps(r[0]+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></a><i class="pr p${r[2]}">${PR[r[2]]}</i></li>`;
+ const row=(r,cls)=>{const im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]):null;return `<li class="${cls}${im?' wim':''}">${im?`<img class="dimg" src="${esc(im.s)}" data-u="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="" loading="lazy" title="המנה, לא המסעדה עצמה">`:''}<a href="${esc(gmaps(r[0].replace(/\(.*\)/,'')+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></a><i class="pr p${r[2]}">${PR[r[2]]}</i></li>`;};
  const grp=(t,list,cls,sub)=>list&&list.length?`<h4 class="fh ${cls}">${t}${sub?`<small>${sub}</small>`:''}</h4><ul class="food">${list.map(r=>row(r,cls)).join('')}</ul>`:'';
  const any=F.star||F.bib||F.fam||F.loc;
  if(!dish&&!any)return '';
@@ -1756,6 +1806,7 @@ function shopBox(d){const S=(window.VP_SHOP||{})[d.id];const SP=(window.VP_SPA||
  return `<section class="shop"><h3>קניות ומזכרות</h3>${S?`<p>${esc(S)}</p>`:''}
  ${SV_.length?`<div class="souvs">${SV_.map(([o,i])=>souvCard(o,i)).join('')}</div>`:''}
  ${SP?`<h3>עיסוי טוב</h3><p class="fnote">מקומות שמופיעים בכמה רשימות המלצה של אתרים וייטנאמיים, ולא רק באתרים לתיירים.</p><ul class="food">${SP.map(r=>`<li><a href="${esc(gmaps(r[0]+' '+r[1].replace(/,.*$/,'').replace(/\(.*\)/,'')+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[2])}</span><small class="addr">${esc(r[1])}</small></a><i class="pr p${r[3]}">${PR[r[3]]}</i></li>`).join('')}</ul><p class="fnote">מקורות: ${(window.VP_SPA_SRC||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p><p class="fnote">${esc(window.VP_SPA_TIPS||'')}</p>`:''}</section>`;}
+document.addEventListener('click',e=>{const im=e.target.closest('.dimg');if(!im)return;lightbox([{u:im.dataset.u,cap:'המנה (צילום להמחשה, לא מהמסעדה)',by:im.dataset.by,lic:im.dataset.lic,src:im.dataset.src}],0);});
 function bindSouv(){const L=(window.VP_SOUV||[]).map(o=>({u:o.img.u,cap:o.n,by:o.img.by,lic:o.img.lic,src:o.img.src}));
  document.querySelectorAll('.souv img').forEach(im=>{im.style.cursor='zoom-in';im.onclick=()=>lightbox(L,+im.dataset.si);});}
 
@@ -2112,6 +2163,7 @@ function showRoute(){
   <div class="rland">${[['','לא משנה'],...Object.entries(LAND)].map(([k,v])=>`<button class="chip${R.land===k?' on':''}" data-l="${k}">${esc(v)}</button>`).join('')}</div>
   <details class="rmust"${R.must.length?' open':''}><summary>יעדי חובה ${R.must.length?'('+R.must.length+')':''}</summary><div class="rland">${SPINE.map(id=>`<button class="chip${R.must.includes(id)?' on':''}" data-m="${id}">${esc(byId(id).he)}</button>`).join('')}</div></details>
   <button class="cta" id="rgo">${R.stops.length?'בנו לי מסלול מחדש':'תמליצו לי מסלול'}</button>
+  <details class="rpre"${R.stops.length?'':' open'}><summary>או בחרו מסלול מוכן</summary><div class="rpres">${(window.VP_PRESETS||[]).map((p,i)=>`<button class="rpbtn" data-pre="${i}"><b>${esc(p[0])}</b><small>${esc(p[1])}</small></button>`).join('')}</div></details>
  </div>
  ${R.stops.length?`<p class="rsum">${R.stops.length} יעדים ${regs.map(r=>RIN[r]).join(' ו')}${first&&GATE[first.id]?` · נחיתה ב${esc(byId(first.id).he)}`:''}${exitGate&&exitGate!==first.id?` · טיסה הביתה מ${esc(byId(exitGate).he)}`:''}</p>
  <div class="meter m-${L[0]}"><div class="mbar"><i style="width:${Math.min(100,total(R.stops)/R.days*100)}%"></i></div><b>${L[1]}</b><p>${esc(L[2])}${cut?` כדאי לשקול לוותר על <a href="#" id="rcut">${esc(byId(cut.id).he)}</a>.`:''}</p></div>
@@ -2121,7 +2173,8 @@ function showRoute(){
   <div class="rctl"><button data-a="-" data-i="${i}" aria-label="פחות יום">−</button><span>${s.n} ${s.n===1?'יום':'ימים'}${s.lock?' ✎':''}</span><button data-a="+" data-i="${i}" aria-label="עוד יום">+</button></div>
   <div class="rmv">${alts.length?`<button class="rtxt" data-a="sw" data-i="${i}">החלפה</button>`:''}<button data-a="up" data-i="${i}" aria-label="הזזה למעלה">▲</button><button data-a="dn" data-i="${i}" aria-label="הזזה למטה">▼</button><button data-a="x" data-i="${i}" aria-label="הסרה">✕</button></div>
   ${ui.swap===i?`<div class="rswap"><span>במקום ${esc(d.he)}:</span>${alts.map(a=>`<button class="chip" data-sw="${a}" data-i="${i}">${esc(byId(a).he)}</button>`).join('')}</div>`:''}</li>`}).join('')}</ol>
- <p class="rtot">סה"כ ${R.stops.reduce((a,s)=>a+s.n,0)} ימים ביעדים + כ-${travelCost(R.stops)} ימי מעבר, מתוך ${R.days}. ✎ = ימים שקבעתם בעצמכם, ההמלצה לא תשנה אותם.</p>
+ <p class="rtot">סה"כ ${R.stops.reduce((a,s)=>a+s.n,0)} ימים ביעדים + כ-${Math.round(travelCost(R.stops)*2)/2} ימי מעבר, מתוך ${R.days}. ✎ = ימים שקבעתם בעצמכם, ההמלצה לא תשנה אותם.</p>
+ ${R.stops.length?budgetBox():''}
  <button class="ghost radd" id="radd">${ui.add?'סגירה':'+ הוספת יעד'}</button>
  ${ui.add?`<div class="raddl">${addCandidates().slice(0,10).map(c=>`<button class="addc" data-add="${c.d.id}"><b>${esc(c.d.he)}</b><small>${c.near?'באזור שכבר במסלול':RNAME[REG[c.d.id]]} · מוסיף כ-${c.extra} ימים</small></button>`).join('')}</div>`:''}
  <div class="rshare"><a class="cta" id="rwa" href="https://wa.me/?text=${encodeURIComponent('המסלול שלי בווייטנאם: '+R.stops.map(s=>byId(s.id).he+' '+s.n).join(' ← ')+'\n'+shareUrl())}" target="_blank" rel="noopener">שליחה בוואטסאפ</a><button class="ghost" id="rcopy">העתקת קישור</button></div>`:`<p class="rhint">בחרו מספר ימים ונבנה מסלול לפי הפרופיל שלכם. המערכת בוחרת אזורים לפי משך הטיול: בשבוע מתמקדים באזור אחד, ובשלושה שבועות אפשר את כל המדינה.</p>`}`;
@@ -2129,6 +2182,7 @@ function showRoute(){
  $('#rdays').onchange=e=>{R.days=+e.target.value;if(R.stops.length)fit();saveR();showRoute();};
  el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{R.land=b.dataset.l;if(R.stops.length){if(R.land&&!R.stops.find(s=>s.id===R.land))insertStop(R.land);else{R.stops=orderStops(R.stops.map(s=>s.id)).map(id=>R.stops.find(s=>s.id===id));fit();}}saveR();showRoute();});
  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const id=b.dataset.m;R.must=R.must.includes(id)?R.must.filter(x=>x!==id):[...R.must,id];if(R.stops.length&&R.must.includes(id)&&!R.stops.find(s=>s.id===id))insertStop(id);saveR();showRoute();});
+ el.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const P=window.VP_PRESETS[+b.dataset.pre];R.stops=orderStops(P[2].map(x=>x[0])).map(id=>({id,n:P[2].find(x=>x[0]===id)[1],lock:true}));R.days=Math.max(5,Math.ceil(total(R.stops)));R.land=R.stops[0].id in LAND?R.stops[0].id:'';saveR();ui={add:false,swap:-1};showRoute();});
  $('#rgo').onclick=()=>{R.stops.forEach(s=>delete s.lock);autoRoute();ui={add:false,swap:-1};showRoute();};
  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,a=b.dataset.a,s=R.stops[i];
   if(a==='+'){s.n=Math.min(9,s.n+1);s.lock=true;}if(a==='-'){s.n=Math.max(1,s.n-1);s.lock=true;}
@@ -2179,6 +2233,17 @@ function drawRoute(){
 function clearRoute(){if(map&&map.getSource&&map.getSource('route'))map.getSource('route').setData({type:'FeatureCollection',features:[]});for(const d of D){const el=pins[d.id];if(el){el.classList.remove('inroute');el.dataset.n='';}}refreshPins();}
 
 
+/* ---------- הערכת תקציב ---------- */
+function budget(){const B=window.VP_BUDGET;const t=(prof&&prof.budget)||'mid';const c=B[t];const p=party();const ppl=p.ad+p.ch.filter(a=>a>=2).length;
+ const nights=R.stops.reduce((a,s)=>a+s.n,0);let fl=0,rides=0;for(let i=1;i<R.stops.length;i++){const l=leg(byId(R.stops[i-1].id),byId(R.stops[i].id));if(l.fly)fl++;else if(l.hours>=3)rides++;}
+ const day=c.reduce((a,x)=>a+x,0);const per=Math.round(nights*day+fl*B.flight+rides*B.longRide);
+ return {t,per,all:per*ppl,ppl,fl,rides,nights,parts:c.map(x=>x*nights)};}
+function budgetBox(){const b=budget();const T={low:'חסכוני',mid:'בינוני',high:'מפנק'};const L=['לינה','אוכל','תחבורה בעיר','אטרקציות'];
+ return `<section class="rbud"><h3>כמה זה יעלה, בערך</h3><div class="bnum"><b>${b.per.toLocaleString('he-IL')}</b><span>דולר לאדם</span>${b.ppl>1?`<em>כ-${b.all.toLocaleString('he-IL')} דולר ל-${b.ppl} מטיילים</em>`:''}</div>
+ <div class="bbar">${b.parts.map((x,i)=>`<i style="flex:${x}" title="${L[i]}"></i>`).join('')}<i style="flex:${b.fl*window.VP_BUDGET.flight+b.rides*window.VP_BUDGET.longRide}" title="נסיעות בין יעדים"></i></div>
+ <div class="blegend">${[...L,'נסיעות בין יעדים'].map((x,i)=>`<span><i class="c${i}"></i>${x}</span>`).join('')}</div>
+ <small>ברמת "${T[b.t]}", לפי ${b.nights} לילות, ${b.fl} טיסות פנים ו-${b.rides} נסיעות ארוכות. בלי טיסות מישראל וביטוח. הערכה בלבד: המחירים בפועל משתנים לפי עונה ובחירות.</small></section>`;}
+
 /* ---------- הטיול שלי ---------- */
 function showTrip(){
  $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
@@ -2198,7 +2263,7 @@ function showTrip(){
   ${A.length?`<ul class="tatt">${A.map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.mo||x.t)}</span>${meta(x)}${x.ss?`<p class="sst">${esc(x.ss.t)}</p>`:''}<div class="nav">${navBtns(x)}<button class="tdel" data-sd="${id}" data-si="${x.i}">הסרה</button></div></li>`).join('')}</ul>`:`<p class="tnone">עוד לא בחרתם אטרקציות ביעד הזה.</p>`}
   ${h?`<p class="thotel"><b>לינה:</b> ${esc(h[1])} <a href="${esc(bk(h[1]+', '+H.city))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></p>`:''}</section>`;}).join('');
  el.innerHTML=head+`<div class="tact"><button class="cta" id="trpdf">שמירה כ-PDF</button>${R.stops.length?'<button class="ghost" id="trshare">שיתוף המסלול</button>':''}<button class="ghost" id="trroute">עריכת המסלול</button></div>
- ${blocks}<p class="tfoot">המחירים, הזמנים והעונות משוערים ונכונים ל${esc(window.VP_CHECKED||'')}. כדאי לאמת לפני הנסיעה.</p>`;
+ ${R.stops.length?budgetBox():''}${blocks}<p class="tfoot">המחירים, הזמנים והעונות משוערים ונכונים ל${esc(window.VP_CHECKED||'')}. כדאי לאמת לפני הנסיעה.</p>`;
  $('#trback').onclick=()=>document.querySelector('.tab[data-view=map]').click();
  $('#trroute').onclick=()=>document.querySelector('.tab[data-view=route]').click();
  $('#trpdf').onclick=()=>{document.body.classList.add('printing');setTimeout(()=>{window.print();document.body.classList.remove('printing');},50);};
@@ -2221,6 +2286,11 @@ function guideSecs(sec){const G=window.VP_GUIDE;if(!G)return '';
   +sec('scams','עוקצים נפוצים ואיך להימנע',tl(G.scams))
   +sec('moto','אם שוכרים קטנוע או אופנוע',`<p>${esc(G.moto.intro)}</p>${tl(G.moto.items)}`)
   +sec('culture','האנשים, התרבות והאווירה',tl(G.culture))
+  +sec('arrival','רגע הנחיתה',tl(G.arrival||[]))
+  +sec('health','בריאות',tl(G.health||[]))
+  +sec('phrases','מילים שימושיות בווייטנאמית',`<p class="tnote">ההגייה בעברית היא קירוב. בווייטנאמית יש טונים, אז חיוך ותנועות ידיים עוזרים.</p><div class="phr">${(G.phrases||[]).map(x=>`<div><b>${esc(x[2])}</b><span>${esc(x[1])}</span><small lang="vi">${esc(x[0])}</small></div>`).join('')}</div>`)
+  +sec('events','חגים ואירועים',tl(G.events||[]))
+  +sec('faq','שאלות נפוצות',tl(G.faq||[]))
   +sec('shop','קניות ומזכרות',`<div class="souvs grid">${(window.VP_SOUV||[]).map(souvCard).join('')}</div><h4>כדאי לדעת</h4><ul class="dots">${(window.VP_SOUV_TIPS||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);}
 function showTips(){
  const T=window.VP_TIPS;if(!T)return;
@@ -2262,7 +2332,28 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{clearPois();
 });
 $('#recBtn').onclick=()=>{document.querySelector('.tab[data-view=route]').click();if(!R.stops.length){autoRoute();showRoute();}};
 
-renderFilters();initMap();applyProfile();tcount();$('#wxBtn').onclick=wxMap;
+/* ---------- חיפוש ---------- */
+let SIDX=null;
+function sIndex(){if(SIDX)return SIDX;SIDX=[];
+ for(const d of D){SIDX.push({t:d.he,s:d.en+' '+d.region,k:'יעד',d});
+  ATT(d).forEach(x=>SIDX.push({t:x.n,s:d.he+' '+(x.q||''),k:'אטרקציה · '+d.he,d,i:x.i}));
+  const F=(window.VP_FOOD||{})[d.id]||{};['loc','star','green','bib','fam'].forEach(g=>(F[g]||[]).forEach(r=>SIDX.push({t:r[0],s:r[1]+' '+d.he,k:'אוכל · '+d.he,d,sec:'.eat'})));
+  ((window.VP_SPA||{})[d.id]||[]).forEach(r=>SIDX.push({t:r[0],s:'ספא עיסוי '+d.he,k:'עיסוי · '+d.he,d,sec:'.shop'}));}
+ [['כסף','money'],['עוקצים','scams'],['ויזה','visa'],['טיסות','fly'],['אופנוע קטנוע','moto'],['בריאות חיסונים','health'],['מילים שימושיות','phrases'],['חגים','events'],['צ\'ק ליסט','check'],['ציוד לארוז','pack'],['נחיתה שדה תעופה','arrival'],['אפליקציות','apps']].forEach(([t,id])=>SIDX.push({t,s:'טיפים',k:'טיפים',tip:id}));
+ return SIDX;}
+function sRun(q){q=q.trim().toLowerCase();const r=$('#sres');if(!q){r.innerHTML='';return;}
+ const L=sIndex().map(x=>({x,sc:x.t.toLowerCase().startsWith(q)?3:x.t.toLowerCase().includes(q)?2:x.s.toLowerCase().includes(q)?1:0})).filter(o=>o.sc).sort((a,b)=>b.sc-a.sc).slice(0,24);
+ r.innerHTML=L.length?L.map((o,i)=>`<button data-si="${SIDX.indexOf(o.x)}"><b>${esc(o.x.t)}</b><small>${esc(o.x.k)}</small></button>`).join(''):'<p>לא מצאנו. נסו מילה אחרת.</p>';
+ r.querySelectorAll('[data-si]').forEach(b=>b.onclick=()=>{const x=SIDX[+b.dataset.si];$('#sbox').hidden=true;
+  if(x.tip){document.querySelector('.tab[data-view=tips]').click();setTimeout(()=>{const t=document.getElementById('t-'+x.tip);if(t){t.open=true;t.scrollIntoView({behavior:'smooth'});}},80);return;}
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view==='map'));showDest(x.d);
+  setTimeout(()=>{if(x.i!=null){const li=document.querySelector(`#pdest .todo li[data-i="${x.i}"]`);if(li){li.click();li.scrollIntoView({behavior:'smooth',block:'center'});}}else if(x.sec){document.querySelector('#pdest '+x.sec)?.scrollIntoView({behavior:'smooth'});}},350);});}
+$('#srchBtn').onclick=()=>{$('#sbox').hidden=false;$('#sq').value='';$('#sres').innerHTML='';setTimeout(()=>$('#sq').focus(),30);};
+$('#sx').onclick=()=>$('#sbox').hidden=true;$('#sbox').onclick=e=>{if(e.target.id==='sbox')$('#sbox').hidden=true;};
+$('#sq').oninput=e=>sRun(e.target.value);document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sbox').hidden=true;});
+
+renderFilters();initMap();applyProfile();tcount();
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));$('#wxBtn').onclick=wxMap;
 if(readHash()){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view==='route'));showRoute();}
 if(!prof&&!location.hash.startsWith('#r='))openQuiz();
 }

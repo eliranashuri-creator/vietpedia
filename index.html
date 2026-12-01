@@ -9,15 +9,18 @@
 <meta property="og:description" content="מפה אינטראקטיבית, בונה מסלול, מלונות לפי תקציב, כשרות, ויזה וטיפים למטייל הישראלי.">
 <meta property="og:image" content="img/og-image.jpg">
 <meta name="theme-color" content="#04181d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="app.css?v=6f16b2c8">
+<link rel="stylesheet" href="app.css?v=84a4bbb1">
 <script defer src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script defer src="bundle.js?v=6f16b2c8"></script>
+<script defer src="bundle.js?v=84a4bbb1"></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true"></div>
@@ -33,6 +36,7 @@
     <button class="tab" data-view="tips">טיפים וויזה</button>
     <button class="tab" data-view="trip">הטיול שלי<b class="tcount" id="tcount" hidden></b></button>
   </nav>
+  <button class="srch" id="srchBtn" aria-label="חיפוש"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <button class="me" id="meBtn"><span class="dot"></span><span id="meLabel">מי אתם?</span></button>
 </header>
 
@@ -80,5 +84,6 @@
   <span>האתר כולל קישורי שותפים. הזמנה דרכם לא עולה לכם יותר.</span>
 </footer>
 
+<div class="sbox" id="sbox" hidden><div class="sin"><input id="sq" type="search" placeholder="חיפוש יעד, אטרקציה, מסעדה..." autocomplete="off"><button id="sx" aria-label="סגירה">✕</button></div><div class="sres" id="sres"></div></div>
 </body>
 </html>
