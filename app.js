@@ -1,6 +1,9 @@
 // ויאטפדיה - שלב 1: שאלון, מפה תלת-ממדית, פאנל יעד
 {
 const $=s=>document.querySelector(s);
+let curView='map',RET=null;
+let PS={};try{PS=JSON.parse(localStorage.getItem('vp_steps')||'{}')}catch(e){}
+PS.done=PS.done||{};PS.booked=PS.booked||{};PS.prep=PS.prep||{};
 const bd=t=>esc(t).replace(/([A-Za-z][A-Za-z0-9.\-\/:]*[A-Za-z0-9])/g,'<bdi dir="ltr">$1</bdi>');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const D=window.VP_DEST, TAGS=window.VP_TAGS;
@@ -148,7 +151,8 @@ function next(){
  if(S.k!=='ages'&&S.k!=='party'&&S.k!=='when'&&!S.multi&&!draft[S.k]){$('#qnext').animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260});return;}
  if(st<STEPS.length-1){st++;if(skipStep(STEPS[st].k))st++;renderStep();}else finish();
 }
-function finish(){prof={...draft,likes:draft.likes||[]};if(prof.d1&&prof.d2){const n=Math.round((new Date(prof.d2)-new Date(prof.d1))/864e5);if(n>=3&&n<=40){R.days=Math.min(35,Math.max(5,n));saveR();}}save();closeQuiz();applyProfile();}
+function finish(){prof={...draft,likes:draft.likes||[]};delete prof.skipped;if(prof.d1&&prof.d2){const n=Math.round((new Date(prof.d2)-new Date(prof.d1))/864e5);if(n>=3&&n<=40){R.days=Math.min(35,Math.max(5,n));saveR();}}save();closeQuiz();applyProfile();
+ if(curView==='plan1'){if(!R.stops.length){autoRoute();}showPlan(2);}else toastMsg('מעולה, נשמר. השלב הבא בתכנון: המסלול');}
 function openQuiz(){draft=prof?{...prof}:{};st=0;$('#quiz').hidden=false;renderStep();}
 function closeQuiz(){$('#quiz').hidden=true;}
 new MutationObserver(()=>{const open=!$('#quiz').hidden;document.querySelectorAll('.top,.stage,.foot').forEach(x=>{if(open)x.setAttribute('inert','');else x.removeAttribute('inert');});
@@ -159,13 +163,13 @@ $('#quiz').addEventListener('keydown',e=>{if(e.key==='Escape'){closeQuiz();retur
 $('#qnext').onclick=next;
 $('#qback').onclick=()=>{if(st){st--;if(skipStep(STEPS[st].k))st--;renderStep();}};
 $('#qskip').onclick=()=>{closeQuiz();if(!prof){prof={skipped:true,likes:[]};save();}applyProfile();};
-$('#meBtn').onclick=openQuiz;
+$('#meBtn').onclick=()=>showPlan(0);
 
 const WHO={solo:'יחיד/ה',backpackers:'תרמילאים',romantic:'זוג רומנטי',couple:'זוג',family:'משפחה',friends:'חברים',seniors:'גיל הזהב'};
 function applyProfile(){
  const set=prof&&!prof.skipped;
  $('#meBtn').classList.toggle('set',!!set);
- $('#meLabel').textContent=set?`${WHO[prof.who]||'הפרופיל שלי'} · עריכה`:'מי אתם?';
+ updPill();
  renderFilters();refreshPins();
  if(curDest)showDest(curDest,false);
 }
@@ -197,7 +201,7 @@ const SVERD={G:'מצוין לביקור',O:'אפשרי, עם הסתייגות',B
 function seasonOf(d,m=curMonth()){const S=(window.VP_SEASON||{})[d.id];if(!S||!m)return null;return {g:S.m[m-1],t:(S.t||{})[m]};}
 function attSeason(did,i,m=curMonth()){const r=(((window.VP_SEASON||{})[did]||{}).a||{})[i];if(!r||!m)return null;
  if(r.on&&!r.on.includes(m))return {off:1,t:r.t};if(r.soft&&r.soft.includes(m))return {soft:1,t:r.t};return null;}
-function setMonth(m){if(!prof)prof={skipped:true,likes:[]};prof.month=m;save();applyProfile();if(R.stops.length&&document.querySelector('.tab.on')?.dataset.view==='route')showRoute();}
+function setMonth(m){if(!prof)prof={skipped:true,likes:[]};prof.month=m;save();applyProfile();if(R.stops.length&&curView==='plan2')showRoute();}
 
 /* ---------- הטיול שלי: אטרקציות שמורות ---------- */
 let SV={};try{SV=JSON.parse(localStorage.getItem('vp_saved')||'{}')}catch(e){}
@@ -217,9 +221,9 @@ document.addEventListener('click',e=>{const im=e.target.closest('.dish img');if(
 const saveSV=()=>{try{localStorage.setItem('vp_saved',JSON.stringify(SV))}catch(e){}tcount();};
 const isSaved=(did,i)=>(SV[did]||[]).includes(i);
 function toggleSave(did,i){const a=new Set(SV[did]||[]);a.has(i)?a.delete(i):a.add(i);SV[did]=[...a].sort((x,y)=>x-y);if(!SV[did].length)delete SV[did];saveSV();}
-function tcount(){const k=Object.values(SV).reduce((a,v)=>a+v.length,0)+Object.keys(TASTE).length+Object.values(EAT).reduce((a,v)=>a+Object.keys(v).length,0);const n=k+(R.stops.length?1:0);const b=$('#tcount');if(b){b.hidden=!n;b.textContent=k||'✓';}}
+function tcount(){const k=Object.values(SV).reduce((a,v)=>a+v.length,0)+Object.keys(TASTE).length+Object.values(EAT).reduce((a,v)=>a+Object.keys(v).length,0);const n=k+(R.stops.length?1:0);const b=$('#tcount');if(b){b.hidden=!n;b.textContent=k||'✓';}if(typeof updPill==='function')updPill();}
 const saveBtn=(did,i)=>`<button class="savebtn${isSaved(did,i)?' on':''}" data-sd="${did}" data-si="${i}" type="button">${isSaved(did,i)?'✓ בטיול שלי':'+ להוסיף לטיול שלי'}</button>`;
-document.addEventListener('click',e=>{const b=e.target.closest('.savebtn');if(!b)return;e.stopPropagation();toggleSave(b.dataset.sd,+b.dataset.si);
+document.addEventListener('click',e=>{const b=e.target.closest('.savebtn');if(!b)return;e.stopPropagation();toggleSave(b.dataset.sd,+b.dataset.si);afterSave(b.dataset.sd);
  document.querySelectorAll(`.savebtn[data-sd="${b.dataset.sd}"][data-si="${b.dataset.si}"]`).forEach(x=>{const on=isSaved(b.dataset.sd,+b.dataset.si);x.classList.toggle('on',on);x.textContent=on?'✓ בטיול שלי':'+ להוסיף לטיול שלי';});},true);
 
 /* ---------- אטרקציות: קושי, גיל, מיקום ---------- */
@@ -545,14 +549,14 @@ function bindHotels(d){const re=()=>{const s=document.getElementById('hotels');s
 
 /* ---------- פאנל יעד ---------- */
 let curDest=null;
-function showDest(d,fly=true){setHash('#/d/'+d.id);
+function showDest(d,fly=true){setHash('#/d/'+d.id);curView='dest';
  curDest=d;const r=recDays(d);$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
  $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;
- el.innerHTML=`<button class="back" id="pback">→ כל היעדים</button>
+ el.innerHTML=`${retBar()}<button class="back" id="pback">→ כל היעדים</button>
  <figure class="hero"><img src="img/dest/s/${d.id}-hero-m.webp" data-g="img/dest/${d.id}-hero.webp" alt="${esc(d.he)}" decoding="async" fetchpriority="high"><figcaption>${credit(d.id+'-hero')}</figcaption></figure>
  <div class="reg">${esc(d.region)}</div>
  <h2>${esc(d.he)}${d.tier==='niche'?'<span class="badge">פחות מתוייר</span>':''}</h2>
- <p class="en">${esc(d.en)}</p>
+ <p class="en">${esc(d.en)}</p>${destPlanRow(d)}
  <p>${esc(d.blurb)}</p>
  <div class="days"><b>${r.n}</b><span>${r.n===1?'יום':'ימים'} מומלצים<small>${r.why.length?esc(r.why.join(' · ')):'בקצב מאוזן · '+d.days[0]+'-'+d.days[2]+' ימים'}</small></span></div>
  <div class="tagrow">${d.tags.map(t=>`<span class="${prof&&(prof.likes||[]).includes(t)?'hit':''}">${TAGS[t]}</span>`).join('')}</div>
@@ -668,7 +672,7 @@ function initMap(){
 
 /* קיבוץ סיכות בזום רחוק: סיכות קרובות מדי מתאחדות לסיכה אחת עם מונה, ולחיצה מקרבת */
 let cluMode=false;
-function cluster(){if(!map||!map.project)return;const on=map.getZoom()<6.3&&!document.querySelector('.tab.on[data-view=route]')&&!curDest;
+function cluster(){if(!map||!map.project)return;const on=map.getZoom()<6.3&&curView!=='plan2'&&!curDest;
  D.forEach(d=>{const el=pins[d.id];if(el){el.classList.remove('chid');delete el.dataset.more;el.onclick=e=>{e.stopPropagation();showDest(d);};}});
  if(!on)return;
  const P=D.filter(d=>pins[d.id]).map(d=>({d,p:map.project(d.ll),core:d.tier!=='niche'})).sort((a,b)=>b.core-a.core);
@@ -730,7 +734,7 @@ function leg(a,b){
  return {mode:o.name,h:'כ-'+h+' שעות'+(o.k==='fly'?' מדלת לדלת':'')+(o.night?' (בלילה)':''),det:o.det,cost:o.cost,fly:o.k==='fly',hours:o.h,k:o.k,o};}
 let R={days:14,land:'',must:[],stops:[]};
 try{const s=JSON.parse(localStorage.getItem('vp_route')||'null');if(s&&s.stops)R=s;}catch(e){}
-const saveR=()=>{try{localStorage.setItem('vp_route',JSON.stringify(R))}catch(e){}};
+const saveR=()=>{try{localStorage.setItem('vp_route',JSON.stringify(R))}catch(e){}if(typeof updPill==='function')updPill();};
 const kidsYoung=()=>prof&&prof.who==='family'&&prof.ages&&prof.ages[0]<12;
 function fitMul(d){ // התאמה לפרופיל
  const likes=(prof&&prof.likes)||[];let m=1+.3*likes.filter(t=>d.tags.includes(t)).length;
@@ -848,14 +852,13 @@ function homeBox(){ // הדרך הביתה: משער היציאה לישראל
  <details><summary>דגשים לטיסה הביתה</summary><ul>${T.flights.homeTips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details></div>`;
 }
 function showRoute(){
- $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
+ const el=openPanel();curView='plan2';curDest=null;markTab('plan');setHash('#/plan/2');
  const L=load();const cut=L[0]==='over'?suggestCut():null;
  const regs=[...new Set(R.stops.map(s=>REG[s.id]))];
  const first=R.stops[0],last=R.stops[R.stops.length-1];
  const exitGate=last?(GATE[last.id]?last.id:[...R.stops].reverse().find(s=>GATE[s.id])?.id):null;
  const ids=R.stops.map(s=>s.id);
- el.innerHTML=`<button class="back" id="rback">→ חזרה למפה</button>
- <h2>בונה מסלול</h2>
+ el.innerHTML=`${stepHead(2)}
  <div class="rform">
   <label class="rlab" for="rdays">כמה ימים בווייטנאם? <b id="rdv">${R.days}</b></label>
   <input type="range" id="rdays" min="5" max="35" value="${R.days}">
@@ -879,6 +882,7 @@ function showRoute(){
  <button class="ghost radd" id="radd">${ui.add?'סגירה':'+ הוספת יעד'}</button>
  ${ui.add?`<div class="raddl">${addCandidates().slice(0,10).map(c=>`<button class="addc" data-add="${c.d.id}"><b>${esc(c.d.he)}</b><small>${c.near?'באזור שכבר במסלול':RNAME[REG[c.d.id]]} · מוסיף כ-${c.extra} ימים</small></button>`).join('')}</div>`:''}
  <div class="rshare"><a class="cta" id="rwa" href="https://wa.me/?text=${encodeURIComponent('המסלול שלי בווייטנאם: '+R.stops.map(s=>byId(s.id).he+' '+s.n).join(' ← ')+'\n'+shareUrl())}" target="_blank" rel="noopener">שליחה בוואטסאפ</a><button class="ghost" id="rcopy">העתקת קישור</button></div>`:`<p class="rhint">בחרו מספר ימים ונבנה מסלול לפי הפרופיל שלכם. המערכת בוחרת אזורים לפי משך הטיול: בשבוע מתמקדים באזור אחד, ובשלושה שבועות אפשר את כל המדינה.</p>`}`;
+ el.insertAdjacentHTML('beforeend',stepFoot(2));updPill();
  $('#rdays').oninput=e=>{$('#rdv').textContent=e.target.value};
  $('#rdays').onchange=e=>{R.days=+e.target.value;if(R.stops.length)fit();saveR();showRoute();};
  el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{R.land=b.dataset.l;if(R.stops.length){if(R.land&&!R.stops.find(s=>s.id===R.land))insertStop(R.land);else{R.stops=orderStops(R.stops.map(s=>s.id)).map(id=>R.stops.find(s=>s.id===id));fit();}}saveR();showRoute();});
@@ -898,7 +902,6 @@ function showRoute(){
  el.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{insertStop(b.dataset.add);ui.add=false;showRoute();});
  if($('#rcut'))$('#rcut').onclick=e=>{e.preventDefault();R.stops=R.stops.filter(s=>s!==cut);fit();saveR();showRoute();};
  if($('#rcopy'))$('#rcopy').onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl());$('#rcopy').textContent='הקישור הועתק';}catch(e){prompt('העתיקו את הקישור:',shareUrl());}};
- $('#rback').onclick=()=>document.querySelector('.tab[data-view=map]').click();
  drawRoute();
 }
 const LEGC=['#f5a524','#2fbf9b','#ff7a3d','#5ec8ff','#e879c9','#c6e05a','#ffd166','#8fa8ff'];
@@ -931,7 +934,7 @@ function drawRoute(){
   map.addLayer({id:'route-casing',type:'line',source:'route',filter:['==',['get','fly'],0],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#041a1f','line-width':6.5,'line-opacity':.85}});
   map.addLayer({id:'route',type:'line',source:'route',filter:['==',['get','fly'],0],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':4}});
   map.addLayer({id:'route-fly',type:'line',source:'route',filter:['==',['get','fly'],1],layout:{'line-cap':'round'},paint:{'line-color':['get','c'],'line-width':2.5,'line-dasharray':[1,2],'line-opacity':.9}});}
- const rk=R.stops.map(x=>x.id).join(',');if(rk&&rk!==drawRoute.k&&document.querySelector('.tab.on[data-view=route]')){drawRoute.k=rk;const b=new maplibregl.LngLatBounds();R.stops.forEach(x=>b.extend(byId(x.id).ll));
+ const rk=R.stops.map(x=>x.id).join(',');if(rk&&rk!==drawRoute.k&&curView==='plan2'){drawRoute.k=rk;const b=new maplibregl.LngLatBounds();R.stops.forEach(x=>b.extend(byId(x.id).ll));
   map.fitBounds(b,{padding:innerWidth<980?{top:60,bottom:Math.round(innerHeight*.5),left:30,right:30}:{top:70,bottom:50,left:60,right:60},maxZoom:8,pitch:30,duration:1100,essential:true});}
  for(const d of D){const el=pins[d.id];if(!el)continue;const i=R.stops.findIndex(s=>s.id===d.id);el.classList.toggle('inroute',i>=0);el.dataset.n=i>=0?i+1:'';el.classList.toggle('dim',R.stops.length>0&&i<0);}
 }
@@ -962,15 +965,15 @@ function tasteBlock(){const K=Object.keys(TASTE);if(!K.length)return '';const D=
 
 /* ---------- הטיול שלי ---------- */
 function showTrip(){
- $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
+ const el=openPanel();curView='plan6';curDest=null;clearPois();markTab('trip');setHash('#/plan/6');
  const m=curMonth();const p=party();const rIds=R.stops.map(s=>s.id);
  const ids=[...rIds,...[...new Set([...Object.keys(SV),...Object.keys(EAT)])].filter(id=>!rIds.includes(id)&&byId(id))];
  const total=R.stops.reduce((a,s)=>a+s.n,0);
  const nSaved=Object.values(SV).reduce((a,v)=>a+v.length,0);
- const head=`<button class="back" id="trback">→ חזרה למפה</button><h2>הטיול שלי</h2>
+ const head=`${stepHead(6)}
  <div class="tsum">${R.stops.length?`<span><b>${total}</b> ימים</span><span><b>${R.stops.length}</b> יעדים</span>`:''}<span>${nSaved===1?'<b>אטרקציה</b> אחת':`<b>${nSaved}</b> אטרקציות`}</span>${m?`<span>ב<b>${MON[m-1]}</b></span>`:''}<span><b>${p.ad}</b> מבוגרים${p.ch.length?` ו-<b>${p.ch.length}</b> ילדים`:''}</span></div>`;
- if(!ids.length&&!Object.keys(TASTE).length){el.innerHTML=head+`<div class="tempty"><p>כאן נאסף כל מה שבחרתם: המסלול, האטרקציות שסימנתם והמלונות. בסוף אפשר לשמור הכל כקובץ PDF.</p><ol><li>בונים מסלול בלשונית "בונה מסלול", או</li><li>פותחים יעד במפה, לוחצים על אטרקציה ובוחרים "להוסיף לטיול שלי".</li></ol><button class="cta" id="trgo">לבנות מסלול</button></div>`;
-  $('#trback').onclick=()=>document.querySelector('.tab[data-view=map]').click();$('#trgo').onclick=()=>document.querySelector('.tab[data-view=route]').click();return;}
+ if(!ids.length&&!Object.keys(TASTE).length){el.innerHTML=head+`<div class="tempty"><p>כאן נאסף כל מה שבחרתם: המסלול, האטרקציות שסימנתם והמלונות. בסוף אפשר לשמור הכל כקובץ PDF.</p><ol><li>בונים מסלול בשלב "המסלול", או</li><li>פותחים יעד במפה, לוחצים על אטרקציה ובוחרים "להוסיף לטיול שלי".</li></ol><button class="cta" id="trgo">לבנות מסלול</button></div>`;
+  el.insertAdjacentHTML('beforeend',stepFoot(6));$('#trgo').onclick=()=>showPlan(2);return;}
  let day=1;
  const blocks=ids.map((id,k)=>{const d=byId(id);const st=R.stops.find(s=>s.id===id);const ri=rIds.indexOf(id);const lg=ri>0?leg(byId(rIds[ri-1]),d):null;const legHtml=lg?`<p class="tleg">${lg.fly?'✈':'⇣'} ${esc(lg.mode)} · ${esc(lg.h)}${lg.det?' · '+esc(lg.det):''}</p>`:'';if(lg)day+=lg.cost>=1?1:lg.cost>=.5?.5:0;day=Math.round(day);const A=ATT(d).filter(x=>isSaved(id,x.i));const so=seasonOf(d);
   const H=(window.VP_HOTELS||{})[id];const tier=(prof&&prof.budget)||'mid';const h=H&&(H.list.find(x=>x[0]===tier)||H.list[0]);
@@ -981,8 +984,8 @@ function showTrip(){
   ${h?`<p class="thotel"><b>לינה:</b> ${esc(h[1])} <a href="${esc(bk(h[1]+', '+H.city,null,hDates(d)))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></p>`:''}</section>`;}).join('');
  el.innerHTML=head+`<div class="tact"><button class="cta" id="trpdf">הדפסה או שמירה כ-PDF</button>${R.stops.length?'<button class="ghost" id="trshare">שיתוף המסלול</button>':''}<button class="ghost" id="trroute">עריכת המסלול</button></div>
  ${R.stops.length?budgetBox():''}${tasteBlock()}${blocks}<p class="tfoot">המחירים, הזמנים והעונות משוערים ונכונים ל${esc(window.VP_CHECKED||'')}. כדאי לאמת לפני הנסיעה.</p>`;
- $('#trback').onclick=()=>document.querySelector('.tab[data-view=map]').click();
- $('#trroute').onclick=()=>document.querySelector('.tab[data-view=route]').click();
+ el.insertAdjacentHTML('beforeend',stepFoot(6));
+ $('#trroute').onclick=()=>showPlan(2);
  $('#trpdf').onclick=()=>{document.body.classList.add('printing');setTimeout(()=>{window.print();document.body.classList.remove('printing');},50);};
  const sh=$('#trshare');if(sh)sh.onclick=()=>{const u=shareUrl();if(navigator.share)navigator.share({title:'המסלול שלי בווייטנאם',url:u}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(u);sh.textContent='הקישור הועתק';}};
  el.querySelectorAll('.tdel').forEach(b=>b.onclick=()=>{toggleSave(b.dataset.sd,+b.dataset.si);showTrip();});
@@ -990,7 +993,7 @@ function showTrip(){
  el.querySelectorAll('[data-edel]').forEach(b=>b.onclick=()=>{toggleEat(b.dataset.md,b.dataset.mn);showTrip();});
  el.querySelectorAll('[data-tasted]').forEach(c=>c.onchange=()=>{TASTE[c.dataset.tasted]=c.checked?1:0;saveTE();});
  el.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{toggleTaste(b.dataset.tdel);showTrip();});
- el.querySelectorAll('.topen').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view==='map'));showDest(byId(b.dataset.open));});
+ el.querySelectorAll('.topen').forEach(b=>b.onclick=()=>{RET=6;markTab('map');showDest(byId(b.dataset.open));});
  if(R.stops.length)drawRoute();
  $('#panel').scrollTop=0;
 }
@@ -1065,7 +1068,7 @@ function showTips(){
  const today=new Date(Date.now()+30*864e5).toISOString().slice(0,10),back=new Date(Date.now()+44*864e5).toISOString().slice(0,10);
  const kos=prof&&prof.kosher&&prof.kosher!=='none';
  const sec=(id,t,body,open)=>`<details class="tsec"${open?' open':''} id="t-${id}"><summary>${t}</summary><div class="tbody">${body}</div></details>`;
- el.innerHTML=`<button class="back" id="tback">→ חזרה למפה</button><h2>טיפים וויזה</h2><p>כל מה שצריך לסגור לפני הנסיעה. המידע נבדק ב${esc(T.checked)}.</p>
+ el.innerHTML=`${retBar()}<button class="back" id="tback">→ חזרה למפה</button><h2>המדריך: טיפים וויזה</h2><p>כל מה שצריך לסגור לפני הנסיעה. המידע נבדק ב${esc(T.checked)}.</p>
  ${sec('visa','ויזה',`<ul class="tl">${T.visa.map(v=>`<li><b>${esc(v[0])}</b>${bd(v[1])}</li>`).join('')}</ul><a class="cta tcta" href="https://evisa.gov.vn" target="_blank" rel="noopener">לפורטל הוויזה הרשמי</a>${AFF.visaLive?`<div class="vserv"><b>לא בא לכם להתעסק עם טופס באנגלית?</b><p>נמלא אותו בשבילכם, נבדוק כל פרט מול הדרכון, והוויזה תגיע אליכם למייל. 149 ש"ח לכניסה אחת, כולל האגרה הממשלתית.</p><a href="${esc(AFF.visaForm)}" target="_blank" rel="noopener">ממלאים בשבילי ←</a><small>שירות פרטי של ויאטפדיה, לא קשור לממשלת וייטנאם. אפשר תמיד להגיש לבד באתר הרשמי ב-25 דולר.</small></div>`:''}<p class="srcs">מקורות: ${T.visaSrc.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`,true)}
  ${sec('fx','מחשבון מטבע: דונג, דולר ושקל',fxBox())}
  ${sec('fly','טיסות מישראל',`<h4>טיסות ישירות</h4><ul class="tl">${T.flights.direct.map(f=>`<li><b>${esc(f[0])} · ${esc(f[1])}</b>${esc(f[2])}</li>`).join('')}</ul><p class="tnote">${esc(T.flights.directNote)}</p>
@@ -1089,6 +1092,99 @@ function showTips(){
  $('#panel').scrollTop=0;
 }
 
+/* ---------- תכנון הטיול: תהליך מודרך בשישה שלבים, עם התקדמות שנשמרת ---------- */
+const savePS=()=>{try{localStorage.setItem('vp_steps',JSON.stringify(PS))}catch(e){}updPill();};
+const STEPN=[{t:'התכנון שלי'},
+ {t:'אתם והטיול',s:'מי נוסע, מתי ובאיזה סגנון. על זה נבנות כל ההמלצות.'},
+ {t:'המסלול',s:'כמה ימים, אילו יעדים ובאיזה סדר. אפשר לבנות אוטומטית ולשנות ידנית.'},
+ {t:'מה עושים',s:'בוחרים בכל יעד את מה שבאמת מעניין אתכם. לחיצה על שם פותחת את כל הפרטים.'},
+ {t:'לינה',s:'מלון לכל עצירה במסלול, עם התאריכים הנכונים. מסמנים מה כבר הוזמן.'},
+ {t:'הכנות לנסיעה',s:'מה סוגרים מהבית לפני הטיסה. מסמנים כל דבר שסגרתם.'},
+ {t:'הטיול שלי',s:'הכל במקום אחד: המסלול, האטרקציות, האוכל והלינה. להדפסה ולשיתוף.'}];
+const PREP=[
+ ['visa','ויזה אלקטרונית','מגישים באתר הרשמי evisa.gov.vn, כ-25 דולר. לוקח 3-5 ימי עסקים, אז מגישים לפחות שבועיים לפני.','visa'],
+ ['fly','טיסות','ישירה של ארקיע להאנוי, או עם עצירה בבנגקוק, בדובאי או באבו דאבי.','fly'],
+ ['ins','ביטוח נסיעות','בודקים שיש כיסוי לרכיבה על קטנוע ולפעילויות כמו קיאק וטרקים.','check'],
+ ['sim','eSIM לגלישה','מתקינים לפני הטיסה, ויש אינטרנט כבר בנחיתה.','apps'],
+ ['money','כסף וכרטיסים','כרטיס בלי עמלת המרה, וקצת דולרים במזומן להמרה במקום.','money'],
+ ['apps','אפליקציות','Grab להסעות, מפות אופליין ותרגום. מורידים מהבית.','apps'],
+ ['pack','ציוד','רשימת ציוד לפי העונה והיעדים במסלול.','pack'],
+ ['phr','שיחון ומחשבון מטבע','כמה מילים בסיסיות בווייטנאמית ומחשבון דונג-שקל.','phrases']];
+const lab=(k,v)=>{const S=STEPS.find(s=>s.k===k);const o=S&&S.o&&S.o.find(o=>o[0]===v);return o?o[1]:'';};
+function profSum(){if(!prof||prof.skipped)return '';const p=party();const m=curMonth();
+ return [WHO[prof.who]||'',prof.d1?`מ-${fmtD(prof.d1)}`:m?`ב${MON[m-1]}`:'',lab('budget',prof.budget)?'תקציב '+lab('budget',prof.budget):''].filter(Boolean).join(' · ');}
+function planState(){const set=!!(prof&&!prof.skipped);const n=R.stops.length;
+ const withAtt=R.stops.filter(s=>(SV[s.id]||[]).length).length,booked=R.stops.filter(s=>PS.booked[s.id]).length,prep=PREP.filter(p=>PS.prep[p[0]]).length;
+ const S=[null,
+  {done:set,sum:set?profSum():'עוד לא סיפרתם לנו עליכם'},
+  {done:n>0,sum:n?`${n} יעדים · ${R.stops.reduce((a,s)=>a+s.n,0)} ימים`:'עוד אין מסלול'},
+  {done:n>0&&(withAtt===n||!!PS.done[3]),part:withAtt>0,sum:n?`נבחרו אטרקציות ב-${withAtt} מתוך ${n} יעדים`:'אחרי שיש מסלול'},
+  {done:n>0&&booked===n,part:booked>0,sum:n?`לינה סגורה ב-${booked} מתוך ${n} יעדים`:'אחרי שיש מסלול'},
+  {done:prep===PREP.length,part:prep>0,sum:`${prep} מתוך ${PREP.length} סגורים`},
+  {done:false,sum:'המסלול, האטרקציות והלינה, מוכן להדפסה'}];
+ S[6].done=S.slice(1,6).every(x=>x.done);return S;}
+const nextStep=()=>{const S=planState();for(let i=1;i<=5;i++)if(!S[i].done)return i;return 6;};
+const planPct=()=>{const S=planState();return Math.round(S.slice(1,6).filter(x=>x.done).length/5*100);};
+function updPill(){const b=$('#meBtn');if(!b)return;const p=planPct(),nx=nextStep();
+ b.style.setProperty('--p',p+'%');b.classList.toggle('set',p>0);
+ $('#meLabel').textContent=p?`התכנון שלי · ${p}%`:'מתחילים לתכנן';b.title=p<100?`השלב הבא: ${STEPN[nx].t}`:'התכנון הושלם';
+ const rb=$('#recBtn');if(rb)rb.textContent=p?`להמשיך לתכנן: ${STEPN[nx].t}`:'מתחילים לתכנן את הטיול';
+ const ip=$('#pprog');if(ip){ip.hidden=!p;ip.innerHTML=p?`<div class="pbar"><i style="width:${p}%"></i></div><small>התכנון שלכם: ${p}% · השלב הבא: ${STEPN[nx].t}</small>`:'';}}
+function markTab(v){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view===v));}
+function openPanel(){$('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');return el;}
+const retBar=()=>RET?`<button class="retbar" data-step="${RET}" type="button"><span>→</span> חזרה לתכנון: שלב ${RET}, ${STEPN[RET].t}</button>`:'';
+function stepHead(n){const S=planState();
+ return `<div class="shd"><button class="back" data-step="0" type="button">→ כל שלבי התכנון</button>
+ <ol class="sdots" aria-label="שלבי התכנון">${[1,2,3,4,5,6].map(i=>`<li><button type="button" data-step="${i}" class="${i===n?'on':S[i].done?'ok':''}" aria-label="שלב ${i}: ${STEPN[i].t}"${i===n?' aria-current="step"':''}><i>${S[i].done&&i!==n?'✓':i}</i><span>${STEPN[i].t}</span></button></li>`).join('')}</ol>
+ <div class="stt"><small>שלב ${n} מתוך 6</small><h2>${STEPN[n].t}</h2><p>${STEPN[n].s}</p></div></div>`;}
+function stepFoot(n){return `<div class="sft">${n>1?`<button class="ghost" data-step="${n-1}" type="button">→ ${STEPN[n-1].t}</button>`:'<span></span>'}${n<6?`<button class="cta" data-step="${n+1}" data-mark="${n}" type="button">הבא: ${STEPN[n+1].t} ←</button>`:`<button class="ghost" data-step="0" type="button">לכל השלבים</button>`}</div>`;}
+const needRoute=()=>`<div class="pempty"><p>השלב הזה נבנה מתוך המסלול שלכם, ועוד אין מסלול.</p><button class="cta" data-step="2" type="button">לבניית המסלול ←</button></div>`;
+function hubHTML(){const S=planState(),p=planPct(),nx=nextStep();
+ return `${retBar()}<h2>התכנון שלי</h2><p class="plead">שישה שלבים, מהרעיון ועד דף טיול מוכן. ההתקדמות נשמרת, ואפשר לעצור בכל רגע ולחזור בדיוק לאותה נקודה.</p>
+ <div class="pbar big"><i style="width:${p}%"></i></div><p class="ppct">${p?`${p}% מהתכנון הושלם`:'עוד לא התחלנו'}</p>
+ <button class="cta pgo" data-step="${nx}" type="button">${p===100?'לדף הטיול שלי':(p?'להמשיך':'להתחיל')+`: שלב ${nx}, ${STEPN[nx].t}`} ←</button>
+ <ol class="psteps">${[1,2,3,4,5,6].map(i=>`<li><button type="button" data-step="${i}" class="pst${S[i].done?' ok':i===nx?' nx':''}"><span class="num">${S[i].done?'✓':i}</span><span class="ptx"><b>${STEPN[i].t}</b><small>${esc(S[i].sum)}</small></span><em>${S[i].done?'הושלם':i===nx?'הבא בתור':S[i].part?'בתהליך':''}</em></button></li>`).join('')}</ol>
+ <p class="pnote">אפשר גם לשוטט חופשי במפה. כל יעד ואטרקציה ששומרים שם נכנסים לתכנון אוטומטית.</p>`;}
+function step1(){if(!prof||prof.skipped)return `<div class="pempty"><p>כמה שאלות קצרות, פחות מדקה, ונתאים לכם יעדים, מספר ימים, מלונות ואוכל.</p><button class="cta" data-quiz type="button">בואו נתחיל</button></div>`;
+ const p=party(),m=curMonth();const row=(k,v)=>`<div><dt>${k}</dt><dd>${v||'<span class="muted">לא נבחר</span>'}</dd></div>`;
+ return `<dl class="prof">${row('מי נוסע',`${esc(WHO[prof.who]||'')} · ${p.ad} מבוגרים${p.ch.length?` ו-${p.ch.length} ילדים`:''}`)}${row('מתי',prof.d1?`${fmtD(prof.d1)}${prof.d2?' - '+fmtD(prof.d2):''}`:m?MON[m-1]:'')}${row('מה מושך אתכם',(prof.likes||[]).map(x=>lab('likes',x)).filter(Boolean).join(', '))}${row('קצב',lab('pace',prof.pace))}${row('תקציב ללילה',lab('budget',prof.budget))}${row('כשרות ואוכל',lab('kosher',prof.kosher))}</dl>
+ <button class="ghost" data-quiz type="button">עריכת הפרטים</button>`;}
+function step3(){if(!R.stops.length)return needRoute();
+ return R.stops.map((s,k)=>{const d=byId(s.id);const A=ATT(d);const sv=SV[d.id]||[];const ok=A.filter(x=>!(x.ss&&x.ss.off));
+  const L=[...ok.slice(0,6),...A.filter(x=>sv.includes(x.i)&&!ok.slice(0,6).includes(x))];const eatN=Object.keys(EAT[d.id]||{}).length;
+  return `<details class="pstop"${k===0||!sv.length&&k===R.stops.findIndex(x=>!(SV[x.id]||[]).length)?' open':''}><summary><span class="rn">${k+1}</span><span class="ptx"><b>${esc(d.he)}</b><small data-cnt="${d.id}">${s.n} ימים · ${sv.length?`${sv.length} נבחרו`:'עוד לא נבחרו'}</small></span></summary>
+  <ul class="patt">${L.map(x=>`<li><button type="button" class="pan" data-am="${d.id}|${x.i}"><b>${esc(x.n)}</b>${meta(x)}</button>${saveBtn(d.id,x.i)}</li>`).join('')}</ul>
+  <p class="pfood">${eatN?`נשמרו ${eatN} מקומות אוכל.`:'בדף היעד יש גם מסעדות מומלצות, מישלן ומה שהמקומיים אוהבים.'}</p>
+  <button type="button" class="linkbtn" data-godest="${d.id}">כל ${A.length} האטרקציות, האוכל והקניות ב${esc(d.he)} ←</button></details>`;}).join('');}
+function step4(){if(!R.stops.length)return needRoute();const tier=(prof&&prof.budget)||'mid';
+ const top=`<div class="pdate"><label>מתי נוחתים בווייטנאם?<input type="date" id="pd1" value="${prof&&prof.d1||''}" min="${iso(Date.now())}"></label><small>${prof&&prof.d1?'התאריכים של כל מלון מחושבים לפי המסלול.':'עם תאריך נחיתה נחשב לכם תאריכים מדויקים לכל מלון. בינתיים מוצגים תאריכים לדוגמה.'}</small></div>`;
+ return top+R.stops.map((s,k)=>{const d=byId(s.id);const hd=hDates(d);const H=(window.VP_HOTELS||{})[d.id];const L=H?(H.list.filter(h=>h[0]===tier).length?H.list.filter(h=>h[0]===tier):H.list).slice(0,2):[];const bkd=!!PS.booked[d.id];
+  return `<section class="pstay${bkd?' ok':''}"><div class="psh"><span class="rn">${k+1}</span><span class="ptx"><b>${esc(d.he)}</b><small>${fmtD(hd.ci)} - ${fmtD(coOf(hd))} · ${hd.n} ${hd.n===1?'לילה':'לילות'}</small></span><label class="pchk"><input type="checkbox" data-book="${d.id}"${bkd?' checked':''}> הזמנתי</label></div>
+  ${bkd?'':L.map(h=>`<div class="phot"><span class="ptx"><b>${esc(h[1])}</b><small>${esc(h[2])}</small></span><a class="hbtn" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">מחירים</a></div>`).join('')+(H?`<a class="hall" href="${esc(bk(H.city,tier,hd))}" target="_blank" rel="sponsored noopener">כל המלונות ב${esc(d.he)} ברמת ${TIER[tier][0]} ←</a>`:'')}</section>`;}).join('')
+  +`<p class="pnote">ההזמנה נעשית בבוקינג, והאתר לא גובה עליה כלום. מסמנים "הזמנתי" כדי לעקוב.</p>`;}
+function step5(){return `<ul class="pprep">${PREP.map(p=>`<li class="${PS.prep[p[0]]?'ok':''}"><label><input type="checkbox" data-prep="${p[0]}"${PS.prep[p[0]]?' checked':''}><b>${p[1]}</b></label><small>${bd(p[2])}</small><button type="button" class="linkbtn" data-tip="${p[3]}">איך עושים ←</button></li>`).join('')}</ul>`;}
+function showPlan(n){n=Math.max(0,Math.min(6,+n||0));RET=null;
+ if(n===2){showRoute();return;}if(n===6){showTrip();return;}
+ const el=openPanel();curView='plan'+n;curDest=null;clearPois();markTab('plan');setHash(n?'#/plan/'+n:'#/plan');
+ el.innerHTML=n===0?hubHTML():stepHead(n)+`<div class="sbody">${[0,step1,0,step3,step4,step5][n]()}</div>`+stepFoot(n);
+ const d1=$('#pd1');if(d1)d1.onchange=()=>{if(!d1.value)return;prof=prof||{skipped:true,likes:[]};prof.d1=d1.value;const e=new Date(d1.value+'T12:00');e.setDate(e.getDate()+R.stops.reduce((a,s)=>a+s.n,0));prof.d2=iso(e);prof.month=+d1.value.slice(5,7);
+  R.stops.forEach(s=>delete HD[s.id]);try{localStorage.setItem('vp_hd',JSON.stringify(HD))}catch(x){}save();updPill();showPlan(4);};
+ if(R.stops.length&&n>=3)drawRoute();else if(n<2)clearRoute();
+ $('#panel').scrollTop=0;updPill();}
+function afterSave(did){if(curView==='plan3'){const c=document.querySelector(`[data-cnt="${did}"]`);const s=R.stops.find(x=>x.id===did);const k=(SV[did]||[]).length;if(c&&s)c.textContent=`${s.n} ימים · ${k?`${k} נבחרו`:'עוד לא נבחרו'}`;}updPill();}
+document.addEventListener('click',e=>{
+ const st=e.target.closest('[data-step]');if(st){e.preventDefault();const m=st.dataset.mark;if(m==='3'){PS.done[3]=1;savePS();}showPlan(+st.dataset.step);return;}
+ const q=e.target.closest('[data-quiz]');if(q){openQuiz();return;}
+ const g=e.target.closest('[data-godest]');if(g){RET=+curView.replace('plan','')||null;markTab('map');showDest(byId(g.dataset.godest));return;}
+ const t=e.target.closest('[data-tip]');if(t){RET=+curView.replace('plan','')||null;const id=t.dataset.tip;document.querySelector('.tab[data-view=tips]').click();setTimeout(()=>{const s=document.getElementById('t-'+id);if(s){s.open=true;s.scrollIntoView({behavior:'smooth'});}},80);return;}
+ const a=e.target.closest('[data-addroute]');if(a){e.preventDefault();insertStop(a.dataset.addroute);updPill();if(curDest)showDest(curDest,false);toastMsg('נוסף למסלול. אפשר לשנות ימים וסדר בשלב "המסלול".');return;}
+});
+document.addEventListener('change',e=>{const b=e.target.closest('[data-book]');if(b){if(b.checked)PS.booked[b.dataset.book]=1;else delete PS.booked[b.dataset.book];savePS();showPlan(4);return;}
+ const p=e.target.closest('[data-prep]');if(p){if(p.checked)PS.prep[p.dataset.prep]=1;else delete PS.prep[p.dataset.prep];savePS();p.closest('li').classList.toggle('ok',p.checked);}});
+function destPlanRow(d){const s=R.stops.find(x=>x.id===d.id);
+ return s?`<div class="dplan in"><span>✓ חלק מהמסלול שלכם · ${s.n} ${s.n===1?'יום':'ימים'}</span><button type="button" class="linkbtn" data-step="2">למסלול ←</button></div>`
+  :`<div class="dplan"><button type="button" class="cta sm" data-addroute="${d.id}">+ הוספה למסלול</button><small>${R.stops.length?'נשבץ אותו במקום הגיוני במסלול':'נתחיל ממנו מסלול חדש'}</small></div>`;}
+
 /* ---------- ניווט: כתובת לכל מסך, וכפתור "חזור" של הדפדפן עובד ---------- */
 let navLock=false;
 function setHash(h,replace){if(navLock)return;if(location.hash===h||(h==='#/'&&!location.hash))return;try{history[replace?'replaceState':'pushState'](null,'',h);}catch(e){}}
@@ -1096,7 +1192,8 @@ function applyHash(){const h=location.hash;if(/^#r=/.test(h))return;navLock=true
  try{const m=h.match(/^#\/(\w+)?(?:\/(\w+))?(?:\/(\d+))?/)||[];const v=m[1]||'',id=m[2],i=m[3];
   const pd=document.getElementById('poid');const poiShut=()=>{if(pd&&!pd.hidden&&pd._close)pd._close(true);};
   const tab=x=>{const t=document.querySelector(`.tab[data-view=${x}]`);if(t&&!t.classList.contains('on'))t.click();else if(t&&x!=='map')t.click();};
-  if(v==='route'||v==='tips'||v==='trip'){poiShut();tab(v);}
+  if(v==='plan'||v==='route'||v==='trip'){poiShut();showPlan(v==='route'?2:v==='trip'?6:+id||0);}
+  else if(v==='tips'){poiShut();tab(v);}
   else if(v==='d'&&byId(id)){const d=byId(id);document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view==='map'));
    if(!curDest||curDest.id!==id)showDest(d);
    if(i!=null){if(typeof openPoi==='function'&&map)setTimeout(()=>openPoi(d,+i),curDest&&curDest.id===id?0:500);else showPoiPanel(id,+i);}else poiShut();}
@@ -1106,16 +1203,16 @@ addEventListener('popstate',applyHash);
 
 /* ---------- ניווט ---------- */
 function homeView(){if(map)map.flyTo({center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,duration:1200,essential:true});}
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{clearPois();const pd=document.getElementById('poid');if(pd&&!pd.hidden)pd.querySelector('.px')?.click();
- document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
- setHash(t.dataset.view==='map'?'#/':'#/'+t.dataset.view);
- if(t.dataset.view==='tips'||t.dataset.view==='trip')homeView();
- if(t.dataset.view==='route'){curDest=null;showRoute();}
- else if(t.dataset.view==='tips'){clearRoute();curDest=null;showTips();}
- else if(t.dataset.view==='trip'){curDest=null;showTrip();}
- else{clearRoute();$('#panel').classList.remove('sheet');document.body.classList.remove('sheet-open');$('#pdest').hidden=true;$('#pintro').hidden=false;}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=e=>{if(e&&e.isTrusted)RET=null;clearPois();const pd=document.getElementById('poid');if(pd&&!pd.hidden)pd.querySelector('.px')?.click();
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));const v=t.dataset.view;
+ if(v==='map'||v==='tips')setHash(v==='map'?'#/':'#/tips');
+ if(v==='tips'||v==='trip')homeView();
+ if(v==='plan'){showPlan(0);}
+ else if(v==='tips'){clearRoute();curDest=null;curView='tips';showTips();}
+ else if(v==='trip'){showTrip();}
+ else{curView='map';clearRoute();$('#panel').classList.remove('sheet');document.body.classList.remove('sheet-open');$('#pdest').hidden=true;$('#pintro').hidden=false;}
 });
-$('#recBtn').onclick=()=>{document.querySelector('.tab[data-view=route]').click();if(!R.stops.length){autoRoute();showRoute();}};
+$('#recBtn').onclick=()=>showPlan(nextStep());
 
 /* ---------- חיפוש ---------- */
 let SIDX=null;

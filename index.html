@@ -24,9 +24,9 @@
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="app.min.css?v=fe6c03f6">
+<link rel="stylesheet" href="app.min.css?v=6b8755b8">
 <script defer src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script defer src="bundle.js?v=fe6c03f6"></script>
+<script defer src="bundle.js?v=6b8755b8"></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true"></div>
@@ -36,14 +36,14 @@
     <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 3c-6 7-9 12-9 16a9 9 0 0 0 18 0c0-4-3-9-9-16z" fill="#f5a524"/><path d="M16 12v14M11 19l5 3 5-3" stroke="#05262c" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
     <span>ויאטפדיה</span>
   </a>
-  <nav class="tabs">
-    <button class="tab on" data-view="map">מפה</button>
-    <button class="tab" data-view="route">בונה מסלול</button>
-    <button class="tab" data-view="tips">טיפים וויזה</button>
-    <button class="tab" data-view="trip">הטיול שלי<b class="tcount" id="tcount" hidden></b></button>
+  <nav class="tabs" aria-label="ניווט ראשי">
+    <button class="tab on" data-view="map"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg><span>מפה</span></button>
+    <button class="tab" data-view="plan"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg><span>תכנון הטיול</span></button>
+    <button class="tab" data-view="tips"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/></svg><span>מדריך</span></button>
+    <button class="tab" data-view="trip"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12v13H6zM9 7V4h6v3"/></svg><span>הטיול שלי</span><b class="tcount" id="tcount" hidden></b></button>
   </nav>
   <button class="srch" id="srchBtn" aria-label="חיפוש"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-  <button class="me" id="meBtn"><span class="dot"></span><span id="meLabel">מי אתם?</span></button>
+  <button class="me" id="meBtn" type="button"><span class="dot"></span><span id="meLabel">מתחילים לתכנן</span></button>
 </header>
 
 <main class="stage">
@@ -64,7 +64,9 @@
       <h1>כל וייטנאם,<br>במפה אחת.</h1>
       <p>18 יעדים מהרי הצפון ועד איי הדרום. לחצו על יעד כדי לראות כמה ימים שווה להקדיש לו, מה יש בו ואיפה לישון.</p>
       <div class="stats"><div><b>18</b><span>יעדים</span></div><div><b>1,650</b><span>ק"מ מצפון לדרום</span></div><div><b>3</b><span>אזורים</span></div></div>
-      <button class="cta" id="recBtn">תמליצו לי מסלול</button>
+      <div class="pprog" id="pprog" hidden></div>
+      <button class="cta" id="recBtn">מתחילים לתכנן את הטיול</button>
+      <p class="phint">או פשוט לשוטט במפה. כל מה ששומרים בדרך נכנס לתכנון.</p>
     </div>
     <div class="pdest" id="pdest" hidden></div>
   </aside>
