@@ -431,10 +431,9 @@ function creditsModal(did){const d=byId(did);if(!d)return;const L=photos(d);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cr]');if(b){e.preventDefault();creditsModal(b.dataset.cr);}});
 /* ---------- דף אטרקציה מלא ---------- */
 const DPI={why:'sun',hist:'temple',do:'leaf',how:'road',when:'moon',buy:'coin',tip:'heart'};
-function attModal(did,i){const d=byId(did);const x=ATT(d).find(a=>a.i===i);if(!x)return;const dp=x.dp||{};
+function attBody(did,i){const d=byId(did);const x=ATT(d).find(a=>a.i===i);if(!x)return;const dp=x.dp||{};
  const P=photos(d).filter(p=>p.a===i);const hero=P[0]||photos(d)[0];const H=(window.VP_HIST||{})[did];
- let m=document.getElementById('am');if(!m){m=document.createElement('div');m.id='am';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m);}
- m.innerHTML=`<div class="amc"><button class="amx" aria-label="סגירה">✕</button>
+ return `
  <div class="amhero">${hero?`<img src="${esc(hero.m||hero.u)}" data-g="${esc(hero.u)}" alt="${esc(x.n)}">${hero.ai?'<i class="aib aibig">הדמיית AI</i>':''}`:''}<div class="amt"><span>${esc(d.he)}</span><h2>${esc(x.n)}</h2></div></div>
  ${P.length>1?`<div class="amgal">${P.map(p=>`<img src="${esc(p.s)}" data-g="${esc(p.u)}" alt="" loading="lazy">`).join('')}</div>`:''}
  <div class="amb"><p class="amlead">${esc(x.t)}</p>${meta(x)}${x.ss?`<p class="sst${x.ss.off?' off':''}">${esc(x.ss.t)}</p>`:''}${x.x?`<p class="mx">${esc(x.x)}</p>`:''}
@@ -442,12 +441,29 @@ function attModal(did,i){const d=byId(did);const x=ATT(d).find(a=>a.i===i);if(!x
  ${DPL.filter(([k])=>dp[k]).map(([k,t])=>`<section class="ams"><h3>${svg(DPI[k]||'leaf')}${t}</h3><p>${esc(dp[k])}</p></section>`).join('')}
  ${!Object.keys(dp).length&&x.mo?`<section class="ams"><p>${esc(x.mo)}</p></section>`:''}
  ${x.c?`<p class="amcost"><b>עלות:</b> ${esc(x.c)} <small>(מחיר לתיירים זרים, משוער)</small></p>`:''}
- ${H&&H.src?`<p class="hsrc">מקורות: ${H.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`:''}</div></div>`;
+ ${H&&H.src?`<p class="hsrc">מקורות: ${H.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`:''}</div>`;}
+function bindAttImgs(root,d){const L=photos(d);root.querySelectorAll('.amhero img,.amgal img').forEach(im=>im.onclick=()=>lightbox(L,Math.max(0,L.findIndex(p=>p.u===im.dataset.g))));}
+function attModal(did,i){const h=attBody(did,i);if(!h)return;const d=byId(did);
+ let m=document.getElementById('am');if(!m){m=document.createElement('div');m.id='am';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m);}
+ m.innerHTML=`<div class="amc"><button class="amx" aria-label="סגירה">✕</button>${h}</div>`;
  m.hidden=false;document.body.classList.add('lb-open');m.scrollTop=0;
  const close=()=>{m.hidden=true;document.body.classList.remove('lb-open');};
- m.querySelector('.amx').onclick=close;m.onclick=e=>{if(e.target===m)close();};
- const L=photos(d);m.querySelectorAll('.amhero img,.amgal img').forEach(im=>im.onclick=()=>lightbox(L,Math.max(0,L.findIndex(p=>p.u===im.dataset.g))));}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;e.stopPropagation();const lb=document.getElementById('lb');if(lb&&!lb.hidden&&lb.contains(b))lb.querySelector('.lbx')?.click();const [did,i]=b.dataset.am.split('|');attModal(did,+i);},true);
+ m.querySelector('.amx').onclick=close;m.onclick=e=>{if(e.target===m)close();};bindAttImgs(m,d);}
+/* פאנל פרטים: בצד במחשב, גיליון תחתון במובייל */
+let poiOpen=null;
+function showPoiPanel(did,i){const h=attBody(did,i);if(!h)return;const d=byId(did);
+ let P=document.getElementById('poid');if(!P){P=document.createElement('section');P.id='poid';P.setAttribute('role','dialog');P.setAttribute('aria-label','פרטי המקום');document.body.appendChild(P);}
+ const mob=innerWidth<980;P.className=mob?'pmob':'pdesk';
+ if(!mob){const r=$('#panel').getBoundingClientRect();P.style.cssText=`top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px`;}else P.style.cssText='';
+ P.innerHTML=`<div class="phd"><button class="pbk">→ ${esc(d.he)}</button><button class="amx px" aria-label="סגירה">✕</button></div><div class="pin2">${h}</div>`;
+ P.hidden=false;P.scrollTop=0;poiOpen={did,i};document.body.classList.add('poi-open');
+ const close=()=>{P.hidden=true;poiOpen=null;document.body.classList.remove('poi-open');poiMk.forEach(m=>m.getElement().classList.remove('on'));};
+ P.querySelector('.pbk').onclick=close;P.querySelector('.px').onclick=close;bindAttImgs(P,d);
+ if(mob){let y0=null;const hd=P.querySelector('.phd');hd.ontouchstart=e=>{y0=e.touches[0].clientY;};hd.ontouchend=e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>60)close();y0=null;};}
+}
+window.addEventListener('resize',()=>{if(poiOpen&&!document.getElementById('poid').hidden)showPoiPanel(poiOpen.did,poiOpen.i);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&poiOpen)document.querySelector('#poid .px')?.click();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;e.stopPropagation();const lb=document.getElementById('lb');if(lb&&!lb.hidden&&lb.contains(b))lb.querySelector('.lbx')?.click();const [did,i]=b.dataset.am.split('|');const d=byId(did),x=d&&ATT(d).find(a=>a.i===+i);if(x&&x.ll&&map&&typeof openPoi==='function'&&curDest&&curDest.id===did)openPoi(d,+i);else showPoiPanel(did,+i);},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('am');if(m&&!m.hidden){m.hidden=true;document.body.classList.remove('lb-open');}}});
 
 function lbInfo(p){if(!p.did)return '';const d=byId(p.did);if(!d)return '';
@@ -538,12 +554,9 @@ function openPoi(d,i,fly=true){
  const x=ATT(d).find(a=>a.i===i);if(!x||!x.ll||!map)return;
  poiMk.forEach(m=>m.getElement().classList.toggle('on',+m.getElement().dataset.i===i));
  const im=photos(d).find(e=>e.a===i);
- if(poiPop)poiPop.remove();
- poiPop=new maplibregl.Popup({offset:18,maxWidth:'290px',className:'poipop',closeButton:true,focusAfterOpen:false}).setLngLat(x.ll)
-  .setHTML(`<div dir="rtl">${im?`<div class="ppim"><img src="${esc(im.s)}" alt="${esc(x.n)}" data-g="${esc(im.u)}">${im.ai?'<i class="aib">AI</i>':''}<span class="ppz">לדף המלא ⤢</span></div>`:''}<div class="pp"><b><span>${i+1}</span>${esc(x.n)}</b><p class="ppt">${esc(x.t)}</p>${meta(x)}${x.ss?`<p class="sst">${esc(x.ss.t)}</p>`:''}<button class="morebtn" data-am="${x.did}|${x.i}">לכל הפרטים ←</button><div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div></div></div>`).addTo(map);
- poiPop.on('close',()=>poiMk.forEach(m=>m.getElement().classList.remove('on')));
- const pi=poiPop.getElement().querySelector('img');if(pi)pi.onclick=()=>attModal(x.did,x.i);
- if(fly)map.flyTo({center:x.ll,zoom:Math.max(map.getZoom(),12.5),padding:padFor(),pitch:60,duration:1500,essential:true});
+ if(poiPop){poiPop.remove();poiPop=null;}
+ showPoiPanel(x.did,x.i);
+ if(fly)map.flyTo({center:x.ll,zoom:Math.max(map.getZoom(),12.5),padding:innerWidth<980?{bottom:Math.round(innerHeight*.62)+10,top:70,left:30,right:30}:padFor(),pitch:60,duration:1500,essential:true});
 }
 function bindAtt(d){
  document.querySelectorAll('#pdest .todo li').forEach(li=>li.onclick=e=>{if(e.target.closest('.tthumb,a,.more'))return;
