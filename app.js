@@ -2,7 +2,7 @@
 {
 const $=s=>document.querySelector(s);
 let curView='map',RET=null;
-function setView(v){const was=/^plan/.test(curView);curView=v;const now=/^plan/.test(v);document.body.classList.toggle('planning',now);if(was!==now&&typeof map!=='undefined'&&map&&map.resize)setTimeout(()=>{try{map.resize();}catch(e){}},420);}
+function setView(v){const was=/^plan/.test(curView);curView=v;const now=/^plan/.test(v);document.body.classList.toggle('planning',now);if(was!==now&&typeof map!=='undefined'&&map&&map.resize)setTimeout(()=>{try{map.resize();if(now&&R.stops.length&&map.fitBounds){const b=new maplibregl.LngLatBounds();R.stops.forEach(x=>b.extend(byId(x.id).ll));map.fitBounds(b,{padding:innerWidth<980?{top:60,bottom:Math.round(innerHeight*.5),left:30,right:30}:{top:70,bottom:50,left:50,right:50},maxZoom:8,duration:600});}else if(!now&&curView==='map'&&map.easeTo){map.easeTo({...homeCam(),duration:600});}}catch(e){}},450);}
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const ld=(k,def,ok)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');if(v!==null&&(!ok||ok(v)))return v;if(v!==null)localStorage.removeItem(k);}catch(e){try{localStorage.removeItem(k)}catch(x){}}return def;};
 let PS=ld('vp_steps',{},isObj);
