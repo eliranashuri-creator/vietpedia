@@ -163,6 +163,7 @@ function body(d){
  ${kids}
  <div class="facts"><div><h4>מתי לבוא</h4><p>${esc(C.season)}</p></div><div><h4>איך מגיעים</h4><p>${esc(C.getting)}</p></div></div>
  ${kpref?'':kbox}
+ <div class="gal">${[1,2].map(n=>`<figure><img src="img/dest/${d.id}-${n}.webp" alt="${esc(d.he)}" loading="lazy"><figcaption>${credit(d.id+'-'+n)}</figcaption></figure>`).join('')}</div>
  ${src.length?`<p class="srcs">מקורות: ${src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`:''}
  <div class="soon">בקרוב: מלונות לפי התקציב שלכם.</div>`;
 }
@@ -180,7 +181,6 @@ function showDest(d,fly=true){
  <p>${esc(d.blurb)}</p>
  <div class="days"><b>${r.n}</b><span>${r.n===1?'יום':'ימים'} מומלצים<small>${r.why.length?esc(r.why.join(' · ')):'בקצב מאוזן · '+d.days[0]+'-'+d.days[2]+' ימים'}</small></span></div>
  <div class="tagrow">${d.tags.map(t=>`<span class="${prof&&(prof.likes||[]).includes(t)?'hit':''}">${TAGS[t]}</span>`).join('')}</div>
- <div class="gal">${[1,2].map(n=>`<figure><img src="img/dest/${d.id}-${n}.webp" alt="${esc(d.he)}" loading="lazy"><figcaption>${credit(d.id+'-'+n)}</figcaption></figure>`).join('')}</div>
  ${body(d)}`;
  $('#pback').onclick=()=>{$('#panel').classList.remove('sheet');document.body.classList.remove('sheet-open');curDest=null;el.hidden=true;$('#pintro').hidden=false;refreshPins();map&&map.flyTo({padding:{top:0,bottom:0,left:0,right:0},center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,duration:1600});};
  refreshPins();

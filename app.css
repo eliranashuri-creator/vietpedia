@@ -172,3 +172,4 @@ figcaption a{color:var(--mist)}
  .stage{padding-top:4px;gap:16px}
  .foot{flex-direction:column}
 }
+@media(max-width:980px){html,body{height:auto}body{display:block}.stage{display:flex;flex-direction:column}}
