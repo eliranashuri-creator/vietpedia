@@ -205,7 +205,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-taste]');i
  const b=e.target.closest('[data-eatd]');if(b){e.preventDefault();e.stopPropagation();toggleEat(b.dataset.eatd,b.dataset.eatn,b.dataset.eati);const on=!!(EAT[b.dataset.eatd]&&EAT[b.dataset.eatd][b.dataset.eatn]);b.classList.toggle('on',on);b.textContent=on?'✓':'+';b.title=on?'בטיול שלי':'להוסיף לטיול שלי';}},true);
 function dishCard(x){const im=x.img?(window.VP_DISHIMG||{})[x.img]:null;const TG={pork:'חזיר',sea:'פירות ים',beef:'בקר',chick:'עוף',veg:'יש גרסה צמחונית'};
  return `<figure class="dish${im&&im.ai?' isai':''}">${im?`<img src="${esc(im.s)}" data-du="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="${esc(x.n)}" loading="lazy">`:`<div class="noimg">${svg('food')}</div>`}
- <figcaption><b>${esc(x.n)}</b><small lang="vi">${esc(x.vi)}</small><p>${esc(x.t)}</p><p class="eat2">${esc(x.eat)}</p><div class="dtags">${x.tags.map(t=>`<i class="t-${t}">${TG[t]}</i>`).join('')}</div>${tasteBtn(x.id)}${im?`<span class="dcred">${CRD(im)}</span>`:''}</figcaption></figure>`;}
+ <figcaption><b>${esc(x.n)}</b><small lang="vi">${esc(x.vi)} ${x.vi?sayBtn(x.vi):""}</small><p>${esc(x.t)}</p><p class="eat2">${esc(x.eat)}</p><div class="dtags">${x.tags.map(t=>`<i class="t-${t}">${TG[t]}</i>`).join('')}</div>${tasteBtn(x.id)}${im?`<span class="dcred">${CRD(im)}</span>`:''}</figcaption></figure>`;}
 document.addEventListener('click',e=>{const im=e.target.closest('.dish img');if(!im)return;lightbox([{u:im.dataset.du,cap:im.alt,by:im.dataset.by,lic:im.dataset.lic,src:im.dataset.src}],0);});
 const saveSV=()=>{try{localStorage.setItem('vp_saved',JSON.stringify(SV))}catch(e){}tcount();};
 const isSaved=(did,i)=>(SV[did]||[]).includes(i);
@@ -997,6 +997,28 @@ function bindFx(){const a=$('#fxa');if(!a)return;
  document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fxS.cur=b.dataset.fx;document.querySelectorAll('[data-fx]').forEach(x=>x.classList.toggle('on',x===b));fxRender();});
  document.querySelectorAll('[data-fq]').forEach(b=>b.onclick=()=>{fxS={amt:+b.dataset.fq,cur:'VND'};a.value=fxS.amt.toLocaleString('en-US');document.querySelectorAll('[data-fx]').forEach(x=>x.classList.toggle('on',x.dataset.fx==='VND'));fxRender();});
  fxRender();fxLoad().then(fxRender);}
+/* ---------- הקראה בווייטנאמית (Web Speech, חינם, בתוך המכשיר) ---------- */
+const TTS={ok:'speechSynthesis' in window,v:null,slow:false};
+function viVoice(){if(!TTS.ok)return null;const V=speechSynthesis.getVoices().filter(v=>/^vi/i.test(v.lang));if(!V.length)return null;
+ const fem=/linh|hoai|hoài|my\b|an\b|female|nữ|google/i,male=/nam ?minh|male|nam\b/i;
+ return V.find(v=>fem.test(v.name)&&!male.test(v.name))||V.find(v=>!male.test(v.name))||V[0];}
+if(TTS.ok){TTS.v=viVoice();speechSynthesis.onvoiceschanged=()=>{TTS.v=viVoice();};}
+function say(t,btn){if(!TTS.ok){toastMsg('הדפדפן הזה לא תומך בהקראה');return;}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';TTS.v=TTS.v||viVoice();if(TTS.v)u.voice=TTS.v;u.rate=TTS.slow?.6:.85;
+ if(btn){btn.classList.add('on');u.onend=u.onerror=()=>btn.classList.remove('on');}
+ speechSynthesis.speak(u);
+ setTimeout(()=>{if(!TTS.v&&!viVoice())toastMsg('אין קול וייטנאמי במכשיר. אפשר להוסיף בהגדרות: שפה וקלט, המרת טקסט לדיבור');},400);}
+function toastMsg(m){let t=document.getElementById('vtoast');if(!t){t=document.createElement('div');t.id='vtoast';document.body.appendChild(t);}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3500);}
+const sayBtn=t=>TTS.ok?`<button type="button" class="say" data-say="${esc(t)}" aria-label="השמעה בווייטנאמית"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;e.preventDefault();e.stopPropagation();say(b.dataset.say,b);},true);
+let phCat='basic';
+function phraseBox(){const P=window.VP_PHRASE||[];if(!P.length)return '';const c=P.find(x=>x.id===phCat)||P[0];
+ return `<div class="phb" id="phb"><p class="tnote">לוחצים על ${TTS.ok?'הרמקול':'המשפט'} ושומעים איך אומרים את זה. ההגייה בעברית היא רק קירוב: בווייטנאמית יש 6 טונים, ואותה מילה בטון אחר היא מילה אחרת. ההקראה היא בהגייה של הצפון.</p>
+ <div class="phc">${P.map(x=>`<button type="button" class="chip${x.id===c.id?' on':''}" data-phc="${x.id}">${esc(x.n)}</button>`).join('')}${TTS.ok?`<label class="phs"><input type="checkbox" id="phslow"${TTS.slow?' checked':''}> לאט</label>`:''}</div>
+ <ul class="phl">${c.l.map(x=>`<li>${sayBtn(x[0])}<div><b>${esc(x[2])}</b><span lang="vi" dir="ltr">${esc(x[0])}</span><small>${esc(x[1])}</small></div></li>`).join('')}</ul></div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-phc]');if(!b)return;phCat=b.dataset.phc;const box=document.getElementById('phb');if(box){box.outerHTML=phraseBox();bindPh();}});
+function bindPh(){const s=document.getElementById('phslow');if(s)s.onchange=()=>{TTS.slow=s.checked;};}
+document.addEventListener('toggle',e=>{if(e.target.id==='t-phrases')bindPh();},true);
 function guideSecs(sec){const G=window.VP_GUIDE;if(!G)return '';
  const tl=L=>`<ul class="tl">${L.map(v=>`<li><b>${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul>`;
  return sec('money','כסף, כרטיסים והמרה',`<p>${esc(G.money.intro)}</p><p><a href="#t-fx" class="fxlink" onclick="const t=document.getElementById('t-fx');if(t){t.open=true;t.scrollIntoView({behavior:'smooth'});}return false;">למחשבון המטבע ←</a></p>${tl(G.money.items)}`)
@@ -1009,7 +1031,7 @@ function guideSecs(sec){const G=window.VP_GUIDE;if(!G)return '';
   +sec('buy','טיפים לרכישת כרטיסים',tl(G.buy||[]))
   +sec('arrival','רגע הנחיתה',tl(G.arrival||[]))
   +sec('health','בריאות',tl(G.health||[]))
-  +sec('phrases','מילים שימושיות בווייטנאמית',`<p class="tnote">ההגייה בעברית היא קירוב. בווייטנאמית יש טונים, אז חיוך ותנועות ידיים עוזרים.</p><div class="phr">${(G.phrases||[]).map(x=>`<div><b>${esc(x[2])}</b><span>${esc(x[1])}</span><small lang="vi">${esc(x[0])}</small></div>`).join('')}</div>`)
+  +sec('phrases','שיחון: מילים ומשפטים עם הקראה',phraseBox())
   +sec('events','חגים ואירועים',tl(G.events||[]))
   +sec('faq','שאלות נפוצות',tl(G.faq||[]))
   +sec('shop','קניות ומזכרות',`<div class="souvs grid">${(window.VP_SOUV||[]).map(souvCard).join('')}</div><h4>כדאי לדעת</h4><ul class="dots">${(window.VP_SOUV_TIPS||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);}
@@ -1061,7 +1083,7 @@ function sIndex(){if(SIDX)return SIDX;SIDX=[];
   ATT(d).forEach(x=>SIDX.push({t:x.n,s:d.he+' '+(x.q||''),k:'אטרקציה · '+d.he,d,i:x.i}));
   const F=(window.VP_FOOD||{})[d.id]||{};['loc','star','green','bib','fam'].forEach(g=>(F[g]||[]).forEach(r=>SIDX.push({t:r[0],s:r[1]+' '+d.he,k:'אוכל · '+d.he,d,sec:'.eat'})));
   ((window.VP_SPA||{})[d.id]||[]).forEach(r=>SIDX.push({t:r[0],s:'ספא עיסוי '+d.he,k:'עיסוי · '+d.he,d,sec:'.shop'}));}
- [['מחשבון מטבע: דונג, דולר, שקל','fx'],['טיפ תשר','tipping'],['כסף','money'],['עוקצים','scams'],['ויזה','visa'],['טיסות','fly'],['אופנוע קטנוע','moto'],['בריאות חיסונים','health'],['מילים שימושיות','phrases'],['חגים','events'],['צ\'ק ליסט','check'],['ציוד לארוז','pack'],['נחיתה שדה תעופה','arrival'],['אפליקציות','apps']].forEach(([t,id])=>SIDX.push({t,s:'טיפים',k:'טיפים',tip:id}));
+ [['מחשבון מטבע: דונג, דולר, שקל','fx'],['שיחון והקראה בווייטנאמית','phrases'],['טיפ תשר','tipping'],['כסף','money'],['עוקצים','scams'],['ויזה','visa'],['טיסות','fly'],['אופנוע קטנוע','moto'],['בריאות חיסונים','health'],['מילים שימושיות','phrases'],['חגים','events'],['צ\'ק ליסט','check'],['ציוד לארוז','pack'],['נחיתה שדה תעופה','arrival'],['אפליקציות','apps']].forEach(([t,id])=>SIDX.push({t,s:'טיפים',k:'טיפים',tip:id}));
  return SIDX;}
 function sRun(q){q=q.trim().toLowerCase();const r=$('#sres');if(!q){r.innerHTML='';return;}
  const L=sIndex().map(x=>({x,sc:x.t.toLowerCase().startsWith(q)?3:x.t.toLowerCase().includes(q)?2:x.s.toLowerCase().includes(q)?1:0})).filter(o=>o.sc).sort((a,b)=>b.sc-a.sc).slice(0,24);
