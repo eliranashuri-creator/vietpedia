@@ -188,3 +188,38 @@ figcaption a{color:var(--mist)}
 .hnone{font-size:14px}
 .hnote{font-size:12px!important;line-height:1.5}
 @media(max-width:420px){.hcard{flex-direction:column;align-items:stretch}.hbtn{text-align:center}}
+
+/* הרכב */
+.party{display:grid;gap:10px;max-width:460px;margin:0 auto}
+.prow{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--edge);background:var(--glass);border-radius:18px;padding:12px 16px}
+.prow b{display:block;font-size:18px}.prow small{color:var(--mist)}
+.pctl{display:flex;align-items:center;gap:14px}
+.pctl button{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:none;color:var(--gold);font-size:22px;font-weight:700}
+.pctl span{font:800 26px Rubik,sans-serif;min-width:28px;text-align:center}
+/* בונה מסלול */
+.rform{display:grid;gap:10px;margin:8px 0 18px}
+.rlab{font-weight:700}.rlab b{color:var(--gold);font:800 22px Rubik,sans-serif;margin-inline-start:6px}.rlab small{color:var(--mist);font-weight:400}
+#rdays{width:100%;accent-color:var(--gold)}
+.rland{display:flex;flex-wrap:wrap;gap:6px}
+.rmust summary{cursor:pointer;font-weight:700;padding:6px 0}
+.meter{border-radius:16px;padding:12px 14px;margin:6px 0 14px;border:1px solid var(--edge)}
+.mbar{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:8px}.mbar i{display:block;height:100%;border-radius:8px;background:var(--jade)}
+.meter b{font:800 20px Rubik,sans-serif}.meter p{margin:4px 0 0!important;font-size:15px}.meter a{color:var(--gold);font-weight:700}
+.m-ok b{color:var(--jade)}.m-free b{color:var(--jade)}.m-busy b{color:var(--gold)}.m-busy .mbar i{background:var(--gold)}
+.m-over{border-color:var(--ember);background:rgba(255,122,61,.08)}.m-over b{color:var(--ember)}.m-over .mbar i{background:var(--ember)}
+.rlist{list-style:none;margin:0;padding:0}
+.rstop{display:grid;grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"n t c" "n m m";gap:4px 10px;align-items:center;border:1px solid var(--edge);background:rgba(255,255,255,.03);border-radius:16px;padding:10px 12px}
+.rn{grid-area:n;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1b1203;display:grid;place-items:center;font:800 15px Rubik,sans-serif}
+.rstop>div:nth-child(2){grid-area:t}.rstop b{display:block;font-size:17px}.rstop small{color:var(--mist);font-size:13px}
+.rctl{grid-area:c;display:flex;align-items:center;gap:8px}.rctl span{font-weight:700;min-width:54px;text-align:center;font-size:14px}
+.rctl button,.rmv button{width:36px;height:36px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);font-size:16px}
+.rmv{grid-area:m;display:flex;gap:6px;justify-content:flex-end}
+.rleg{color:var(--mist);font-size:13px;padding:6px 0 6px 0;padding-inline-start:44px}
+.rtot{font-size:13px!important;margin-top:12px!important}
+.rshare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rshare .cta{text-decoration:none;font-size:16px;padding:11px 20px}
+.rhint{font-size:15px}
+.pin.inroute .ic{box-shadow:0 0 0 5px rgba(245,165,36,.35),0 0 22px rgba(245,165,36,.7)}
+.pin.inroute::after{content:attr(data-n);position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--ember);color:#fff;font:800 12px/20px Rubik,sans-serif;text-align:center}
+
+.nav{display:flex;gap:8px;margin:0 0 10px}
+.nav a{flex:1;text-align:center;text-decoration:none;border:1px solid var(--gold);color:var(--gold)!important;border-radius:999px;padding:8px 10px;font-weight:700;font-size:14px}
