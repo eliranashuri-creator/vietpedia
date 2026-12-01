@@ -509,3 +509,4 @@ body.lb-open{overflow:hidden}
 .souv span{font-size:13.5px;color:var(--mist);line-height:1.45}
 .souv small{font-size:11px;color:var(--mist);opacity:.8}
 .souv small a{color:inherit}
+.food .addr{display:block;font-size:12px;color:var(--mist);opacity:.85;direction:ltr;text-align:right}
