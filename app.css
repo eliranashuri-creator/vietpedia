@@ -1076,3 +1076,11 @@ html,.book{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .todo li b[role=button]{cursor:pointer}
 .todo li b[role=button]:focus-visible,img[role=button]:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* הכי מיוחד */
+.hspec{position:relative;margin:4px 0 14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(245,165,36,.22),rgba(245,165,36,.06));border:1px solid rgba(245,165,36,.55);display:grid;gap:4px}
+.hspec .hsl{font:700 12.5px Rubik,sans-serif;color:var(--gold);letter-spacing:.02em}
+.hspec b{font-size:17px}.hspec p{margin:0 0 6px;color:var(--mist);line-height:1.5}
+.hspec .hbtn{justify-self:start}
+.phot.pspec{background:rgba(245,165,36,.1);border-radius:12px;padding:8px 10px;border:1px solid rgba(245,165,36,.4)}
+.phot.pspec b{color:var(--gold)}

@@ -557,15 +557,16 @@ let htier=null;
 function hotels(d){
  const H=(window.VP_HOTELS||{})[d.id];if(!H)return '';
  const t=htier||(prof&&prof.budget)||'mid';
- const list=H.list.filter(h=>h[0]===t);
+ const list=H.list.filter(h=>h[0]===t);const sp=H.list.find(h=>h[0]==='spec');
  const p=party();const hd=hDates(d);
  return `<section class="hotels" id="hotels"><h3>איפה לישון</h3>
  <div class="hdates"><span class="hdl">${hd.set||!hd.guess?'התאריכים שלכם':'תאריכים לדוגמה, כדי שתראו מחירים מיד'}</span>
   <label>כניסה<input type="date" id="hci" value="${hd.ci}" min="${iso(Date.now())}"></label>
   <div class="hn"><button type="button" data-hn="-1" aria-label="פחות לילות">−</button><b>${hd.n}</b> <span>${hd.n===1?'לילה':'לילות'}</span><button type="button" data-hn="1" aria-label="עוד לילה">+</button></div>
   <small>${fmtD(hd.ci)} - ${fmtD(coOf(hd))}${!hd.set&&hd.guess?' · אפשר לשנות כאן או בבוקינג':''}</small></div>
+ ${sp?`<div class="hspec"><span class="hsl">✦ הכי מיוחד ב${esc(d.he)}</span><b>${esc(sp[1])}</b><p>${esc(sp[2])}</p><a class="hbtn" href="${esc(bk(sp[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></div>`:''}
  <div class="htabs">${Object.keys(TIER).map(k=>`<button class="htab${k===t?' on':''}" data-t="${k}">${TIER[k][0]}<small>${TIER[k][1]}</small></button>`).join('')}</div>
- ${list.length?list.map(h=>`<div class="hcard"><div><b>${esc(h[1])}</b><p>${esc(h[2])}</p></div><a class="hbtn" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></div>`).join(''):`<p class="hnone">עוד לא בחרנו מלון ברמה הזו ביעד. החיפוש למטה מציג את כל האפשרויות.</p>`}
+ ${list.length?list.map(h=>`<div class="hcard"><div><b>${esc(h[1])}</b><p>${esc(h[2])}</p></div><a class="hbtn" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></div>`).join(''):`<p class="hnone">${esc(H.note||'אין ביעד הזה מלונות מומלצים ברמה הזו. החיפוש למטה מציג את כל האפשרויות.')}</p>`}${list.length===1&&H.note?`<p class="hnone">${esc(H.note)}</p>`:''}
  <a class="hall" href="${esc(bk(H.city,t,hd))}" target="_blank" rel="sponsored noopener">כל המלונות ${TIERL[t]} ב${esc(d.he)} ←</a><p class="affn">קישורי שותפים: אם תזמינו דרכם, ייתכן שנקבל עמלה, בלי שום תוספת במחיר שלכם. <a href="disclosure.html" target="_blank">גילוי נאות</a></p>
  <p class="hnote">החיפוש נפתח ל-${p.ad} מבוגרים${p.ch.length?' ו-'+p.ch.length+' ילדים ותינוקות':''}. את מספר האורחים משנים בבוקינג. המחירים, הזמינות והתנאים נקבעים שם. זה קישור שותפים: ההזמנה לא עולה לכם יותר.</p></section>`;
 }
@@ -1054,7 +1055,7 @@ function showTrip(){say('הטיול שלי');
   el.insertAdjacentHTML('beforeend',stepFoot(6));$('#trgo').onclick=()=>showPlan(2);return;}
  const ZS=sched();
  const blocks=ids.map((id,k)=>{const d=byId(id);const st=R.stops.find(s=>s.id===id);const ri=rIds.indexOf(id);const lg=ri>0?leg(byId(rIds[ri-1]),d):null;const legHtml=lg?`<p class="tleg">${lg.fly?'✈':'⇣'} ${esc(lg.mode)} · ${esc(lg.h)}${lg.det?' · '+esc(lg.det):''}</p>`:'';const A=ATT(d).filter(x=>isSaved(id,x.i));const so=seasonOf(d);
-  const H=(window.VP_HOTELS||{})[id];const tier=(prof&&prof.budget)||'mid';const h=H&&(H.list.find(x=>x[0]===tier)||H.list[0]);
+  const H=(window.VP_HOTELS||{})[id];const tier=(prof&&prof.budget)||'mid';const h=H&&(H.list.find(x=>x[0]===tier)||H.list.find(x=>x[0]!=="spec"));
   const zi=st?ZS.items.find(x=>x.type==='stop'&&x.d.id===id):null;const zs=st?ZS.stays.find(x=>x.id===id):null;const dr=zi?(zi.days.length>1?`ימים ${zi.day0}-${zi.day0+zi.days.length-1}`:`יום ${zi.day0}`):'לא במסלול';
   return `${legHtml}<section class="tday"><div class="thead"><span class="rn">${st?rIds.indexOf(id)+1:'·'}</span><div><h3>${esc(d.he)}</h3><small>${dr}${zs?` · ${zs.n} ${zs.n===1?'לילה':'לילות'}`:''}${so?` · <em class="g-${so.g}">${SVERD[so.g]}</em>`:''}</small></div><button class="topen" data-open="${id}">לפתוח ביעד</button></div>
   ${A.length?`<ul class="tatt">${A.map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.mo||x.t)}</span>${meta(x)}${x.ss?`<p class="sst">${esc(x.ss.t)}</p>`:''}<div class="nav">${navBtns(x)}<button class="tdel" data-sd="${id}" data-si="${x.i}">הסרה</button></div></li>`).join('')}</ul>`:`<p class="tnone">עוד לא בחרתם אטרקציות ביעד הזה.</p>`}
@@ -1300,9 +1301,9 @@ function wxHTML(){const Z=window.VP_WXZ||{},T=window.VP_WXMON||[],ZN=window.VP_W
   <p class="pnote">ממוצעים רב-שנתיים לחודש (טמפרטורת יום/לילה וימי גשם), לא תחזית. תחזית אמיתית מופיעה בדף של כל יעד כמה ימים לפני.</p></section>`;}
 function step4(){if(!R.stops.length)return needRoute();const tier=(prof&&prof.budget)||'mid';
  const top=flightHTML()+`<h3 class="plh">הלינה</h3>`;
- return top+R.stops.map((s,k)=>{const d=byId(s.id);const hd=hDates(d);const H=(window.VP_HOTELS||{})[d.id];const L=H?(H.list.filter(h=>h[0]===tier).length?H.list.filter(h=>h[0]===tier):H.list).slice(0,2):[];const bkd=!!PS.booked[d.id];
+ return top+R.stops.map((s,k)=>{const d=byId(s.id);const hd=hDates(d);const H=(window.VP_HOTELS||{})[d.id];const L=H?(H.list.filter(h=>h[0]===tier).length?H.list.filter(h=>h[0]===tier):H.list.filter(h=>h[0]!=="spec")).slice(0,2):[];const bkd=!!PS.booked[d.id];
   return `<section class="pstay${bkd?' ok':''}"><div class="psh"><span class="rn">${k+1}</span><span class="ptx"><b>${esc(d.he)}</b><small>${fmtD(hd.ci)} - ${fmtD(coOf(hd))} · ${hd.n} ${hd.n===1?'לילה':'לילות'}</small></span><label class="pchk"><input type="checkbox" data-book="${d.id}"${bkd?' checked':''}> הזמנתי</label></div>
-  ${bkd?'':L.map(h=>`<div class="phot"><span class="ptx"><b>${esc(h[1])}</b><small>${esc(h[2])}</small></span><a class="hbtn" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">מחירים</a></div>`).join('')+(H?`<a class="hall" href="${esc(bk(H.city,tier,hd))}" target="_blank" rel="sponsored noopener">כל המלונות ${TIERL[tier]} ב${esc(d.he)} ←</a>`:'')}</section>`;}).join('')
+  ${bkd?'':(()=>{const sp=H&&H.list.find(h=>h[0]==='spec');return sp?`<div class="phot pspec"><span class="ptx"><b>✦ הכי מיוחד: ${esc(sp[1])}</b><small>${esc(sp[2])}</small></span><a class="hbtn" href="${esc(bk(sp[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">מחירים</a></div>`:'';})()}${bkd?'':L.map(h=>`<div class="phot"><span class="ptx"><b>${esc(h[1])}</b><small>${esc(h[2])}</small></span><a class="hbtn" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">מחירים</a></div>`).join('')+(H?`<a class="hall" href="${esc(bk(H.city,tier,hd))}" target="_blank" rel="sponsored noopener">כל המלונות ${TIERL[tier]} ב${esc(d.he)} ←</a>`:'')}</section>`;}).join('')
   +legsHTML()+wxHTML()+`<p class="pnote">ההזמנות נעשות באתרים עצמם, והאתר לא גובה עליהן כלום. מסמנים "הזמנתי" כדי לעקוב.</p><p class="affn">קישורי שותפים: אם תזמינו דרכם, ייתכן שנקבל עמלה, בלי שום תוספת במחיר שלכם. <a href="disclosure.html" target="_blank">גילוי נאות</a></p>`;}
 function legsHTML(){if(R.stops.length<2)return '';const B=window.VP_BOOK||{};
  const BK={fly:['vna','vj'],bus:['12go','vexere'],train:['rail','12go'],car:['grab','12go'],boat:['12go']};
@@ -1364,7 +1365,7 @@ function buildBook(){const B=bookDays();const p=party();const m=curMonth();const
   <p class="bnote">הערכה בלבד, לפי סגנון "${({low:'משתלם',mid:'נוח ומעוצב',high:'יוקרה'})[bud.t]}". המחירים בפועל משתנים לפי עונה ובחירות.</p></section>`;
  const chap=B.items.map(it=>{if(it.type==='move'){const r=(window.VP_RIDE||{})[rideKey(it.lg.o||{k:it.lg.k})];
    return `<section class="bp mvp"><header class="bh"><small>יום ${it.day}${it.date?' · '+esc(it.date):''}</small><h2>יום מעבר: ${esc(it.from.he)} ← ${esc(it.to.he)}</h2></header><p class="lead">${esc(it.lg.mode)}, ${esc(it.lg.h)}. ${esc(it.lg.det||'')}</p>${r?`<p>${esc(r.lead)}</p><ul class="btips">${(r.tips||[]).slice(0,3).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</section>`;}
-  const d=it.d;const {L,mine}=bookPicks(d,it.s.n);const F=bookFood(d);const H=(window.VP_HOTELS||{})[d.id];const tier=(prof&&prof.budget)||'mid';const h=H&&(H.list.find(x=>x[0]===tier)||H.list[0]);const hd=hDates(d);
+  const d=it.d;const {L,mine}=bookPicks(d,it.s.n);const F=bookFood(d);const H=(window.VP_HOTELS||{})[d.id];const tier=(prof&&prof.budget)||'mid';const h=H&&(H.list.find(x=>x[0]===tier)||H.list.find(x=>x[0]!=="spec"));const hd=hDates(d);
   const per=[];let q=[...L];it.days.forEach((dd,j)=>{const cap=j===0&&it.lg?1:2;per.push({...dd,L:q.splice(0,cap)});});if(q.length)per[per.length-1].L.push(...q);
   const DISH=(window.VP_DISHES||[]).filter(x=>x.reg.includes(d.id)).slice(0,3);
   return `<section class="bp chap"><div class="chero" style="background-image:url('${esc(pic(d,true))}')"><div><small>${it.days.length>1?`ימים ${it.day0}-${it.day0+it.days.length-1}`:`יום ${it.day0}`} · ${esc(d.region)}</small><h2>${esc(d.he)}</h2></div></div>
