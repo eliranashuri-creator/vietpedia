@@ -1361,7 +1361,32 @@ function openBook(){if(!R.stops.length){toastMsg('קודם בונים מסלול
  v.hidden=false;document.body.classList.add('lb-open');
  const fit=()=>{const w=v.querySelector('.bvwrap').clientWidth-24;const s=Math.min(1,w/794);const bk=v.querySelector('.book'),sz=v.querySelector('.bsz');bk.style.setProperty('--bs',s);sz.style.width=Math.round(794*s)+'px';sz.style.height=Math.ceil(bk.offsetHeight*s)+'px';};fit();addEventListener('resize',fit);v.querySelectorAll('.book img').forEach(im=>{im.addEventListener('load',fit);const bad=()=>{im.style.display='none';fit();};im.addEventListener('error',bad);if(im.complete&&!im.naturalWidth&&im.src)bad();});setTimeout(fit,600);
  v.querySelector('#bvx').onclick=()=>{v.hidden=true;document.body.classList.remove('lb-open');removeEventListener('resize',fit);};
- v.querySelector('#bvdl').onclick=()=>{if(BOOKCFG.paywall){toastMsg('התשלום עוד לא מחובר.');return;}printBook(pages);};}
+ v.querySelector('#bvdl').onclick=()=>{if(BOOKCFG.paywall){toastMsg('התשלום עוד לא מחובר.');return;}makePdf(pages);};}
+/* ---------- הורדת PDF אמיתי ישירות בדפדפן (בלי הדפסה ובלי שרת) ---------- */
+const ldJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+let PDFBUSY=false;
+async function makePdf(pages){if(PDFBUSY)return;PDFBUSY=true;
+ const ov=document.createElement('div');ov.id='pdfov';ov.innerHTML='<div><span class="spin"></span><b>מכינים את הקובץ שלכם</b><small id="pdfst">טוענים...</small></div>';document.body.appendChild(ov);
+ const st=t=>{const e=document.getElementById('pdfst');if(e)e.textContent=t;};
+ const box=document.createElement('div');box.id='pdfsrc';box.innerHTML=`<div class="book">${pages.join('')}</div>`;document.body.appendChild(box);
+ try{
+  await ldJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  await ldJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  box.querySelectorAll('img').forEach(i=>{i.loading='eager';i.crossOrigin='anonymous';const u=i.src;i.src='';i.src=u;});
+  await Promise.all([...box.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth?1:new Promise(r=>{i.onload=r;i.onerror=()=>{i.style.display='none';r();};setTimeout(r,12000);})));
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const {jsPDF}=window.jspdf;const P=[...box.querySelectorAll('.bp')];const mob=innerWidth<700;const sc=mob?1.5:2;let pdf=null;
+  for(let k=0;k<P.length;k++){st(`עמוד ${k+1} מתוך ${P.length}`);
+   const c=await html2canvas(P[k],{scale:sc,useCORS:true,backgroundColor:'#fffdf7',logging:false,windowWidth:900});
+   const wmm=210,hmm=Math.max(297,c.height/c.width*wmm);const img=c.toDataURL('image/jpeg',.86);
+   if(!pdf)pdf=new jsPDF({unit:'mm',format:[wmm,hmm],orientation:'portrait',compress:true});else pdf.addPage([wmm,hmm],'portrait');
+   pdf.addImage(img,'JPEG',0,0,wmm,hmm,undefined,'FAST');c.width=c.height=0;await new Promise(r=>setTimeout(r,0));}
+  st('שומרים...');const name='ויאטפדיה - ספר הטיול שלי.pdf';const blob=pdf.output('blob');const file=new File([blob],name,{type:'application/pdf'});
+  if(mob&&navigator.canShare&&navigator.canShare({files:[file]})){ov.remove();try{await navigator.share({files:[file],title:'ספר הטיול שלי'});}catch(e){if(e&&e.name!=='AbortError')dlBlob(blob,name);}}
+  else{dlBlob(blob,name);toastMsg('הקובץ ירד למכשיר שלכם.');}
+ }catch(e){console.warn('pdf',e);toastMsg('לא הצלחנו ליצור קובץ. פותחים חלון הדפסה, ושם בוחרים "שמירה כ-PDF".');ov.remove();box.remove();PDFBUSY=false;printBook(pages);return;}
+ ov.remove();box.remove();PDFBUSY=false;}
+function dlBlob(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 function printBook(pages){let b=document.getElementById('bprint');if(!b){b=document.createElement('div');b.id='bprint';document.body.appendChild(b);}
  b.innerHTML=`<div class="book">${pages.join('')}</div>`;document.body.classList.add('booking');
  const imgs=[...b.querySelectorAll('img')];const bg=[...b.querySelectorAll('[style*="background-image"]')].map(e=>e.style.backgroundImage.slice(5,-2));
