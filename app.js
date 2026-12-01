@@ -556,8 +556,15 @@ function bindAtt(d){
 let filt=null;
 function renderFilters(){
  const keys=Object.keys(TAGS);
- $('#filters').innerHTML=`<button class="chip${!filt?' on':''}" data-t="">הכל</button>`+keys.map(k=>`<button class="chip${filt===k?' on':''}" data-t="${k}">${TAGS[k]}</button>`).join('');
- $('#filters').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{filt=c.dataset.t||null;renderFilters();refreshPins();});
+ const hits=filt?D.filter(d=>d.tags.includes(filt)):[];
+ $('#filters').innerHTML=`<span class="flab">איזה סוג יעד?</span><button class="chip${!filt?' on':''}" data-t="">הכל</button>`+keys.map(k=>`<button class="chip${filt===k?' on':''}" data-t="${k}">${TAGS[k]}</button>`).join('')
+; let fr=$('#fres');if(!fr){fr=document.createElement('div');fr.id='fres';$('#filters').after(fr);}
+ fr.hidden=!filt;fr.innerHTML=(filt?`<div class="fres"><b>${hits.length} יעדים מתאימים ל"${TAGS[filt]}"</b> <span>מודגשים במפה, השאר מעומעמים:</span> ${hits.map(d=>`<button class="fgo" data-go="${d.id}">${esc(d.he)}</button>`).join('')}<button class="fx" aria-label="ביטול הסינון">✕</button></div>`:'');
+ const on=$('#filters .chip.on');if(on&&filt)on.scrollIntoView({inline:'center',block:'nearest'});
+ fr.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>showDest(byId(c.dataset.go)));if(fr.querySelector('.fx'))fr.querySelector('.fx').onclick=()=>{filt=null;renderFilters();refreshPins();};
+ $('#filters').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{filt=c.dataset.t||null;
+  if(curDest&&$('#pback'))$('#pback').click(); // חוזרים למבט על כל המדינה כדי לראות את ההדגשה
+  renderFilters();refreshPins();});
 }
 
 /* ---------- מפה ---------- */
