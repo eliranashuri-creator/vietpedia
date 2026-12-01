@@ -1277,3 +1277,20 @@ html,.book{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 .meta i.recf,.hcard span.recf{background:var(--jade);color:#032!important;border:0;opacity:1}
 .studio .qbody:focus{outline:none}.studio .qbody:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* שמות מדינות שכנות */
+.cty{font:600 13px/1 Rubik,sans-serif;letter-spacing:.32em;color:rgba(243,239,228,.6);text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap;transition:opacity .3s}
+.cty.far2{display:none}
+#map:not(.far) .cty.far2{display:block}
+.vcty{font:600 13px Rubik,sans-serif;letter-spacing:.3em;fill:rgba(243,239,228,.5)}
+/* חלונית מידע על קו מסלול */
+.legpop .maplibregl-popup-content{background:#06242a;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 14px;box-shadow:0 18px 40px rgba(0,0,0,.55);color:var(--rice);direction:rtl;text-align:right}
+.legpop .maplibregl-popup-tip{border-top-color:#06242a!important;border-bottom-color:#06242a!important}
+.lp{border-inline-start:3px solid var(--lc);padding-inline-start:10px}
+.lph{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.lph svg{width:18px;height:18px;stroke:var(--lc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lph b{font:700 15px Rubik,sans-serif}
+.lp p{margin:0 0 4px;font-size:13.5px;line-height:1.45;color:#cfdcd8}
+.lp .lpm{font:700 14px Rubik,sans-serif;color:var(--rice)}
+.lp .lpm em{font-style:normal;font:700 11.5px Rubik,sans-serif;background:rgba(245,165,36,.18);color:var(--gold);padding:3px 7px;border-radius:99px;margin-inline-end:6px}
+.lp .lpa{color:var(--mist);font-size:12.5px}
+.lpb{margin-top:6px;background:none;border:0;padding:0;color:var(--gold);font:700 13px Assistant,sans-serif;cursor:pointer}

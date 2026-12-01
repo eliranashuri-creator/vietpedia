@@ -121,7 +121,7 @@ function vnSvg(){const M=window.VP_VNMAP;if(!M)return '';const yN=vpx([0,RLAT.N]
  return `<svg class="vnmap" viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="מפת וייטנאם"><defs><clipPath id="vclip"><path d="${M.vn}"/></clipPath><radialGradient id="vsea" cx="70%" cy="40%" r="80%"><stop offset="0" stop-color="#0c4a55"/><stop offset="1" stop-color="#05212a"/></radialGradient><linearGradient id="vland" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b6b5e"/><stop offset=".5" stop-color="#22705a"/><stop offset="1" stop-color="#2a6a45"/></linearGradient><filter id="vglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
  <rect width="${M.W}" height="${M.H}" fill="url(#vsea)"/><path class="vnb" d="${M.nb}"/><path class="vland" d="${M.vn}"/>
  <g clip-path="url(#vclip)"><rect class="vrg" data-r="N" x="0" y="0" width="${M.W}" height="${yN.toFixed(1)}"/><rect class="vrg" data-r="C" x="0" y="${yN.toFixed(1)}" width="${M.W}" height="${(yC-yN).toFixed(1)}"/><rect class="vrg" data-r="S" x="0" y="${yC.toFixed(1)}" width="${M.W}" height="${(M.H-yC).toFixed(1)}"/></g>
- <path class="vcoast" d="${M.vn}"/><g class="vrt"></g><g class="vdots">${dots}</g><g class="vnums"></g></svg>`;}
+ <path class="vcoast" d="${M.vn}"/>${CTY.filter(c=>!c[2]).map(([n,ll])=>{const [x,y]=vpx(ll);return `<text class="vcty" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${n}</text>`;}).join('')}<g class="vrt"></g><g class="vdots">${dots}</g><g class="vnums"></g></svg>`;}
 function vizRegions(mode,m){const v=$('#qviz');if(!v)return;v.querySelectorAll('.vrg').forEach(r=>{const k=r.dataset.r;let c='',o=0;
  if(mode==='season'&&m){const g=regScore(k,m);c=SVV[g][0];o=.42;}else if(mode&&mode===k){c=RGN[k].c;o=.5;}else if(mode==='all'){c=RGN[k].c;o=.28;}
  r.style.fill=c||'transparent';r.style.opacity=o;});
@@ -389,31 +389,44 @@ function more(x,im){const dp=x.dp||{};const has=DPL.some(([k])=>dp[k]);
 
 /* ---------- ציון התאמה ---------- */
 const KIDOK=['phuquoc','danang','hoian','halong','nhatrang'];
+// עוצמת כל יעד בכל תחום עניין: 0 אין, 1 קצת, 2 טוב, 3 מהטובים בווייטנאם
+// סדר: טבע, חופים, תרבות, אוכל, הרפתקאות, חיי לילה, מנוחה
+const STR_K=['nature','beach','culture','food','adventure','nightlife','relax'];
+const STR={hanoi:[1,0,3,3,1,3,0],halong:[3,1,0,1,2,0,3],ninhbinh:[3,0,2,1,2,0,2],sapa:[3,0,2,1,3,0,1],hagiang:[3,0,2,0,3,0,0],caobang:[3,0,1,0,2,0,1],phongnha:[3,0,0,0,3,0,1],
+ hue:[1,0,3,2,0,1,1],danang:[1,3,1,2,2,2,2],hoian:[1,2,3,3,1,2,2],quynhon:[2,3,1,2,1,0,3],nhatrang:[1,3,0,2,2,3,2],dalat:[3,0,1,2,2,1,2],muine:[2,3,0,1,2,1,3],
+ hcmc:[0,0,2,3,0,3,0],mekong:[2,0,2,2,1,0,2],phuquoc:[2,3,0,2,1,2,3],condao:[3,3,1,1,2,0,3]};
+const strOf=(d,t)=>((STR[d.id]||[])[STR_K.indexOf(t)])||0;
+// אחוז התאמה: תחומי העניין הם הגורם המרכזי, ואחריהם עונה, הרכב, נגישות וחשיבות היעד
 function match(d){
  if(!prof||prof.skipped)return null;
- const likes=prof.likes||[];const hit=likes.filter(t=>d.tags.includes(t));
- let s=55;const plus=[],minus=[];
- if(likes.length){s+=Math.round(38*Math.min(1,hit.length/Math.min(likes.length,3)))-12;
-  if(hit.length)plus.push('יש כאן '+hit.map(t=>TAGS[t]).join(', '));else minus.push('לא בדיוק מה שאתם מחפשים');}
- if((VAL[d.id]||0)>=8){s+=5;plus.push('מהיעדים הבולטים בווייטנאם');}
- const w=prof.who;
- if(kidsYoung()){if(d.id==='hagiang'){s-=40;minus.push('ימים ארוכים על אופנוע בהרים, קשה עם ילדים צעירים');}
-  else if(d.id==='caobang'){s-=12;minus.push('נסיעות ארוכות מאוד');}
-  else if(KIDOK.includes(d.id)){s+=8;plus.push('נוח מאוד עם ילדים');}}
- if(w==='seniors'&&MOUNT[d.id]){s-=10;minus.push('דרכים הרריות ונסיעות ארוכות');}
- if(w==='backpackers'&&['hagiang','phongnha','dalat'].includes(d.id)){s+=8;plus.push('אהוב מאוד על תרמילאים');}
- if(w==='romantic'&&['hoian','phuquoc','halong','dalat','condao'].includes(d.id)){s+=8;plus.push('רומנטי במיוחד');}
- if(w==='friends'&&d.tags.includes('nightlife')){s+=5;plus.push('יש לאן לצאת בערב');}
+ const likes=(prof.likes||[]).filter(t=>STR_K.includes(t));const plus=[],minus=[];
+ let I=.6;if(likes.length){const v=likes.map(t=>strOf(d,t)/3);I=.8*v.reduce((a,b)=>a+b,0)/v.length+.2*Math.max(...v);
+  const top=likes.filter(t=>strOf(d,t)>=2),none=likes.filter(t=>strOf(d,t)===0);
+  if(top.length)plus.push('חזק ב'+top.map(t=>TAGS[t]).join(', '));if(none.length)minus.push('אין כאן הרבה '+none.map(t=>TAGS[t]).join(', '));}
+ I=Math.pow(I,1.5);
+ // הרכב
+ const w=prof.who;let W=.7;
+ if(kidsYoung()){if(d.id==='hagiang'){W=0;minus.push('ימים ארוכים על אופנוע בהרים, קשה עם ילדים צעירים');}else if(d.id==='caobang'){W=.3;minus.push('נסיעות ארוכות מאוד');}else if(MOUNT[d.id]){W=.5;}else if(KIDOK.includes(d.id)){W=1;plus.push('נוח מאוד עם ילדים');}}
+ else if(w==='family'&&KIDOK.includes(d.id))W=.9;
+ if(w==='seniors'){if(d.id==='hagiang'){W=.1;minus.push('ימים ארוכים על אופנוע');}else if(MOUNT[d.id]){W=.4;minus.push('דרכים הרריות ונסיעות ארוכות');}else if(['hoian','hue','halong','ninhbinh','mekong'].includes(d.id))W=.9;}
+ if(w==='backpackers'){if(['hagiang','phongnha','dalat','hanoi','sapa'].includes(d.id)){W=1;plus.push('אהוב מאוד על תרמילאים');}else if(d.id==='condao')W=.35;}
+ if(w==='romantic'||w==='couple'){if(['hoian','phuquoc','halong','dalat','condao','quynhon'].includes(d.id)){W=1;if(w==='romantic')plus.push('רומנטי במיוחד');}else if(d.id==='hcmc')W=.5;}
+ if(w==='friends'){W=.55+.15*strOf(d,'nightlife');if(strOf(d,'nightlife')>=2)plus.push('יש לאן לצאת בערב');}
+ if(w==='solo'&&['hanoi','hoian','hcmc','dalat'].includes(d.id))W=.95;
  const y=youngest();
  if(y!=null){const A=ATT(d);const bad=A.reduce((a,x)=>a+(ageNote(x)?(x.m?1:.5):0),0),ok=A.length-bad;
-  if(ok/A.length<.6){s-=10;minus.push('חלק מהאטרקציות לא מתאימות לגיל '+y);}
-  else if(y<12&&ok===A.length){s+=4;plus.push('כל האטרקציות מתאימות לגילאים שלכם');}}
+  if(ok/A.length<.6){W*=.6;minus.push('חלק מהאטרקציות לא מתאימות לגיל '+y);}}
+ // עונה
+ let S=.7;const so=seasonOf(d);if(so){if(so.g==='G'){S=1;plus.push('עונה מצוינת ב'+MON[curMonth()-1]);}else if(so.g==='B'){S=.12;minus.push('פחות מומלץ ב'+MON[curMonth()-1]+(so.t?': '+so.t:''));}else S=.6;}
+ // נגישות: כמה רחוק משדה בינלאומי, מול אורך הטיול והקצב
+ const gh=gateH(d.id);const days=R.days||14;let A=Math.max(.2,Math.min(1,1-gh/12));
+ if(days<10&&gh>4){A*=.55;minus.push('רחוק יחסית לטיול קצר');}if(prof.pace==='fast'&&d.days[0]>=3){A*=.7;minus.push('דורש כמה ימים כדי ליהנות');}
+ const V=Math.min(1,(VAL[d.id]||4)/9);if((VAL[d.id]||0)>=8)plus.push('מהיעדים הבולטים בווייטנאם');
+ let s=100*(.6*I+.2*S+.1*W+.05*A+.05*V);
  if(prof.kosher==='cert'||prof.kosher==='chabad'){const k=((window.VP_CONTENT||{})[d.id]||{}).kosher||{};
-  if(k.level==='cert'){s+=7;plus.push('יש בית חב"ד עם אוכל כשר');}else if(k.level==='none'){s-=8;minus.push('אין אוכל כשר במקום');}}
- const so=seasonOf(d);if(so){if(so.g==='G'){s+=8;plus.push('עונה מצוינת ב'+MON[curMonth()-1]);}else if(so.g==='B'){s-=16;minus.push('פחות מומלץ ב'+MON[curMonth()-1]+(so.t?': '+so.t.split('.')[0]:''));}}
- if(prof.pace==='fast'&&d.days[0]>=3){s-=5;minus.push('דורש כמה ימים כדי ליהנות');}
- s=Math.max(18,Math.min(98,s));
- return {p:s,l:s>=80?'התאמה גבוהה':s>=62?'התאמה טובה':s>=45?'התאמה חלקית':'פחות מתאים לכם',plus,minus};
+  if(k.level==='cert'){s+=5;plus.push('יש בית חב"ד עם אוכל כשר');}else if(k.level==='none'){s*=.85;minus.push('אין אוכל כשר במקום');}}
+ s=Math.round(Math.max(12,Math.min(97,s)));
+ return {p:s,l:s>=80?'התאמה גבוהה':s>=65?'התאמה טובה':s>=48?'התאמה חלקית':'פחות מתאים לכם',plus,minus};
 }
 function matchBox(d){const m=match(d);
  if(!m)return `<button class="matchbox empty" data-quiz>${svg('heart')}<span><b>כמה ${esc(d.he)} מתאים לכם?</b><small>עונים על כמה שאלות ומקבלים ציון התאמה לכל יעד</small></span></button>`;
@@ -850,9 +863,10 @@ function refreshPins(){
   const m=match(d);el.classList.toggle('match',!!m&&m.p>=80);
   const pc=el.querySelector('.pct');if(pc){pc.textContent=m?m.p+'%':'';pc.hidden=!m;}pinLab(d);}
 }
+const CTY=[['סין',[107.6,23.25]],['סין',[104.6,23.55],'far2'],['לאוס',[103.35,19.9]],['לאוס',[106.0,15.7],'far2'],['קמבודיה',[104.85,12.75]],['תאילנד',[102.55,15.4]]];
 function initMap(){
  if(!window.maplibregl){$('#map').innerHTML='<p style="padding:24px">המפה לא נטענה. נסו לרענן.</p>';return;}
- map=new maplibregl.Map({container:'map',style:STYLE,pixelRatio:Math.min(devicePixelRatio||1,innerWidth<980?1.5:2),renderWorldCopies:false,fadeDuration:200,center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,maxPitch:75,minZoom:3.5,maxZoom:14,
+ map=window.__vpmap=new maplibregl.Map({container:'map',style:STYLE,pixelRatio:Math.min(devicePixelRatio||1,innerWidth<980?1.5:2),renderWorldCopies:false,fadeDuration:200,center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,maxPitch:75,minZoom:3.5,maxZoom:14,
   maxBounds:[[96,4],[116,27]],attributionControl:{compact:true,customAttribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap'}});
  map.on('load',()=>setTimeout(()=>document.querySelectorAll('.maplibregl-ctrl-attrib').forEach(a=>a.classList.remove('maplibregl-compact-show')),50));
  const far=()=>$('#map').classList.toggle('far',map.getZoom()<6.3);
@@ -871,6 +885,8 @@ function initMap(){
    pins[d.id]=el;new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(d.ll).addTo(map);el.removeAttribute('aria-label');
   }
   refreshPins();cluster();map.on('moveend',cluster);
+  // שמות המדינות השכנות, במקום המקובל
+  CTY.forEach(([n,ll,cls])=>{const el=document.createElement('div');el.className='cty '+(cls||'');el.textContent=n;el.setAttribute('aria-hidden','true');new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(ll).addTo(map);});
  });
  // הטיה עדינה עם העכבר
  const card=$('#mapcard');
@@ -911,7 +927,8 @@ const APT={hanoi:['HAN','נוי באי',.75],halong:['HAN','נוי באי',3],ni
 const LEGM={};
 // קווים ישירים בין שדות (קירוב): האנוי, הו צ'י מין ודה נאנג הם המרכזים
 const HUB={HAN:['SGN','DAD','HUI','VDH','UIH','CXR','DLI','VCA','PQC','VCS'],SGN:['HAN','DAD','HUI','VDH','UIH','CXR','DLI','VCA','PQC','VCS'],DAD:['HAN','SGN','DLI','CXR','PQC','VCA']};
-function roadKm(a,b){const p=roadPath(a.id,b.id);if(!p)return km(a,b)*1.3;let s=0;for(let i=1;i<p.length;i++)s+=km({ll:p[i-1]},{ll:p[i]});return s*1.12;}
+function roadKm(a,b){const R1=(window.VP_RJ||{})[a.id+'>'+b.id]||(window.VP_RJ||{})[b.id+'>'+a.id];if(R1)return R1[0];const q=typeof rjPath==='function'?rjPath(a.id,b.id):null;if(q&&q.length>1){let s=0;for(let i=1;i<q.length;i++)s+=km({ll:q[i-1]},{ll:q[i]});return s*1.08;}
+ const p=roadPath(a.id,b.id);if(!p)return km(a,b)*1.3;let s=0;for(let i=1;i<p.length;i++)s+=km({ll:p[i-1]},{ll:p[i]});return s*1.12;}
 // תחנות רכבת: [שעות נסיעה מהיעד לתחנה, קו]
 const TRN={hanoi:[.3,'SE','L'],ninhbinh:[.3,'SE'],phongnha:[1,'SE'],hue:[.2,'SE'],danang:[.2,'SE'],hoian:[1,'SE'],quynhon:[.5,'SE'],nhatrang:[.2,'SE'],muine:[.6,'SE'],hcmc:[.4,'SE'],sapa:[1,'L']};
 const PORT={phuquoc:{hcmc:[6,2.5,'אוטובוס לראך זיה או הא טיין ומעבורת'],mekong:[3,2.5,'אוטובוס לראך זיה ומעבורת']},condao:{hcmc:[2.2,3.5,'הסעה לוונג טאו ומעבורת'],mekong:[2,2.5,'הסעה לטראן דה ומעבורת']}};
@@ -1159,7 +1176,7 @@ function drawRoute(re){
  if(!map||!map.isStyleLoaded||!map.isStyleLoaded()){setTimeout(drawRoute,400);return;}
  routeOn=true;const feats=[];legMk.forEach(m=>m.remove());legMk=[];
  for(let i=1;i<R.stops.length;i++){const a=byId(R.stops[i-1].id),b=byId(R.stops[i].id);const g=legGeom(a,b),c=LEGC[(i-1)%LEGC.length];
-  g.seg.forEach(s=>feats.push({type:'Feature',properties:{c,m:s.m},geometry:{type:'LineString',coordinates:s.c}}));
+  g.seg.forEach(s=>feats.push({type:'Feature',properties:{c,m:s.m,i},geometry:{type:'LineString',coordinates:s.c}}));
   const all=g.seg.length>1?g.seg.find(s=>s.m==='sea').c:g.seg[0].c;const lg=leg(a,b);
   const el=document.createElement('div');el.className='lgb lgb-'+g.k;el.style.setProperty('--lc',c);el.setAttribute('aria-hidden','true');
   el.innerHTML=svg(KIC[g.k]||'car')+`<b>${Math.max(1,Math.round(lg.hours))} ש׳</b>`;
@@ -1176,14 +1193,37 @@ function drawRoute(re){
   map.addLayer({id:'route-rail',type:'line',source:'route',filter:M('rail'),layout:{'line-join':'round'},paint:{'line-color':'#041a1f','line-width':LW(2.4),'line-dasharray':[1.4,1.4]}});
   map.addLayer({id:'route-sea',type:'line',source:'route',filter:M('sea'),layout:RL,paint:{'line-color':['get','c'],'line-width':LW(5),'line-dasharray':[0,2]}});
   map.addLayer({id:'route-fly-glow',type:'line',source:'route',filter:M('fly'),layout:RL,paint:{'line-color':['get','c'],'line-width':LW(8),'line-opacity':.18,'line-blur':4}});
-  map.addLayer({id:'route-fly',type:'line',source:'route',filter:M('fly'),layout:{'line-cap':'butt'},paint:{'line-color':['get','c'],'line-width':LW(2.8),'line-dasharray':[3,2.5]}});}
+  map.addLayer({id:'route-fly',type:'line',source:'route',filter:M('fly'),layout:{'line-cap':'butt'},paint:{'line-color':['get','c'],'line-width':LW(2.8),'line-dasharray':[3,2.5]}});
+  map.addLayer({id:'route-hit',type:'line',source:'route',layout:RL,paint:{'line-color':'#000','line-width':22,'line-opacity':0}});
+  bindLegHover();}
  const rk=R.stops.map(x=>x.id).join(',');if(!re&&rk&&rk!==drawRoute.k&&curView==='plan2'){drawRoute.k=rk;const b=new maplibregl.LngLatBounds();R.stops.forEach(x=>b.extend(byId(x.id).ll));
   map.fitBounds(b,{padding:innerWidth<980?{top:60,bottom:Math.round(innerHeight*.5),left:30,right:30}:{top:70,bottom:50,left:60,right:60},maxZoom:8,pitch:30,duration:1100,essential:true});}
  for(const d of D){const el=pins[d.id];if(!el)continue;const i=R.stops.findIndex(s=>s.id===d.id);el.classList.toggle('inroute',i>=0);el.classList.toggle('rstart',i===0);el.dataset.n=i>=0?i+1:'';el.classList.toggle('dim',R.stops.length>0&&i<0);}
 }
+
+// מעבר עם העכבר (או נגיעה) על קו: מה אומר הקו
+let legPop=null;
+function legInfo(i){const a=byId(R.stops[i-1].id),b=byId(R.stops[i].id);const lg=leg(a,b);const o=lg.o||{};const chosen=!!((R.lm||{})[a.id+'>'+b.id]);
+ const kind={fly:'טיסה',bus:'נסיעה באוטובוס',train:'נסיעה ברכבת',car:'נסיעה ברכב',boat:'נסיעה ומעבורת'}[lg.k]||'נסיעה';
+ const kmv=lg.k==='fly'?Math.round(km(a,b)):Math.round(roadKm(a,b));
+ const alt=legOptions(a,b).filter(x=>x.k!==lg.k).slice(0,3).map(x=>`${x.name} ${Math.round(x.h)} ש׳`).join(' · ');
+ return `<div class="lp" style="--lc:${LEGC[(i-1)%LEGC.length]}"><div class="lph">${svg(KIC[lg.k]||'car')}<b>${esc(a.he)} ← ${esc(b.he)}</b></div>
+ <p class="lpm"><em>${chosen?'בחרתם':'ההמלצה שלנו'}</em> ${esc(chosen?lg.mode:kind+(lg.mode&&lg.mode!==kind?': '+lg.mode:''))}</p>
+ <p class="lpd">${esc(lg.h)}${lg.k==='fly'?` · כ-${kmv} ק"מ באוויר`:` · כ-${kmv} ק"מ בכביש`}${o.c?' · '+esc(o.c):''}</p>
+ ${lg.det?`<p class="lpx">${esc(lg.det)}</p>`:''}${alt?`<p class="lpa">אפשר גם: ${esc(alt)}</p>`:''}
+ <button type="button" class="lpb" data-legopen="${i}">${chosen?'לשנות':'לבחור'} אמצעי מעבר ←</button></div>`;}
+function bindLegHover(){if(bindLegHover.on||!map.on)return;bindLegHover.on=1;
+ const show=(e,stick)=>{const f=e.features&&e.features[0];if(!f)return;const i=+f.properties.i;if(!(i>0&&i<R.stops.length))return;
+  if(!legPop)legPop=new maplibregl.Popup({closeButton:false,closeOnClick:true,maxWidth:'300px',className:'legpop',offset:12});
+  if(legPop._i!==i||!legPop.isOpen()){legPop.setHTML(legInfo(i));legPop._i=i;}legPop.setLngLat(e.lngLat);if(!legPop.isOpen())legPop.addTo(map);legPop._stick=!!stick;};
+ map.on('mousemove','route-hit',e=>{map.getCanvas().style.cursor='pointer';show(e);if(legPop)legPop._on=true;});
+ map.on('mouseleave','route-hit',()=>{map.getCanvas().style.cursor='';if(legPop)legPop._on=false;setTimeout(()=>{if(legPop&&!legPop._stick&&!legPop._hover)legPop.remove();},120);});
+ map.on('click','route-hit',e=>show(e,true));}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-legopen]');if(!b)return;const i=+b.dataset.legopen;if(legPop)legPop.remove();openLeg=i;showPlan(2);setTimeout(()=>document.querySelector(`[data-lo="${i}"]`)?.scrollIntoView({block:'center',behavior:'smooth'}),400);});
+document.addEventListener('mouseover',e=>{if(!legPop)return;const inP=!!e.target.closest('.legpop');const was=legPop._hover;legPop._hover=inP;if(was&&!inP&&!legPop._stick)setTimeout(()=>{if(legPop&&!legPop._hover&&!legPop._on&&!legPop._stick)legPop.remove();},150);});
 // תגית מעבר מוצגת רק כשיש לה מקום על המסך, כדי שלא תסתיר את היעדים
 function legVis(){for(const m of legMk){const p=map.project(m._ab[0]),q=map.project(m._ab[1]);m.getElement().classList.toggle('hid',Math.hypot(p.x-q.x,p.y-q.y)<120);}}
-function clearRoute(){routeOn=false;legMk.forEach(m=>m.remove());legMk=[];if(map&&map.getSource&&map.getSource('route'))map.getSource('route').setData({type:'FeatureCollection',features:[]});for(const d of D){const el=pins[d.id];if(el){el.classList.remove('inroute','rstart');el.dataset.n='';}}refreshPins();}
+function clearRoute(){routeOn=false;if(legPop)legPop.remove();legMk.forEach(m=>m.remove());legMk=[];if(map&&map.getSource&&map.getSource('route'))map.getSource('route').setData({type:'FeatureCollection',features:[]});for(const d of D){const el=pins[d.id];if(el){el.classList.remove('inroute','rstart');el.dataset.n='';}}refreshPins();}
 
 
 /* ---------- הערכת תקציב ---------- */
