@@ -81,16 +81,21 @@ function renderStep(){
  $('#qnext').textContent=st===STEPS.length-1?'לבנות לי את המפה':'המשך';
  if(S.k==='ages'){
   const single=['solo','romantic','couple'].includes(draft.who);
-  const a=draft.ages||(draft.who==='family'?[6,42]:draft.who==='seniors'?[60,72]:single?[30,30]:[24,34]);
-  draft.ages=a;
-  $('#qbody').innerHTML=`<h2>${single?'בני כמה אתם?':S.t}</h2><p class="sub">${single?'גיל אחד מספיק, או טווח אם יש פער':S.s}</p>
+  // טווח וברירת מחדל לפי ההרכב
+  const R={solo:[16,85,[28,28]],backpackers:[18,60,[22,30]],romantic:[18,85,[30,34]],couple:[18,85,[32,36]],family:[0,85,[5,42]],friends:[16,85,[25,32]],seniors:[50,90,[62,70]]}[draft.who]||[0,85,[25,35]];
+  const [mn,mx]=R;
+  let a=(draft.ages&&draft.agesFor===draft.who)?draft.ages:R[2];
+  a=[Math.max(mn,Math.min(mx,a[0])),Math.max(mn,Math.min(mx,a[1]))];
+  draft.ages=a;draft.agesFor=draft.who;
+  const pct=v=>(v-mn)/(mx-mn)*100;
+  $('#qbody').innerHTML=`<h2>${single?(draft.who==='solo'?'בן/בת כמה את/ה?':'בני כמה אתם?'):S.t}</h2><p class="sub">${single?'גיל אחד מספיק, או טווח אם יש פער':S.s}</p>
   <div class="ages"><div class="agebig" id="agebig"></div>
   <div class="dual"><div class="rail"></div><div class="fill" id="afill"></div>
-  <input type="range" id="a1" min="0" max="85" value="${a[0]}" aria-label="הגיל הצעיר"><input type="range" id="a2" min="0" max="85" value="${a[1]}" aria-label="הגיל המבוגר"></div>
+  <input type="range" id="a1" min="${mn}" max="${mx}" value="${a[0]}" aria-label="הגיל הצעיר"><input type="range" id="a2" min="${mn}" max="${mx}" value="${a[1]}" aria-label="הגיל המבוגר"></div>
   <p class="agehint" id="agehint"></p></div>`;
   const up=()=>{let x=+$('#a1').value,y=+$('#a2').value;if(x>y)[x,y]=[y,x];draft.ages=[x,y];
    $('#agebig').textContent=x===y?`${x}`:`${x} - ${y}`;
-   $('#afill').style.left=(x/85*100)+'%';$('#afill').style.width=((y-x)/85*100)+'%';
+   $('#afill').style.left=pct(x)+'%';$('#afill').style.width=(pct(y)-pct(x))+'%';
    $('#agehint').textContent=x<6?'עם פעוטות: נסמן יעדים ומסלולים נוחים במיוחד':x<12?'עם ילדים: נסמן יעדים שפחות מתאימים לגילאים צעירים':y>=65?'נעדיף מעברים נוחים ופחות טרקים מאתגרים':'';};
   $('#a1').oninput=up;$('#a2').oninput=up;up();return;
  }
@@ -140,10 +145,32 @@ function recDays(d){
 }
 const score=d=>prof&&!prof.skipped?(prof.likes||[]).filter(t=>d.tags.includes(t)).length:0;
 
+
+/* ---------- תוכן יעד ---------- */
+const KL={cert:['בהשגחה','בית חב"ד עם אוכל כשר בהשגחת Kosher Vietnam (KV)'],near:['קרוב','אין במקום, אבל יש בית חב"ד קרוב'],none:['אין במקום','אין בית חב"ד או מסעדה כשרה ביעד']};
+function body(d){
+ const C=(window.VP_CONTENT||{})[d.id];if(!C)return '';
+ const kpref=prof&&prof.kosher&&prof.kosher!=='none';
+ const k=C.kosher||{level:'none',note:''};
+ const kbox=`<section class="kbox lv-${k.level}${kpref?' pref':''}"><div class="khead"><b>כשרות</b><span class="klv">${KL[k.level][0]}</span></div>
+  ${k.name?`<p class="kname">${esc(k.name)}</p><p class="kaddr">${esc(k.addr)}</p>`:''}
+  <p>${esc(k.note)}</p>${k.src?`<a href="${esc(k.src[1])}" target="_blank" rel="noopener">${esc(k.src[0])} ↗</a>`:''}
+  <small>נבדק ב${esc(window.VP_CHECKED||'')}. כדאי לאמת מול הבית לפני ההגעה.</small></section>`;
+ const kids=C.kids&&prof&&prof.who==='family'?`<p class="kids"><b>עם ילדים:</b> ${esc(C.kids)}</p>`:'';
+ const src=[...(C.sources||[]),...(k.src?[]:[])];
+ return `${kpref?kbox:''}
+ <h3>מה עושים</h3><ol class="todo">${C.do.map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol>
+ ${kids}
+ <div class="facts"><div><h4>מתי לבוא</h4><p>${esc(C.season)}</p></div><div><h4>איך מגיעים</h4><p>${esc(C.getting)}</p></div></div>
+ ${kpref?'':kbox}
+ ${src.length?`<p class="srcs">מקורות: ${src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`:''}
+ <div class="soon">בקרוב: מלונות לפי התקציב שלכם.</div>`;
+}
+
 /* ---------- פאנל יעד ---------- */
 let curDest=null;
 function showDest(d,fly=true){
- curDest=d;const r=recDays(d);
+ curDest=d;const r=recDays(d);$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
  $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;
  el.innerHTML=`<button class="back" id="pback">→ כל היעדים</button>
  <figure class="hero"><img src="img/dest/${d.id}-hero.webp" alt="${esc(d.he)}"><figcaption>${credit(d.id+'-hero')}</figcaption></figure>
@@ -154,11 +181,11 @@ function showDest(d,fly=true){
  <div class="days"><b>${r.n}</b><span>${r.n===1?'יום':'ימים'} מומלצים<small>${r.why.length?esc(r.why.join(' · ')):'בקצב מאוזן · '+d.days[0]+'-'+d.days[2]+' ימים'}</small></span></div>
  <div class="tagrow">${d.tags.map(t=>`<span class="${prof&&(prof.likes||[]).includes(t)?'hit':''}">${TAGS[t]}</span>`).join('')}</div>
  <div class="gal">${[1,2].map(n=>`<figure><img src="img/dest/${d.id}-${n}.webp" alt="${esc(d.he)}" loading="lazy"><figcaption>${credit(d.id+'-'+n)}</figcaption></figure>`).join('')}</div>
- <div class="soon">בקרוב בדף היעד: מה לעשות, כשרות ובתי חב"ד, ומלונות לפי התקציב שלכם.</div>`;
- $('#pback').onclick=()=>{curDest=null;el.hidden=true;$('#pintro').hidden=false;refreshPins();map&&map.flyTo({center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,duration:1600});};
+ ${body(d)}`;
+ $('#pback').onclick=()=>{$('#panel').classList.remove('sheet');document.body.classList.remove('sheet-open');curDest=null;el.hidden=true;$('#pintro').hidden=false;refreshPins();map&&map.flyTo({padding:{top:0,bottom:0,left:0,right:0},center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,duration:1600});};
  refreshPins();
- if(fly&&map)map.flyTo({center:d.ll,zoom:d.id==='halong'||d.id==='phuquoc'?9:9.6,pitch:62,bearing:-20,duration:2200,essential:true});
- if(innerWidth<980)el.scrollIntoView({behavior:'smooth',block:'start'});
+ if(fly&&map)map.flyTo({padding:innerWidth<980?{bottom:innerHeight*.55,top:0,left:0,right:0}:{top:0,bottom:0,left:0,right:0},center:d.ll,zoom:d.id==='halong'||d.id==='phuquoc'?9:9.6,pitch:62,bearing:-20,duration:2200,essential:true});
+ $('#panel').scrollTop=0;
 }
 
 /* ---------- סינון ---------- */
