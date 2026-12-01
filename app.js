@@ -214,7 +214,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.savebtn');if(!b
 
 /* ---------- אטרקציות: קושי, גיל, מיקום ---------- */
 function ATT(d){const C=(window.VP_CONTENT||{})[d.id]||{do:[]};const A=(window.VP_ATTR||{})[d.id]||[];const K=(window.VP_COST||{})[d.id]||[];const M=(window.VP_MORE||{})[d.id]||[];
- const DP=(window.VP_DEEP||{})[d.id]||[];const BY=(window.VP_BUY||{})[d.id]||{};const ex=i=>({did:d.id,c:K[i],mo:M[i],dp:Object.assign({},DP[i]||{},BY[i]?{buy:BY[i]}:{}),ss:attSeason(d.id,i)});
+ const DP=(window.VP_DEEP||{})[d.id]||[];const BY=(window.VP_BUY||{})[d.id]||{};const AH=(window.VP_AHIST||{})[d.id]||{};const ex=i=>({did:d.id,c:K[i],mo:M[i],dp:Object.assign({},DP[i]||{},BY[i]?{buy:BY[i]}:{},AH[i]?{hist:AH[i]}:{}),ss:attSeason(d.id,i)});
  const L=C.do.map((x,i)=>({...(A[i]||{}),n:x[0],t:x[1],i,...ex(i)}));
  A.slice(C.do.length).forEach((a,j)=>{const i=C.do.length+j;L.push({...a,i,...ex(i),extra:1});});return L;}
 const LV={1:'קל',2:'בינוני',3:'מאתגר'};
@@ -227,7 +227,7 @@ function meta(x){
  const m=curMonth();const ssl=x.ss?(x.ss.off?`<i class="soff">לא בעונה ב${MON[m-1]}</i>`:`<i class="ssoft">פחות מומלץ ב${MON[m-1]}</i>`):'';
  return `<div class="meta">${ssl}${x.boat?`<i class="boat">${esc(x.boat)}</i>`:''}<i class="lv l${x.lv||1}">${LV[x.lv||1]}</i><i class="age${w?' warn':''}">${age}</i>${x.dur?`<i>${esc(x.dur)}</i>`:''}${x.c?`<i class="cost">${esc(x.c)}</i>`:''}${w?`<em>${w}</em>`:''}</div>`;}
 const navBtns=x=>x.boat?'':`<a href="${esc(gmaps(x.q||x.n))}" class="nv" target="_blank" rel="noopener" title="פתיחה בגוגל מפות" aria-label="גוגל מפות">${svg('pin')}<span>מפות</span></a><a href="${esc(waze(x.q||x.n))}" class="nv" target="_blank" rel="noopener" title="ניווט ב-Waze" aria-label="Waze">${svg('nav')}<span>Waze</span></a>`;
-const DPL=[['why','מה זה ולמה ללכת'],['do','מה עושים שם'],['how','איך מגיעים'],['when','מתי הכי טוב'],['buy','כרטיסים ואיך קונים'],['tip','טיפ של מקומי']];
+const DPL=[['why','מה זה ולמה ללכת'],['hist','רקע היסטורי'],['do','מה עושים שם'],['how','איך מגיעים'],['when','מתי הכי טוב'],['buy','כרטיסים ואיך קונים'],['tip','טיפ של מקומי']];
 function more(x,im){const dp=x.dp||{};const has=DPL.some(([k])=>dp[k]);
  return `<div class="more">${im?`<img class="mbig" src="${esc(im.m||im.s)}" data-g="${esc(im.u)}" alt="${esc(x.n)}" loading="lazy">`:''}${x.ss?`<p class="sst${x.ss.off?' off':''}">${esc(x.ss.t)}</p>`:''}
  ${has?`<dl class="deep">${DPL.filter(([k])=>dp[k]).map(([k,t])=>`<dt>${t}</dt><dd>${esc(dp[k])}</dd>`).join('')}</dl>`:(x.mo?`<p class="mo">${esc(x.mo)}</p>`:'')}${x.x?`<p class="mx">${esc(x.x)}</p>`:''}<div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div>${x.c?'<small>המחירים הם מחירי תיירים זרים, משוערים ומשתנים. כדאי לבדוק לפני ההגעה.</small>':''}</div>`;}
@@ -268,7 +268,8 @@ function matchBox(d){const m=match(d);
 /* ---------- איפה אוכלים ---------- */
 const PR={1:'זול',2:'בינוני',3:'יקר'};
 function food(d){const F=(window.VP_FOOD||{})[d.id]||{};const dish=(window.VP_DISH||{})[d.id];const S=window.VP_FOOD_SRC;
- const row=(r,cls)=>{const im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]):null;return `<li class="${cls}${im?' wim':''}">${im?`<img class="dimg" src="${esc(im.s)}" data-u="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="" loading="lazy" title="המנה, לא המסעדה עצמה">`:''}<a href="${esc(gmaps(r[0].replace(/\(.*\)/,'')+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></a><i class="pr p${r[2]}">${PR[r[2]]}</i>${eatBtn(d.id,r[0],r[1])}</li>`;};
+ const dishInfo=t=>{const im=window.VP_DISHOF?window.VP_DISHOF(t):null;if(!im)return null;const key=Object.keys(window.VP_DISHIMG).find(k=>window.VP_DISHIMG[k]===im);return (window.VP_DISHES||[]).find(x=>x.img===key)||null;};
+ const row=(r,cls)=>{const im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]):null;return `<li class="${cls}${im?' wim':''}">${im?`<img class="dimg" src="${esc(im.s)}" data-u="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="" loading="lazy" title="המנה, לא המסעדה עצמה">`:''}<a href="${esc(gmaps(r[0].replace(/\(.*\)/,'')+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[1])}</span>${(()=>{const dd=dishInfo(r[0]+' '+r[1]);return dd?`<small class="dwhat"><b>${esc(dd.n)}:</b> ${esc(dd.t.split('. ')[0])}.</small>`:'';})()}</a><i class="pr p${r[2]}">${PR[r[2]]}</i>${eatBtn(d.id,r[0],r[1])}</li>`;};
  const grp=(t,list,cls,sub)=>list&&list.length?`<h4 class="fh ${cls}">${t}${sub?`<small>${sub}</small>`:''}</h4><ul class="food">${list.map(r=>row(r,cls)).join('')}</ul>`:'';
  const any=F.star||F.bib||F.fam||F.loc;
  if(!dish&&!any)return '';
@@ -364,8 +365,9 @@ document.addEventListener('click',e=>{const im=e.target.closest('.dimg');if(!im)
 function bindSouv(){const L=(window.VP_SOUV||[]).map(o=>({u:o.img.u,cap:o.n,by:o.img.by,lic:o.img.lic,src:o.img.src}));
  document.querySelectorAll('.souv img').forEach(im=>{im.style.cursor='zoom-in';im.onclick=()=>lightbox(L,+im.dataset.si);});}
 
-function ddeep(d){const G=(window.VP_DDEEP||{})[d.id];if(!G)return '';
+function ddeep(d){const G=(window.VP_DDEEP||{})[d.id];if(!G)return '';const H=(window.VP_HIST||{})[d.id];
  return `<section class="dguide"><p class="dover">${esc(G.over)}</p>
+ ${H?`<details><summary>רקע היסטורי</summary><p>${esc(H.h)}</p>${H.f?`<ul class="dots facts2">${H.f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${H.src?`<p class="hsrc">מקורות: ${H.src.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p>`:''}</details>`:''}
  <details open><summary>איפה לישון</summary><p>${esc(G.stay)}</p></details>
  <details><summary>איך מתניידים בתוך ${esc(d.he)}</summary><p>${esc(G.around)}</p></details>
  ${G.plan?`<details open><summary>תוכנית לפי ימים</summary><ol class="dplan">${G.plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}
@@ -952,6 +954,7 @@ $('#srchBtn').onclick=()=>{$('#sbox').hidden=false;$('#sq').value='';$('#sres').
 $('#sx').onclick=()=>$('#sbox').hidden=true;$('#sbox').onclick=e=>{if(e.target.id==='sbox')$('#sbox').hidden=true;};
 $('#sq').oninput=e=>sRun(e.target.value);document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sbox').hidden=true;});
 
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.err){t.dataset.err=1;if(t.classList.contains('dimg')||t.closest('.dish')||t.closest('.tthumb')||t.classList.contains('mbig'))t.style.display='none';}},true);
 renderFilters();initMap();applyProfile();tcount();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));$('#wxBtn').onclick=wxMap;
 if(readHash()){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view==='route'));showRoute();}
