@@ -564,7 +564,7 @@ function hotels(d){
   <small>${fmtD(hd.ci)} - ${fmtD(coOf(hd))}${!hd.set&&hd.guess?' · אפשר לשנות כאן או בבוקינג':''}</small></div>
  <div class="htabs">${Object.keys(TIER).map(k=>`<button class="htab${k===t?' on':''}" data-t="${k}">${TIER[k][0]}<small>${TIER[k][1]}</small></button>`).join('')}</div>
  ${list.length?list.map(h=>`<div class="hcard"><div><b>${esc(h[1])}</b><p>${esc(h[2])}</p></div><a class="hbtn" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></div>`).join(''):`<p class="hnone">עוד לא בחרנו מלון ברמה הזו ביעד. החיפוש למטה מציג את כל האפשרויות.</p>`}
- <a class="hall" href="${esc(bk(H.city,t,hd))}" target="_blank" rel="sponsored noopener">כל המלונות ${TIERL[t]} ב${esc(d.he)} ←</a>
+ <a class="hall" href="${esc(bk(H.city,t,hd))}" target="_blank" rel="sponsored noopener">כל המלונות ${TIERL[t]} ב${esc(d.he)} ←</a><p class="affn">קישורי שותפים: אם תזמינו דרכם, ייתכן שנקבל עמלה, בלי שום תוספת במחיר שלכם. <a href="disclosure.html" target="_blank">גילוי נאות</a></p>
  <p class="hnote">החיפוש נפתח ל-${p.ad} מבוגרים${p.ch.length?' ו-'+p.ch.length+' ילדים ותינוקות':''}. את מספר האורחים משנים בבוקינג. המחירים, הזמינות והתנאים נקבעים שם. זה קישור שותפים: ההזמנה לא עולה לכם יותר.</p></section>`;
 }
 function bindHotels(d){const re=()=>{const s=document.getElementById('hotels');s.outerHTML=hotels(d);bindHotels(d);};
@@ -1258,7 +1258,7 @@ function flightHTML(){const n0=R.stops.length;if(!n0)return '';const a=apOf(R.st
   <p class="fsug">${a[0]===b[0]?`הכי נוח למסלול שלכם: הלוך-חזור ל<b>${a[1]}</b>.`:`הכי נוח למסלול שלכם: נוחתים ב<b>${a[1]}</b> וחוזרים מ<b>${b[1]}</b>, בלי לחזור אחורה בסוף הטיול.`} ${d1?'':'בוחרים תאריך נחיתה, ותאריך החזרה יחושב לפי אורך המסלול.'}</p>
   ${dates}${d1?`<p class="fnote">בדרך כלל ממריאים מישראל יום לפני הנחיתה (${fmtD(addD(d1,-1))}). אפשר לשנות כל תאריך, ונציע להתאים את המסלול.</p>`:''}${fit}
   <div class="fact"><a class="cta sm" href="${esc(skyUrl())}" target="_blank" rel="sponsored noopener">חיפוש טיסות בסקייסקאנר ↗</a><label class="pchk"><input type="checkbox" data-flyb${bk?' checked':''}> סגרתי טיסה</label>${FEDIT?'<button type="button" class="linkbtn" id="fdone">סיום עדכון</button>':`<button type="button" class="linkbtn" id="flater">קודם אתכנן, את הטיסה אסגור אחר כך</button>`}</div>
-  ${disc}<p class="pnote">טיסות הלוך-חזור מישראל עולות בדרך כלל כ-1,000-1,300 דולר לאדם, לפי עונה וחברה.</p></section>`;}
+  ${disc}<p class="pnote">טיסות הלוך-חזור מישראל עולות בדרך כלל כ-1,000-1,300 דולר לאדם, לפי עונה וחברה.</p><p class="affn">קישורי שותפים: אם תזמינו דרכם, ייתכן שנקבל עמלה, בלי שום תוספת במחיר שלכם. <a href="disclosure.html" target="_blank">גילוי נאות</a></p></section>`;}
 function bindFlight(){const r=()=>showPlan(4,true);
  const i1=$('#pd1'),i2=$('#pd2');
  if(i1)i1.onchange=()=>{if(!i1.value)return;prof=prof||{skipped:true,likes:[]};const keep=PS.prep.fly||prof.d2set;const len=prof.d1&&prof.d2?nightsOf(prof.d1,prof.d2):0;prof.d1=i1.value;
@@ -1287,7 +1287,7 @@ function step4(){if(!R.stops.length)return needRoute();const tier=(prof&&prof.bu
  return top+R.stops.map((s,k)=>{const d=byId(s.id);const hd=hDates(d);const H=(window.VP_HOTELS||{})[d.id];const L=H?(H.list.filter(h=>h[0]===tier).length?H.list.filter(h=>h[0]===tier):H.list).slice(0,2):[];const bkd=!!PS.booked[d.id];
   return `<section class="pstay${bkd?' ok':''}"><div class="psh"><span class="rn">${k+1}</span><span class="ptx"><b>${esc(d.he)}</b><small>${fmtD(hd.ci)} - ${fmtD(coOf(hd))} · ${hd.n} ${hd.n===1?'לילה':'לילות'}</small></span><label class="pchk"><input type="checkbox" data-book="${d.id}"${bkd?' checked':''}> הזמנתי</label></div>
   ${bkd?'':L.map(h=>`<div class="phot"><span class="ptx"><b>${esc(h[1])}</b><small>${esc(h[2])}</small></span><a class="hbtn" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">מחירים</a></div>`).join('')+(H?`<a class="hall" href="${esc(bk(H.city,tier,hd))}" target="_blank" rel="sponsored noopener">כל המלונות ${TIERL[tier]} ב${esc(d.he)} ←</a>`:'')}</section>`;}).join('')
-  +legsHTML()+wxHTML()+`<p class="pnote">ההזמנות נעשות באתרים עצמם, והאתר לא גובה עליהן כלום. מסמנים "הזמנתי" כדי לעקוב.</p>`;}
+  +legsHTML()+wxHTML()+`<p class="pnote">ההזמנות נעשות באתרים עצמם, והאתר לא גובה עליהן כלום. מסמנים "הזמנתי" כדי לעקוב.</p><p class="affn">קישורי שותפים: אם תזמינו דרכם, ייתכן שנקבל עמלה, בלי שום תוספת במחיר שלכם. <a href="disclosure.html" target="_blank">גילוי נאות</a></p>`;}
 function legsHTML(){if(R.stops.length<2)return '';const B=window.VP_BOOK||{};
  const BK={fly:['vna','vj'],bus:['12go','vexere'],train:['rail','12go'],car:['grab','12go'],boat:['12go']};
  return `<h3 class="plh">המעברים בין היעדים</h3>`+R.stops.slice(1).map((s,k)=>{const a=byId(R.stops[k].id),b=byId(s.id),lg=leg(a,b),key=a.id+'>'+b.id,ok=!!PS.legs[key];

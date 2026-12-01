@@ -1042,3 +1042,5 @@ html,.book{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .bchk li{display:flex;flex-direction:column;margin:0 0 6px}.bchk li small{color:#6b7a7a;font-size:11.5px;line-height:1.45;padding-right:20px}
 .bphr th{font-size:11.5px;color:#6b7a7a;text-align:right;padding:2px 6px;border-bottom:1px solid #e6dfcf}
 .bcr{width:100%;border-collapse:collapse;font-size:11px}.bcr th{text-align:right;color:#6b7a7a;border-bottom:1px solid #e6dfcf;padding:4px}.bcr td{padding:3px 4px;border-bottom:1px solid #f1ece0;vertical-align:top}
+
+.affn{font-size:12.5px;color:var(--mist);opacity:.85;margin:8px 0 0;line-height:1.5}.affn a{color:inherit;text-decoration:underline}
