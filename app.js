@@ -175,11 +175,11 @@ function body(d){
  const kids=C.kids&&prof&&prof.who==='family'?`<p class="kids"><b>עם ילדים:</b> ${esc(C.kids)}</p>`:'';
  const src=[...(C.sources||[]),...(k.src?[]:[])];
  return `${kpref&&!kskip?kbox:''}
- <h3>מה עושים</h3><ol class="todo">${C.do.map((x,i)=>{const im=EX(d).find(e=>e.a===i);return `<li${im?' class="wimg"':''}><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${im?`<button class="tthumb" data-g="${esc(im.u)}"><img src="${esc(im.s)}" alt="${esc(x[0])}" loading="lazy"></button>`:''}</li>`}).join('')}</ol>
+ <h3>מה עושים</h3><ol class="todo">${C.do.map((x,i)=>{const im=photos(d).find(e=>e.a===i);return `<li${im?' class="wimg"':''}><b>${esc(x[0])}</b><span>${esc(x[1])}</span>${im?`<button class="tthumb" data-g="${esc(im.u)}"><img src="${esc(im.s)}" alt="${esc(x[0])}" loading="lazy"></button>`:''}</li>`}).join('')}</ol>
  ${kids}
  <div class="facts"><div><h4>מתי לבוא</h4><p>${esc(C.season)}</p></div><div><h4>איך מגיעים</h4><p>${esc(C.getting)}</p></div></div>
  ${kpref||kskip?'':kbox}
- <h3>תמונות <small class="gcount">${photos(d).length}</small></h3><div class="gal">${[1,2].map(n=>`<figure><img src="img/dest/${d.id}-${n}.webp" alt="${esc(d.he)}" loading="lazy"><figcaption>${credit(d.id+'-'+n)}</figcaption></figure>`).join('')}${EX(d).map(e=>`<figure><img src="${esc(e.s)}" data-g="${esc(e.u)}" alt="${esc(d.he)}" loading="lazy"><figcaption>צילום: ${esc(e.by)} · <a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(e.lic)}</a></figcaption></figure>`).join('')}</div>
+ <h3>תמונות <small class="gcount">${photos(d).length}</small></h3><div class="gal">${photos(d).slice(1).map(e=>`<figure><img src="${esc(e.s)}" data-g="${esc(e.u)}" alt="${esc(e.cap)}" loading="lazy"><figcaption><b>${esc(e.cap)}</b> · צילום: ${esc(e.by||'')} · <a href="${esc(e.src||'#')}" target="_blank" rel="noopener">${esc(e.lic||'')}</a></figcaption></figure>`).join('')}</div>
  ${src.length?`<p class="srcs">מקורות: ${src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`:''}
  ${hotels(d)}`;
 }
@@ -188,8 +188,10 @@ function body(d){
 
 /* ---------- תמונות והגדלה ---------- */
 const EX=d=>(window.VP_EXTRA||{})[d.id]||[];
-function photos(d){const C=(window.VP_CONTENT||{})[d.id];const loc=['hero','1','2'].map(n=>{const k=d.id+'-'+n,c=CR[k]||{};return{u:'img/dest/'+k+'.webp',cap:d.he,by:c.by,lic:c.lic,src:c.src};});
- return [...loc,...EX(d).map(e=>({u:e.u,cap:C&&C.do[e.a]?C.do[e.a][0]:d.he,by:e.by,lic:e.lic,src:e.src}))];}
+function photos(d){const C=(window.VP_CONTENT||{})[d.id];const ln=(window.VP_LOCAL||{})[d.id]||[];
+ const loc=k=>{const c=CR[k]||{};return{u:'img/dest/'+k+'.webp',s:'img/dest/'+k+'.webp',by:c.by,lic:c.lic,src:c.src};};
+ const cap=a=>a!=null&&C&&C.do[a]?C.do[a][0]:d.he;
+ return [{...loc(d.id+'-hero'),cap:d.he,a:null},...ln.map(([n,a])=>({...loc(d.id+'-'+n),cap:cap(a),a})),...EX(d).map(e=>({u:e.u,s:e.s,cap:cap(e.a),a:e.a,by:e.by,lic:e.lic,src:e.src}))];}
 function lightbox(list,start){
  let lb=document.getElementById('lb');if(!lb){lb=document.createElement('div');lb.id='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');document.body.appendChild(lb);}
  lb.innerHTML=`<button class="lbx" aria-label="סגירה">✕</button><div class="lbs">${list.map(p=>`<figure><img src="${esc(p.u)}" alt="${esc(p.cap)}" loading="lazy"><figcaption><b>${esc(p.cap)}</b>${p.by?` · צילום: ${esc(p.by)} · <a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.lic)}</a>`:''}</figcaption></figure>`).join('')}</div><button class="lbp" aria-label="הקודמת">›</button><button class="lbn" aria-label="הבאה">‹</button><div class="lbc"></div>`;
