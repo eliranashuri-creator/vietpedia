@@ -252,11 +252,12 @@ const PR={1:'זול',2:'בינוני',3:'יקר'};
 function food(d){const F=(window.VP_FOOD||{})[d.id]||{};const dish=(window.VP_DISH||{})[d.id];const S=window.VP_FOOD_SRC;
  const row=(r,cls)=>`<li class="${cls}"><a href="${esc(gmaps(r[0]+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></a><i class="pr p${r[2]}">${PR[r[2]]}</i></li>`;
  const grp=(t,list,cls,sub)=>list&&list.length?`<h4 class="fh ${cls}">${t}${sub?`<small>${sub}</small>`:''}</h4><ul class="food">${list.map(r=>row(r,cls)).join('')}</ul>`:'';
- const any=F.star||F.bib||F.fam;
+ const any=F.star||F.bib||F.fam||F.loc;
  if(!dish&&!any)return '';
  const kos=prof&&['cert','chabad'].includes(prof.kosher);
  return `<section class="eat"><h3>איפה אוכלים</h3>${dish?`<p class="dish"><b>מה לטעום:</b> ${esc(dish)}</p>`:''}
  ${kos?'<p class="fnote">המסעדות כאן אינן כשרות. את האפשרויות הכשרות תמצאו בתיבת הכשרות למעלה.</p>':''}
+ ${F.loc?`${grp('מה המקומיים ממליצים',F.loc.map(r=>[r[0],r[1],r[2]]),'loc','מתוך מדריכי אוכל וייטנאמיים')}<p class="fnote">מקורות: ${(window.VP_FOOD_LOC_SRC||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p>`:''}
  ${grp('כוכב מישלן',F.star,'st','ארוחה מיוחדת. מזמינים מראש')}${grp('כוכב ירוק של מישלן',F.green,'gr','מסעדות עם דגש על קיימות')}${grp('ביב גורמן: טעים וזול',F.bib,'bib','בחירות מישלן לאוכל טוב במחיר נמוך')}${grp('מוסדות מפורסמים',F.fam,'fam','')}
  ${any?`<p class="fnote">לחיצה פותחת את המקום בגוגל מפות, עם הדירוג והביקורות העדכניים.${F.star||F.bib?` מקור: <a href="${esc(S[1])}" target="_blank" rel="noopener">${esc(S[0])}</a>.`:''}</p>`:''}</section>`;}
 
@@ -374,7 +375,7 @@ function body(d){
 /* ---------- תמונות והגדלה ---------- */
 const EX=d=>(window.VP_EXTRA||{})[d.id]||[];
 function photos(d){const C=(window.VP_CONTENT||{})[d.id];const ln=(window.VP_LOCAL||{})[d.id]||[];
- const loc=k=>{const c=CR[k]||{};return{u:'img/dest/'+k+'.webp',s:'img/dest/'+k+'.webp',by:c.by,lic:c.lic,src:c.src};};
+ const loc=k=>{const c=CR[k]||{};return{u:'img/dest/'+k+'.webp',s:'img/dest/s/'+k+'.webp',by:c.by,lic:c.lic,src:c.src};};
  const cap=a=>a!=null&&C&&C.do[a]?C.do[a][0]:d.he;
  return [{...loc(d.id+'-hero'),cap:d.he,a:null},...ln.map(([n,a])=>({...loc(d.id+'-'+n),cap:cap(a),a})),...EX(d).map(e=>({u:e.u,s:e.s,cap:cap(e.a),a:e.a,by:e.by,lic:e.lic,src:e.src}))];}
 function lightbox(list,start){
@@ -426,7 +427,7 @@ function showDest(d,fly=true){
  curDest=d;const r=recDays(d);$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
  $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;
  el.innerHTML=`<button class="back" id="pback">→ כל היעדים</button>
- <figure class="hero"><img src="img/dest/${d.id}-hero.webp" alt="${esc(d.he)}"><figcaption>${credit(d.id+'-hero')}</figcaption></figure>
+ <figure class="hero"><img src="img/dest/s/${d.id}-hero-m.webp" data-g="img/dest/${d.id}-hero.webp" alt="${esc(d.he)}" decoding="async" fetchpriority="high"><figcaption>${credit(d.id+'-hero')}</figcaption></figure>
  <div class="reg">${esc(d.region)}</div>
  <h2>${esc(d.he)}${d.tier==='niche'?'<span class="badge">פחות מתוייר</span>':''}</h2>
  <p class="en">${esc(d.en)}</p>
@@ -496,7 +497,7 @@ const STYLE={version:8,
   {id:'wood',type:'fill',source:'omt','source-layer':'landcover',filter:['in','class','wood','forest'],paint:{'fill-color':'#1d5a33','fill-opacity':['interpolate',['linear'],['zoom'],7,0,9,.45]}},
   {id:'farm',type:'fill',source:'omt','source-layer':'landcover',filter:['in','class','farmland','grass'],paint:{'fill-color':'#4d7a3a','fill-opacity':['interpolate',['linear'],['zoom'],7,0,9,.35]}},
   {id:'urban',type:'fill',source:'omt','source-layer':'landuse',filter:['in','class','residential','commercial','industrial'],paint:{'fill-color':'#c9b48a','fill-opacity':['interpolate',['linear'],['zoom'],7,0,10,.35]}},
-  {id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-shadow-color':'#021612','hillshade-highlight-color':'#f5c46a','hillshade-accent-color':'#06302a','hillshade-exaggeration':.35}},
+  {id:'hill',type:'hillshade',source:'dem',minzoom:6,paint:{'hillshade-shadow-color':'#021612','hillshade-highlight-color':'#f5c46a','hillshade-accent-color':'#06302a','hillshade-exaggeration':.35}},
   {id:'water',type:'fill',source:'omt','source-layer':'water',paint:{'fill-color':['interpolate',['linear'],['zoom'],6,'#0a6f86',10,'#12a3b0'],'fill-opacity':['interpolate',['linear'],['zoom'],6.5,0,9,.9]}},
   {id:'rivers',type:'line',source:'omt','source-layer':'waterway',minzoom:6,paint:{'line-color':'#2fb3c2','line-width':['interpolate',['linear'],['zoom'],6,.4,10,1.6]}},
   {id:'roads',type:'line',source:'omt','source-layer':'transportation',minzoom:7,filter:['in','class','motorway','trunk','primary'],paint:{'line-color':'#f5a524','line-opacity':.22,'line-width':['interpolate',['linear'],['zoom'],7,.5,12,2]}},
@@ -514,16 +515,19 @@ function refreshPins(){
 }
 function initMap(){
  if(!window.maplibregl){$('#map').innerHTML='<p style="padding:24px">המפה לא נטענה. נסו לרענן.</p>';return;}
- map=new maplibregl.Map({container:'map',style:STYLE,center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,maxPitch:75,minZoom:3.5,maxZoom:14,
+ map=new maplibregl.Map({container:'map',style:STYLE,pixelRatio:Math.min(devicePixelRatio||1,innerWidth<980?1.5:2),renderWorldCopies:false,fadeDuration:200,center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,maxPitch:75,minZoom:3.5,maxZoom:14,
   maxBounds:[[96,4],[116,27]],attributionControl:{compact:true,customAttribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap'}});
  const far=()=>$('#map').classList.toggle('far',map.getZoom()<6.3);
  map.on('zoom',far);
- map.on('load',()=>{far();
-  map.setTerrain({source:'dem',exaggeration:1.6});
+ map.on('load',()=>{far();$('#mapcard').classList.add('ready');
+  // תלת-ממד רק כשמתקרבים: חוסך עשרות אריחי גובה וזמן עיבוד בתצוגת המדינה
+  let ter=false;const terr=()=>{const z=map.getZoom();if(z>=6.8&&!ter){ter=true;map.setTerrain({source:'dem',exaggeration:1.6});}else if(z<6.2&&ter){ter=false;map.setTerrain(null);}};
+  map.on('zoomend',terr);terr();
   for(const d of D){
    const el=document.createElement('button');el.className='pin '+d.tier;el.type='button';el.setAttribute('aria-label',d.he);
-   el.innerHTML=`<span class="peek"><img src="img/dest/${d.id}-hero.webp" alt="" loading="lazy"></span><span class="ic">${svg(d.icon)}</span><span class="nm">${esc(d.he)}<span class="pct" hidden></span></span>`;
+   el.innerHTML=`<span class="peek"><img data-src="img/dest/s/${d.id}-hero.webp" alt=""></span><span class="ic">${svg(d.icon)}</span><span class="nm">${esc(d.he)}<span class="pct" hidden></span></span>`;
    el.onclick=e=>{e.stopPropagation();showDest(d);};
+   el.addEventListener('mouseenter',()=>{const im=el.querySelector('.peek img');if(im&&!im.src)im.src=im.dataset.src;},{once:true});
    pins[d.id]=el;new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(d.ll).addTo(map);el.setAttribute('aria-label',d.he);
   }
   refreshPins();
