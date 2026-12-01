@@ -437,7 +437,7 @@ body.lb-open{overflow:hidden}
 .qdates label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mist)}
 .qdates input{background:rgba(255,255,255,.06);border:1px solid rgba(156,184,180,.3);border-radius:10px;color:var(--rice);padding:8px;font:inherit}
 /* מזג אוויר במפה */
-.wxbtn{position:absolute;bottom:14px;left:14px;z-index:3;font:600 13px Rubik,sans-serif;padding:8px 14px;border-radius:99px;border:1px solid rgba(94,200,255,.5);background:rgba(4,24,29,.8);color:#9fdcff;cursor:pointer;backdrop-filter:blur(6px)}
+.wxbtn{position:absolute;bottom:62px;left:14px;z-index:3;font:600 13px Rubik,sans-serif;padding:8px 14px;border-radius:99px;border:1px solid rgba(94,200,255,.5);background:rgba(4,24,29,.8);color:#9fdcff;cursor:pointer;backdrop-filter:blur(6px)}
 .wxbtn.on{background:#5ec8ff;color:#032}
 .pin .wx{display:none;position:absolute;top:-26px;white-space:nowrap;font:700 12px Rubik,sans-serif;background:rgba(4,24,29,.85);color:#fff;padding:2px 7px;border-radius:99px;border:1px solid rgba(94,200,255,.5)}
 .wx-on .pin .wx{display:block}
