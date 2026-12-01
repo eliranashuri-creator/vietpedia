@@ -67,6 +67,10 @@ const STEPS=[
   ['none','לא רלוונטי','road2'],['veg','מספיק צמחוני','veg'],['nopork','בלי חזיר ופירות ים','fish'],['cert','רק עם תעודת כשרות','seal'],['chabad','קרוב לבית חב"ד','house']]}
 ];
 let st=0, draft={};
+const QIMG={who:'who',likes:'like',pace:'pace',budget:'budget',kosher:'kosher'};
+const QMAP={veg:'vegetarian',cert:'certified',romantic:'romantic'};
+const CR=window.VP_CREDITS||{};
+const credit=k=>{const c=CR[k];return c?`צילום: ${esc(c.by)} · <a href="${esc(c.src)}" target="_blank" rel="noopener">${esc(c.lic)}</a>`:'';};
 
 function renderTrack(){
  $('#qtrack').innerHTML=STEPS.map((_,i)=>(i?`<i class="${i<=st?'done':''}"></i>`:'')+`<b class="${i<st?'done':i===st?'cur':''}"></b>`).join('');
@@ -93,7 +97,7 @@ function renderStep(){
  const cur=draft[S.k];
  $('#qbody').innerHTML=`<h2>${S.t}</h2><p class="sub">${S.s}</p><div class="opts">${S.o.map((o,i)=>{
   const on=S.multi?(cur||[]).includes(o[0]):cur===o[0];
-  return `<button class="opt${on?' on':''}" data-v="${o[0]}" style="animation-delay:${i*45}ms">${svg(o[2])}<span>${o[1]}</span>${o[3]?`<small>${o[3]}</small>`:''}</button>`}).join('')}</div>`;
+  return `<button class="opt${on?' on':''}" data-v="${o[0]}" style="animation-delay:${i*45}ms"><img src="img/quiz/${QIMG[S.k]}-${QMAP[o[0]]||o[0]}.webp" alt="" loading="lazy"><span>${o[1]}</span>${o[3]?`<small>${o[3]}</small>`:''}</button>`}).join('')}</div>`;
  $('#qbody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
   const v=b.dataset.v;
   if(S.multi){const a=new Set(draft[S.k]||[]);a.has(v)?a.delete(v):a.add(v);draft[S.k]=[...a];b.classList.toggle('on');}
@@ -142,13 +146,15 @@ function showDest(d,fly=true){
  curDest=d;const r=recDays(d);
  $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;
  el.innerHTML=`<button class="back" id="pback">→ כל היעדים</button>
+ <figure class="hero"><img src="img/dest/${d.id}-hero.webp" alt="${esc(d.he)}"><figcaption>${credit(d.id+'-hero')}</figcaption></figure>
  <div class="reg">${esc(d.region)}</div>
  <h2>${esc(d.he)}${d.tier==='niche'?'<span class="badge">פחות מתוייר</span>':''}</h2>
  <p class="en">${esc(d.en)}</p>
  <p>${esc(d.blurb)}</p>
  <div class="days"><b>${r.n}</b><span>${r.n===1?'יום':'ימים'} מומלצים<small>${r.why.length?esc(r.why.join(' · ')):'בקצב מאוזן · '+d.days[0]+'-'+d.days[2]+' ימים'}</small></span></div>
  <div class="tagrow">${d.tags.map(t=>`<span class="${prof&&(prof.likes||[]).includes(t)?'hit':''}">${TAGS[t]}</span>`).join('')}</div>
- <div class="soon">בקרוב בדף היעד: גלריית תמונות, מה לעשות, כשרות ובתי חב"ד, ומלונות לפי התקציב שלכם.</div>`;
+ <div class="gal">${[1,2].map(n=>`<figure><img src="img/dest/${d.id}-${n}.webp" alt="${esc(d.he)}" loading="lazy"><figcaption>${credit(d.id+'-'+n)}</figcaption></figure>`).join('')}</div>
+ <div class="soon">בקרוב בדף היעד: מה לעשות, כשרות ובתי חב"ד, ומלונות לפי התקציב שלכם.</div>`;
  $('#pback').onclick=()=>{curDest=null;el.hidden=true;$('#pintro').hidden=false;refreshPins();map&&map.flyTo({center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,duration:1600});};
  refreshPins();
  if(fly&&map)map.flyTo({center:d.ll,zoom:d.id==='halong'||d.id==='phuquoc'?9:9.6,pitch:62,bearing:-20,duration:2200,essential:true});
@@ -200,7 +206,7 @@ function initMap(){
   map.setTerrain({source:'dem',exaggeration:1.6});
   for(const d of D){
    const el=document.createElement('button');el.className='pin '+d.tier;el.type='button';el.setAttribute('aria-label',d.he);
-   el.innerHTML=`<span class="ic">${svg(d.icon)}</span><span class="nm">${esc(d.he)}</span>`;
+   el.innerHTML=`<span class="peek"><img src="img/dest/${d.id}-hero.webp" alt="" loading="lazy"></span><span class="ic">${svg(d.icon)}</span><span class="nm">${esc(d.he)}</span>`;
    el.onclick=e=>{e.stopPropagation();showDest(d);};
    pins[d.id]=el;new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(d.ll).addTo(map);
   }
