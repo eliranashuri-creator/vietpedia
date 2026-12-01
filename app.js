@@ -337,7 +337,15 @@ function cruiseBox(){const K=window.VP_CRUISE;if(!K)return '';
  <h4>לאן שטים</h4><div class="cgrid">${K.areas.map(o=>card(o,'area')).join('')}</div>
  <h4>כמה זמן</h4><div class="cgrid">${K.len.map(o=>card(o)).join('')}</div>
  <h4>איזו סירה</h4><div class="cgrid">${K.tiers.map(o=>card(o,'tier')).join('')}</div>
+ <h4>איך נראה התא</h4><div class="cgrid">${(K.rooms||[]).map(o=>`<div class="ccard tier"><b>${esc(o.n)}</b><span class="cp">${esc(o.sz)}</span><p>${esc(o.t)}</p></div>`).join('')}</div>
+ ${K.roomTips?`<ul class="tl">${K.roomTips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${K.day1?`<h4>יום על הסירה: שייט של לילה אחד</h4><p class="csub">לוח זמנים טיפוסי. כל סירה קצת שונה, אבל השלד כמעט זהה.</p>
+ <div class="ctl"><b class="cday">יום ראשון</b>${K.day1.map(r=>`<div class="ctr"><time>${r[0]}</time><div><b>${esc(r[1])}</b><span>${esc(r[2])}</span></div></div>`).join('')}
+ <b class="cday">בוקר שני</b>${K.day2.map(r=>`<div class="ctr"><time>${r[0]}</time><div><b>${esc(r[1])}</b><span>${esc(r[2])}</span></div></div>`).join('')}</div>
+ <p class="tnote">${esc(K.twoNight)}</p>`:''}
  <h4>מה עושים בשייט</h4><ul class="cdo">${K.doing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ ${K.onboard?`<h4>החיים על הסיפון</h4><dl class="conb">${K.onboard.map(o=>`<dt>${esc(o[0])}</dt><dd>${esc(o[1])}</dd>`).join('')}</dl>
+ <h4>מה לקחת לסירה</h4><ul class="cdo">${K.pack.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
  <h4>איך בוחרים נכון</h4><ul class="tl">${K.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
  <small class="gnote">המחירים משוערים, לאדם בחדר זוגי, ומשתנים לפי עונה וסירה.</small></section>`;}
 function bindCruise(){const K=window.VP_CRUISE;if(!K)return;const L=K.img.map(m=>({u:m.u,cap:m.cap,by:m.by,lic:m.lic,src:m.src}));
@@ -750,6 +758,16 @@ function readHash(){const m=location.hash.match(/^#r=(\d+)\.(\w+)\.(.+)$/);if(!m
  const st=m[3].split('_').map(x=>{const[i,n]=x.split('-');return byId(i)?{id:i,n:Math.max(1,Math.min(9,+n||2)),lock:true}:null}).filter(Boolean);
  if(!st.length)return false;R={days:Math.max(3,Math.min(45,+m[1])),land:LAND[m[2]]?m[2]:'',must:[],stops:st};saveR();return true;}
 let ui={add:false,swap:-1};
+function homeBox(){ // הדרך הביתה: משער היציאה לישראל
+ const T=window.VP_TIPS;if(!T||!T.flights.home||!R.stops.length)return'';
+ const last=byId(R.stops[R.stops.length-1].id);
+ let g=GATE[last.id]?last.id:null,pre='';
+ if(!g){g=INTL.map(x=>[x,legH(x,last.id)]).sort((a,b)=>a[1]-b[1])[0][0];const l=leg(last,byId(g));
+  pre=`<p class="hpre">קודם מגיעים מ${esc(last.he)} ל${esc(byId(g).he)}: ${l.fly?'טיסת פנים':'נסיעה'} של כ-${Math.round(l.hours)} שעות מדלת לדלת. כדאי לישון שם את הלילה האחרון.</p>`;}
+ const h=T.flights.home[g];
+ return `<div class="homeb"><div class="hhd"><span>✈</span><div><b>טיסה הביתה מ${esc(LAND[g])}</b><small>${esc(h[0])}</small></div></div>${pre}<p>${esc(h[1])}</p>
+ <details><summary>דגשים לטיסה הביתה</summary><ul>${T.flights.homeTips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details></div>`;
+}
 function showRoute(){
  $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
  const L=load();const cut=L[0]==='over'?suggestCut():null;
@@ -776,6 +794,7 @@ function showRoute(){
   <div class="rctl"><button data-a="-" data-i="${i}" aria-label="פחות יום">−</button><span>${s.n} ${s.n===1?'יום':'ימים'}${s.lock?' ✎':''}</span><button data-a="+" data-i="${i}" aria-label="עוד יום">+</button></div>
   <div class="rmv">${alts.length?`<button class="rtxt" data-a="sw" data-i="${i}">החלפה</button>`:''}<button data-a="up" data-i="${i}" aria-label="הזזה למעלה">▲</button><button data-a="dn" data-i="${i}" aria-label="הזזה למטה">▼</button><button data-a="x" data-i="${i}" aria-label="הסרה">✕</button></div>
   ${ui.swap===i?`<div class="rswap"><span>במקום ${esc(d.he)}:</span>${alts.map(a=>`<button class="chip" data-sw="${a}" data-i="${i}">${esc(byId(a).he)}</button>`).join('')}</div>`:''}</li>`}).join('')}</ol>
+ ${homeBox()}
  <p class="rtot">סה"כ ${R.stops.reduce((a,s)=>a+s.n,0)} ימים ביעדים + כ-${Math.round(travelCost(R.stops)*2)/2} ימי מעבר, מתוך ${R.days}. ✎ = ימים שקבעתם בעצמכם, ההמלצה לא תשנה אותם.</p>
  ${R.stops.length?budgetBox():''}
  <button class="ghost radd" id="radd">${ui.add?'סגירה':'+ הוספת יעד'}</button>
@@ -926,7 +945,7 @@ function showTips(){
  el.innerHTML=`<button class="back" id="tback">→ חזרה למפה</button><h2>טיפים וויזה</h2><p>כל מה שצריך לסגור לפני הנסיעה. המידע נבדק ב${esc(T.checked)}.</p>
  ${sec('visa','ויזה',`<ul class="tl">${T.visa.map(v=>`<li><b>${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul><a class="cta tcta" href="https://evisa.gov.vn" target="_blank" rel="noopener">לפורטל הוויזה הרשמי</a><p class="srcs">מקורות: ${T.visaSrc.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`,true)}
  ${sec('fly','טיסות מישראל',`<h4>טיסות ישירות</h4><ul class="tl">${T.flights.direct.map(f=>`<li><b>${esc(f[0])} · ${esc(f[1])}</b>${esc(f[2])}</li>`).join('')}</ul><p class="tnote">${esc(T.flights.directNote)}</p>
-  <h4>עם עצירה</h4><ul class="tl">${T.flights.connect.map(f=>`<li><b>דרך ${esc(f[0])}</b><small>${esc(f[1])}</small>${esc(f[2])}</li>`).join('')}</ul>${T.flights.connectNote?`<p class="tnote">${esc(T.flights.connectNote)}</p>`:''}<p>${esc(T.flights.inside)}</p>
+  <h4>עם עצירה</h4><ul class="tl">${T.flights.connect.map(f=>`<li><b>דרך ${esc(f[0])}</b><small>${esc(f[1])}</small>${esc(f[2])}</li>`).join('')}</ul>${T.flights.connectNote?`<p class="tnote">${esc(T.flights.connectNote)}</p>`:''}<h4>הדרך הביתה</h4><ul class="tl">${Object.entries(T.flights.home).map(([k,v])=>`<li><b>מ${esc(LAND[k])}: ${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul><ul class="tl">${T.flights.homeTips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>${esc(T.flights.inside)}</p>
   <div class="fsearch"><h4>חיפוש טיסה</h4><label>לאן<select id="fto">${Object.entries(AIR).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
   <label>הלוך<input type="date" id="fd1" value="${today}"></label><label>חזור<input type="date" id="fd2" value="${back}"></label>
   <a class="cta tcta" id="fgo" href="#" target="_blank" rel="noopener">חיפוש טיסות</a><small>החיפוש נפתח באתר השוואת הטיסות Aviasales, ל-${party().ad} מבוגרים${party().ch.length?' ו-'+party().ch.length+' ילדים ותינוקות':''}.</small></div>`)}
