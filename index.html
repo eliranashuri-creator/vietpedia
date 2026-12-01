@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ויאטפדיה - כל מה שצריך לדעת לפני וייטנאם</title>
+<meta name="description" content="המדריך המקיף לווייטנאם למטייל הישראלי: מפה אינטראקטיבית, בונה מסלול, מלונות לפי תקציב, כשרות, ויזה וטיפים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="logo" href="#" aria-label="ויאטפדיה">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 3c-6 7-9 12-9 16a9 9 0 0 0 18 0c0-4-3-9-9-16z" fill="#f5a524"/><path d="M16 12v14M11 19l5 3 5-3" stroke="#05262c" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+    <span>ויאטפדיה</span>
+  </a>
+  <nav class="tabs">
+    <button class="tab on" data-view="map">מפה</button>
+    <button class="tab" data-view="route">בונה מסלול</button>
+    <button class="tab" data-view="tips">טיפים וויזה</button>
+  </nav>
+  <button class="me" id="meBtn"><span class="dot"></span><span id="meLabel">מי אתם?</span></button>
+</header>
+
+<main class="stage">
+  <section class="mapwrap" id="mapwrap">
+    <div class="mapcard" id="mapcard">
+      <div id="map"></div>
+      <div class="legend">
+        <span><i class="lg core"></i>יעד מרכזי</span>
+        <span><i class="lg niche"></i>פחות מתוייר</span>
+      </div>
+      <div class="filters" id="filters"></div>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" aria-live="polite">
+    <div class="pintro" id="pintro">
+      <h1>כל וייטנאם,<br>במפה אחת.</h1>
+      <p>18 יעדים מהרי הצפון ועד איי הדרום. לחצו על יעד כדי לראות כמה ימים שווה להקדיש לו, מה יש בו ואיפה לישון.</p>
+      <div class="stats"><div><b>18</b><span>יעדים</span></div><div><b>1,650</b><span>ק"מ מצפון לדרום</span></div><div><b>3</b><span>אזורים</span></div></div>
+      <button class="cta" id="recBtn">תמליצו לי מסלול</button>
+    </div>
+    <div class="pdest" id="pdest" hidden></div>
+  </aside>
+</main>
+
+<!-- שאלון פתיחה -->
+<div class="quiz" id="quiz" role="dialog" aria-modal="true" aria-label="שאלון היכרות" hidden>
+  <div class="qbox">
+    <div class="qtop">
+      <div class="qtrack" id="qtrack"></div>
+      <button class="skip" id="qskip">דלגו, רק תראו לי את המפה</button>
+    </div>
+    <div class="qbody" id="qbody"></div>
+    <div class="qnav">
+      <button class="ghost" id="qback">חזרה</button>
+      <button class="cta" id="qnext">המשך</button>
+    </div>
+  </div>
+</div>
+
+<footer class="foot">
+  <span>ויאטפדיה · המידע נבדק בקפידה, אבל כדאי לאמת פרטים עדכניים לפני הנסיעה.</span>
+  <span>האתר כולל קישורי שותפים. הזמנה דרכם לא עולה לכם יותר.</span>
+</footer>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

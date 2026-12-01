@@ -1,0 +1,223 @@
+// ויאטפדיה - שלב 1: שאלון, מפה תלת-ממדית, פאנל יעד
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=window.VP_DEST, TAGS=window.VP_TAGS;
+
+/* ---------- אייקונים ---------- */
+const P={
+ city:'<path d="M3 21h18M5 21V9l5-3v15M10 21V4l7 3v14M14 9h1M14 12h1M14 15h1M7 12h1M7 15h1"/>',
+ bay:'<path d="M2 18c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1"/><path d="M5 15c0-6 1-9 2-9s2 4 2 9M11 15c0-4 1-7 2-7s2 3 2 7M16 15c0-5 1-8 2-8s1 4 1 8"/>',
+ karst:'<path d="M2 20h20M4 20c0-8 2-12 3-12s3 4 3 12M10 20c0-10 2-15 3-15s3 6 3 15M16 20c0-6 1-9 2-9s2 3 2 9"/>',
+ mountain:'<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7 11l2 1 2-1"/>',
+ road:'<path d="M4 21c4-4 0-8 4-12s8 0 12-6"/><path d="M8 21c4-4 0-8 4-12s6-1 8-3" opacity=".5"/>',
+ waterfall:'<path d="M4 4h16M7 4v12M11 4v14M15 4v12M19 4v10"/><path d="M3 20c3-2 6-2 9 0s6 2 9 0"/>',
+ cave:'<path d="M3 20V12a9 9 0 0 1 18 0v8z"/><path d="M8 20v-5a4 4 0 0 1 8 0v5"/>',
+ temple:'<path d="M3 21h18M5 21v-8M19 21v-8M3 13h18L12 6zM8 9L12 3l4 6M10 21v-4h4v4"/>',
+ beach:'<path d="M3 20c3-2 6-2 9 0s6 2 9 0"/><circle cx="17" cy="7" r="3"/><path d="M4 16l6-9 3 5"/>',
+ lantern:'<path d="M12 2v3M9 5h6M8 7c-2 3-2 7 0 10h8c2-3 2-7 0-10zM9 19h6M12 19v3"/>',
+ island:'<path d="M2 19c3-2 6-2 10 0s7 2 10 0"/><path d="M8 16c1-3 3-4 6-4s4 2 4 4"/><path d="M13 12V5M13 5c-3 0-5 1-6 3M13 5c3 0 5 1 6 3"/>',
+ pine:'<path d="M12 2l5 7h-3l4 6h-4l3 5H7l3-5H6l4-6H7z"/><path d="M12 20v2"/>',
+ dune:'<path d="M2 19c4-6 8-6 11-2s6 3 9-1"/><path d="M2 15c3-4 6-4 8-2"/><circle cx="18" cy="6" r="2.5"/>',
+ river:'<path d="M3 6c4 0 4 4 9 4s5-4 9-4M3 13c4 0 4 4 9 4s5-4 9-4"/><path d="M6 20l3-3h6l3 3"/>',
+ palm:'<path d="M12 22c0-6 1-10 3-13"/><path d="M15 9c-3-3-7-3-10-1M15 9c1-4 4-6 7-5M15 9c3-1 6 0 7 3M15 9c-1 4-4 6-7 6"/>',
+ turtle:'<ellipse cx="12" cy="13" rx="6" ry="5"/><path d="M18 13h3M6 13H3M8 17l-2 3M16 17l2 3M8 9L6 6M16 9l2-3M10 11l2 2 2-2"/>',
+ // שאלון
+ solo:'<circle cx="12" cy="6" r="3"/><path d="M8 22v-6l-2-1 2-6h8l2 6-2 1v6"/><rect x="15" y="9" width="5" height="7" rx="1"/>',
+ backpack:'<rect x="6" y="6" width="12" height="15" rx="3"/><path d="M9 6V4h6v2M6 13h12M10 13v3h4v-3"/>',
+ heart:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>',
+ couple:'<circle cx="8" cy="6" r="2.5"/><circle cx="16" cy="6" r="2.5"/><path d="M4 21v-7a4 4 0 0 1 8 0M12 14a4 4 0 0 1 8 0v7"/>',
+ family:'<circle cx="7" cy="5" r="2.5"/><circle cx="17" cy="5" r="2.5"/><circle cx="12" cy="11" r="2"/><path d="M3 21v-6a4 4 0 0 1 8 0M13 21v-6a4 4 0 0 1 8 0M10 21v-4a2 2 0 0 1 4 0v4"/>',
+ friends:'<circle cx="6" cy="7" r="2.3"/><circle cx="12" cy="5" r="2.3"/><circle cx="18" cy="7" r="2.3"/><path d="M2 20v-5a4 4 0 0 1 7-2M8 20v-6a4 4 0 0 1 8 0v6M15 13a4 4 0 0 1 7 2v5"/>',
+ senior:'<circle cx="10" cy="5" r="2.5"/><path d="M7 22l2-8-2-3 3-3h2l3 4M17 12v10"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+ food:'<path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4M7 20h10"/>',
+ moon:'<path d="M20 15A8 8 0 1 1 9 4a6 6 0 0 0 11 11z"/>',
+ leaf:'<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l8-8"/>',
+ snail:'<path d="M3 18h14a4 4 0 0 0 0-8 4 4 0 0 0-8 0v8"/><path d="M13 14a2 2 0 1 1 0-4M19 10l2-4M17 10l0-4"/>',
+ bike:'<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9l2 8M14 6h3"/>',
+ bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ coin:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10c0-1 1-2 2.5-2s2.5.8 2.5 2-1 1.6-2.5 2-2.5 1-2.5 2 1 2 2.5 2 2.5-1 2.5-2"/>',
+ case:'<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M4 12h16"/>',
+ gem:'<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12"/>',
+ road2:'<path d="M8 21l2-18M16 21l-2-18M12 5v2M12 11v2M12 17v2"/>',
+ veg:'<path d="M7 21c-2-4 0-9 5-12 5 3 7 8 5 12z"/><path d="M12 9V3M9 4l3 2 3-2"/>',
+ fish:'<path d="M3 12c4-6 11-6 15 0-4 6-11 6-15 0zM18 12l3-3v6z"/><circle cx="8" cy="11" r=".8"/>',
+ seal:'<circle cx="12" cy="10" r="6"/><path d="M9 10l2 2 4-4M8 15l-2 7 6-3 6 3-2-7"/>',
+ house:'<path d="M3 11l9-7 9 7v10H3z"/><path d="M9 21v-5h6v5M10 9v2M14 9v2"/>'
+};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]||''}</svg>`;
+
+/* ---------- פרופיל ---------- */
+const KEY='vp_profile';
+let prof=null; try{prof=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prof))}catch(e){}};
+
+const STEPS=[
+ {k:'who',t:'מי יוצא לטיול?',s:'נתאים את ההמלצות להרכב שלכם',multi:false,o:[
+  ['solo','יחיד/ה','solo'],['backpackers','תרמילאים','backpack'],['romantic','זוג - רומנטי','heart'],['couple','זוג - חופשה','couple'],['family','משפחה עם ילדים','family'],['friends','חברים','friends'],['seniors','גיל הזהב','senior']]},
+ {k:'ages',t:'מה טווח הגילאים?',s:'מהצעיר ביותר עד המבוגר ביותר בקבוצה'},
+ {k:'likes',t:'מה מושך אתכם?',s:'אפשר לבחור כמה',multi:true,o:[
+  ['nature','טבע והרים','leaf'],['beach','חופים','sun'],['culture','תרבות והיסטוריה','temple'],['food','אוכל','food'],['adventure','הרפתקאות','bike'],['nightlife','חיי לילה','moon'],['relax','מנוחה','beach']]},
+ {k:'pace',t:'באיזה קצב?',s:'זה קובע כמה ימים נמליץ בכל יעד',multi:false,o:[
+  ['slow','רגוע','snail','פחות יעדים, יותר זמן'],['balanced','מאוזן','bike','קצב נוח'],['fast','אינטנסיבי','bolt','לראות כמה שיותר']]},
+ {k:'budget',t:'תקציב ללילה, לכל ההרכב',s:'נציג מלונות ברמה שמתאימה לכם',multi:false,o:[
+  ['low','חסכוני','coin','עד כ-$40'],['mid','בינוני','case','כ-$40-120'],['high','מפנק','gem','מעל $120']]},
+ {k:'kosher',t:'כשרות',s:'נדגיש בכל יעד בתי חב"ד ומסעדות שמתאימים לכם',multi:false,o:[
+  ['none','לא רלוונטי','road2'],['veg','מספיק צמחוני','veg'],['nopork','בלי חזיר ופירות ים','fish'],['cert','רק עם תעודת כשרות','seal'],['chabad','קרוב לבית חב"ד','house']]}
+];
+let st=0, draft={};
+
+function renderTrack(){
+ $('#qtrack').innerHTML=STEPS.map((_,i)=>(i?`<i class="${i<=st?'done':''}"></i>`:'')+`<b class="${i<st?'done':i===st?'cur':''}"></b>`).join('');
+}
+function renderStep(){
+ const S=STEPS[st]; renderTrack();
+ $('#qback').style.visibility=st?'visible':'hidden';
+ $('#qnext').textContent=st===STEPS.length-1?'לבנות לי את המפה':'המשך';
+ if(S.k==='ages'){
+  const single=['solo','romantic','couple'].includes(draft.who);
+  const a=draft.ages||(draft.who==='family'?[6,42]:draft.who==='seniors'?[60,72]:single?[30,30]:[24,34]);
+  draft.ages=a;
+  $('#qbody').innerHTML=`<h2>${single?'בני כמה אתם?':S.t}</h2><p class="sub">${single?'גיל אחד מספיק, או טווח אם יש פער':S.s}</p>
+  <div class="ages"><div class="agebig" id="agebig"></div>
+  <div class="dual"><div class="rail"></div><div class="fill" id="afill"></div>
+  <input type="range" id="a1" min="0" max="85" value="${a[0]}" aria-label="הגיל הצעיר"><input type="range" id="a2" min="0" max="85" value="${a[1]}" aria-label="הגיל המבוגר"></div>
+  <p class="agehint" id="agehint"></p></div>`;
+  const up=()=>{let x=+$('#a1').value,y=+$('#a2').value;if(x>y)[x,y]=[y,x];draft.ages=[x,y];
+   $('#agebig').textContent=x===y?`${x}`:`${x} - ${y}`;
+   $('#afill').style.left=(x/85*100)+'%';$('#afill').style.width=((y-x)/85*100)+'%';
+   $('#agehint').textContent=x<6?'עם פעוטות: נסמן יעדים ומסלולים נוחים במיוחד':x<12?'עם ילדים: נסמן יעדים שפחות מתאימים לגילאים צעירים':y>=65?'נעדיף מעברים נוחים ופחות טרקים מאתגרים':'';};
+  $('#a1').oninput=up;$('#a2').oninput=up;up();return;
+ }
+ const cur=draft[S.k];
+ $('#qbody').innerHTML=`<h2>${S.t}</h2><p class="sub">${S.s}</p><div class="opts">${S.o.map((o,i)=>{
+  const on=S.multi?(cur||[]).includes(o[0]):cur===o[0];
+  return `<button class="opt${on?' on':''}" data-v="${o[0]}" style="animation-delay:${i*45}ms">${svg(o[2])}<span>${o[1]}</span>${o[3]?`<small>${o[3]}</small>`:''}</button>`}).join('')}</div>`;
+ $('#qbody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.v;
+  if(S.multi){const a=new Set(draft[S.k]||[]);a.has(v)?a.delete(v):a.add(v);draft[S.k]=[...a];b.classList.toggle('on');}
+  else{draft[S.k]=v;$('#qbody').querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));setTimeout(next,260);}
+ });
+}
+function next(){
+ const S=STEPS[st];
+ if(S.k!=='ages'&&!S.multi&&!draft[S.k]){$('#qnext').animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260});return;}
+ if(st<STEPS.length-1){st++;renderStep();}else finish();
+}
+function finish(){prof={...draft,likes:draft.likes||[]};save();closeQuiz();applyProfile();}
+function openQuiz(){draft=prof?{...prof}:{};st=0;$('#quiz').hidden=false;renderStep();}
+function closeQuiz(){$('#quiz').hidden=true;}
+$('#qnext').onclick=next;
+$('#qback').onclick=()=>{if(st){st--;renderStep();}};
+$('#qskip').onclick=()=>{closeQuiz();if(!prof){prof={skipped:true,likes:[]};save();}applyProfile();};
+$('#meBtn').onclick=openQuiz;
+
+const WHO={solo:'יחיד/ה',backpackers:'תרמילאים',romantic:'זוג רומנטי',couple:'זוג',family:'משפחה',friends:'חברים',seniors:'גיל הזהב'};
+function applyProfile(){
+ const set=prof&&!prof.skipped;
+ $('#meBtn').classList.toggle('set',!!set);
+ $('#meLabel').textContent=set?`${WHO[prof.who]||'הפרופיל שלי'} · עריכה`:'מי אתם?';
+ renderFilters();refreshPins();
+ if(curDest)showDest(curDest,false);
+}
+
+/* ---------- המלצת ימים ---------- */
+function recDays(d){
+ let n=d.days[1];const why=[];
+ if(prof&&!prof.skipped){
+  if(prof.pace==='slow'){n=Math.min(d.days[2],n+1);why.push('קצב רגוע');}
+  if(prof.pace==='fast'){n=d.days[0];why.push('קצב אינטנסיבי');}
+  const hit=(prof.likes||[]).filter(t=>d.tags.includes(t));
+  if(hit.length>=2&&prof.pace!=='fast'){n=Math.min(d.days[2],n+1);why.push('מתאים למה שאתם אוהבים');}
+  if(prof.who==='family'&&d.id==='hagiang'){why.push('דורש רכיבה ארוכה על אופנוע - פחות מתאים לילדים צעירים');}
+ }
+ return {n,why};
+}
+const score=d=>prof&&!prof.skipped?(prof.likes||[]).filter(t=>d.tags.includes(t)).length:0;
+
+/* ---------- פאנל יעד ---------- */
+let curDest=null;
+function showDest(d,fly=true){
+ curDest=d;const r=recDays(d);
+ $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;
+ el.innerHTML=`<button class="back" id="pback">→ כל היעדים</button>
+ <div class="reg">${esc(d.region)}</div>
+ <h2>${esc(d.he)}${d.tier==='niche'?'<span class="badge">פחות מתוייר</span>':''}</h2>
+ <p class="en">${esc(d.en)}</p>
+ <p>${esc(d.blurb)}</p>
+ <div class="days"><b>${r.n}</b><span>${r.n===1?'יום':'ימים'} מומלצים<small>${r.why.length?esc(r.why.join(' · ')):'בקצב מאוזן · '+d.days[0]+'-'+d.days[2]+' ימים'}</small></span></div>
+ <div class="tagrow">${d.tags.map(t=>`<span class="${prof&&(prof.likes||[]).includes(t)?'hit':''}">${TAGS[t]}</span>`).join('')}</div>
+ <div class="soon">בקרוב בדף היעד: גלריית תמונות, מה לעשות, כשרות ובתי חב"ד, ומלונות לפי התקציב שלכם.</div>`;
+ $('#pback').onclick=()=>{curDest=null;el.hidden=true;$('#pintro').hidden=false;refreshPins();map&&map.flyTo({center:[106.2,15.9],zoom:startZoom(),pitch:48,bearing:-14,duration:1600});};
+ refreshPins();
+ if(fly&&map)map.flyTo({center:d.ll,zoom:d.id==='halong'||d.id==='phuquoc'?9:9.6,pitch:62,bearing:-20,duration:2200,essential:true});
+ if(innerWidth<980)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- סינון ---------- */
+let filt=null;
+function renderFilters(){
+ const keys=Object.keys(TAGS);
+ $('#filters').innerHTML=`<button class="chip${!filt?' on':''}" data-t="">הכל</button>`+keys.map(k=>`<button class="chip${filt===k?' on':''}" data-t="${k}">${TAGS[k]}</button>`).join('');
+ $('#filters').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{filt=c.dataset.t||null;renderFilters();refreshPins();});
+}
+
+/* ---------- מפה ---------- */
+const startZoom=()=>innerWidth<640?4.55:5.2;
+const STYLE={version:8,
+ sources:{
+  omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
+  dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:13,attribution:'Terrain: Mapzen/AWS'}
+ },
+ layers:[
+  {id:'bg',type:'background',paint:{'background-color':'#0b3a33'}},
+  {id:'wood',type:'fill',source:'omt','source-layer':'landcover',filter:['in','class','wood','forest'],paint:{'fill-color':'#0e4a3c','fill-opacity':.7}},
+  {id:'farm',type:'fill',source:'omt','source-layer':'landcover',filter:['in','class','farmland','grass'],paint:{'fill-color':'#155246','fill-opacity':.5}},
+  {id:'urban',type:'fill',source:'omt','source-layer':'landuse',filter:['in','class','residential','commercial','industrial'],paint:{'fill-color':'#2a5a50','fill-opacity':.55}},
+  {id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-shadow-color':'#021612','hillshade-highlight-color':'#f5c46a','hillshade-accent-color':'#06302a','hillshade-exaggeration':.55}},
+  {id:'water',type:'fill',source:'omt','source-layer':'water',paint:{'fill-color':'#04232b'}},
+  {id:'rivers',type:'line',source:'omt','source-layer':'waterway',minzoom:6,paint:{'line-color':'#0d4f5a','line-width':['interpolate',['linear'],['zoom'],6,.4,10,1.6]}},
+  {id:'roads',type:'line',source:'omt','source-layer':'transportation',minzoom:7,filter:['in','class','motorway','trunk','primary'],paint:{'line-color':'#f5a524','line-opacity':.22,'line-width':['interpolate',['linear'],['zoom'],7,.5,12,2]}},
+  {id:'border',type:'line',source:'omt','source-layer':'boundary',filter:['all',['==','admin_level',2],['!=','maritime',1]],paint:{'line-color':'#f5a524','line-width':['interpolate',['linear'],['zoom'],4,1.2,9,2.4],'line-opacity':.75,'line-blur':.4}}
+ ],
+ sky:{'sky-color':'#04181d','horizon-color':'#0d5a63','fog-color':'#04181d','sky-horizon-blend':.6,'horizon-fog-blend':.7,'fog-ground-blend':.4}
+};
+let map=null;const pins={};
+function refreshPins(){
+ for(const d of D){const el=pins[d.id];if(!el)continue;
+  el.classList.toggle('act',curDest&&curDest.id===d.id);
+  el.classList.toggle('dim',!!filt&&!d.tags.includes(filt));
+  el.classList.toggle('match',score(d)>=2);}
+}
+function initMap(){
+ if(!window.maplibregl){$('#map').innerHTML='<p style="padding:24px">המפה לא נטענה. נסו לרענן.</p>';return;}
+ map=new maplibregl.Map({container:'map',style:STYLE,center:[106.2,15.9],zoom:startZoom(),pitch:48,bearing:-14,maxPitch:75,minZoom:3.5,maxZoom:14,
+  maxBounds:[[96,4],[116,27]],attributionControl:{compact:true,customAttribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap'}});
+ map.on('load',()=>{
+  map.setTerrain({source:'dem',exaggeration:1.6});
+  for(const d of D){
+   const el=document.createElement('button');el.className='pin '+d.tier;el.type='button';el.setAttribute('aria-label',d.he);
+   el.innerHTML=`<span class="ic">${svg(d.icon)}</span><span class="nm">${esc(d.he)}</span>`;
+   el.onclick=e=>{e.stopPropagation();showDest(d);};
+   pins[d.id]=el;new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(d.ll).addTo(map);
+  }
+  refreshPins();
+ });
+ // הטיה עדינה עם העכבר
+ const card=$('#mapcard');
+ $('#mapwrap').addEventListener('mousemove',e=>{if(innerWidth<640)return;const r=card.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform=`rotateX(${6-y*3}deg) rotateY(${x*3}deg) translateY(-4px)`;});
+ $('#mapwrap').addEventListener('mouseleave',()=>card.style.transform='');
+}
+
+/* ---------- ניווט ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+ if(t.dataset.view!=='map'){$('#pintro').hidden=true;$('#pdest').hidden=false;$('#pdest').innerHTML=`<h2>${t.textContent}</h2><p>החלק הזה נבנה בשלבים הבאים.</p><button class="ghost" id="pb">חזרה למפה</button>`;$('#pb').onclick=()=>document.querySelector('.tab[data-view=map]').click();}
+ else{$('#pdest').hidden=true;$('#pintro').hidden=false;}
+});
+$('#recBtn').onclick=()=>document.querySelector('.tab[data-view=route]').click();
+
+renderFilters();initMap();applyProfile();
+if(!prof)openQuiz();
+}
