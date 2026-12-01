@@ -8,7 +8,7 @@ window.VP_BOOK={
  vna:['Vietnam Airlines','https://www.vietnamairlines.com'],
  vj:['VietJet','https://www.vietjetair.com'],
  grab:['Grab','https://www.grab.com/vn/en/'],
- xanh:['Xanh SM','https://www.xanhsm.com/en'],
+ xanh:['Xanh SM','https://www.xanhsm.com/'],
  oxalis:['Oxalis','https://oxalisadventure.com'],
  superdong:['Superdong','https://superdong.com.vn'],
  klook:['Klook','https://www.klook.com/en-US/'],

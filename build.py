@@ -15,5 +15,21 @@ h0=open('index.html',encoding='utf-8').read()
 h=open('index.html',encoding='utf-8').read()
 h=re.sub(r'bundle\.js\?v=\w+','bundle.js?v='+v,h)
 h=re.sub(r'app(\.min)?\.css\?v=\w+','app.min.css?v='+v,h)
+# SEO: תוכן סטטי לסורקים ונתונים מובנים, מתוך הנתונים
+import json,subprocess as sp
+seo=sp.run(['node','-e',r'''global.window={};for(const f of ['data','content'])require('./'+f+'.js');const W=window;
+console.log(JSON.stringify(W.VP_DEST.map(d=>({id:d.id,he:d.he,en:d.en,blurb:d.blurb,region:d.region,ll:d.ll,do:((W.VP_CONTENT[d.id]||{}).do||[]).map(x=>x[0])}))))'''],capture_output=True,text=True,check=True).stdout
+D=json.loads(seo);U='https://eliranashuri-creator.github.io/vietpedia/'
+esc=lambda t:str(t or '').replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
+ld={'@context':'https://schema.org','@graph':[{'@type':'WebSite','name':'ויאטפדיה','url':U,'inLanguage':'he','description':'המדריך המקיף לווייטנאם למטייל הישראלי'},
+ {'@type':'ItemList','name':'יעדים בווייטנאם','itemListElement':[{'@type':'ListItem','position':i+1,'item':{'@type':'TouristDestination','name':d['he'],'alternateName':d['en'],'description':d['blurb'],'geo':{'@type':'GeoCoordinates','latitude':d['ll'][1],'longitude':d['ll'][0]}}} for i,d in enumerate(D)]}]}
+blk='<!--SEO-->\n<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False)+'</script>\n<noscript><section class="seo"><h2>היעדים בווייטנאם</h2>'+''.join(f'<article><h3>{esc(d["he"])} ({esc(d["en"])})</h3><p>{esc(d["blurb"])}</p><p>מה עושים: {esc(", ".join(d["do"]))}</p></article>' for d in D)+'</section></noscript>\n<!--/SEO-->'
+if '<!--SEO-->' in h: h=re.sub(r'<!--SEO-->.*?<!--/SEO-->',lambda m:blk,h,flags=re.S)
+else: h=h.replace('</body>',blk+'\n</body>')
 open('index.html','w',encoding='utf-8').write(h)
+# Service worker: גרסה וקבצים קריטיים
+sw=open('sw.js',encoding='utf-8').read()
+sw=re.sub(r"const V='[^']*';","const V='vp-"+v+"';",sw)
+sw=re.sub(r"const CORE=\[[^\]]*\];","const CORE=['./','index.html','manifest.json','bundle.js?v="+v+"','app.min.css?v="+v+"','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];",sw)
+open('sw.js','w',encoding='utf-8').write(sw)
 print('bundle',len(src)//1024,'KB, v',v)

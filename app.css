@@ -783,3 +783,25 @@ small .say{width:26px;height:26px;margin-inline-start:4px}small .say svg{width:1
 .phl span{font-size:15px;color:var(--gold);text-align:right;font-weight:600}.phl small{font-size:13px;color:var(--mist)}
 #vtoast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:200;background:#06242a;color:var(--rice);border:1px solid var(--edge);border-radius:12px;padding:10px 14px;font-size:14px;transition:.25s;max-width:90vw;text-align:center}
 #vtoast.on{opacity:1;transform:translate(-50%,0)}
+/* QA: נגישות, מובייל וביצועים */
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#sq:focus-visible{outline:2px solid var(--gold)}
+.pin .ic{position:relative}.pin .ic::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+.pin.chid{display:none}
+.pin[data-more]::after{content:attr(data-more);position:absolute;top:-6px;inset-inline-start:calc(50% + 10px);background:#fff;color:#04181d;font:800 11px/1 Rubik,sans-serif;padding:3px 5px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.hero img{background:linear-gradient(110deg,#0a3a42 30%,#124c55 50%,#0a3a42 70%);background-size:200% 100%}
+.mapcard.slow::before{content:"המפה נטענת לאט בגלל החיבור. כל המידע זמין גם בפאנל.";max-width:80%;text-align:center;line-height:1.5}
+.tab{min-height:44px;color:rgba(243,236,220,.86)}
+@media(max-width:640px){
+ .quiz{padding:0;background:#04181d;place-items:stretch}
+ .qbox{width:100%;max-height:none;height:100svh;border-radius:0;border:0;padding:max(14px,env(safe-area-inset-top)) 16px 0;background:#04181d}
+ .qtop{margin-bottom:10px}
+ .qbody{flex:1;min-height:0}
+ .qnav{position:sticky;bottom:0;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#04181d;border-top:1px solid var(--edge)}
+ .legend{display:none}
+ .filters .flab{display:none}
+ .filters{-webkit-mask-image:linear-gradient(to left,#000 82%,transparent);mask-image:linear-gradient(to left,#000 82%,transparent)}
+ .wxbtn{font-size:12px;padding:6px 10px}
+ .filters .chip{min-height:36px}
+}
+.qbox:focus{outline:none}
