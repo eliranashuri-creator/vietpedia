@@ -135,6 +135,7 @@ function vizRoute(anim){const v=$('#qviz');if(!v)return;const g=v.querySelector(
    h+=`<path class="vleg m-${sg.m}" pathLength="1" d="${d}" style="--c:${c};--d:${(T*i).toFixed(2)}s"/>`;});}
  S.forEach((s,i)=>{const [x,y]=vpx(byId(s.id).ll);n+=`<g class="vnum" style="--d:${(T*i+.1).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${i+1}</text></g>`;});
  g.innerHTML=h;nu.innerHTML=n;v.classList.toggle('anim',!!anim);if(anim){void v.offsetWidth;v.classList.add('go');}}
+function vizClear(){const v=$('#qviz');if(!v)return;v.querySelectorAll('.vrt,.vnums').forEach(g=>g.innerHTML='');v.querySelectorAll('.vd').forEach(x=>x.classList.remove('on','off'));v.classList.remove('anim','go');}
 function renderTrack(){const i=sIdx();const ci=SCH.findIndex(c=>c[1].includes(sk));
  $('#qtrack').innerHTML=SCH.map((c,k)=>`<li class="${k<ci?'done':k===ci?'cur':''}"${k===ci?' aria-current="step"':''}><i></i><span>${c[0]}</span></li>`).join('');
  const p=$('#qprog');if(p)p.style.width=Math.round(i/(SQ.length-1)*100)+'%';}
@@ -145,7 +146,7 @@ function renderStep(){clearTimeout(sTimer);const qb=$('#qbody');renderTrack();co
  $('#qnext').textContent={intro:'מתחילים ←',days:'✦ לבנות לי מסלול',review:'המסלול מתאים לי ←',fly:'סיום ←'}[sk]||'המשך ←';
  const viz=['intro','when','days','build','review'].includes(sk);setViz(viz);$('#quiz').dataset.s=sk;
  qb.scrollTop=0;
- if(sk==='intro'){vizRoute(false);$('#qviz').querySelectorAll('.vd').forEach(x=>x.classList.remove('on','off'));
+ if(sk==='intro'){vizClear();
   qb.innerHTML=`<p class="kick">${svg('spark')} סטודיו הטיול</p><h2>בואו נבנה לכם את וייטנאם</h2><p class="sub">כמה שאלות קצרות, ונבנה לכם מסלול שמתאים בדיוק לכם. קודם, היכרות קצרה עם המדינה:</p>
   <div class="rgns">${Object.entries(RGN).map(([k,r])=>`<button type="button" class="rgn" data-r="${k}" style="--rc:${r.c}"><b>${r.t}<small>${r.s}</small></b><span>${r.d}</span></button>`).join('')}</div>
   <ul class="facts"><li><b>1,650</b><span>ק"מ מצפון לדרום</span></li><li><b>2</b><span>שעות טיסה מהאנוי להו צ'י מין</span></li><li><b>3</b><span>אזורי אקלים שונים</span></li></ul>`;
@@ -190,7 +191,7 @@ function legacyStep(){const S=STEPS[st];const qb=$('#qbody');
   $('#agehint').textContent=x<6?'עם פעוטות: נסמן יעדים ומסלולים נוחים במיוחד':x<12?'עם ילדים: נסמן יעדים שפחות מתאימים לגילאים צעירים':y>=65?'נעדיף מעברים נוחים ופחות טרקים מאתגרים':'';};
  $('#a1').oninput=up;$('#a2').oninput=up;up();}
 // מתי: רמזור לכל אזור בכל חודש
-function whenStep(qb){const m=+draft.month||0;const Z=window.VP_WXMON||[];
+function whenStep(qb){vizClear();const m=+draft.month||0;const Z=window.VP_WXMON||[];
  const cell=i=>['N','C','S'].map(r=>`<i style="background:${SVV[regScore(r,i)][0]}" title="${RGN[r].t}: ${SVV[regScore(r,i)][1]}"></i>`).join('');
  qb.innerHTML=`<h2>מתי אתם נוסעים?</h2><p class="sub">בווייטנאם אותו חודש יכול להיות מושלם בצפון וגשום במרכז. הפסים מראים את העונה בכל אזור.</p>
  <div class="months sea">${MON.map((n,i)=>`<button class="mo${m===i+1?' on':''}" data-m="${i+1}" aria-pressed="${m===i+1}"><span>${n}</span><span class="bars" aria-hidden="true">${cell(i+1)}</span></button>`).join('')}<button class="mo wide${draft.month===0?' on':''}" data-m="0">עוד לא יודעים</button></div>
@@ -206,7 +207,7 @@ function whenStep(qb){const m=+draft.month||0;const Z=window.VP_WXMON||[];
   draft.d1=a;draft.d2=b;if(a){draft.month=+a.slice(5,7);qb.querySelectorAll('.mo').forEach(x=>x.classList.toggle('on',+x.dataset.m===draft.month));show();}};
  $('#qd1').onchange=dd;$('#qd2').onchange=dd;show();}
 // כמה ימים: גוזרים לילות, ומראים כמה מהמדינה אפשר לראות בנחת
-function daysStep(qb){const fixed=draft.d1&&draft.d2;let D=fixed?nightsOf(draft.d1,draft.d2)+1:(draft.tripDays||(R.days?R.days+1:15));D=Math.max(5,Math.min(36,D));draft.tripDays=D;
+function daysStep(qb){vizClear();const fixed=draft.d1&&draft.d2;let D=fixed?nightsOf(draft.d1,draft.d2)+1:(draft.tripDays||(R.days?R.days+1:15));D=Math.max(5,Math.min(36,D));draft.tripDays=D;
  const reach=d=>{const p=draft.pace||'balanced';const k=p==='slow'?1.25:p==='fast'?.8:1;return d<9*k?['N'] :d<15*k?['N','C']:['N','C','S'];};
  const txt=d=>{const r=reach(d);return r.length===3?'אפשר לעבור את כל המדינה, מהצפון ועד הדרום, בלי לרוץ.':r.length===2?'מספיק לשני אזורים בנחת, למשל הצפון והמרכז.':'הכי נכון להתמקד באזור אחד ולהכיר אותו לעומק.';};
  qb.innerHTML=`<h2>כמה ימים בווייטנאם?</h2><p class="sub">${fixed?'לפי תאריכי הטיסה שהזנתם.':'מהנחיתה ועד הטיסה הביתה.'}</p>
