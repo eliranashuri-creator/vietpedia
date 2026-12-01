@@ -603,3 +603,19 @@ body.lb-open{overflow:hidden}
 .linf .nav{margin:10px 0 0}
 .lcred{display:block;text-align:center;font-size:11.5px;color:var(--mist);margin-top:6px}
 @media(min-width:900px){.lbs figure.winfo{flex-direction:row;gap:20px;justify-content:center;align-items:center;padding:56px 70px}.lbs figure.winfo img{max-width:62%;max-height:80vh}.lbs figure.winfo figcaption{max-width:360px}.linf{max-height:70vh;margin:0}}
+
+/* אטרקציה מורחבת: תמונה גדולה ופירוט */
+.todo li.on .tthumb{display:none}
+.todo li.on{grid-template-columns:30px minmax(0,1fr)}
+.todo .more{grid-column:2/-1}
+.mbig{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;margin:4px 0 10px;cursor:zoom-in;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.deep{margin:0;display:grid;gap:8px}
+.deep dt{font:700 13.5px Rubik,sans-serif;color:var(--gold)}
+.deep dd{margin:2px 0 0;font-size:14.5px;line-height:1.55;color:var(--rice)}
+
+.dguide{margin:18px 0;border:1px solid rgba(245,165,36,.25);border-radius:18px;padding:14px 16px;background:rgba(245,165,36,.04)}
+.dover{font-size:15.5px;line-height:1.6;margin:0 0 8px}
+.dguide details{border-top:1px solid rgba(156,184,180,.15);padding:8px 0}
+.dguide summary{cursor:pointer;font:700 15px Rubik,sans-serif;color:var(--gold)}
+.dguide details p{margin:6px 0 0;font-size:14.5px;line-height:1.55}
+.dplan{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:6px;font-size:14.5px;line-height:1.5}

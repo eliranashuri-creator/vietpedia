@@ -201,7 +201,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.savebtn');if(!b
 
 /* ---------- אטרקציות: קושי, גיל, מיקום ---------- */
 function ATT(d){const C=(window.VP_CONTENT||{})[d.id]||{do:[]};const A=(window.VP_ATTR||{})[d.id]||[];const K=(window.VP_COST||{})[d.id]||[];const M=(window.VP_MORE||{})[d.id]||[];
- const ex=i=>({did:d.id,c:K[i],mo:M[i],ss:attSeason(d.id,i)});
+ const DP=(window.VP_DEEP||{})[d.id]||[];const ex=i=>({did:d.id,c:K[i],mo:M[i],dp:DP[i],ss:attSeason(d.id,i)});
  const L=C.do.map((x,i)=>({...(A[i]||{}),n:x[0],t:x[1],i,...ex(i)}));
  A.slice(C.do.length).forEach((a,j)=>{const i=C.do.length+j;L.push({...a,i,...ex(i),extra:1});});return L;}
 const LV={1:'קל',2:'בינוני',3:'מאתגר'};
@@ -214,7 +214,10 @@ function meta(x){
  const m=curMonth();const ssl=x.ss?(x.ss.off?`<i class="soff">לא בעונה ב${MON[m-1]}</i>`:`<i class="ssoft">פחות מומלץ ב${MON[m-1]}</i>`):'';
  return `<div class="meta">${ssl}${x.boat?`<i class="boat">${esc(x.boat)}</i>`:''}<i class="lv l${x.lv||1}">${LV[x.lv||1]}</i><i class="age${w?' warn':''}">${age}</i>${x.dur?`<i>${esc(x.dur)}</i>`:''}${x.c?`<i class="cost">${esc(x.c)}</i>`:''}${w?`<em>${w}</em>`:''}</div>`;}
 const navBtns=x=>x.boat?'':`<a href="${esc(gmaps(x.q||x.n))}" class="nv" target="_blank" rel="noopener" title="פתיחה בגוגל מפות" aria-label="גוגל מפות">${svg('pin')}<span>מפות</span></a><a href="${esc(waze(x.q||x.n))}" class="nv" target="_blank" rel="noopener" title="ניווט ב-Waze" aria-label="Waze">${svg('nav')}<span>Waze</span></a>`;
-function more(x){return `<div class="more">${x.ss?`<p class="sst${x.ss.off?' off':''}">${esc(x.ss.t)}</p>`:''}${x.mo?`<p class="mo">${esc(x.mo)}</p>`:''}${x.x?`<p class="mx">${esc(x.x)}</p>`:''}<div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div>${x.c?'<small>המחירים משוערים ומשתנים. כדאי לבדוק לפני ההגעה.</small>':''}</div>`;}
+const DPL=[['why','מה זה ולמה ללכת'],['do','מה עושים שם'],['how','איך מגיעים'],['when','מתי הכי טוב'],['tip','טיפ של מקומי']];
+function more(x,im){const dp=x.dp||{};const has=DPL.some(([k])=>dp[k]);
+ return `<div class="more">${im?`<img class="mbig" src="${esc(im.m||im.s)}" data-g="${esc(im.u)}" alt="${esc(x.n)}" loading="lazy">`:''}${x.ss?`<p class="sst${x.ss.off?' off':''}">${esc(x.ss.t)}</p>`:''}
+ ${has?`<dl class="deep">${DPL.filter(([k])=>dp[k]).map(([k,t])=>`<dt>${t}</dt><dd>${esc(dp[k])}</dd>`).join('')}</dl>`:(x.mo?`<p class="mo">${esc(x.mo)}</p>`:'')}${x.x?`<p class="mx">${esc(x.x)}</p>`:''}<div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div>${x.c?'<small>המחירים משוערים ומשתנים. כדאי לבדוק לפני ההגעה.</small>':''}</div>`;}
 
 /* ---------- ציון התאמה ---------- */
 const KIDOK=['phuquoc','danang','hoian','halong','nhatrang'];
@@ -347,6 +350,12 @@ document.addEventListener('click',e=>{const im=e.target.closest('.dimg');if(!im)
 function bindSouv(){const L=(window.VP_SOUV||[]).map(o=>({u:o.img.u,cap:o.n,by:o.img.by,lic:o.img.lic,src:o.img.src}));
  document.querySelectorAll('.souv img').forEach(im=>{im.style.cursor='zoom-in';im.onclick=()=>lightbox(L,+im.dataset.si);});}
 
+function ddeep(d){const G=(window.VP_DDEEP||{})[d.id];if(!G)return '';
+ return `<section class="dguide"><p class="dover">${esc(G.over)}</p>
+ <details open><summary>איפה לישון</summary><p>${esc(G.stay)}</p></details>
+ <details><summary>איך מתניידים בתוך ${esc(d.he)}</summary><p>${esc(G.around)}</p></details>
+ ${G.plan?`<details open><summary>תוכנית לפי ימים</summary><ol class="dplan">${G.plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}
+ ${G.tips?`<details><summary>טיפים חשובים</summary><ul class="dots">${G.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}</section>`;}
 function body(d){
  const C=(window.VP_CONTENT||{})[d.id];if(!C)return '';
  const kpref=prof&&prof.kosher&&prof.kosher!=='none';
@@ -360,7 +369,8 @@ function body(d){
  const src=[...(C.sources||[]),...(k.src?[]:[])];
  return `${kpref&&!kskip?kbox:''}
  ${matchBox(d)}
- <h3>מה עושים <small class="gcount">${ATT(d).length}</small></h3><p class="maphint">${svg('road')}<span>כל המקומות מסומנים במספרים על המפה. לוחצים על מקום כדי לראות אותו.</span></p><ol class="todo">${ATT(d).map(x=>{const im=photos(d).find(e=>e.a===x.i);return `<li data-i="${x.i}" class="${im?'wimg':''}${x.ss&&x.ss.off?' off':''}"><b>${esc(x.n)}<u aria-hidden="true">⌄</u></b><span>${esc(x.t)}</span>${meta(x)}${more(x)}${im?`<button class="tthumb" data-g="${esc(im.u)}"><img src="${esc(im.s)}" alt="${esc(x.n)}" loading="lazy"></button>`:''}</li>`}).join('')}</ol>
+ ${ddeep(d)}
+ <h3>מה עושים <small class="gcount">${ATT(d).length}</small></h3><p class="maphint">${svg('road')}<span>כל המקומות מסומנים במספרים על המפה. לוחצים על מקום כדי לראות אותו.</span></p><ol class="todo">${ATT(d).map(x=>{const im=photos(d).find(e=>e.a===x.i);return `<li data-i="${x.i}" class="${im?'wimg':''}${x.ss&&x.ss.off?' off':''}"><b>${esc(x.n)}<u aria-hidden="true">⌄</u></b><span>${esc(x.t)}</span>${meta(x)}${more(x,im)}${im?`<button class="tthumb" data-g="${esc(im.u)}"><img src="${esc(im.s)}" alt="${esc(x.n)}" loading="lazy"></button>`:''}</li>`}).join('')}</ol>
  ${kids}
  ${d.id==='halong'?cruiseBox():''}
  ${whenBox(d,C)}
@@ -378,9 +388,9 @@ function body(d){
 /* ---------- תמונות והגדלה ---------- */
 const EX=d=>(window.VP_EXTRA||{})[d.id]||[];
 function photos(d){const C=(window.VP_CONTENT||{})[d.id];const ln=(window.VP_LOCAL||{})[d.id]||[];
- const loc=k=>{const c=CR[k]||{};return{u:'img/dest/'+k+'.webp',s:'img/dest/s/'+k+'.webp',by:c.by,lic:c.lic,src:c.src};};
+ const loc=k=>{const c=CR[k]||{};return{u:'img/dest/'+k+'.webp',s:'img/dest/s/'+k+'.webp',m:'img/dest/s/'+k+'-m.webp',by:c.by,lic:c.lic,src:c.src};};
  const cap=a=>a!=null&&C&&C.do[a]?C.do[a][0]:d.he;
- return [{...loc(d.id+'-hero'),cap:d.he,a:null,did:d.id},...ln.map(([n,a])=>({...loc(d.id+'-'+n),cap:cap(a),a,did:d.id})),...EX(d).map(e=>({u:e.u,s:e.s,cap:cap(e.a),a:e.a,by:e.by,lic:e.lic,src:e.src,did:d.id}))];}
+ return [{...loc(d.id+'-hero'),cap:d.he,a:null,did:d.id},...ln.map(([n,a])=>({...loc(d.id+'-'+n),cap:cap(a),a,did:d.id})),...EX(d).map(e=>({u:e.u,s:e.s,m:e.s,cap:cap(e.a),a:e.a,by:e.by,lic:e.lic,src:e.src,did:d.id}))];}
 function lbInfo(p){if(!p.did)return '';const d=byId(p.did);if(!d)return '';
  if(p.a==null){return `<div class="linf"><b>${esc(d.he)}</b><span class="lreg">${esc(d.region)}</span><p>${esc(d.blurb)}</p></div>`;}
  const x=ATT(d).find(a=>a.i===p.a);if(!x)return '';
@@ -401,7 +411,7 @@ function lightbox(list,start){
 }
 function bindPhotos(d){
  const list=photos(d);
- document.querySelectorAll('#pdest .hero img,#pdest .gal img,#pdest .tthumb').forEach(el=>{el.style.cursor='zoom-in';el.onclick=()=>{const u=el.dataset.g||el.getAttribute('src');let i=list.findIndex(p=>p.u===u);lightbox(list,i<0?0:i);};});
+ document.querySelectorAll('#pdest .hero img,#pdest .gal img,#pdest .tthumb,#pdest .mbig').forEach(el=>{el.style.cursor='zoom-in';el.onclick=()=>{const u=el.dataset.g||el.getAttribute('src');let i=list.findIndex(p=>p.u===u);lightbox(list,i<0?0:i);};});
 }
 
 /* ---------- מלונות ---------- */
@@ -476,7 +486,7 @@ function openPoi(d,i,fly=true){
  if(fly)map.flyTo({center:x.ll,zoom:Math.max(map.getZoom(),12.5),padding:padFor(),pitch:60,duration:1500,essential:true});
 }
 function bindAtt(d){
- document.querySelectorAll('#pdest .todo li').forEach(li=>li.onclick=e=>{if(e.target.closest('.tthumb,a'))return;
+ document.querySelectorAll('#pdest .todo li').forEach(li=>li.onclick=e=>{if(e.target.closest('.tthumb,a,.more'))return;
   const i=+li.dataset.i;const was=li.classList.contains('on');document.querySelectorAll('#pdest .todo li').forEach(l=>l.classList.toggle('on',l===li&&!was));
   if(!was)openPoi(d,i);});
  const q=document.querySelector('#pdest [data-quiz]');if(q)q.onclick=openQuiz;
