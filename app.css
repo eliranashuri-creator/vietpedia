@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mapcard{position:relative;flex:1;border-radius:28px;overflow:hidden;border:1px solid var(--edge);transform:rotateX(6deg) translateY(-4px);transform-origin:50% 100%;box-shadow:0 40px 80px -20px rgba(0,0,0,.7),0 0 0 1px rgba(245,165,36,.08),0 0 80px -10px rgba(18,122,128,.45);transition:transform .6s cubic-bezier(.2,.8,.2,1);animation:float 9s ease-in-out infinite}
 @keyframes float{50%{translate:0 -8px}}
 #map{position:absolute;inset:0;background:var(--night)}
-.legend{position:absolute;bottom:14px;inset-inline-start:14px;display:flex;gap:14px;background:rgba(4,24,29,.72);border:1px solid var(--edge);border-radius:12px;padding:8px 12px;font-size:14px;backdrop-filter:blur(12px)}
+.legend{position:absolute;bottom:14px;left:14px;display:flex;gap:14px;background:rgba(4,24,29,.72);border:1px solid var(--edge);border-radius:12px;padding:8px 12px;font-size:14px;backdrop-filter:blur(12px)}
 .legend span{display:flex;align-items:center;gap:6px}
 .lg{width:12px;height:12px;border-radius:50%;display:inline-block}
 .lg.core{background:var(--gold);box-shadow:0 0 8px var(--gold)}
@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chip{border:1px solid var(--edge);background:rgba(4,24,29,.72);backdrop-filter:blur(12px);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
 .chip.on{background:var(--jade);color:#032019;border-color:var(--jade)}
 /* סמנים */
-.pin{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:opacity .3s}
+.pin{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:opacity .3s}
 .pin .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffd27a,var(--gold) 60%,#b86b00);box-shadow:0 0 0 4px rgba(245,165,36,.18),0 8px 18px rgba(0,0,0,.5);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .pin .ic svg{width:22px;height:22px;stroke:#2a1600;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pin .nm{font:700 14px/1.1 Rubik,sans-serif;color:var(--rice);text-shadow:0 1px 3px #000,0 0 8px #000;white-space:nowrap}
@@ -37,6 +37,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pin.niche .ic svg{width:16px;height:16px;stroke:var(--jade)}
 .pin.niche .nm{font-size:12px;font-weight:500;color:var(--mist)}
 .pin.dim{opacity:.25}
+.maplibregl-marker:hover{z-index:5}
+.far .pin .ic{width:32px;height:32px}
+.far .pin .ic svg{width:17px;height:17px}
+.far .pin .nm{font-size:12px}
+.far .pin.niche .ic{width:20px;height:20px;border-width:1.5px}
+.far .pin.niche .ic svg{width:11px;height:11px}
+.far .pin.niche .nm{display:none}
+.far .pin.niche:hover .nm{display:block}
 .pin.match .ic{box-shadow:0 0 0 5px rgba(47,191,155,.35),0 0 22px rgba(47,191,155,.6)}
 /* פאנל */
 .panel{background:var(--glass);border:1px solid var(--edge);border-radius:24px;padding:26px;backdrop-filter:blur(18px);overflow:auto;max-height:calc(100svh - 120px)}

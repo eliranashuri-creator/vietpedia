@@ -149,7 +149,7 @@ function showDest(d,fly=true){
  <div class="days"><b>${r.n}</b><span>${r.n===1?'יום':'ימים'} מומלצים<small>${r.why.length?esc(r.why.join(' · ')):'בקצב מאוזן · '+d.days[0]+'-'+d.days[2]+' ימים'}</small></span></div>
  <div class="tagrow">${d.tags.map(t=>`<span class="${prof&&(prof.likes||[]).includes(t)?'hit':''}">${TAGS[t]}</span>`).join('')}</div>
  <div class="soon">בקרוב בדף היעד: גלריית תמונות, מה לעשות, כשרות ובתי חב"ד, ומלונות לפי התקציב שלכם.</div>`;
- $('#pback').onclick=()=>{curDest=null;el.hidden=true;$('#pintro').hidden=false;refreshPins();map&&map.flyTo({center:[106.2,15.9],zoom:startZoom(),pitch:48,bearing:-14,duration:1600});};
+ $('#pback').onclick=()=>{curDest=null;el.hidden=true;$('#pintro').hidden=false;refreshPins();map&&map.flyTo({center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,duration:1600});};
  refreshPins();
  if(fly&&map)map.flyTo({center:d.ll,zoom:d.id==='halong'||d.id==='phuquoc'?9:9.6,pitch:62,bearing:-20,duration:2200,essential:true});
  if(innerWidth<980)el.scrollIntoView({behavior:'smooth',block:'start'});
@@ -192,9 +192,11 @@ function refreshPins(){
 }
 function initMap(){
  if(!window.maplibregl){$('#map').innerHTML='<p style="padding:24px">המפה לא נטענה. נסו לרענן.</p>';return;}
- map=new maplibregl.Map({container:'map',style:STYLE,center:[106.2,15.9],zoom:startZoom(),pitch:48,bearing:-14,maxPitch:75,minZoom:3.5,maxZoom:14,
+ map=new maplibregl.Map({container:'map',style:STYLE,center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,maxPitch:75,minZoom:3.5,maxZoom:14,
   maxBounds:[[96,4],[116,27]],attributionControl:{compact:true,customAttribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap'}});
- map.on('load',()=>{
+ const far=()=>$('#map').classList.toggle('far',map.getZoom()<6.3);
+ map.on('zoom',far);
+ map.on('load',()=>{far();
   map.setTerrain({source:'dem',exaggeration:1.6});
   for(const d of D){
    const el=document.createElement('button');el.className='pin '+d.tier;el.type='button';el.setAttribute('aria-label',d.he);
