@@ -1126,7 +1126,7 @@ function showTips(){
  const kos=prof&&prof.kosher&&prof.kosher!=='none';
  const sec=(id,t,body,open)=>`<details class="tsec"${open?' open':''} id="t-${id}"><summary>${t}</summary><div class="tbody">${body}</div></details>`;
  el.innerHTML=`${retBar()}<button class="back" id="tback">→ חזרה למפה</button><h2>המדריך: טיפים וויזה</h2><p>כל מה שצריך לסגור לפני הנסיעה. המידע נבדק ב${esc(T.checked)}.</p>
- ${sec('visa','ויזה',`<ul class="tl">${T.visa.map(v=>`<li><b>${esc(v[0])}</b>${bd(v[1])}</li>`).join('')}</ul><a class="cta tcta" href="https://evisa.gov.vn" target="_blank" rel="noopener">לפורטל הוויזה הרשמי</a>${AFF.visaLive?`<div class="vserv"><b>לא בא לכם להתעסק עם טופס באנגלית?</b><p>נמלא אותו בשבילכם, נבדוק כל פרט מול הדרכון, והוויזה תגיע אליכם למייל. 149 ש"ח לכניסה אחת, כולל האגרה הממשלתית.</p><a href="${esc(AFF.visaForm)}" target="_blank" rel="noopener">ממלאים בשבילי ←</a><small>שירות פרטי של ויאטפדיה, לא קשור לממשלת וייטנאם. אפשר תמיד להגיש לבד באתר הרשמי ב-25 דולר.</small></div>`:''}<p class="srcs">מקורות: ${T.visaSrc.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`,true)}
+ ${sec('visa','ויזה',`<ul class="tl">${T.visa.map(v=>`<li><b>${esc(v[0])}</b>${bd(v[1])}</li>`).join('')}</ul><a class="cta tcta" href="https://evisa.gov.vn" target="_blank" rel="noopener">לפורטל הוויזה הרשמי</a>${AFF.visaLive?`<div class="vserv"><b>לא בא לכם להתעסק עם טופס באנגלית?</b><p>נמלא אותו בשבילכם, נבדוק כל פרט מול הדרכון, והוויזה תגיע אליכם למייל. 149 ש"ח לכניסה אחת, כולל האגרה הממשלתית.</p><a href="${esc(AFF.visaForm)}" target="_blank" rel="noopener">ממלאים בשבילי ←</a><small>שירות פרטי של GlobeMaestro, לא קשור לממשלת וייטנאם. אפשר תמיד להגיש לבד באתר הרשמי ב-25 דולר.</small></div>`:''}<p class="srcs">מקורות: ${T.visaSrc.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`,true)}
  ${sec('fx','מחשבון מטבע: דונג, דולר ושקל',fxBox())}
  ${sec('fly','טיסות מישראל',`<h4>טיסות ישירות</h4><ul class="tl">${T.flights.direct.map(f=>`<li><b>${esc(f[0])} · ${esc(f[1])}</b>${esc(f[2])}</li>`).join('')}</ul><p class="tnote">${esc(T.flights.directNote)}</p>
   <h4>עם עצירה</h4><ul class="tl">${T.flights.connect.map(f=>`<li><b>דרך ${esc(f[0])}</b><small>${esc(f[1])}</small>${esc(f[2])}</li>`).join('')}</ul>${T.flights.connectNote?`<p class="tnote">${esc(T.flights.connectNote)}</p>`:''}<h4>הדרך הביתה</h4><ul class="tl">${Object.entries(T.flights.home).map(([k,v])=>`<li><b>מ${esc(LAND[k])}: ${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul><ul class="tl">${T.flights.homeTips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>${esc(T.flights.inside)}</p>
@@ -1235,7 +1235,7 @@ function flightHTML(){const n0=R.stops.length;if(!n0)return '';const a=apOf(R.st
   <li>כרטיס אחד לכל המסלול עדיף על כרטיסים נפרדים. בכרטיסים נפרדים, עיכוב בטיסה הראשונה לא מחייב את החברה השנייה, והמזוודה לא עוברת לבד.</li>
   <li>בודקים זמן מעבר, כבודה כלולה, מדיניות שינוי וביטול, ושהשם בכרטיס זהה לשם בדרכון ובוויזה.</li>
   <li>בווייטנאם נכנסים עם e-Visa בלבד, ושדה הכניסה בבקשה צריך להתאים לשדה שבו נוחתים.</li>
-  <li>ההזמנה נעשית מול סקייסקאנר וחברות התעופה או סוכני הנסיעות שהוא מציג, לפי התנאים שלהם. ויאטפדיה לא מוכרת כרטיסים ולא אחראית על הטיסה, על שינויים בה או על התאמתה לצרכים שלכם.</li></ul></details>`;
+  <li>ההזמנה נעשית מול סקייסקאנר וחברות התעופה או סוכני הנסיעות שהוא מציג, לפי התנאים שלהם. GlobeMaestro לא מוכרת כרטיסים ולא אחראית על הטיסה, על שינויים בה או על התאמתה לצרכים שלכם.</li></ul></details>`;
  if(bk&&!FEDIT)return `<section class="pfly ok"><div class="psh"><span class="lic">✈</span><span class="ptx"><b>הטיסה סגורה</b><small>${d1?`נוחתים ב${a[1]} ${fmtD(d1)} · ממריאים הביתה ${fmtD(d2)}`:'עדכנו כאן את תאריכי הטיסה, והמלונות יסתדרו לפיהם'}</small></span><label class="pchk"><input type="checkbox" data-flyb checked> סגרתי</label></div>
   <div class="plegact"><button type="button" class="linkbtn" id="fedit">הטיסה השתנתה? עדכון תאריכים ←</button></div>${fit}</section>`;
  if(PS.flyLater&&!bk&&!FEDIT)return `<section class="pfly later"><div class="psh"><span class="lic">✈</span><span class="ptx"><b>טיסה: נסגור בהמשך</b><small>${d1?`התאריכים כרגע לפי המסלול: ${fmtD(d1)} - ${fmtD(d2)}`:'בינתיים התאריכים של המלונות הם לדוגמה'}</small></span></div>
@@ -1322,8 +1322,8 @@ function buildBook(){const B=bookDays();const p=party();const m=curMonth();const
  const pic=(d,big)=>{const ph=photos(d)[0];used.push({cap:d.he,...ph});return big?ph.u:(ph.m||ph.s);};
  const first=R.stops.length?byId(R.stops[0].id):byId('halong');
  const dates=prof&&prof.d1?`${fmtD(prof.d1)} - ${fmtD(tripEnd())}`:m?MON[m-1]:'';
- const cover=`<section class="bp cover"><div class="cimg" style="background-image:url('${esc(pic(first,true))}')"></div><div class="cin"><small>ויאטפדיה · ספר הטיול</small><h1>וייטנאם</h1><p class="csub">${esc([WHO[prof&&prof.who]||'',B.total?B.total+' ימים':'',dates].filter(Boolean).join(' · '))}</p>
-  <ol class="croute">${R.stops.map((s,k)=>`<li><b>${k+1}</b>${esc(byId(s.id).he)}</li>`).join('')}</ol></div><div class="cfoot">נבנה באתר ויאטפדיה · ${new Date().toLocaleDateString('he-IL')}</div></section>`;
+ const cover=`<section class="bp cover"><div class="cimg" style="background-image:url('${esc(pic(first,true))}')"></div><div class="cin"><img class="clogo" src="img/brand/logo-dark.svg" alt="GlobeMaestro"><small>ספר הטיול</small><h1>וייטנאם</h1><p class="csub">${esc([WHO[prof&&prof.who]||'',B.total?B.total+' ימים':'',dates].filter(Boolean).join(' · '))}</p>
+  <ol class="croute">${R.stops.map((s,k)=>`<li><b>${k+1}</b>${esc(byId(s.id).he)}</li>`).join('')}</ol></div><div class="cfoot">נבנה ב-GlobeMaestro · ${new Date().toLocaleDateString('he-IL')}</div></section>`;
  const bud=budget();
  const over=`<section class="bp"><header class="bh"><small>במבט אחד</small><h2>המסלול שלכם</h2></header>
   <ol class="tline">${B.items.map(it=>it.type==='move'?`<li class="mv"><span class="tdn">יום ${it.day}</span><div><b>${esc(it.from.he)} ← ${esc(it.to.he)}</b><small>${esc(it.lg.mode)} · ${esc(it.lg.h)}</small></div></li>`
@@ -1387,7 +1387,7 @@ async function makePdf(pages){if(PDFBUSY)return;PDFBUSY=true;
    const wmm=210,hmm=Math.max(297,c.height/c.width*wmm);const img=c.toDataURL('image/jpeg',.86);
    if(!pdf)pdf=new jsPDF({unit:'mm',format:[wmm,hmm],orientation:'portrait',compress:true});else pdf.addPage([wmm,hmm],'portrait');
    pdf.addImage(img,'JPEG',0,0,wmm,hmm,undefined,'FAST');c.width=c.height=0;await new Promise(r=>setTimeout(r,0));}
-  st('שומרים...');const name='ויאטפדיה - ספר הטיול שלי.pdf';const blob=pdf.output('blob');const file=new File([blob],name,{type:'application/pdf'});
+  st('שומרים...');const name='GlobeMaestro - ספר הטיול שלי.pdf';const blob=pdf.output('blob');const file=new File([blob],name,{type:'application/pdf'});
   if(mob&&navigator.canShare&&navigator.canShare({files:[file]})){ov.remove();try{await navigator.share({files:[file],title:'ספר הטיול שלי'});}catch(e){if(e&&e.name!=='AbortError')dlBlob(blob,name);}}
   else{dlBlob(blob,name);toastMsg('הקובץ ירד למכשיר שלכם.');}
  }catch(e){console.warn('pdf',e);toastMsg('לא הצלחנו ליצור קובץ. פותחים חלון הדפסה, ושם בוחרים "שמירה כ-PDF".');ov.remove();box.remove();PDFBUSY=false;printBook(pages);return;}
@@ -1408,7 +1408,7 @@ function legalModal(){const L=[
  ['הדמיות AI','חלק מתמונות המקומות והמנות נוצרו בבינה מלאכותית (OpenAI) ומסומנות "הדמיית AI". המקום בפועל עשוי להיראות אחרת.',''],
  ['גופנים','Rubik ו-Assistant מ-Google Fonts (רישיון SIL Open Font License).','https://fonts.google.com'],
  ['הקראה','קולות ההקראה בווייטנאמית הם של המכשיר שלכם, ולא נשלח שום מידע החוצה.',''],
- ['סימני מסחר','שמות כמו Booking, Google, Waze, Grab, Michelin ואחרים שייכים לבעליהם. הם מוזכרים לצורך הפניה בלבד, ואין קשר עסקי ביניהם לבין ויאטפדיה אלא אם נכתב אחרת.',''],
+ ['סימני מסחר','שמות כמו Booking, Google, Waze, Grab, Michelin ואחרים שייכים לבעליהם. הם מוזכרים לצורך הפניה בלבד, ואין קשר עסקי ביניהם לבין GlobeMaestro אלא אם נכתב אחרת.',''],
  ['המידע באתר','נאסף ונבדק ממקורות רשמיים ככל האפשר, ונכון לתאריך הבדיקה. מחירים, שעות ותנאים משתנים, וכדאי לאמת לפני הנסיעה.','']];
  let m=document.getElementById('am');if(!m){m=document.createElement('div');m.id='am';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m);}
  m.innerHTML=`<div class="amc crm"><button class="amx" aria-label="סגירה">✕</button><div class="amb"><h2>קרדיטים ורישיונות</h2><dl class="lgl">${L.map(x=>`<dt>${x[0]}</dt><dd>${bd(x[1])}${x[2]?` <a href="${esc(x[2])}" target="_blank" rel="noopener">מקור ↗</a>`:''}</dd>`).join('')}</dl></div></div>`;
