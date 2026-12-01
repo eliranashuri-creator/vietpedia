@@ -64,6 +64,7 @@ const STEPS=[
   ['solo','יחיד/ה','solo'],['backpackers','תרמילאים','backpack'],['romantic','זוג - רומנטי','heart'],['couple','זוג - חופשה','couple'],['family','משפחה עם ילדים','family'],['friends','חברים','friends'],['seniors','גיל הזהב','senior']]},
  {k:'party',t:'כמה אתם?',s:'כדי שהחיפוש במלונות יתאים בדיוק'},
  {k:'ages',t:'מה טווח הגילאים?',s:'מהצעיר ביותר עד המבוגר ביותר בקבוצה'},
+ {k:'when',t:'מתי אתם נוסעים?',s:'נתאים את ההמלצות למזג האוויר באותה עונה'},
  {k:'likes',t:'מה מושך אתכם?',s:'אפשר לבחור כמה',multi:true,o:[
   ['nature','טבע והרים','leaf'],['beach','חופים','sun'],['culture','תרבות והיסטוריה','temple'],['food','אוכל','food'],['adventure','הרפתקאות','bike'],['nightlife','חיי לילה','moon'],['relax','מנוחה','beach']]},
  {k:'pace',t:'באיזה קצב?',s:'זה קובע כמה ימים נמליץ בכל יעד',multi:false,o:[
@@ -116,6 +117,14 @@ function renderStep(){
    $('#agehint').textContent=x<6?'עם פעוטות: נסמן יעדים ומסלולים נוחים במיוחד':x<12?'עם ילדים: נסמן יעדים שפחות מתאימים לגילאים צעירים':y>=65?'נעדיף מעברים נוחים ופחות טרקים מאתגרים':'';};
   $('#a1').oninput=up;$('#a2').oninput=up;up();return;
  }
+ if(S.k==='when'){
+  const m=+draft.month||0;
+  $('#qbody').innerHTML=`<h2>${S.t}</h2><p class="sub">${S.s}</p><div class="months">${MON.map((n,i)=>`<button class="mo${m===i+1?' on':''}" data-m="${i+1}">${n}</button>`).join('')}<button class="mo wide${draft.month===0?' on':''}" data-m="0">עוד לא יודעים</button></div>
+  <details class="qdates"${draft.d1?' open':''}><summary>יש לי תאריכים מדויקים</summary><div><label>הלוך<input type="date" id="qd1" value="${draft.d1||''}"></label><label>חזור<input type="date" id="qd2" value="${draft.d2||''}"></label></div></details>`;
+  $('#qbody').querySelectorAll('.mo').forEach(b=>b.onclick=()=>{draft.month=+b.dataset.m;$('#qbody').querySelectorAll('.mo').forEach(x=>x.classList.toggle('on',x===b));});
+  const dd=()=>{const a=$('#qd1').value,b=$('#qd2').value;draft.d1=a;draft.d2=b;if(a){draft.month=+a.slice(5,7);$('#qbody').querySelectorAll('.mo').forEach(x=>x.classList.toggle('on',+x.dataset.m===draft.month));}};
+  $('#qd1').onchange=dd;$('#qd2').onchange=dd;return;
+ }
  const cur=draft[S.k];
  $('#qbody').innerHTML=`<h2>${S.t}</h2><p class="sub">${S.s}</p><div class="opts">${S.o.map((o,i)=>{
   const on=S.multi?(cur||[]).includes(o[0]):cur===o[0];
@@ -129,10 +138,10 @@ function renderStep(){
 const skipStep=k=>k==='party'&&['solo','romantic','couple'].includes(draft.who);
 function next(){
  const S=STEPS[st];
- if(S.k!=='ages'&&S.k!=='party'&&!S.multi&&!draft[S.k]){$('#qnext').animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260});return;}
+ if(S.k!=='ages'&&S.k!=='party'&&S.k!=='when'&&!S.multi&&!draft[S.k]){$('#qnext').animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260});return;}
  if(st<STEPS.length-1){st++;if(skipStep(STEPS[st].k))st++;renderStep();}else finish();
 }
-function finish(){prof={...draft,likes:draft.likes||[]};save();closeQuiz();applyProfile();}
+function finish(){prof={...draft,likes:draft.likes||[]};if(prof.d1&&prof.d2){const n=Math.round((new Date(prof.d2)-new Date(prof.d1))/864e5);if(n>=3&&n<=40){R.days=Math.min(35,Math.max(5,n));saveR();}}save();closeQuiz();applyProfile();}
 function openQuiz(){draft=prof?{...prof}:{};st=0;$('#quiz').hidden=false;renderStep();}
 function closeQuiz(){$('#quiz').hidden=true;}
 $('#qnext').onclick=next;
@@ -169,11 +178,30 @@ const KL={cert:['בהשגחה','בית חב"ד עם אוכל כשר בהשגחת
 const navQ=(q)=>q+', Vietnam';
 const gmaps=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(navQ(q));
 const waze=q=>'https://waze.com/ul?q='+encodeURIComponent(navQ(q))+'&navigate=yes';
+/* ---------- עונה וחודש ---------- */
+const MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const curMonth=()=>prof&&prof.month?+prof.month:null;
+const SVERD={G:'מצוין לביקור',O:'אפשרי, עם הסתייגות',B:'פחות מומלץ'};
+function seasonOf(d,m=curMonth()){const S=(window.VP_SEASON||{})[d.id];if(!S||!m)return null;return {g:S.m[m-1],t:(S.t||{})[m]};}
+function attSeason(did,i,m=curMonth()){const r=(((window.VP_SEASON||{})[did]||{}).a||{})[i];if(!r||!m)return null;
+ if(r.on&&!r.on.includes(m))return {off:1,t:r.t};if(r.soft&&r.soft.includes(m))return {soft:1,t:r.t};return null;}
+function setMonth(m){if(!prof)prof={skipped:true,likes:[]};prof.month=m;save();applyProfile();if(R.stops.length&&document.querySelector('.tab.on')?.dataset.view==='route')showRoute();}
+
+/* ---------- הטיול שלי: אטרקציות שמורות ---------- */
+let SV={};try{SV=JSON.parse(localStorage.getItem('vp_saved')||'{}')}catch(e){}
+const saveSV=()=>{try{localStorage.setItem('vp_saved',JSON.stringify(SV))}catch(e){}tcount();};
+const isSaved=(did,i)=>(SV[did]||[]).includes(i);
+function toggleSave(did,i){const a=new Set(SV[did]||[]);a.has(i)?a.delete(i):a.add(i);SV[did]=[...a].sort((x,y)=>x-y);if(!SV[did].length)delete SV[did];saveSV();}
+function tcount(){const n=Object.values(SV).reduce((a,v)=>a+v.length,0)+(R.stops.length?1:0);const b=$('#tcount');if(b){b.hidden=!n;b.textContent=Object.values(SV).reduce((a,v)=>a+v.length,0)||'✓';}}
+const saveBtn=(did,i)=>`<button class="savebtn${isSaved(did,i)?' on':''}" data-sd="${did}" data-si="${i}" type="button">${isSaved(did,i)?'✓ בטיול שלי':'+ להוסיף לטיול שלי'}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('.savebtn');if(!b)return;e.stopPropagation();toggleSave(b.dataset.sd,+b.dataset.si);
+ document.querySelectorAll(`.savebtn[data-sd="${b.dataset.sd}"][data-si="${b.dataset.si}"]`).forEach(x=>{const on=isSaved(b.dataset.sd,+b.dataset.si);x.classList.toggle('on',on);x.textContent=on?'✓ בטיול שלי':'+ להוסיף לטיול שלי';});},true);
+
 /* ---------- אטרקציות: קושי, גיל, מיקום ---------- */
-function ATT(d){const C=(window.VP_CONTENT||{})[d.id]||{do:[]};const A=(window.VP_ATTR||{})[d.id]||[];const K=(window.VP_COST||{})[d.id]||[];
- const L=C.do.map((x,i)=>({...(A[i]||{}),n:x[0],t:x[1],i,c:K[i]}));
- A.slice(C.do.length).forEach((a,j)=>{const i=C.do.length+j;L.push({...a,i,c:K[i],extra:1});});return L;}
-const wiki=q=>'https://en.wikipedia.org/w/index.php?search='+encodeURIComponent(q);
+function ATT(d){const C=(window.VP_CONTENT||{})[d.id]||{do:[]};const A=(window.VP_ATTR||{})[d.id]||[];const K=(window.VP_COST||{})[d.id]||[];const M=(window.VP_MORE||{})[d.id]||[];
+ const ex=i=>({did:d.id,c:K[i],mo:M[i],ss:attSeason(d.id,i)});
+ const L=C.do.map((x,i)=>({...(A[i]||{}),n:x[0],t:x[1],i,...ex(i)}));
+ A.slice(C.do.length).forEach((a,j)=>{const i=C.do.length+j;L.push({...a,i,...ex(i),extra:1});});return L;}
 const LV={1:'קל',2:'בינוני',3:'מאתגר'};
 function youngest(){if(!prof||prof.skipped)return null;const P=prof.party;if(prof.who==='family'&&P&&P.inf)return 1;return prof.ages?prof.ages[0]:null;}
 function ageNote(x){const y=youngest();const lim=x.m||x.r||0;
@@ -181,8 +209,10 @@ function ageNote(x){const y=youngest();const lim=x.m||x.r||0;
  return x.m?'לא מתאים לצעיר בקבוצה':'פחות מתאים לגיל '+y;}
 function meta(x){
  const age=x.m?'מגיל '+x.m:x.r?'מומלץ מגיל '+x.r:'מכל גיל';const w=ageNote(x);
- return `<div class="meta"><i class="lv l${x.lv||1}">${LV[x.lv||1]}</i><i class="age${w?' warn':''}">${age}</i>${x.dur?`<i>${esc(x.dur)}</i>`:''}${x.c?`<i class="cost">${esc(x.c)}</i>`:''}${w?`<em>${w}</em>`:''}</div>`;}
-function more(x){return `<div class="more">${x.x?`<p class="mx">${esc(x.x)}</p>`:''}<div class="nav"><a href="${esc(gmaps(x.q||x.n))}" target="_blank" rel="noopener">גוגל מפות</a><a href="${esc(waze(x.q||x.n))}" target="_blank" rel="noopener">Waze</a><a href="${esc(wiki(x.q||x.n))}" target="_blank" rel="noopener">עוד מידע ↗</a></div>${x.c?'<small>המחיר משוער ומתעדכן. כדאי לבדוק לפני ההגעה.</small>':''}</div>`;}
+ const m=curMonth();const ssl=x.ss?(x.ss.off?`<i class="soff">לא בעונה ב${MON[m-1]}</i>`:`<i class="ssoft">פחות מומלץ ב${MON[m-1]}</i>`):'';
+ return `<div class="meta">${ssl}${x.boat?`<i class="boat">${esc(x.boat)}</i>`:''}<i class="lv l${x.lv||1}">${LV[x.lv||1]}</i><i class="age${w?' warn':''}">${age}</i>${x.dur?`<i>${esc(x.dur)}</i>`:''}${x.c?`<i class="cost">${esc(x.c)}</i>`:''}${w?`<em>${w}</em>`:''}</div>`;}
+const navBtns=x=>x.boat?'':`<a href="${esc(gmaps(x.q||x.n))}" target="_blank" rel="noopener">גוגל מפות</a><a href="${esc(waze(x.q||x.n))}" target="_blank" rel="noopener">Waze</a>`;
+function more(x){return `<div class="more">${x.ss?`<p class="sst${x.ss.off?' off':''}">${esc(x.ss.t)}</p>`:''}${x.mo?`<p class="mo">${esc(x.mo)}</p>`:''}${x.x?`<p class="mx">${esc(x.x)}</p>`:''}<div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div>${x.c?'<small>המחירים משוערים ומשתנים. כדאי לבדוק לפני ההגעה.</small>':''}</div>`;}
 
 /* ---------- ציון התאמה ---------- */
 const KIDOK=['phuquoc','danang','hoian','halong','nhatrang'];
@@ -207,6 +237,7 @@ function match(d){
   else if(y<12&&ok===A.length){s+=4;plus.push('כל האטרקציות מתאימות לגילאים שלכם');}}
  if(prof.kosher==='cert'||prof.kosher==='chabad'){const k=((window.VP_CONTENT||{})[d.id]||{}).kosher||{};
   if(k.level==='cert'){s+=7;plus.push('יש בית חב"ד עם אוכל כשר');}else if(k.level==='none'){s-=8;minus.push('אין אוכל כשר במקום');}}
+ const so=seasonOf(d);if(so){if(so.g==='G'){s+=8;plus.push('עונה מצוינת ב'+MON[curMonth()-1]);}else if(so.g==='B'){s-=16;minus.push('פחות מומלץ ב'+MON[curMonth()-1]+(so.t?': '+so.t.split('.')[0]:''));}}
  if(prof.pace==='fast'&&d.days[0]>=3){s-=5;minus.push('דורש כמה ימים כדי ליהנות');}
  s=Math.max(18,Math.min(98,s));
  return {p:s,l:s>=80?'התאמה גבוהה':s>=62?'התאמה טובה':s>=45?'התאמה חלקית':'פחות מתאים לכם',plus,minus};
@@ -238,6 +269,69 @@ function getto(d,C){const G=(window.VP_GET||{})[d.id];const B=window.VP_BOOK||{}
   <div class="gbook"><span>איפה מזמינים:</span>${g.b.map(k=>B[k]?`<a href="${esc(B[k][1])}" target="_blank" rel="noopener">${esc(B[k][0])}</a>`:'').join('')}</div></div></details>`).join('')}
  <small class="gnote">זמנים ומחירים משוערים. המחיר והלו"ז העדכניים באתר ההזמנה.</small></section>`;}
 
+/* ---------- עונה ומזג אוויר ביעד ---------- */
+function whenBox(d,C){
+ const m=curMonth();const so=seasonOf(d);const S=(window.VP_SEASON||{})[d.id]||{m:''};const CL=(window.VP_CLIM||{})[d.id];
+ const maxR=CL?Math.max(...CL.map(c=>c[2]),1):1;
+ const chart=CL?`<div class="clim" aria-label="ממוצעים חודשיים">${CL.map((c,i)=>`<button class="cm g-${S.m[i]||'O'}${m===i+1?' on':''}" data-m="${i+1}" title="${MON[i]}: ${c[0]}° ביום, ${c[1]}° בלילה, ${c[3]} ימי גשם"><b>${c[0]}°</b><span class="rb" style="height:${Math.max(3,Math.round(c[2]/maxR*54))}px"></span><small>${MON[i].slice(0,3)}</small></button>`).join('')}</div>
+ <p class="clegend"><i class="g-G"></i>עונה מצוינת <i class="g-O"></i>אפשרי <i class="g-B"></i>פחות מומלץ <span>· עמודה כחולה: כמות גשם · מספר: טמפרטורת יום ממוצעת</span></p>`:'';
+ const c=CL&&m?CL[m-1]:null;
+ return `<section class="when"><h3>מתי לבוא ומזג אוויר</h3>
+ ${so?`<div class="sv g-${so.g}"><b>${MON[m-1]}: ${SVERD[so.g]}</b>${c?`<span>בערך ${c[0]}° ביום ו-${c[1]}° בלילה, כ-${c[3]} ימי גשם בחודש</span>`:''}${so.t?`<p>${esc(so.t)}</p>`:''}</div>`:`<p class="pickm">בחרו חודש, ונתאים את ההמלצות למזג האוויר:</p>`}
+ ${chart}<p class="sline">${esc(C.season)}</p>
+ <div class="wnow" id="wnow" data-id="${d.id}"></div>
+ <small class="csrc">ממוצעים לפי נתוני ERA5 בשנים 2019-2024 (Open-Meteo, CC BY 4.0). תחזית: MET Norway, CC BY 4.0.</small></section>`;}
+function bindWhen(d){document.querySelectorAll('#pdest .clim .cm').forEach(b=>b.onclick=()=>setMonth(+b.dataset.m));loadNow(d);}
+
+/* ---------- מזג אוויר חי (MET Norway) ---------- */
+const WXI=s=>{s=s||'';return s.includes('thunder')?'⛈':s.includes('snow')||s.includes('sleet')?'🌨':s.includes('rainshowers')?'🌦':s.includes('rain')?'🌧':s.includes('fog')?'🌫':s.includes('partlycloudy')?'⛅':s.includes('fair')?'🌤':s.includes('cloudy')?'☁️':s.includes('clearsky')?'☀️':'·';};
+const wxMem={};
+async function wxGet(d){
+ if(wxMem[d.id])return wxMem[d.id];
+ try{const c=JSON.parse(localStorage.getItem('vp_wx_'+d.id)||'null');if(c&&c.exp>Date.now())return wxMem[d.id]=c.v;}catch(e){}
+ const [lo,la]=d.ll;const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${la.toFixed(3)}&lon=${lo.toFixed(3)}`);
+ if(!r.ok)throw new Error('wx');const j=await r.json();const ts=j.properties.timeseries;
+ const now=ts[0];const v={t:Math.round(now.data.instant.details.air_temperature),s:(now.data.next_1_hours||now.data.next_6_hours||{}).summary?.symbol_code,days:[]};
+ const by={};for(const x of ts){const loc=new Date(new Date(x.time).getTime()+7*36e5);const k=loc.toISOString().slice(0,10);const h=loc.getUTCHours();const t=x.data.instant.details.air_temperature;
+  const o=by[k]=by[k]||{mx:-99,mn:99,s:null,p:0};o.mx=Math.max(o.mx,t);o.mn=Math.min(o.mn,t);if(h>=11&&h<=14&&!o.s)o.s=(x.data.next_6_hours||x.data.next_1_hours||{}).summary?.symbol_code;o.p+=(x.data.next_1_hours?.details?.precipitation_amount||0);}
+ v.days=Object.entries(by).slice(0,5).map(([k,o])=>({k,mx:Math.round(o.mx),mn:Math.round(o.mn),s:o.s}));
+ const exp=Date.parse(r.headers.get('Expires')||'')||Date.now()+36e5;try{localStorage.setItem('vp_wx_'+d.id,JSON.stringify({exp,v}))}catch(e){}
+ return wxMem[d.id]=v;}
+const DN=['א\'','ב\'','ג\'','ד\'','ה\'','ו\'','ש\''];
+async function loadNow(d){const el=document.getElementById('wnow');if(!el)return;
+ try{const v=await wxGet(d);if(el.dataset.id!==d.id)return;
+  el.innerHTML=`<div class="wcur"><span class="wi">${WXI(v.s)}</span><b>${v.t}°</b><small>עכשיו ב${esc(d.he)}</small></div><div class="wdays">${v.days.map((x,i)=>`<div><small>${i?'יום '+DN[new Date(x.k).getUTCDay()]:'היום'}</small><span>${WXI(x.s)}</span><b>${x.mx}°</b><i>${x.mn}°</i></div>`).join('')}</div>`;}
+ catch(e){el.innerHTML='';}}
+let wxOn=false;
+async function wxMap(){wxOn=!wxOn;$('#wxBtn').classList.toggle('on',wxOn);document.body.classList.toggle('wx-on',wxOn);
+ if(!wxOn)return;for(const d of D){const el=pins[d.id];if(!el||el.querySelector('.wx'))continue;
+  try{const v=await wxGet(d);const b=document.createElement('span');b.className='wx';b.textContent=WXI(v.s)+' '+v.t+'°';el.appendChild(b);}catch(e){}
+  await new Promise(r=>setTimeout(r,120));}}
+
+/* ---------- מדריך שייטים בהאלונג ---------- */
+function cruiseBox(){const K=window.VP_CRUISE;if(!K)return '';
+ const card=(o,cls)=>`<div class="ccard ${cls||''}${o.rec?' rec':''}"><b>${esc(o.n)}${o.rec?'<em>הכי נפוץ</em>':''}</b>${o.p?`<span class="cp">${esc(o.p)}</span>`:''}<p>${esc(o.t)}</p>${o.f?`<small>${esc(o.f)}</small>`:''}</div>`;
+ return `<section class="cruise"><h3>מדריך השייטים</h3><p>${esc(K.intro)}</p>
+ <div class="cgal">${K.img.map((m,i)=>`<figure><img src="${esc(m.u)}" alt="${esc(m.cap)}" data-ci="${i}" loading="lazy"><figcaption>${esc(m.cap)}</figcaption></figure>`).join('')}</div>
+ <h4>לאן שטים</h4><div class="cgrid">${K.areas.map(o=>card(o,'area')).join('')}</div>
+ <h4>כמה זמן</h4><div class="cgrid">${K.len.map(o=>card(o)).join('')}</div>
+ <h4>איזו סירה</h4><div class="cgrid">${K.tiers.map(o=>card(o,'tier')).join('')}</div>
+ <h4>מה עושים בשייט</h4><ul class="cdo">${K.doing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <h4>איך בוחרים נכון</h4><ul class="tl">${K.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <small class="gnote">המחירים משוערים, לאדם בחדר זוגי, ומשתנים לפי עונה וסירה.</small></section>`;}
+function bindCruise(){const K=window.VP_CRUISE;if(!K)return;const L=K.img.map(m=>({u:m.u,cap:m.cap,by:m.by,lic:m.lic,src:m.src}));
+ document.querySelectorAll('#pdest .cgal img').forEach(im=>{im.style.cursor='zoom-in';im.onclick=()=>lightbox(L,+im.dataset.ci);});}
+let zoneMk=[];
+function showZones(){if(!map||!window.VP_CRUISE)return;const K=window.VP_CRUISE;
+ const fc={type:'FeatureCollection',features:K.zones.map(z=>({type:'Feature',properties:{c:z.c},geometry:{type:'Polygon',coordinates:[[...z.p,z.p[0]]]}}))};
+ try{if(map.getSource('zones'))map.getSource('zones').setData(fc);else{map.addSource('zones',{type:'geojson',data:fc});
+  map.addLayer({id:'zones-f',type:'fill',source:'zones',paint:{'fill-color':['get','c'],'fill-opacity':.14}});
+  map.addLayer({id:'zones-l',type:'line',source:'zones',paint:{'line-color':['get','c'],'line-width':2,'line-dasharray':[2,2],'line-opacity':.8}});}}catch(e){}
+ const lab=(ll,t,c,cls)=>{const el=document.createElement('div');el.className=cls;el.style.setProperty('--zc',c);el.textContent=t;zoneMk.push(new maplibregl.Marker({element:el}).setLngLat(ll).addTo(map));};
+ K.zones.forEach(z=>{const n=z.p.length;const ll=[z.p.reduce((a,p)=>a+p[0],0)/n,z.p.reduce((a,p)=>a+p[1],0)/n-.03];lab(ll,z.n,z.c,'zlab');});
+ K.ports.forEach(p=>lab([p[0],p[1]],'⚓ '+p[2],'#fff','plab'));}
+function clearZones(){zoneMk.forEach(m=>m.remove());zoneMk=[];try{if(map&&map.getSource&&map.getSource('zones'))map.getSource('zones').setData({type:'FeatureCollection',features:[]});}catch(e){}}
+
 function body(d){
  const C=(window.VP_CONTENT||{})[d.id];if(!C)return '';
  const kpref=prof&&prof.kosher&&prof.kosher!=='none';
@@ -251,14 +345,14 @@ function body(d){
  const src=[...(C.sources||[]),...(k.src?[]:[])];
  return `${kpref&&!kskip?kbox:''}
  ${matchBox(d)}
- <h3>מה עושים <small class="gcount">${ATT(d).length}</small></h3><p class="maphint">${svg('road')}<span>כל המקומות מסומנים במספרים על המפה. לוחצים על מקום כדי לראות אותו.</span></p><ol class="todo">${ATT(d).map(x=>{const im=photos(d).find(e=>e.a===x.i);return `<li data-i="${x.i}"${im?' class="wimg"':''}><b>${esc(x.n)}<u aria-hidden="true">⌄</u></b><span>${esc(x.t)}</span>${meta(x)}${more(x)}${im?`<button class="tthumb" data-g="${esc(im.u)}"><img src="${esc(im.s)}" alt="${esc(x.n)}" loading="lazy"></button>`:''}</li>`}).join('')}</ol>
+ <h3>מה עושים <small class="gcount">${ATT(d).length}</small></h3><p class="maphint">${svg('road')}<span>כל המקומות מסומנים במספרים על המפה. לוחצים על מקום כדי לראות אותו.</span></p><ol class="todo">${ATT(d).map(x=>{const im=photos(d).find(e=>e.a===x.i);return `<li data-i="${x.i}" class="${im?'wimg':''}${x.ss&&x.ss.off?' off':''}"><b>${esc(x.n)}<u aria-hidden="true">⌄</u></b><span>${esc(x.t)}</span>${meta(x)}${more(x)}${im?`<button class="tthumb" data-g="${esc(im.u)}"><img src="${esc(im.s)}" alt="${esc(x.n)}" loading="lazy"></button>`:''}</li>`}).join('')}</ol>
  ${kids}
- <div class="facts"><div><h4>מתי לבוא</h4><p>${esc(C.season)}</p></div></div>
+ ${d.id==='halong'?cruiseBox():''}
+ ${whenBox(d,C)}
  ${getto(d,C)}
  ${kpref||kskip?'':kbox}
  ${food(d)}
  <h3>תמונות <small class="gcount">${photos(d).length}</small></h3><div class="gal">${photos(d).slice(1).map(e=>`<figure><img src="${esc(e.s)}" data-g="${esc(e.u)}" alt="${esc(e.cap)}" loading="lazy"><figcaption><b>${esc(e.cap)}</b> · צילום: ${esc(e.by||'')} · <a href="${esc(e.src||'#')}" target="_blank" rel="noopener">${esc(e.lic||'')}</a></figcaption></figure>`).join('')}</div>
- <p class="readmore">רוצים להעמיק? <a href="https://en.wikivoyage.org/wiki/Special:Search?search=${encodeURIComponent(d.en)}" target="_blank" rel="noopener">מדריך Wikivoyage</a> · <a href="https://he.wikipedia.org/w/index.php?search=${encodeURIComponent(d.he)}" target="_blank" rel="noopener">ויקיפדיה</a></p>
  ${src.length?`<p class="srcs">מקורות: ${src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`:''}
  ${hotels(d)}`;
 }
@@ -328,7 +422,7 @@ function showDest(d,fly=true){
  <div class="days"><b>${r.n}</b><span>${r.n===1?'יום':'ימים'} מומלצים<small>${r.why.length?esc(r.why.join(' · ')):'בקצב מאוזן · '+d.days[0]+'-'+d.days[2]+' ימים'}</small></span></div>
  <div class="tagrow">${d.tags.map(t=>`<span class="${prof&&(prof.likes||[]).includes(t)?'hit':''}">${TAGS[t]}</span>`).join('')}</div>
  ${body(d)}`;
- bindHotels(d);bindPhotos(d);bindAtt(d);
+ bindHotels(d);bindPhotos(d);bindAtt(d);bindWhen(d);bindCruise();
  $('#pback').onclick=()=>{clearPois();$('#panel').classList.remove('sheet');document.body.classList.remove('sheet-open');curDest=null;el.hidden=true;$('#pintro').hidden=false;refreshPins();map&&map.flyTo({padding:{top:0,bottom:0,left:0,right:0},center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,duration:1600});};
  refreshPins();
  showPois(d,fly);
@@ -338,14 +432,14 @@ function showDest(d,fly=true){
 /* ---------- נקודות עניין על המפה ---------- */
 let poiMk=[],poiPop=null;
 const padFor=()=>innerWidth<980?{bottom:Math.round(innerHeight*.56)+20,top:70,left:30,right:30}:{top:80,bottom:60,left:70,right:70};
-function clearPois(){poiMk.forEach(m=>m.remove());poiMk=[];if(poiPop){poiPop.remove();poiPop=null;}$('#map')&&$('#map').classList.remove('exploring');}
+function clearPois(){clearZones();poiMk.forEach(m=>m.remove());poiMk=[];if(poiPop){poiPop.remove();poiPop=null;}$('#map')&&$('#map').classList.remove('exploring');}
 function showPois(d,fly){
  clearPois();if(!map||!window.maplibregl)return;
- const A=ATT(d).filter(x=>x.ll);$('#map').classList.add('exploring');
- A.forEach(x=>{const el=document.createElement('button');el.type='button';el.className='poi'+(x.extra?' ex':'')+(ageNote(x)?' warn':'');el.dataset.i=x.i;
+ const A=ATT(d).filter(x=>x.ll);$('#map').classList.add('exploring');if(d.id==='halong')showZones();
+ A.forEach(x=>{const el=document.createElement('button');el.type='button';el.className='poi'+(x.extra?' ex':'')+(ageNote(x)||(x.ss&&x.ss.off)?' warn':'')+(x.boat?' sea':'');el.dataset.i=x.i;
   el.setAttribute('aria-label',x.n);el.innerHTML=`<span class="pn">${x.i+1}</span><span class="pl">${esc(x.n)}</span>`;
   el.onclick=e=>{e.stopPropagation();openPoi(d,x.i,false);};
-  poiMk.push(new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(x.ll).addTo(map));});
+  poiMk.push(new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(x.ll).addTo(map));el.setAttribute('aria-label',x.n);});
  if(!fly)return;
  const b=new maplibregl.LngLatBounds(d.ll,d.ll);A.forEach(x=>b.extend(x.ll));
  map.fitBounds(b,{padding:padFor(),maxZoom:13,pitch:55,bearing:-15,duration:2200,essential:true});
@@ -356,7 +450,7 @@ function openPoi(d,i,fly=true){
  const im=photos(d).find(e=>e.a===i);
  if(poiPop)poiPop.remove();
  poiPop=new maplibregl.Popup({offset:18,maxWidth:'290px',className:'poipop',closeButton:true,focusAfterOpen:false}).setLngLat(x.ll)
-  .setHTML(`<div dir="rtl">${im?`<img src="${esc(im.s)}" alt="${esc(x.n)}" data-g="${esc(im.u)}">`:''}<div class="pp"><b><span>${i+1}</span>${esc(x.n)}</b><p>${esc(x.t)}</p>${meta(x)}${x.x?`<p class="mx">${esc(x.x)}</p>`:''}<div class="nav"><a href="${esc(gmaps(x.q||x.n))}" target="_blank" rel="noopener">גוגל מפות</a><a href="${esc(waze(x.q||x.n))}" target="_blank" rel="noopener">Waze</a></div></div></div>`).addTo(map);
+  .setHTML(`<div dir="rtl">${im?`<img src="${esc(im.s)}" alt="${esc(x.n)}" data-g="${esc(im.u)}">`:''}<div class="pp"><b><span>${i+1}</span>${esc(x.n)}</b><p>${esc(x.t)}</p>${meta(x)}${x.ss?`<p class="sst">${esc(x.ss.t)}</p>`:''}<div class="nav">${saveBtn(x.did,x.i)}${navBtns(x)}</div></div></div>`).addTo(map);
  poiPop.on('close',()=>poiMk.forEach(m=>m.getElement().classList.remove('on')));
  const pi=poiPop.getElement().querySelector('img');if(pi)pi.onclick=()=>{const L=photos(d);lightbox(L,Math.max(0,L.findIndex(p=>p.u===pi.dataset.g)));};
  if(fly)map.flyTo({center:x.ll,zoom:Math.max(map.getZoom(),12.5),padding:padFor(),pitch:60,duration:1500,essential:true});
@@ -418,7 +512,7 @@ function initMap(){
    const el=document.createElement('button');el.className='pin '+d.tier;el.type='button';el.setAttribute('aria-label',d.he);
    el.innerHTML=`<span class="peek"><img src="img/dest/${d.id}-hero.webp" alt="" loading="lazy"></span><span class="ic">${svg(d.icon)}</span><span class="nm">${esc(d.he)}<span class="pct" hidden></span></span>`;
    el.onclick=e=>{e.stopPropagation();showDest(d);};
-   pins[d.id]=el;new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(d.ll).addTo(map);
+   pins[d.id]=el;new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(d.ll).addTo(map);el.setAttribute('aria-label',d.he);
   }
   refreshPins();
  });
@@ -464,7 +558,7 @@ function fitMul(d){ // התאמה לפרופיל
  return m;
 }
 function value(d,chosen){ // ערך שולי בהתחשב במה שכבר נבחר
- let v=(VAL[d.id]||4)*fitMul(d);
+ let v=(VAL[d.id]||4)*fitMul(d);const so=seasonOf(d);if(so)v*=so.g==='G'?1.12:so.g==='B'?.55:1;
  const same=chosen.filter(id=>KIND[id]&&KIND[id]===KIND[d.id]).length;
  const k=R.days>=18?[.8,.6]:[.5,.3];
  if(same)v*=same===1?k[0]:k[1];
@@ -478,6 +572,7 @@ function why(d,chosen){
  if(hit.length)r.push('מתאים ל'+hit.map(t=>TAGS[t]).join(' ול'));
  if(R.land===d.id)r.push('כאן נוחתים');
  if(kidsYoung()&&['phuquoc','danang','hoian','halong'].includes(d.id))r.push('נוח מאוד עם ילדים');
+ const so=seasonOf(d);if(so&&so.g==='G')r.push('עונה מצוינת');if(so&&so.g==='B')r.push('שימו לב: פחות מומלץ בחודש הזה');
  return r.join(' · ')||'משלים את המסלול באזור';
 }
 function orderStops(ids){
@@ -636,11 +731,48 @@ function drawRoute(){
 function clearRoute(){if(map&&map.getSource&&map.getSource('route'))map.getSource('route').setData({type:'FeatureCollection',features:[]});for(const d of D){const el=pins[d.id];if(el){el.classList.remove('inroute');el.dataset.n='';}}refreshPins();}
 
 
+/* ---------- הטיול שלי ---------- */
+function showTrip(){
+ $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
+ const m=curMonth();const p=party();const rIds=R.stops.map(s=>s.id);
+ const ids=[...rIds,...Object.keys(SV).filter(id=>!rIds.includes(id)&&byId(id))];
+ const total=R.stops.reduce((a,s)=>a+s.n,0);
+ const nSaved=Object.values(SV).reduce((a,v)=>a+v.length,0);
+ const head=`<button class="back" id="trback">→ חזרה למפה</button><h2>הטיול שלי</h2>
+ <div class="tsum">${R.stops.length?`<span><b>${total}</b> ימים</span><span><b>${R.stops.length}</b> יעדים</span>`:''}<span><b>${nSaved}</b> אטרקציות</span>${m?`<span>ב<b>${MON[m-1]}</b></span>`:''}<span><b>${p.ad}</b> מבוגרים${p.ch.length?` ו-<b>${p.ch.length}</b> ילדים`:''}</span></div>`;
+ if(!ids.length){el.innerHTML=head+`<div class="tempty"><p>כאן נאסף כל מה שבחרתם: המסלול, האטרקציות שסימנתם והמלונות. בסוף אפשר לשמור הכל כקובץ PDF.</p><ol><li>בונים מסלול בלשונית "בונה מסלול", או</li><li>פותחים יעד במפה, לוחצים על אטרקציה ובוחרים "להוסיף לטיול שלי".</li></ol><button class="cta" id="trgo">לבנות מסלול</button></div>`;
+  $('#trback').onclick=()=>document.querySelector('.tab[data-view=map]').click();$('#trgo').onclick=()=>document.querySelector('.tab[data-view=route]').click();return;}
+ let day=1;
+ const blocks=ids.map((id,k)=>{const d=byId(id);const st=R.stops.find(s=>s.id===id);const A=ATT(d).filter(x=>isSaved(id,x.i));const so=seasonOf(d);
+  const H=(window.VP_HOTELS||{})[id];const tier=(prof&&prof.budget)||'mid';const h=H&&(H.list.find(x=>x[0]===tier)||H.list[0]);
+  const dr=st?`ימים ${day}-${day+st.n-1}`:'לא במסלול';if(st)day+=st.n;
+  return `<section class="tday"><div class="thead"><span class="rn">${st?rIds.indexOf(id)+1:'·'}</span><div><h3>${esc(d.he)}</h3><small>${dr}${st?` · ${st.n} ${st.n===1?'לילה':'לילות'}`:''}${so?` · <em class="g-${so.g}">${SVERD[so.g]}</em>`:''}</small></div><button class="topen" data-open="${id}">לפתוח ביעד</button></div>
+  ${A.length?`<ul class="tatt">${A.map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.mo||x.t)}</span>${meta(x)}${x.ss?`<p class="sst">${esc(x.ss.t)}</p>`:''}<div class="nav">${navBtns(x)}<button class="tdel" data-sd="${id}" data-si="${x.i}">הסרה</button></div></li>`).join('')}</ul>`:`<p class="tnone">עוד לא בחרתם אטרקציות ביעד הזה.</p>`}
+  ${h?`<p class="thotel"><b>לינה:</b> ${esc(h[1])} <a href="${esc(bk(h[1]+', '+H.city))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></p>`:''}</section>`;}).join('');
+ el.innerHTML=head+`<div class="tact"><button class="cta" id="trpdf">שמירה כ-PDF</button>${R.stops.length?'<button class="ghost" id="trshare">שיתוף המסלול</button>':''}<button class="ghost" id="trroute">עריכת המסלול</button></div>
+ ${blocks}<p class="tfoot">המחירים, הזמנים והעונות משוערים ונכונים ל${esc(window.VP_CHECKED||'')}. כדאי לאמת לפני הנסיעה.</p>`;
+ $('#trback').onclick=()=>document.querySelector('.tab[data-view=map]').click();
+ $('#trroute').onclick=()=>document.querySelector('.tab[data-view=route]').click();
+ $('#trpdf').onclick=()=>{document.body.classList.add('printing');setTimeout(()=>{window.print();document.body.classList.remove('printing');},50);};
+ const sh=$('#trshare');if(sh)sh.onclick=()=>{const u=shareUrl();if(navigator.share)navigator.share({title:'המסלול שלי בווייטנאם',url:u}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(u);sh.textContent='הקישור הועתק';}};
+ el.querySelectorAll('.tdel').forEach(b=>b.onclick=()=>{toggleSave(b.dataset.sd,+b.dataset.si);showTrip();});
+ el.querySelectorAll('.topen').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view==='map'));showDest(byId(b.dataset.open));});
+ if(R.stops.length)drawRoute();
+ $('#panel').scrollTop=0;
+}
+
 /* ---------- טיפים וויזה ---------- */
 const AIR={HAN:'האנוי',SGN:'הו צ\'י מין',DAD:'דה נאנג',PQC:'פו קוק'};
 function avUrl(to,d1,d2){const p=party();const kids=p.ch.filter(a=>a>=2).length,inf=p.ch.filter(a=>a<2).length;
  const dm=s=>{const[y,m,d]=s.split('-');return d+m;};
  return 'https://www.aviasales.com/search/TLV'+dm(d1)+to+(d2?dm(d2):'')+p.ad+(kids||inf?''+kids+inf:'');}
+function guideSecs(sec){const G=window.VP_GUIDE;if(!G)return '';
+ const tl=L=>`<ul class="tl">${L.map(v=>`<li><b>${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul>`;
+ return sec('money','כסף, כרטיסים והמרה',`<p>${esc(G.money.intro)}</p>${tl(G.money.items)}`)
+  +sec('expert','מה שמומחה היה אומר לכם',tl(G.expert))
+  +sec('scams','עוקצים נפוצים ואיך להימנע',tl(G.scams))
+  +sec('moto','אם שוכרים קטנוע או אופנוע',`<p>${esc(G.moto.intro)}</p>${tl(G.moto.items)}`)
+  +sec('culture','האנשים, התרבות והאווירה',tl(G.culture));}
 function showTips(){
  const T=window.VP_TIPS;if(!T)return;
  $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
@@ -655,6 +787,7 @@ function showTips(){
   <div class="fsearch"><h4>חיפוש טיסה</h4><label>לאן<select id="fto">${Object.entries(AIR).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
   <label>הלוך<input type="date" id="fd1" value="${today}"></label><label>חזור<input type="date" id="fd2" value="${back}"></label>
   <a class="cta tcta" id="fgo" href="#" target="_blank" rel="noopener">חיפוש טיסות</a><small>החיפוש נפתח באתר השוואת הטיסות Aviasales, ל-${party().ad} מבוגרים${party().ch.length?' ו-'+party().ch.length+' ילדים ותינוקות':''}.</small></div>`)}
+ ${guideSecs(sec)}
  ${sec('move','איך מתניידים',`<ul class="tl">${T.transport.map(v=>`<li><b>${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul>`)}
  ${sec('apps','אפליקציות שכדאי להתקין',`<ul class="tl">${T.apps.map(v=>`<li><b>${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul>`)}
  ${sec('check','צ\'ק ליסט לנסיעה',T.checklist.map((g,gi)=>`<h4>${esc(g[0])}</h4>${g[1].map((x,xi)=>{const k=gi+'-'+xi;return `<label class="chk"><input type="checkbox" data-c="${k}"${done[k]?' checked':''}><span>${esc(x)}</span></label>`}).join('')}`).join('')+'<small>הסימונים נשמרים בדפדפן שלכם.</small>')}
@@ -674,11 +807,12 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{clearPois();
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
  if(t.dataset.view==='route'){curDest=null;showRoute();}
  else if(t.dataset.view==='tips'){clearRoute();curDest=null;showTips();}
+ else if(t.dataset.view==='trip'){curDest=null;showTrip();}
  else{clearRoute();$('#panel').classList.remove('sheet');document.body.classList.remove('sheet-open');$('#pdest').hidden=true;$('#pintro').hidden=false;}
 });
 $('#recBtn').onclick=()=>{document.querySelector('.tab[data-view=route]').click();if(!R.stops.length){autoRoute();showRoute();}};
 
-renderFilters();initMap();applyProfile();
+renderFilters();initMap();applyProfile();tcount();$('#wxBtn').onclick=wxMap;
 if(readHash()){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view==='route'));showRoute();}
 if(!prof&&!location.hash.startsWith('#r='))openQuiz();
 }
