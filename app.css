@@ -1,5 +1,5 @@
 /* ויאטפדיה - "לילה טרופי" */
-:root{--deep:#04181d;--night:#062a31;--lagoon:#0b4a52;--sea:#127a80;--jade:#2fbf9b;--gold:#f5a524;--ember:#ff7a3d;--rice:#f3efe4;--mist:#9cb8b4;--glass:rgba(255,255,255,.06);--edge:rgba(255,255,255,.12);color-scheme:dark}
+:root{--deep:#04181d;--night:#062a31;--lagoon:#0b4a52;--sea:#127a80;--jade:#2fbf9b;--gold:#f5a524;--ember:#ff7a3d;--rice:#f3efe4;--mist:#9cb8b4;--glass:rgba(9,36,42,.9);--edge:rgba(255,255,255,.12);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -1812,3 +1812,4 @@ p.en{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}p.en small{colo
 .tatt.maybe li{opacity:.88;border-inline-start:3px dashed rgba(94,200,255,.45);padding-inline-start:10px}
 .tmv{background:none;border:1px solid var(--edge);color:var(--rice);border-radius:99px;padding:6px 10px;font:700 12.5px Assistant,sans-serif;cursor:pointer}
 .bmaybe{margin-top:10px;padding:10px 12px;border:1px dashed #9cc;border-radius:10px}.bmaybe h3{margin:0 0 6px;font-size:15px}.bmaybe ul{margin:0;padding-inline-start:18px}
+/* blur מעל מפת WebGL גורם לכשל ציור בכרום - מבוטל בכל המסכים */*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
