@@ -1764,3 +1764,18 @@ button.gotap:focus-visible{outline:2px solid var(--gold);outline-offset:3px;bord
 .wpadd{color:var(--gold);cursor:pointer;font:inherit;font-weight:700}
 .wshare p{color:var(--mist);margin:0 0 10px;line-height:1.55;font-size:14px}.wsh{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.wsh .ghost{display:flex;align-items:center;gap:6px}
 .wsh svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}.wshare small{color:var(--mist);font-size:12px}
+
+/* מפה: כפתור מסך מלא בנייד */
+.mapfs{display:none;position:absolute;z-index:6;top:12px;left:12px;border:1px solid var(--edge);background:rgba(4,24,29,.82);backdrop-filter:blur(10px);color:var(--rice);font:700 14px Rubik,sans-serif;padding:8px 14px;border-radius:99px;cursor:pointer}
+@media(max-width:979px){.mapfs{display:block}}
+body.mapfull .mapwrap{position:fixed!important;inset:0!important;z-index:600!important;min-height:0!important;margin:0!important;padding:0!important;perspective:none}
+body.mapfull .mapcard{transform:none!important;border-radius:0!important;animation:none!important;border:0}
+body.mapfull .mapfs{top:calc(12px + env(safe-area-inset-top));background:var(--gold);color:#2a1700;border-color:var(--gold)}
+body.mapfull{overflow:hidden}
+.maplibregl-cooperative-gesture-screen{font:700 16px Rubik,sans-serif!important;direction:rtl}
+
+/* שמות שמתנגשים: מוסתרים, ומופיעים בריחוף, בפוקוס או בבחירה */
+.lhide{visibility:hidden}
+.poi:hover .lhide,.poi:focus-visible .lhide,.poi.on .lhide,.pin:hover .lhide,.pin:focus-visible .lhide{visibility:visible;position:relative;z-index:3}
+.poi:hover,.poi:focus-visible,.poi.on,.pin:hover{z-index:5}
+.maplibregl-marker:has(.poi:hover),.maplibregl-marker:has(.pin:hover){z-index:20}

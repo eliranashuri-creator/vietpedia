@@ -1016,6 +1016,26 @@ const FGL={star:'כוכב מישלן',green:'כוכב ירוק של מישלן',
 function cityItems(d){const LL=(window.VP_FOODLL||{})[d.id]||{};const F=(window.VP_FOOD||{})[d.id]||{};const out=[];
  ['star','green','bib','fam','loc'].forEach(g=>(F[g]||[]).forEach(r=>{if(LL[r[0]])out.push({k:'food',g,r,ll:LL[r[0]]});}));
  ((window.VP_SPA||{})[d.id]||[]).forEach(r=>{if(LL[r[0]])out.push({k:'spa',g:'spa',r,ll:LL[r[0]]});});return out;}
+// סידור המפה: נקודות קרובות נפרשות במניפה קטנה כדי שכולן יהיו לחיצות, ושמות שמתנגשים מוסתרים לפי חשיבות (מופיעים בריחוף או בבחירה)
+let decT=null;const declutter=()=>{clearTimeout(decT);decT=setTimeout(declutterNow,60);};
+function declutterNow(){if(!map||!map.project)return;
+ // 1. נקודות (אטרקציות ואוכל): מניפה לנקודות שנופלות כמעט באותו מקום
+ const M=[...poiMk,...foodMk].filter(m=>!m.getElement().hidden);M.forEach(m=>m.setOffset([0,0]));
+ const P=M.map(m=>({m,p:map.project(m.getLngLat())}));const used=new Set();
+ P.forEach((a,i)=>{if(used.has(i))return;const g=[a];P.forEach((b,j)=>{if(j>i&&!used.has(j)&&Math.hypot(a.p.x-b.p.x,a.p.y-b.p.y)<26){g.push(b);used.add(j);}});
+  if(g.length>1){const r=14+g.length*3;g.forEach((o,k)=>{const an=-Math.PI/2+k*2*Math.PI/g.length;o.m.setOffset([Math.round(Math.cos(an)*r),Math.round(Math.sin(an)*r)]);});}});
+ // 2. שמות: הכי חשובים קודם, ומה שמתנגש עם שם שכבר הוצג נעלם
+ requestAnimationFrame(()=>{const box=document.getElementById('map');if(!box)return;const W=box.getBoundingClientRect();
+  const L=[];const add=(el,lab,pri)=>{if(!el||el.hidden||!lab)return;lab.classList.remove('lhide');L.push({el,lab,pri});};
+  for(const d of D){const el=pins[d.id];if(!el||el.classList.contains('chid'))continue;const inR=R.stops.some(s=>s.id===d.id);add(el,el.querySelector('.nm'),(inR?300:0)+(d.tier==='core'?200:100)+(curDest&&curDest.id===d.id?500:0));}
+  poiMk.forEach(m=>{const el=m.getElement();const i=+el.dataset.i;add(el,el.querySelector('.pl'),(el.classList.contains('on')?900:0)+(el.classList.contains('rec')?80:0)+60-Math.min(50,i));});
+  foodMk.forEach(m=>{const el=m.getElement();add(el,el.querySelector('.pl'),(el.classList.contains('on')?900:0)+(el.classList.contains('mich')?30:10));});
+  const obst=[...legMk.map(m=>m.getElement().getBoundingClientRect()),...[...poiMk,...foodMk].filter(m=>!m.getElement().hidden).map(m=>{const n=m.getElement().querySelector('.pn');return n&&n.getBoundingClientRect();}).filter(Boolean)];
+  const hit=(a,b)=>!(a.right<b.left+1||a.left>b.right-1||a.bottom<b.top+1||a.top>b.bottom-1);
+  const placed=[];L.sort((a,b)=>b.pri-a.pri).forEach(o=>{const r=o.lab.getBoundingClientRect();if(!r.width)return;
+   const out=r.right<W.left||r.left>W.right||r.bottom<W.top||r.top>W.bottom;const own=o.el.querySelector('.pn,.ic');const or=own&&own.getBoundingClientRect();
+   const bad=placed.some(p=>hit(r,p))||obst.some(b=>hit(r,b)&&!(or&&Math.abs(b.left-or.left)<1&&Math.abs(b.top-or.top)<1));
+   if(bad&&o.pri<900&&!out)o.lab.classList.add('lhide');else placed.push(r);});});}
 function showCity(d){foodMk.forEach(m=>m.remove());foodMk=[];if(!map||!window.maplibregl)return;const I=cityItems(d);
  let bar=document.getElementById('cityf');if(!bar){bar=document.createElement('div');bar.id='cityf';$('#mapcard').appendChild(bar);}
  if(!I.length){bar.hidden=true;return;}const nF=I.filter(x=>x.k==='food').length,nS=I.filter(x=>x.k==='spa').length;
@@ -1024,7 +1044,7 @@ function showCity(d){foodMk.forEach(m=>m.remove());foodMk=[];if(!map||!window.ma
  I.forEach(x=>{const el=document.createElement('button');el.type='button';el.className='poi fpin '+x.k+(x.g==='star'||x.g==='green'?' mich':'');el.setAttribute('aria-label',x.r[0]);
   el.innerHTML=`<span class="pn">${x.k==='spa'?'✿':x.g==='star'||x.g==='green'?'★':'🍜'}</span><span class="pl">${esc(x.r[0])}</span>`;el.hidden=!(cityF==='all'||cityF===x.k);
   el.onclick=e=>{e.stopPropagation();showPlacePanel(d,x);};foodMk.push(new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(x.ll).addTo(map));});
- poiMk.forEach(m=>{m.getElement().hidden=!(cityF==='all'||cityF==='att');});}
+ poiMk.forEach(m=>{m.getElement().hidden=!(cityF==='all'||cityF==='att');});declutter();}
 function showPlacePanel(d,x){const r=x.r;let P=document.getElementById('poid');if(!P){P=document.createElement('section');P.id='poid';P.setAttribute('role','dialog');P.setAttribute('aria-label','פרטי המקום');document.body.appendChild(P);}
  const mob=innerWidth<980;P.className=mob?'pmob':'pdesk';if(!mob){const rc=$('#panel').getBoundingClientRect();P.style.cssText=`top:${rc.top}px;left:${rc.left}px;width:${rc.width}px;height:${rc.height}px`;}else P.style.cssText='';
  const txt=x.k==='spa'?(r[2]||''):String(r[1]||'');const im=x.k==='food'&&window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]):null;const adr=(String(r.slice(1).join(' · ')).match(/\d+[A-Za-z]?(?:\/\d+)*\s+[A-Za-zÀ-ỹĐđ][A-Za-zÀ-ỹĐđ\s]+/)||[''])[0].trim();const q=r[0].replace(/\(.*\)/,'').trim()+(adr?', '+adr:'')+', '+d.en;const wz=x.ll?`https://waze.com/ul?ll=${x.ll[1]},${x.ll[0]}&navigate=yes`:waze(q);
@@ -1099,7 +1119,7 @@ function refreshPins(){
 const CTY=[['סין',[107.6,23.25]],['סין',[104.6,23.55],'far2'],['לאוס',[103.35,19.9]],['לאוס',[106.0,15.7],'far2'],['קמבודיה',[104.85,12.75]],['תאילנד',[102.55,15.4]]];
 function initMap(){
  if(!window.maplibregl){$('#map').innerHTML='<p style="padding:24px">המפה לא נטענה. נסו לרענן.</p>';return;}
- map=window.__vpmap=new maplibregl.Map({container:'map',style:STYLE,pixelRatio:Math.min(devicePixelRatio||1,innerWidth<980?1.5:2),renderWorldCopies:false,fadeDuration:200,center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,maxPitch:75,minZoom:3.5,maxZoom:14,
+ map=window.__vpmap=new maplibregl.Map({container:'map',cooperativeGestures:true,locale:{'CooperativeGesturesHandler.WindowsHelpText':'להגדלה: Ctrl + גלגלת','CooperativeGesturesHandler.MacHelpText':'להגדלה: ⌘ + גלגלת','CooperativeGesturesHandler.MobileHelpText':'להזזה: שתי אצבעות, או "הגדלה" למסך מלא'},style:STYLE,pixelRatio:Math.min(devicePixelRatio||1,innerWidth<980?1.5:2),renderWorldCopies:false,fadeDuration:200,center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,maxPitch:75,minZoom:3.5,maxZoom:14,
   maxBounds:[[96,4],[116,27]],attributionControl:{compact:true,customAttribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap'}});
  map.on('load',()=>setTimeout(()=>document.querySelectorAll('.maplibregl-ctrl-attrib').forEach(a=>a.classList.remove('maplibregl-compact-show')),50));
  const far=()=>$('#map').classList.toggle('far',map.getZoom()<6.3);
@@ -1117,7 +1137,7 @@ function initMap(){
    el.addEventListener('mouseenter',()=>{const im=el.querySelector('.peek img');if(im&&!im.src)im.src=im.dataset.src;},{once:true});
    pins[d.id]=el;new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(d.ll).addTo(map);el.removeAttribute('aria-label');
   }
-  refreshPins();cluster();map.on('moveend',cluster);
+  refreshPins();cluster();map.on('moveend',cluster);map.on('moveend',declutter);
   // שמות המדינות השכנות, במקום המקובל
   CTY.forEach(([n,ll,cls])=>{const el=document.createElement('div');el.className='cty '+(cls||'');el.textContent=n;el.setAttribute('aria-hidden','true');new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(ll).addTo(map);});
  });
@@ -1491,17 +1511,20 @@ function legInfo(i){const ret=i>=R.stops.length;const a=byId(R.stops[i-1].id),b=
  ${o.seg&&o.seg.length>1?segHTML(o):lg.det?`<p class="lpx">${esc(lg.det)}</p>`:''}${o.heavy?`<p class="lpw">יום מעבר ארוך. אפשר לעצור לילה באמצע</p>`:''}${alt?`<p class="lpa">אפשר גם: ${esc(alt)}</p>`:''}
  <button type="button" class="lpb" data-legopen="${i}">${chosen?'לשנות':'לבחור'} אמצעי מעבר ←</button></div>`;}
 function bindLegHover(){if(bindLegHover.on||!map.on)return;bindLegHover.on=1;
- const show=(e,stick)=>{const f=e.features&&e.features[0];if(!f)return;const i=+f.properties.i;if(!(i>0&&i<=R.stops.length))return;
-  if(!legPop)legPop=new maplibregl.Popup({closeButton:false,closeOnClick:true,focusAfterOpen:false,maxWidth:'300px',className:'legpop',offset:12});
-  if(legPop._i!==i||!legPop.isOpen()){legPop.setHTML(legInfo(i));legPop._i=i;}legPop.setLngLat(e.lngLat);if(!legPop.isOpen())legPop.addTo(map);legPop._stick=!!stick;};
- map.on('mousemove','route-hit',e=>{map.getCanvas().style.cursor='pointer';show(e);if(legPop)legPop._on=true;});
- map.on('mouseleave','route-hit',()=>{map.getCanvas().style.cursor='';if(legPop)legPop._on=false;setTimeout(()=>{if(legPop&&!legPop._stick&&!legPop._hover)legPop.remove();},120);});
- map.on('click','route-hit',e=>show(e,true));}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-legopen]');if(!b)return;const i=+b.dataset.legopen;if(legPop)legPop.remove();openLeg=i;showPlan(2);setTimeout(()=>document.querySelector(`[data-lo="${i}"]`)?.scrollIntoView({block:'center',behavior:'smooth'}),400);});
-document.addEventListener('mouseover',e=>{if(!legPop)return;const inP=!!e.target.closest('.legpop');const was=legPop._hover;legPop._hover=inP;if(was&&!inP&&!legPop._stick)setTimeout(()=>{if(legPop&&!legPop._hover&&!legPop._on&&!legPop._stick)legPop.remove();},150);});
+ // בלי חלונות קופצים על המפה: לחיצה על קו פותחת את פרטי המעבר בצד
+ map.on('mouseenter','route-hit',()=>{map.getCanvas().style.cursor='pointer';});
+ map.on('mouseleave','route-hit',()=>{map.getCanvas().style.cursor='';});
+ map.on('click','route-hit',e=>{const f=e.features&&e.features[0];if(!f)return;const i=+f.properties.i;if(!(i>0&&i<=R.stops.length))return;if(document.body.classList.contains('mapfull'))mapFull(false);openLeg=i;showPlan(2);setTimeout(()=>{const t=document.querySelector(`[data-lo="${i}"]`);if(t){t.scrollIntoView({block:'center',behavior:'smooth'});t.focus({preventScroll:true});}},450);});}
+// מפה במסך מלא בנייד: בתצוגה הרגילה היא לא זזה בגלילה, ובמסך מלא יש שליטה מלאה
+function mapFull(on){document.body.classList.toggle('mapfull',on);const b=$('#mapfs');if(b){b.setAttribute('aria-expanded',on);b.innerHTML=on?'✕ סגירה':'⤢ הגדלה';b.setAttribute('aria-label',on?'סגירת המפה במסך מלא':'פתיחת המפה במסך מלא');}
+ try{if(map&&map.cooperativeGestures)on?map.cooperativeGestures.disable():map.cooperativeGestures.enable();}catch(e){}setTimeout(()=>{try{map&&map.resize&&map.resize();}catch(e){}},60);}
+{const c=document.getElementById('mapcard');if(c){const b=document.createElement('button');b.type='button';b.id='mapfs';b.className='mapfs';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','פתיחת המפה במסך מלא');b.innerHTML='⤢ הגדלה';b.onclick=()=>mapFull(!document.body.classList.contains('mapfull'));c.appendChild(b);}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mapfull'))mapFull(false);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-legopen]');if(!b)return;const i=+b.dataset.legopen;openLeg=i;showPlan(2);setTimeout(()=>document.querySelector(`[data-lo="${i}"]`)?.scrollIntoView({block:'center',behavior:'smooth'}),400);});
+
 // תגית מעבר מוצגת רק כשיש לה מקום על המסך, כדי שלא תסתיר את היעדים
 function legVis(){for(const m of legMk){const p=map.project(m._ab[0]),q=map.project(m._ab[1]);m.getElement().classList.toggle('hid',Math.hypot(p.x-q.x,p.y-q.y)<120);}}
-function clearRoute(){routeOn=false;if(legPop)legPop.remove();legMk.forEach(m=>m.remove());legMk=[];if(map&&map.getSource&&map.getSource('route'))map.getSource('route').setData({type:'FeatureCollection',features:[]});for(const d of D){const el=pins[d.id];if(el){el.classList.remove('inroute','rstart');el.dataset.n='';}}refreshPins();}
+function clearRoute(){routeOn=false;legMk.forEach(m=>m.remove());legMk=[];if(map&&map.getSource&&map.getSource('route'))map.getSource('route').setData({type:'FeatureCollection',features:[]});for(const d of D){const el=pins[d.id];if(el){el.classList.remove('inroute','rstart');el.dataset.n='';}}refreshPins();}
 
 
 /* ---------- הערכת תקציב ---------- */
