@@ -300,7 +300,7 @@ function specialStep(qb){const X=draft.sp||(draft.sp={});const kos=KOSP(draft.ko
  const vis=X.seen?`<div class="rland">${D.map(d=>`<button type="button" class="chip${(X.seenL||[]).includes(d.id)?' on':''}" data-seen="${d.id}">${esc(d.he)}</button>`).join('')}</div>`:'';
  const nb=X.nb?`<div class="rland">${Object.entries(NEIGH).map(([k,v])=>`<button type="button" class="chip${X.nbC===k?' on':''}" data-nb="${k}">${v.he}</button>`).join('')}</div><div class="rland">${[['after','אחרי וייטנאם'],['before','לפני וייטנאם']].map(([k,t])=>`<button type="button" class="chip${(X.nbW||'after')===k?' on':''}" data-nbw="${k}">${t}</button>`).join('')}</div>${X.nbC?`<p>${esc(NEIGH[X.nbC].how)}</p>`:''}`:'';
  const wk=X.work?`<div class="prow sm"><div><b>ימי עבודה בשבוע</b></div><div class="pctl"><button type="button" data-wk="-1" aria-label="פחות">−</button><span>${X.workD||2}</span><button type="button" data-wk="1" aria-label="יותר">+</button></div></div>`:'';
- const ev=X.event?`<div class="rland">${Object.entries(EVTT).map(([k,t])=>`<button type="button" class="chip${X.evT===k?' on':''}" data-evt="${k}">${t}</button>`).join('')}</div><label class="fbd">באיזה תאריך?<input type="date" id="evd" value="${X.evD||''}" min="${iso(new Date())}"></label>`:'';
+ const ev=X.event?`<div class="rland">${Object.entries(EVTT).map(([k,t])=>`<button type="button" class="chip${X.evT===k?' on':''}" data-evt="${k}">${t}</button>`).join('')}</div>${draft.d1?`<label class="fbd">באיזה תאריך?<input type="date" id="evd" value="${X.evD||''}" min="${draft.d1}" max="${draft.d2||addD(draft.d1,(draft.tripDays||15)-1)}"></label>`:`<label class="fbd">באיזה יום בטיול?<select id="evday" class="fbsel"><option value="">בוחרים יום</option>${Array.from({length:draft.tripDays||15},(_,i)=>`<option value="${i+1}"${X.evDay===i+1?' selected':''}>יום ${i+1}</option>`).join('')}</select></label>`}`:'';
  qb.innerHTML=`<h2>עוד משהו שכדאי שנדע?</h2><p class="sub">מסמנים רק מה שרלוונטי. כל השאר נשאר כמו שהוא.</p><div class="srows">
  ${SROW('shab',!!X.shab,'שומרים שבת','בלי מעברים בשבת, ונראה איפה תהיו בכל שבת'+(kos?' ואם יש שם בית חב"ד':''))}
  ${SROW('seen',!!X.seen,'כבר היינו בווייטנאם','נסמן מה כבר ראיתם, ונציע מקומות חדשים',vis)}
@@ -314,7 +314,8 @@ function specialStep(qb){const X=draft.sp||(draft.sp={});const kos=KOSP(draft.ko
  qb.querySelectorAll('[data-nbw]').forEach(b=>b.onclick=()=>{X.nbW=b.dataset.nbw;specialStep(qb);});
  qb.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{X.workD=Math.max(1,Math.min(5,(X.workD||2)+ +b.dataset.wk));specialStep(qb);});
  qb.querySelectorAll('[data-evt]').forEach(b=>b.onclick=()=>{X.evT=b.dataset.evt;specialStep(qb);});
- const e=$('#evd');if(e)e.onchange=()=>{X.evD=e.value;};}
+ const e=$('#evd');if(e)e.onchange=()=>{const v=e.value;if(v&&(v<e.min||v>e.max)){e.value=X.evD||'';toastMsg('בוחרים תאריך בתוך ימי הטיול.');return;}X.evD=v;delete X.evDay;};
+ const ed=$('#evday');if(ed)ed.onchange=()=>{X.evDay=+ed.value||null;delete X.evD;};}
 function bookedStep(qb){const yes=draft.fbook==='yes';const today=iso(new Date());
  const ap=(k,cur)=>`<select class="fbsel" id="${k}" aria-label="${k==='fbl'?'שדה הנחיתה':'שדה ההמראה הביתה'}"><option value="">בוחרים שדה תעופה</option>${VNAP.map(a=>`<option value="${a[0]}"${cur===a[0]?' selected':''}>${esc(a[1])} (${a[0]})${a[3]?' · '+esc(a[3]):''}</option>`).join('')}</select>`;
  qb.innerHTML=`<h2>כבר הזמנתם טיסה?</h2><p class="sub">אם כן, נבנה את המסלול סביב הטיסה: מתחילים איפה שנוחתים, ומסיימים איפה שממריאים הביתה.</p>
@@ -803,7 +804,7 @@ const kosOff=()=>!!prof&&!prof.skipped&&!kosInt();
 const NOPK=/חזיר|שרימפס|סרטנ|לובסטר|אבלון|שבלול|קיפוד|דיונון|פירות ים|נקניק|פטה|כבד|בון בו הואה|קאו לאו|וונטון/;
 // null = לא מוצג להם. מספר = כמה המקום מתאים (מעל 0 מקבל "מתאים לכם")
 function rFit(g,r){const x=(window.VP_FOODX||{})[r[0]]||{},v=(window.VP_FOODV||{})[r[0]]||0,tx=(x.d||'')+' '+r[1],f=x.f||'',D=DIET(),fp=(prof&&prof.foodp)||[];
- if(D==='veg'&&!v)return null;if(D==='nopork'&&v<1&&NOPK.test(tx))return null;if(fp.includes('safe')&&/הרפתקנים|סקרנים/.test(f))return null;
+ if(D==='veg'&&!v)return null;if(D==='nopork'&&(x.nf||(v<1&&!x.np&&NOPK.test(tx))))return null;if(fp.includes('safe')&&/הרפתקנים|סקרנים/.test(f))return null;
  let s=0;if(fp.includes('street')&&['loc','bib','fam'].includes(g)&&r[2]===1)s++;if(fp.includes('chef')&&['star','green'].includes(g))s++;
  if(fp.includes('sea')&&D!=='nopork'&&/דג|שרימפס|סרטנ|פירות ים|שבלול|לובסטר/.test(tx))s++;if(fp.includes('safe')&&v===1)s++;if(D==='veg'&&v===2)s++;
  if(prof&&prof.who==='family'&&/משפחות/.test(f))s++;if(prof&&prof.budget==='low'&&r[2]===3)s--;if(kidsYoung()&&/חריף/.test(f))s--;return s;}
@@ -827,7 +828,7 @@ function food(d){const F=foodRows(d);const D=DIET();const dish=(window.VP_DISH||
  const row=(r,cls)=>{const x=X[r[0]];let im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]+' '+(x?x.d:'')):null;if(im&&used.has(im.s))im=null;if(im)used.add(im.s);
   const parts=String(r[1]).split(' · '),typ=parts[0].split('. ')[0],addr=parts[1]||'',g=esc(gmaps(r[0].replace(/\(.*\)/,'')+' '+d.en));
   const dd=!x&&dishInfo(r[0]+' '+r[1]);
-  return `<li class="fcard ${cls}">${im?`<img class="dimg" src="${esc(im.s)}" data-u="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="" loading="lazy" title="${im.ai?'הדמיית AI של מנת הדגל':'המנה, לא המסעדה עצמה'}">`:''}<div class="fc-body"><a class="fc-n" href="${g}" target="_blank" rel="noopener"><b>${esc(r[0])}</b></a><span class="fc-t">${x&&x.d.includes(typ.slice(0,10))?'':esc(typ)}${addr?`<i dir="ltr">${esc(addr)}</i>`:''}</span>
+  return `<li class="fcard ${cls}">${im?`<img class="dimg" src="${esc(im.s)}" data-u="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="" loading="lazy" title="${im.ai?'הדמיית AI של מנת הדגל':'המנה, לא המסעדה עצמה'}">`:''}<div class="fc-body"><a class="fc-n" href="${g}" target="_blank" rel="noopener"><b>${esc(r[0])}</b></a>${(x&&x.w)||(window.VP_FOODW||{})[r[0]]?`<span class="fc-w">${esc((x&&x.w)||window.VP_FOODW[r[0]])}</span>`:''}<span class="fc-t">${x&&x.d.includes(typ.slice(0,10))?'':esc(typ)}${addr?`<i dir="ltr">${esc(addr)}</i>`:''}</span>
   ${x?`<p class="fc-d"><b>מנת הדגל:</b> ${esc(x.d)}</p>`:dd?`<p class="fc-d"><b>${esc(dd.n)}:</b> ${esc(dd.t.split('. ')[0])}.</p>`:''}
   <div class="fc-meta">${r.fit>0?'<i class="recf">מתאים לכם</i>':''}${price(x,r[2])}${x?`<span class="fc-b b${x.b}">${BK[x.b]}</span>`:''}</div>${x&&x.n?`<p class="fc-note">${esc(x.n)}</p>`:''}${x&&x.f?`<div class="fc-f">${x.f.split(' · ').map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
   <div class="fc-act">${eatBtn(d.id,r[0],r[1])}${isVi(r[0])?sayBtn(r[0].replace(/\(.*\)/,'').trim()):''}<a class="fc-g" href="${g}" target="_blank" rel="noopener">דירוג וביקורות בגוגל ↗</a></div></div></li>`;};
@@ -837,7 +838,7 @@ function food(d){const F=foodRows(d);const D=DIET();const dish=(window.VP_DISH||
  const dn=D==='veg'?`<p class="fnote dietn"><b>מסונן לצמחונים:</b> רק מקומות צמחוניים או עם מנות צמחוניות. בווייטנאם אומרים "chay" (צ'אי) = צמחוני. ${more}</p>`:D==='nopork'?`<p class="fnote dietn"><b>מסונן לפי מה שבחרתם:</b> בלי מקומות שבנויים סביב חזיר או פירות ים. ${more}</p>`:'';
  if(!any)return D==='veg'||D==='nopork'?`<section class="eat"><h4 class="esub">מסעדות</h4>${dn}<p class="goempty">ברשימה שלנו אין כאן מקום שמתאים לסינון. ${more}</p></section>`:'';
  const kos=D==='cert';
- const body_=`${F.loc?`${grp('מה המקומיים ממליצים',F.loc,'loc','מתוך מדריכי אוכל וייטנאמיים')}<p class="fnote">מקורות: ${(window.VP_FOOD_LOC_SRC||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p>`:''}
+ const body_=`${F.loc?`${grp('מה המקומיים ממליצים',F.loc,'loc','מתוך מדריכי אוכל מקומיים ומקצועיים')}<p class="fnote">מקורות: ${((window.VP_FOOD_LOC_SRC_D||{})[d.id]||window.VP_FOOD_LOC_SRC||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p>`:''}
  ${grp('כוכב מישלן',F.star,'st','ארוחה מיוחדת. מזמינים מראש')}${grp('כוכב ירוק של מישלן',F.green,'gr','מסעדות עם דגש על קיימות')}${grp('ביב גורמן: טעים וזול',F.bib,'bib','בחירות מישלן לאוכל טוב במחיר נמוך')}${grp('מוסדות מפורסמים',F.fam,'fam','')}
  ${any?`<p class="fnote">המחירים לאדם על האוכל, בשער עדכני, ומשתנים - כדאי לאמת לפני הזמנה. "דירוג וביקורות" פותח את גוגל מפות.${F.star||F.bib?` מקור: <a href="${esc(S[1])}" target="_blank" rel="noopener">${esc(S[0])}</a>.`:''}</p>`:''}`;
  return `<section class="eat"><h4 class="esub">מסעדות</h4>${dn}${kos?`<details class="nokos"><summary>מסעדות לא כשרות ביעד (${Object.values(F).reduce((a,v)=>a+v.length,0)})</summary>${body_}</details>`:body_}</section>`;}
@@ -1673,12 +1674,11 @@ function prefLines(){const L=[];if(!prof||prof.skipped||!R.stops.length)return L
  const ev=eventInfo();if(ev)L.push([ev.t,ev.txt]);
  return L;}
 function prefsBox(){const L=prefLines();if(!L.length)return '';return `<details class="pbx"${SP().shab||SP().nb?' open':''}><summary>התאמנו את המסלול ל-${L.length} דברים שסימנתם</summary><ul>${L.map(([t,x])=>`<li><b>${esc(t)}</b> ${esc(x)}</li>`).join('')}</ul></details>`;}
-function eventInfo(){const X=SP();if(!X.event||!X.evD||!R.stops.length)return null;const t=EVTT[X.evT]||'אירוע מיוחד';
- if(!(prof&&prof.d1))return {t,txt:`ב-${fmtD(X.evD)}. עם תאריך נחיתה נראה איפה תהיו ונמליץ על ערב.`};
- const Z=sched();const it=Z.items.find(x=>x.type==='stop'&&x.days.some(dd=>iso(dd.date)===X.evD));if(!it)return {t,txt:`${fmtD(X.evD)} מחוץ לתאריכי הטיול.`};
+function eventInfo(){const X=SP();if(!X.event||!(X.evD||X.evDay)||!R.stops.length)return null;const t=EVTT[X.evT]||'אירוע מיוחד';
+ const Z=sched();const it=X.evDay?Z.items.find(x=>x.type==='stop'&&x.days.some(dd=>dd.n===X.evDay)):Z.items.find(x=>x.type==='stop'&&x.days.some(dd=>iso(dd.date)===X.evD));const when=X.evDay?`ביום ${X.evDay} בטיול`:`ב-${fmtD(X.evD)}`;if(!it)return {t,txt:`${when.replace(/^ב/,'')} מחוץ לימי הטיול.`};
  const F=(window.VP_FOOD||{})[it.d.id]||{},N=(window.VP_NIGHT||{})[it.d.id]||[];const r=(F.star||[])[0]||(F.green||[])[0];const nb=N.find(x=>x[0]==='roof')||N.find(x=>x[0]==='bar')||N.find(x=>x[0]==='show');
  const cut=x=>String(x).split(' · ')[0].replace(/[.\s]+$/,'');const idea=r?`ארוחה ב-${r[0]} (${cut(r[1])})`:nb?`${nb[1]}: ${cut(nb[2])}`:'שייט שקיעה או ארוחה עם נוף';
- return {t,d:it.d,txt:`ב-${fmtD(X.evD)} אתם ב${it.d.he}. רעיון לערב: ${idea}. כדאי להזמין מראש.`};}
+ return {t,d:it.d,txt:`${when} אתם ב${it.d.he}. רעיון לערב: ${idea}. כדאי להזמין מראש.`};}
 function chabadBox(){const k=kroute();if(!k||!R.stops.length)return '';const ids=R.stops.map(s=>s.id);const C=chabadList();
  const on=R.stops.filter(s=>chabadOk(s.id)).map(s=>byId(s.id).he),off=R.stops.filter(s=>!chabadOk(s.id)).map(s=>byId(s.id).he);
  return `<div class="kroute"><b>בתי חב"ד במסלול</b><p>${on.length?`יש בית חב"ד או אחד קרוב ב${on.join(', ')}.`:'אין במסלול יעד עם בית חב"ד.'}${off.length?` בלי בית חב"ד: ${off.join(', ')}. בדף של כל יעד כתוב איך מצטיידים.`:''}</p>

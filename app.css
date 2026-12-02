@@ -2089,3 +2089,5 @@ details.nokos summary{cursor:pointer;font-weight:600;color:var(--mist)}
 .tev b{font:700 15px Rubik,sans-serif;color:#f0a6dc}.tev.sh{border-color:rgba(47,191,155,.4);background:rgba(47,191,155,.06)}.tev.sh b{color:var(--jade)}
 .wnote{display:block;color:#f0b27a;font-size:12.5px;margin-top:2px}
 .rtxt.on{color:var(--jade)}
+.fc-w{display:inline-block;margin:4px 0 2px;padding:3px 9px;border-radius:99px;background:rgba(245,165,36,.14);border:1px solid rgba(245,165,36,.4);color:var(--gold);font:600 12.5px Assistant,sans-serif}
+.fc-w{width:fit-content;max-width:100%;align-self:flex-start}
