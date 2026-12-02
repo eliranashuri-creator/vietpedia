@@ -1678,3 +1678,17 @@ button.gotap:focus-visible{outline:2px solid var(--gold);outline-offset:3px;bord
 .golinks{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin:14px 0 6px}
 @media (prefers-reduced-motion:reduce){.gopane{animation:none}.gcopen img{transition:none}}
 .gosv:not(.has) b{display:none}
+
+/* פירוט שלבי מעבר */
+.lseg{list-style:none;margin:8px 0 2px;padding:0 0 0 0;position:relative;display:grid;gap:6px}
+.lseg li{display:flex;gap:10px;align-items:flex-start;position:relative;padding-inline-start:2px}
+.lseg li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:13px;top:28px;bottom:-8px;border-inline-start:2px dotted rgba(255,255,255,.22)}
+.lseg svg{width:16px;height:16px;flex:none;margin-top:3px;padding:5px;box-sizing:content-box;border-radius:99px;background:rgba(255,255,255,.07);fill:none;stroke:var(--mist);stroke-width:1.8}
+.lseg li.fly svg{stroke:#7cc4ff;background:rgba(124,196,255,.12)}
+.lseg li.wait svg{stroke:var(--gold)}
+.lseg b{display:block;font:700 14px Assistant,sans-serif;color:var(--rice)}
+.lseg small{display:block;color:var(--mist);font-size:12.5px;line-height:1.45}
+.lheavy{margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:rgba(245,165,36,.09);border:1px solid rgba(245,165,36,.35);display:grid;gap:3px}
+.lheavy b{color:var(--gold);font:800 14px Rubik,sans-serif}.lheavy span{color:#e9dcc4;font-size:13px;line-height:1.45}
+.lheavy .linkbtn{justify-self:start;margin-top:2px;font-weight:700}
+.lp .lseg{margin:6px 0}.lpw{margin:6px 0 0;color:var(--gold);font-weight:700;font-size:13px}
