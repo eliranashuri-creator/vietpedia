@@ -1391,3 +1391,13 @@ html,.book{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .studio .opt span{font-size:16px}
  .studio .opt small{font-size:12.5px}
 }
+/* תמונות גדולות בנייד: האיור ממלא את כל רוחב הכרטיס */
+.studio .opt img{max-width:180px}
+@media(max-width:640px){
+ .studio .qcol{padding-inline:12px}
+ .studio .opts{gap:8px}
+ .studio .opt{padding:4px 4px 12px}
+ .studio .opt img{width:100%;max-width:none;margin:-2px 0 -4px}
+ .studio .opt span{font-size:16.5px}
+}
+@media(max-width:360px){.studio .opt span{font-size:15px}}
