@@ -85,3 +85,7 @@ window.VP_FOODX={
  'Lạc Cảnh':{d:'בקר מושרה בתבלינים שצולים בעצמכם על גחלים בשולחן',p:[200000,400000],f:'משפחות · קבוצות',b:1},
  'Bún Quậy Kiến Xây':{d:'בון קוואי: עיסת שרימפס ודגים טרייה במרק, ואת הרוטב מערבבים לבד',p:[50000,80000],f:'כולם',b:0,n:'יש תור בערב'}
 };
+
+// התאמה לצמחונים, לפי התפריט של כל מקום: 2 = מסעדה או בית קפה צמחוניים, 1 = תפריט רחב עם מנות ירק וטופו (מבקשים "chay"), חסר = בנוי סביב בשר או דגים
+window.VP_FOODV={'Ưu Đàm':2,'Hum Garden':2,'Chay Garden':2,'Tales by Chapter':2,'Café Giảng':2,'Bánh rán Tuyết Béo':2,
+ 'Lamai Garden':1,'Bánh Mì Phượng':1,'Tầm Vị':1,'Luk Lak':1,'The East':1,'Sen Tây Hồ':1,'Cục Gạch Quán':1,'Cơm Niêu Thiên Lý':1,'Quán Bụi Original':1,'Quê Xưa':1,'Morning Glory':1,'Madam Thu':1};

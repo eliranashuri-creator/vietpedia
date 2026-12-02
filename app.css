@@ -2007,3 +2007,8 @@ body.rsoft .lgb{display:none}
 .syncb.mini{padding:8px 12px;min-height:44px;margin-bottom:10px}
 .syncb.mini i{width:30px;height:30px;font-size:15px}
 .syncb.mini span{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.dietn{padding:8px 12px;border-radius:12px;background:rgba(47,191,155,.1);border:1px solid rgba(47,191,155,.35);color:var(--rice)}
+.dietn a{color:var(--gold)}
+details.nokos{margin-top:10px;border:1px solid var(--edge);border-radius:14px;padding:10px 12px}
+details.nokos summary{cursor:pointer;font-weight:600;color:var(--mist)}
+.fc-meta .recf{margin-inline-end:6px}

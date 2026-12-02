@@ -90,7 +90,7 @@ const STEPS=[
   ['slow','רגוע','snail','פחות יעדים, יותר זמן'],['balanced','מאוזן','bike','קצב נוח'],['fast','אינטנסיבי','bolt','לראות כמה שיותר']]},
  {k:'budget',t:'תקציב ללילה, לכל ההרכב',s:'נציג מלונות ברמה שמתאימה לכם',multi:false,o:[
   ['low','משתלם','coin','עד 40 דולר ללילה'],['mid','נוח ומעוצב','case','40-120 דולר ללילה'],['high','יוקרה','gem','מעל 120 דולר ללילה']]},
- {k:'kosher',t:'כשרות',s:'נדגיש בכל יעד בתי חב"ד ומסעדות שמתאימים לכם',multi:false,o:[
+ {k:'kosher',t:'כשרות ותזונה',s:'נסנן לפי זה מסעדות, מנות ובתי חב"ד בכל יעד',multi:false,o:[
   ['none','לא רלוונטי','road2'],['veg','מספיק צמחוני','veg'],['nopork','בלי חזיר ופירות ים','fish'],['cert','רק עם תעודת כשרות','seal'],['chabad','קרוב לבית חב"ד','house']]}
 ];
 let st=0, draft={};
@@ -453,7 +453,7 @@ $('#qskip').onclick=()=>{const was=sk;closeQuiz();if(draft.who&&SQ.indexOf(was)<
 $('#meBtn').onclick=()=>showPlan(0);
 
 const WHO={solo:'יחיד/ה',backpackers:'תרמילאים',romantic:'זוג רומנטי',couple:'זוג',family:'משפחה',friends:'חברים',seniors:'גיל הזהב'};
-function applyProfile(){
+function applyProfile(){applyDiet();
  const set=prof&&!prof.skipped;
  $('#meBtn').classList.toggle('set',!!set);
  updPill();
@@ -585,9 +585,9 @@ function ATT(d){const C=(window.VP_CONTENT||{})[d.id]||{do:[]};const A=(window.V
 // "מומלץ עבורכם": אטרקציות לפי מה שאוהבים, גיל וקצב. עד 3 ביעד, כדי שהסימון יהיה משמעותי
 const AKW={nature:/טבע|הר|מפל|אגם|מער|נהר|שד|עמק|טרק|יער|גבע|טרס|נוף|פארק לאומי/,culture:/מקדש|פגוד|מוזיאון|היסטור|ארמון|קבר|מצוד|עתיק|קיסר|כפר|מסורת|תיאטרון|קתדרל|בית/,food:/אוכל|שוק|בישול|קפה|מנ[הו]ת|טעימ|רחוב/,adventure:/טרק|אופנוע|קיאק|רכיב|זיפ|גלישה|צליל|מער|טיפוס|אופני|ג'יפ/,beach:/חוף|ים|שנורקל|צליל|אי |איים|לגונ/,nightlife:/לילה|ערב|בר|מופע|רחוב הבירה/,relax:/ספא|עיסוי|בריכ|שקיע|שייט|מעיינות|רגוע/};
 const RECM={};
-function recSet(d){const k=d.id+'|'+JSON.stringify([prof&&prof.likes,prof&&prof.who,prof&&prof.ages,prof&&prof.pace,curMonth()]);if(RECM[k])return RECM[k];
+function recSet(d){const k=d.id+'|'+JSON.stringify([prof&&prof.foodp,prof&&prof.likes,prof&&prof.who,prof&&prof.ages,prof&&prof.pace,curMonth()]);if(RECM[k])return RECM[k];
  const out=new Set();if(!prof||prof.skipped)return RECM[k]=out;const likes=prof.likes||[];const tough=prof.who==='seniors'||kidsYoung()||prof.pace==='slow';
- ATT(d).map(x=>{if(ageNote(x)||(x.ss&&x.ss.off)||x.boat||(x.lv===3&&tough))return null;const tx=x.n+' '+(x.t||'');let sc=likes.filter(l=>AKW[l]&&AKW[l].test(tx)).length*2;if(x.i<3)sc+=1;if(x.ss)sc-=1;return sc>=2?{i:x.i,sc}:null;})
+ ATT(d).map(x=>{if(ageNote(x)||(x.ss&&x.ss.off)||x.boat||(x.lv===3&&tough))return null;const tx=x.n+' '+(x.t||'');let sc=likes.filter(l=>AKW[l]&&AKW[l].test(tx)).length*2;if(((prof.foodp)||[]).includes('cook')&&/בישול|שוק/.test(tx))sc+=2;if(x.i<3)sc+=1;if(x.ss)sc-=1;return sc>=2?{i:x.i,sc}:null;})
  .filter(Boolean).sort((a,b)=>b.sc-a.sc||a.i-b.i).slice(0,3).forEach(r=>out.add(r.i));return RECM[k]=out;}
 const isRec=x=>!!(x&&x.did&&recSet(byId(x.did)).has(x.i));
 // מלון מומלץ: לפי ההרכב, מתוך התיאור
@@ -699,7 +699,30 @@ function matchBox(d){const m=match(d);
 
 /* ---------- איפה אוכלים ---------- */
 const PR={1:'זול',2:'בינוני',3:'יקר'};
-function food(d){const F=(window.VP_FOOD||{})[d.id]||{};const dish=(window.VP_DISH||{})[d.id];const S=window.VP_FOOD_SRC;
+// ===== סינון אוכל לפי השאלון: כשרות, צמחוני, בלי חזיר ופירות ים, ומה חשוב להם באוכל =====
+const DIET=()=>prof&&!prof.skipped?prof.kosher||'':'';
+const kosInt=()=>['cert','chabad'].includes(DIET());
+const kosOff=()=>!!prof&&!prof.skipped&&!kosInt();
+const NOPK=/חזיר|שרימפס|סרטנ|לובסטר|אבלון|שבלול|קיפוד|דיונון|פירות ים|נקניק|פטה|כבד|בון בו הואה|קאו לאו|וונטון/;
+// null = לא מוצג להם. מספר = כמה המקום מתאים (מעל 0 מקבל "מתאים לכם")
+function rFit(g,r){const x=(window.VP_FOODX||{})[r[0]]||{},v=(window.VP_FOODV||{})[r[0]]||0,tx=(x.d||'')+' '+r[1],f=x.f||'',D=DIET(),fp=(prof&&prof.foodp)||[];
+ if(D==='veg'&&!v)return null;if(D==='nopork'&&v<1&&NOPK.test(tx))return null;if(fp.includes('safe')&&/הרפתקנים|סקרנים/.test(f))return null;
+ let s=0;if(fp.includes('street')&&['loc','bib','fam'].includes(g)&&r[2]===1)s++;if(fp.includes('chef')&&['star','green'].includes(g))s++;
+ if(fp.includes('sea')&&D!=='nopork'&&/דג|שרימפס|סרטנ|פירות ים|שבלול|לובסטר/.test(tx))s++;if(fp.includes('safe')&&v===1)s++;if(D==='veg'&&v===2)s++;
+ if(prof&&prof.who==='family'&&/משפחות/.test(f))s++;if(prof&&prof.budget==='low'&&r[2]===3)s--;if(kidsYoung()&&/חריף/.test(f))s--;return s;}
+function foodRows(d){const F=(window.VP_FOOD||{})[d.id]||{};const o={};
+ const all=[];['star','green','bib','fam','loc'].forEach(g=>{const L=(F[g]||[]).map(r=>({r,s:rFit(g,r)})).filter(z=>z.s!=null).sort((a,b)=>b.s-a.s);if(L.length)o[g]=L.map(z=>{const r=[...z.r];r.fit=z.s;all.push(r);return r;});});
+ // "מתאים לכם" רק לשלושה המתאימים ביותר, כדי שהסימון יהיה משמעותי
+ const top=new Set(all.filter(r=>r.fit>0).sort((a,b)=>b.fit-a.fit).slice(0,3));all.forEach(r=>{if(!top.has(r))r.fit=0;});return o;}
+function dishList(d){const D=DIET();if(D==='cert')return [];return (window.VP_DISHES||[]).filter(x=>x.reg.includes(d.id)&&(D!=='veg'||x.tags.includes('veg'))&&(D!=='nopork'||!x.tags.every(t=>t==='pork'||t==='sea')));}
+const kosLv=d=>(((window.VP_CONTENT||{})[d.id]||{}).kosher||{}).level||'none';
+// מי שלא ביקש כשרות לא רואה בתי חב"ד ואוכל כשר בטקסטים
+const KOSRE=/חב"ד|חב״ד|(?<![א-ת])כשר(ות|ה|ים)?(?![א-ת])/;const DORIG={};
+function stripKos(v){if(typeof v==='string'){if(!KOSRE.test(v))return v;return v.split(/(?<=\.)\s+/).filter(x=>!KOSRE.test(x)).join(' ');}
+ if(Array.isArray(v))return v.filter(e=>!(Array.isArray(e)&&typeof e[0]==='string'&&KOSRE.test(e[0]))&&!(typeof e==='string'&&e.length<160&&KOSRE.test(e))).map(stripKos);
+ if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=stripKos(v[k]);return o;}return v;}
+function applyDiet(){['VP_DDEEP','VP_DEEP','VP_MORE','VP_CRUISE','VP_GUIDE','VP_TIPS'].forEach(k=>{if(!(k in DORIG))DORIG[k]=window[k];if(DORIG[k]!=null)window[k]=kosOff()?stripKos(DORIG[k]):DORIG[k];});}
+function food(d){const F=foodRows(d);const D=DIET();const dish=(window.VP_DISH||{})[d.id];const S=window.VP_FOOD_SRC;
  const dishInfo=t=>{const im=window.VP_DISHOF?window.VP_DISHOF(t):null;if(!im)return null;const key=Object.keys(window.VP_DISHIMG).find(k=>window.VP_DISHIMG[k]===im);return (window.VP_DISHES||[]).find(x=>x.img===key)||null;};
  const X=window.VP_FOODX||{},used=new Set(),BK=['בלי הזמנה','מומלץ להזמין','חובה להזמין מראש'];
  const rt=c=>{try{return FX.r[c]}catch(e){return {ILS:3.6,VND:26300}[c]}},sh=(v,up)=>{const x=v/rt('VND')*rt('ILS'),q=x<50?5:10,f=up?Math.ceil:Math.floor;return Math.max(5,f(x/q)*q);};
@@ -709,18 +732,18 @@ function food(d){const F=(window.VP_FOOD||{})[d.id]||{};const dish=(window.VP_DI
   const dd=!x&&dishInfo(r[0]+' '+r[1]);
   return `<li class="fcard ${cls}">${im?`<img class="dimg" src="${esc(im.s)}" data-u="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="" loading="lazy" title="${im.ai?'הדמיית AI של מנת הדגל':'המנה, לא המסעדה עצמה'}">`:''}<div class="fc-body"><a class="fc-n" href="${g}" target="_blank" rel="noopener"><b>${esc(r[0])}</b></a><span class="fc-t">${x&&x.d.includes(typ.slice(0,10))?'':esc(typ)}${addr?`<i dir="ltr">${esc(addr)}</i>`:''}</span>
   ${x?`<p class="fc-d"><b>מנת הדגל:</b> ${esc(x.d)}</p>`:dd?`<p class="fc-d"><b>${esc(dd.n)}:</b> ${esc(dd.t.split('. ')[0])}.</p>`:''}
-  <div class="fc-meta">${price(x,r[2])}${x?`<span class="fc-b b${x.b}">${BK[x.b]}</span>`:''}</div>${x&&x.n?`<p class="fc-note">${esc(x.n)}</p>`:''}${x&&x.f?`<div class="fc-f">${x.f.split(' · ').map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
+  <div class="fc-meta">${r.fit>0?'<i class="recf">מתאים לכם</i>':''}${price(x,r[2])}${x?`<span class="fc-b b${x.b}">${BK[x.b]}</span>`:''}</div>${x&&x.n?`<p class="fc-note">${esc(x.n)}</p>`:''}${x&&x.f?`<div class="fc-f">${x.f.split(' · ').map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
   <div class="fc-act">${eatBtn(d.id,r[0],r[1])}${isVi(r[0])?sayBtn(r[0].replace(/\(.*\)/,'').trim()):''}<a class="fc-g" href="${g}" target="_blank" rel="noopener">דירוג וביקורות בגוגל ↗</a></div></div></li>`;};
  const grp=(t,list,cls,sub)=>list&&list.length?`<h4 class="fh ${cls}">${t}${sub?`<small>${sub}</small>`:''}</h4><ul class="food">${list.map(r=>row(r,cls)).join('')}</ul>`:'';
- const any=F.star||F.bib||F.fam||F.loc;
- if(!any)return '';
- const kos=prof&&['cert','chabad'].includes(prof.kosher);
- const LD=(window.VP_DISHES||[]).filter(x=>x.reg.includes(d.id));
- return `<section class="eat"><h4 class="esub">מסעדות</h4>
- ${kos?'<p class="fnote">המסעדות כאן אינן כשרות. את האפשרויות הכשרות תמצאו בתיבת הכשרות למעלה.</p>':''}
- ${F.loc?`${grp('מה המקומיים ממליצים',F.loc.map(r=>[r[0],r[1],r[2]]),'loc','מתוך מדריכי אוכל וייטנאמיים')}<p class="fnote">מקורות: ${(window.VP_FOOD_LOC_SRC||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p>`:''}
+ const any=F.star||F.green||F.bib||F.fam||F.loc;
+ const mq=D==='veg'?'vegetarian restaurant':'restaurant';const more=`<a href="${esc(gmaps(mq+' '+d.en))}" target="_blank" rel="noopener">עוד מקומות ב-Google Maps ↗</a>`;
+ const dn=D==='veg'?`<p class="fnote dietn"><b>מסונן לצמחונים:</b> רק מקומות צמחוניים או עם מנות צמחוניות. בווייטנאם אומרים "chay" (צ'אי) = צמחוני. ${more}</p>`:D==='nopork'?`<p class="fnote dietn"><b>מסונן לפי מה שבחרתם:</b> בלי מקומות שבנויים סביב חזיר או פירות ים. ${more}</p>`:'';
+ if(!any)return D==='veg'||D==='nopork'?`<section class="eat"><h4 class="esub">מסעדות</h4>${dn}<p class="goempty">ברשימה שלנו אין כאן מקום שמתאים לסינון. ${more}</p></section>`:'';
+ const kos=D==='cert';
+ const body_=`${F.loc?`${grp('מה המקומיים ממליצים',F.loc,'loc','מתוך מדריכי אוכל וייטנאמיים')}<p class="fnote">מקורות: ${(window.VP_FOOD_LOC_SRC||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p>`:''}
  ${grp('כוכב מישלן',F.star,'st','ארוחה מיוחדת. מזמינים מראש')}${grp('כוכב ירוק של מישלן',F.green,'gr','מסעדות עם דגש על קיימות')}${grp('ביב גורמן: טעים וזול',F.bib,'bib','בחירות מישלן לאוכל טוב במחיר נמוך')}${grp('מוסדות מפורסמים',F.fam,'fam','')}
- ${any?`<p class="fnote">המחירים לאדם על האוכל, בשער עדכני, ומשתנים - כדאי לאמת לפני הזמנה. "דירוג וביקורות" פותח את גוגל מפות.${F.star||F.bib?` מקור: <a href="${esc(S[1])}" target="_blank" rel="noopener">${esc(S[0])}</a>.`:''}</p>`:''}</section>`;}
+ ${any?`<p class="fnote">המחירים לאדם על האוכל, בשער עדכני, ומשתנים - כדאי לאמת לפני הזמנה. "דירוג וביקורות" פותח את גוגל מפות.${F.star||F.bib?` מקור: <a href="${esc(S[1])}" target="_blank" rel="noopener">${esc(S[0])}</a>.`:''}</p>`:''}`;
+ return `<section class="eat"><h4 class="esub">מסעדות</h4>${dn}${kos?`<details class="nokos"><summary>מסעדות לא כשרות ביעד (${Object.values(F).reduce((a,v)=>a+v.length,0)})</summary>${body_}</details>`:body_}</section>`;}
 
 /* ---------- בתי קפה וחיי לילה ---------- */
 // התאמה לפי הרכב, גיל וסגנון הלילה שבחרו: 2 מתאים במיוחד, 1 מתאים, 0 פחות מתאים
@@ -841,13 +864,13 @@ function ddeep(d){const G=(window.VP_DDEEP||{})[d.id];if(!G)return '';const H=(w
 function decState(d){const id=d.id,A=ATT(d);
  const must=(SV[id]||[]).length,maybe=(MB[id]||[]).length,no=(NO[id]||[]).length,left=Math.max(0,A.length-must-maybe-no);
  const hs=HSEL[id]||{},hasH=!!(window.VP_HOTELS||{})[id];const stay=PS.booked[id]?'booked':hs.h?'chosen':hs.later?'later':'';
- const DS=(window.VP_DISHES||[]).filter(x=>x.reg.includes(id));const tN=DS.filter(x=>TASTE[x.id]!=null).length;
+ const DS=dishList(d);const tN=DS.filter(x=>TASTE[x.id]!=null).length;
  const E=Object.values(EAT[id]||{}),eM=E.filter(v=>(v.lv||'must')==='must').length,eB=E.length-eM;
  const S=[
   {k:'stay',t:'איפה ישנים',ok:(!!stay&&stay!=='later')||!hasH,wait:stay==='later',sum:stay==='booked'?'הוזמן ✓':stay==='chosen'?hs.h:stay==='later'?'אחליט אחר כך':'לבחור מלון'},
   {k:'do',t:'מה עושים',ok:!left&&must+maybe>0,sum:left?(left===1?'נשאר מקום אחד למיון':`נשארו ${left} למיון`):must+maybe?`${must} חובה${maybe?` · ${maybe} אם יהיה זמן`:''}`:'הכל "לא מעניין"'},
-  {k:'taste',t:'מה טועמים',ok:tN>0||!DS.length,sum:tN?(tN===1?'מנה אחת ברשימה':`${tN} מנות ברשימה`):'לבחור מנות'},
-  {k:'eat',t:'איפה אוכלים',ok:E.length>0,sum:E.length?`${eM} אסור לפספס${eB?` · ${eB} אם יהיה זמן`:''}`:'לבחור מקומות'}];
+  {k:'taste',t:'מה טועמים',ok:tN>0||!DS.length,sum:tN?(tN===1?'מנה אחת ברשימה':`${tN} מנות ברשימה`):!DS.length?(DIET()==='cert'?'אוכל כשר בלבד':'אין מנות שמתאימות'):'לבחור מנות'},
+  {k:'eat',t:'איפה אוכלים',ok:E.length>0||DIET()==='cert',sum:E.length?`${eM} אסור לפספס${eB?` · ${eB} אם יהיה זמן`:''}`:DIET()==='cert'?'כשר: '+KL[kosLv(d)][0]:'לבחור מקומות'}];
  return {S,done:S.filter(x=>x.ok).length,left,must,maybe,no,stay,hs};}
 function decBar(d){const st=decState(d);
  return `<nav class="dbar" id="dbar" aria-label="ההחלטות שלכם ב${esc(d.he)}"><div class="dbh">${RET?`<button type="button" class="dbret" data-step="${RET}" aria-label="${RET===6?'חזרה להטיול שלי':'חזרה לתכנון'}">→ ${RET===6?'הטיול שלי':'לתכנון'}</button>`:''}<b>ההחלטות שלכם ב${esc(d.he)}</b><span class="dbp"><i style="width:${st.done*25}%"></i></span><small>${st.done}/4</small></div>
@@ -861,24 +884,24 @@ function attSec(d){const A=ATT(d),C=(window.VP_CONTENT||{})[d.id]||{};const st=d
  <ol class="todo">${vis.map(x=>attLi(d,x)).join('')}</ol>
  ${no.length?`<details class="nolist"><summary>לא מעניין (${no.length})</summary><ul>${no.map(x=>`<li><span>${esc(x.n)}</span><button type="button" class="savebtn lv-no on restore" data-sd="${d.id}" data-si="${x.i}" data-lv="no">להחזיר לרשימה</button></li>`).join('')}</ul></details>`:''}
  ${kids}${d.id==='halong'?cruiseBox():''}`;}
-function tasteSec(d){const dish=(window.VP_DISH||{})[d.id];const LD=(window.VP_DISHES||[]).filter(x=>x.reg.includes(d.id));if(!dish&&!LD.length)return '';
- return `<div class="dsh"><h3><span class="dnum">3</span>מה טועמים</h3></div><p class="dhint">לוחצים <b>♡ חייב לטעום</b> על מה שמסקרן, וזה נכנס לרשימת הטעימות בטיול שלכם.</p>
+function tasteSec(d){const D=DIET();if(D==='cert')return '';const dish=D?null:(window.VP_DISH||{})[d.id];const LD=dishList(d);if(!dish&&!LD.length)return '';
+ return `<div class="dsh"><h3><span class="dnum">3</span>מה טועמים</h3></div><p class="dhint">לוחצים <b>♡ חייב לטעום</b> על מה שמסקרן, וזה נכנס לרשימת הטעימות בטיול שלכם.${D==='veg'?' <b>מוצגות רק מנות שיש להן גרסה צמחונית.</b> מבקשים "chay".':D==='nopork'?' <b>בלי מנות של חזיר ופירות ים.</b>':''}</p>
  ${dish?`<p class="dishl"><b>המנות של ${esc(d.he)}:</b> ${esc(dish)}</p>`:''}${LD.length?`<div class="dishes">${LD.map(dishCard).join('')}</div>`:''}`;}
 function body(d){
  const C=(window.VP_CONTENT||{})[d.id];if(!C)return '';
- const kpref=prof&&prof.kosher&&prof.kosher!=='none';
- const kskip=prof&&prof.kosher==='none';
+ const kpref=kosInt();
+ const kskip=kosOff();
  const k=C.kosher||{level:'none',note:''};
  const kbox=`<section class="kbox lv-${k.level}${kpref?' pref':''}"><div class="khead"><b>כשרות</b><span class="klv">${KL[k.level][0]}</span></div>
   ${k.name?`<p class="kname">${esc(k.name)}</p><p class="kaddr">${esc(k.addr)}</p><div class="nav"><a href="${esc(gmaps(k.q||k.addr))}" class="nv" target="_blank" rel="noopener" title="פתיחה בגוגל מפות" aria-label="גוגל מפות">${svg('pin')}<span>מפות</span></a><a href="${esc(waze(k.q||k.addr))}" class="nv" target="_blank" rel="noopener" title="ניווט ב-Waze" aria-label="Waze">${svg('nav')}<span>Waze</span></a></div>`:''}
   <p>${esc(k.note)}</p>${k.src?`<a href="${esc(k.src[1])}" target="_blank" rel="noopener">${esc(k.src[0])} ↗</a>`:''}
   <small>נבדק ב${esc(window.VP_CHECKED||'')}. כדאי לאמת מול הבית לפני ההגעה.</small></section>`;
  const src=[...(C.sources||[])];const eat=food(d)+nightCafe(d);
- return `${decBar(d)}${kpref&&!kskip?kbox:''}
+ return `${decBar(d)}
  <section class="dsec" id="sec-stay">${hotels(d)}</section>
  <section class="dsec" id="sec-do">${attSec(d)}</section>
  <section class="dsec" id="sec-taste">${tasteSec(d)}</section>
- <section class="dsec" id="sec-eat"><div class="dsh"><h3><span class="dnum">4</span>איפה אוכלים ושותים</h3></div><p class="dhint">שומרים מסעדות, בתי קפה ומקומות לערב: <b>★ אסור לפספס</b> או <b>⏳ אם יהיה זמן</b>.${Object.values((window.VP_FOOD||{})[d.id]||{}).flat().length>3?` <button type="button" class="qsbtn in" data-qs="eat">⚡ מיון מהיר למסעדות</button>`:''}</p><span id="sec-food" class="anc"></span>${eat||'<p class="goempty">עוד אין לנו המלצות אוכל ליעד הזה.</p>'}</section>
+ <section class="dsec" id="sec-eat"><div class="dsh"><h3><span class="dnum">4</span>איפה אוכלים ושותים</h3></div><p class="dhint">${DIET()==='cert'?'האוכל הכשר ביעד מופיע כאן למטה. בתי קפה ומקומות לערב אפשר לשמור כרגיל: <b>★ אסור לפספס</b> או <b>⏳ אם יהיה זמן</b>.':'שומרים מסעדות, בתי קפה ומקומות לערב: <b>★ אסור לפספס</b> או <b>⏳ אם יהיה זמן</b>.'}${DIET()!=='cert'&&Object.values(foodRows(d)).flat().length>3?` <button type="button" class="qsbtn in" data-qs="eat">⚡ מיון מהיר למסעדות</button>`:''}</p>${kpref?kbox:''}<span id="sec-food" class="anc"></span>${eat||'<p class="goempty">עוד אין לנו המלצות אוכל ליעד הזה.</p>'}</section>
  ${(()=>{const ri=R.stops.findIndex(s=>s.id===d.id);if(ri<0||R.stops.length<2)return '';const pv=ri>0&&byId(R.stops[ri-1].id),nx=ri<R.stops.length-1&&byId(R.stops[ri+1].id);
   return `<nav class="dnext" aria-label="יעדים במסלול">${pv?`<button type="button" class="ghost" data-dstep="${pv.id}">→ ${esc(pv.he)}</button>`:'<span></span>'}<small>${ri+1} מתוך ${R.stops.length}</small>${nx?`<button type="button" class="ghost" data-dstep="${nx.id}">${esc(nx.he)} ←</button>`:'<span></span>'}</nav>`;})()}
  <details class="dmore" id="sec-more"><summary><b>עוד על ${esc(d.he)}</b><small>התאמה אליכם, מתי לבוא, איך מגיעים${kpref||kskip?'':', כשרות'}, קניות ותמונות</small></summary>
@@ -897,7 +920,7 @@ function qsItems(d,kind){
  if(kind==='att')return ATT(d).filter(x=>!lvOf(d.id,x.i)).map(x=>{const im=photos(d).find(e=>e.a===x.i);
   return {t:x.n,vi:x.vi,sub:`מקום ${x.i+1} במפה`,txt:x.t,more:x.mo||'',meta:meta(x),img:im?(im.m||im.s):'',L:['חובה','אם יהיה זמן','לא מעניין'],
    set:lv=>{setLevel(d.id,x.i,lv);depSave(d.id,x.i);},undo:()=>setLevel(d.id,x.i,'')};});
- const F=(window.VP_FOOD||{})[d.id]||{},X=window.VP_FOODX||{},G={star:'כוכב מישלן',green:'כוכב ירוק',bib:'ביב גורמן',fam:'מוסד מפורסם',loc:'המלצת המקומיים'};
+ const F=foodRows(d),X=window.VP_FOODX||{},G={star:'כוכב מישלן',green:'כוכב ירוק',bib:'ביב גורמן',fam:'מוסד מפורסם',loc:'המלצת המקומיים'};
  const out=[];Object.keys(G).forEach(g=>(F[g]||[]).forEach(r=>{if(eatLv(d.id,r[0]))return;const x=X[r[0]];const im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]+' '+(x?x.d:'')):null;
   const rt=c=>{try{return FX.r[c]}catch(e){return {ILS:3.6,VND:26300}[c]}},sh=v=>Math.max(5,Math.round(v/rt('VND')*rt('ILS')/5)*5);
   out.push({t:r[0],vi:'',sub:G[g],txt:x?x.d:String(r[1]).split(' · ')[0],more:x&&x.n?x.n:'',meta:x?`<div class="meta"><i class="cost">${x.p[1]?`₪${sh(x.p[0])}-${sh(x.p[1])}`:`החל מ-₪${sh(x.p[0])}`} לאדם</i><i>${['בלי הזמנה','מומלץ להזמין','חובה להזמין מראש'][x.b]}</i>${x.f?`<i>${esc(x.f)}</i>`:''}</div>`:'',img:im?im.s:'',L:['אסור לפספס','אם יהיה זמן','לא בשבילנו'],
@@ -1890,7 +1913,7 @@ function guideSecs(sec){const G=window.VP_GUIDE;if(!G)return '';
   +sec('moto','אם שוכרים קטנוע או אופנוע',`<p>${esc(G.moto.intro)}</p>${tl(G.moto.items)}`)
   +sec('culture','האנשים, התרבות והאווירה',tl(G.culture))
   +sec('nice','הישראלי היפה: כמה דגשים קטנים',tl(G.nice||[]))
-  +sec('dishes','מאכלים שחייבים לטעום',`<p class="tnote">לוחצים על "חייב לטעום", והמאכל נכנס לרשימה ב"הטיול שלי". רוב המאכלים מכילים בשר או פירות ים. מי ששומר כשרות ימצא אפשרויות בבתי חב"ד.</p><div class="dishes grid">${(window.VP_DISHES||[]).map(dishCard).join('')}</div>`)
+  +sec('dishes','מאכלים שחייבים לטעום',`<p class="tnote">לוחצים על "חייב לטעום", והמאכל נכנס לרשימה ב"הטיול שלי". ${DIET()==='veg'?'מוצגים רק מאכלים שיש להם גרסה צמחונית. מבקשים "chay".':DIET()==='nopork'?'בלי מאכלים של חזיר ופירות ים.':'רוב המאכלים מכילים בשר או פירות ים.'+(kosOff()?'':' מי ששומר כשרות ימצא אפשרויות בבתי חב"ד.')}</p><div class="dishes grid">${(window.VP_DISHES||[]).filter(x=>{const D=DIET();return (D!=='veg'||x.tags.includes('veg'))&&(D!=='nopork'||!x.tags.every(t=>t==='pork'||t==='sea'));}).map(dishCard).join('')}</div>`)
   +sec('buy','טיפים לרכישת כרטיסים',tl(G.buy||[]))
   +sec('arrival','רגע הנחיתה',tl(G.arrival||[]))
   +sec('health','בריאות',tl(G.health||[]))
@@ -1903,7 +1926,7 @@ function showTips(){say('המדריך');
  $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
  let done={};try{done=JSON.parse(localStorage.getItem('vp_check')||'{}')}catch(e){}
  const today=new Date(Date.now()+30*864e5).toISOString().slice(0,10),back=new Date(Date.now()+44*864e5).toISOString().slice(0,10);
- const kos=prof&&prof.kosher&&prof.kosher!=='none';
+ const kos=kosInt();
  const sec=(id,t,body,open)=>`<details class="tsec"${open?' open':''} id="t-${id}"><summary>${t}</summary><div class="tbody">${body}</div></details>`;
  el.innerHTML=`${RET?retBar():'<button class="back" id="tback">→ חזרה למפה</button>'}<h2>המדריך: טיפים וויזה</h2><p>כל מה שצריך לסגור לפני הנסיעה. המידע נבדק ב${esc(T.checked)}.</p>
  ${sec('visa','ויזה',`<ul class="tl">${T.visa.map(v=>`<li><b>${esc(v[0])}</b>${bd(v[1])}</li>`).join('')}</ul><a class="cta tcta" href="https://evisa.gov.vn" target="_blank" rel="noopener">לפורטל הוויזה הרשמי</a>${AFF.visaLive?`<div class="vserv"><b>לא בא לכם להתעסק עם טופס באנגלית?</b><p>נמלא אותו בשבילכם, נבדוק כל פרט מול הדרכון, והוויזה תגיע אליכם למייל. 149 ש"ח לכניסה אחת, כולל האגרה הממשלתית.</p><a href="${esc(AFF.visaForm)}" target="_blank" rel="noopener">ממלאים בשבילי ←</a><small>שירות פרטי של GlobeMaestro, לא קשור לממשלת וייטנאם. אפשר תמיד להגיש לבד באתר הרשמי ב-25 דולר.</small></div>`:''}<p class="srcs">מקורות: ${T.visaSrc.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`,true)}
@@ -2099,7 +2122,7 @@ function bookPicks(d,n){const A=ATT(d);const sv=SV[d.id]||[];let L=A.filter(x=>s
  if(!mine)L=A.filter(x=>!(x.ss&&x.ss.off)&&!x.boat&&!multiDay(x)).slice(0,Math.max(2,Math.min(n*2,6)));return {L,M,mine};}
 function bookFood(d){const E=EAT[d.id]||{};const MN={b:'בוקר',l:'צהריים',d:'ערב',s:'נשנוש',x:'קינוח','':''};
  const mine=Object.entries(E).map(([n,o])=>({n,m:MN[o.m||''],i:o.i}));
- const F=(window.VP_FOOD||{})[d.id]||{};const sug=[...(F.loc||[]),...(F.bib||[]),...(F.fam||[])].slice(0,4).map(r=>({n:r[0],t:String(r[1]||'').split(' · ')[0]}));
+ const F=foodRows(d);const sug=[...(F.loc||[]),...(F.bib||[]),...(F.fam||[])].slice(0,4).map(r=>({n:r[0],t:String(r[1]||'').split(' · ')[0]}));
  return {mine,sug};}
 function bookImg(src,cls,cr){return src?`<img class="${cls||''}" src="${esc(src)}" alt="" loading="eager" decoding="sync">`:'';}
 function buildBook(){const B=bookDays();const p=party();const m=curMonth();const S=planState();const used=[];
@@ -2117,7 +2140,7 @@ function buildBook(){const B=bookDays();const p=party();const m=curMonth();const
  const chap=B.items.map(it=>{if(it.type==='move')return '';
   const d=it.d;const {L,M,mine}=bookPicks(d,it.s.n);const F=bookFood(d);const H=(window.VP_HOTELS||{})[d.id];const tier=(prof&&prof.budget)||'mid';const h=H&&(H.list.find(x=>x[0]===tier)||H.list.find(x=>x[0]!=="spec"));const hd=hDates(d);
   const per=[];let q=[...L];it.days.forEach((dd,j)=>{const cap=j===0&&it.lg?1:2;per.push({...dd,L:q.splice(0,cap)});});if(q.length)per[per.length-1].L.push(...q);
-  const DISH=(window.VP_DISHES||[]).filter(x=>x.reg.includes(d.id)).slice(0,3);
+  const DISH=dishList(d).slice(0,3);
   return `<section class="bp chap"><div class="chero" style="background-image:url('${esc(pic(d,true))}')"><div><small>${it.days.length>1?`ימים ${it.day0}-${it.day0+it.days.length-1}`:`יום ${it.day0}`} · ${esc(d.region)}</small><h2>${esc(d.he)}</h2></div></div>
    <p class="lead">${esc(d.blurb)}</p>
    ${it.lg&&it.from?(()=>{const r=(window.VP_RIDE||{})[rideKey(it.lg.o||{k:it.lg.k})];return `<div class="barr"><b>מגיעים מ${esc(it.from.he)}${it.arr?` · יום ${it.day0} הוא יום הנסיעה`:''}</b><span>${esc(it.lg.mode)}, ${esc(it.lg.h)}.${it.lg.det?' '+esc(it.lg.det):''}</span>${r&&r.tips&&r.tips[0]?`<small>טיפ: ${esc(r.tips[0])}</small>`:''}</div>`;})():''}
@@ -2291,7 +2314,7 @@ function nowPane(d,k){NOWP=k;const el=$('#gopane');if(!el)return;document.queryS
  const ts=todayStop();const plan=ts&&ts.id===d.id;const here=plan||hereOf(d.id);const A=ATT(d).filter(x=>!(x.ss&&x.ss.off));
  const row=(img,title,sub,btn,att)=>{const tg=att!=null?'button':'div';return `<li class="gor"><${tg} class="gotap"${att!=null?` type="button" data-am="${d.id}|${att}"`:''}>${img?`<img src="${esc(img)}" alt="" loading="lazy">`:`<i class="gorph">${svg(d.icon)}</i>`}<span class="gotx"><b>${esc(title)}</b>${sub?`<small>${sub}</small>`:''}</span></${tg}>${btn||''}</li>`;};
  const attRow=x=>row(attThumb(d,x),x.n,`${x.vi?`<span lang="vi" dir="ltr" class="vis">${esc(x.vi)}</span> · `:''}${isRec(x)?'<i class="recf">מומלץ עבורכם</i> ':''}${x.dur?esc(x.dur):''}`,`<span class="gora">${x.vi?sayBtn(x.vi):''}${goBtn(d.id,'a:'+x.i,x.n,x.dur||'')}</span>`,x.i);
- const F=(window.VP_FOOD||{})[d.id]||{};const eat=['star','green','bib','fam','loc'].flatMap(k=>(F[k]||[]).map(x=>[k,x]));
+ const F=foodRows(d);const eat=['star','green','bib','fam','loc'].flatMap(k=>(F[k]||[]).map(x=>[k,x]));
  const C=((window.VP_CAFE||{})[d.id]||[]).map(x=>({x,f:cafeFit(x)})).sort((a,b)=>b.f-a.f);
  const N=((window.VP_NIGHT||{})[d.id]||[]).map(x=>({x,f:nightFit(x)})).filter(o=>o.f>0).sort((a,b)=>b.f-a.f);
  const H=(window.VP_HOTELS||{})[d.id];const tier=(prof&&prof.budget)||'mid';const hd=here?{ci:iso(new Date()),n:1}:hDates(d);
