@@ -337,23 +337,52 @@ function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops
    b.scrollIntoView({block:'nearest',behavior:'smooth'});$('#qnav').hidden=false;$('#qnext').textContent='לראות את המסלול ←';$('#qnext').focus({preventScroll:true});say('המסלול מוכן: '+S.map(s=>byId(s.id).he).join(', '));},(reduce?.1:n*legT+.9)*1000);},tRoute*1000);}
 const WHO_IC={solo:'solo',backpackers:'backpack',romantic:'heart',couple:'couple',family:'family',friends:'friends',seniors:'senior'};
 // עוברים על המסלול: למה כל יעד, מה יש שם, וכמה לילות
-function reviewStep(qb){vizRoute(false);const S=R.stops;const L=load();const used=Math.round(total(S)*2)/2;
- const legs=i=>{if(!i)return '';const lg=leg(byId(S[i-1].id),byId(S[i].id));return `<li class="rvleg" style="--lc:${LEGC[(i-1)%LEGC.length]}">${svg(KIC[lg.k]||'car')}<span>${esc(lg.mode)} · ${esc(lg.h)}</span></li>`;};
- const DK=decisions().key;
- qb.innerHTML=`<h2>המסלול שלכם</h2><p class="sub">${R.days+1} ימים · ${R.days} לילות · ${S.length} יעדים. אפשר להוסיף או להוריד לילות, להסיר יעד או להוסיף אחד.</p>
+// לילות: האם זה המומלץ, ואיפה כדאי להאריך או אפשר לקצר לפי מה שאוהבים
+function nightsNote(d,n){const [mn,rc,mx]=d.days;const likes=(prof&&prof.likes||[]).filter(t=>STR_K.includes(t));const strong=likes.filter(t=>strOf(d,t)>=2).map(t=>TAGS[t]);
+ let base=n<rc?`פחות מהמומלץ (${rc})`:n===rc?'המומלץ ליעד הזה':n>mx?`יותר מהרגיל (${mn}-${mx})`:'יותר זמן ליהנות';
+ let tip='';if(n<mx&&strong.length)tip=`כדאי להאריך אם בא לכם עוד ${strong.slice(0,2).join(' ו')}`;else if(n>mn&&!strong.length)tip='אפשר לקצר אם צריך זמן במקום אחר';
+ return {base,tip,range:mn===mx?`${mn}`:`${mn}-${mx}`};}
+function rvMore(d,s,i){const mt=match(d);const A=ATT(d).filter(x=>!(x.ss&&x.ss.off));const top=[...A].sort((a,b)=>(isRec(b)-isRec(a))||a.i-b.i).slice(0,4);
+ const likes=(prof&&prof.likes||[]).filter(t=>STR_K.includes(t));const N=nightsNote(d,s.n);
+ return `<div class="rvmore" id="rvm${i}" hidden>
+  <div class="rvmh"><div class="rvpct" style="--p:${mt?mt.p:0}"><b>${mt?mt.p:'-'}%</b><span>התאמה</span></div><div>${mt&&mt.plus.length?`<ul class="rvpm">${mt.plus.slice(0,4).map(x=>`<li class="p">${esc(x)}</li>`).join('')}${mt.minus.slice(0,2).map(x=>`<li class="m">${esc(x)}</li>`).join('')}</ul>`:''}</div></div>
+  ${likes.length?`<div class="rvbars">${likes.map(t=>`<div><span>${TAGS[t]}</span><i><b style="width:${Math.round(strOf(d,t)/3*100)}%"></b></i></div>`).join('')}</div>`:''}
+  <p class="rvn2"><b>לילות:</b> מומלץ ${N.range} לילות ביעד הזה. ${esc(N.tip||'')}</p>
+  <b class="rvsh">מה לא לפספס</b><ul class="rvtop">${top.map(x=>`<li>${isRec(x)?'<i class="recf">מומלץ עבורכם</i> ':''}${esc(x.n)}</li>`).join('')}</ul>
+  <button type="button" class="linkbtn" data-rvfull="${d.id}">הדף המלא של ${esc(d.he)} ←</button></div>`;}
+function rvLeg(a,b,i,ret){const O=legOptions(a,b);const cur=leg(a,b);const best=O[0];const c=ret?'#cfd9d6':LEGC[(i-1)%LEGC.length];
+ return `<li class="rvleg${ret?' ret':''}" style="--lc:${c}"><div class="rvlh">${svg(KIC[cur.k]||'car')}<span><b>${esc(cur.mode)}</b> · ${esc(cur.h)}${cur.o&&cur.o.c?` · <bdi>${esc(cur.o.c)}</bdi>`:''}</span>${O.length>1?`<button type="button" class="linkbtn rvlc" data-rvl="${i}" aria-expanded="false">שינוי</button>`:''}</div>
+  ${O.length>1?`<div class="rvlo" id="rvl${i}" hidden>${O.map(o=>`<button type="button" class="rvopt${o.k===cur.k?' on':''}" data-from="${a.id}" data-to="${b.id}" data-lk="${o.k}" aria-pressed="${o.k===cur.k}">${svg(KIC[o.k]||'car')}<span><b>${esc(o.name)}</b><small>כ-${Math.round(o.h)} ש׳${o.night?' בלילה':''}${o.c?` · <bdi>${esc(o.c)}</bdi>`:''}</small></span>${o===best?'<em>מומלץ לכם</em>':''}</button>`).join('')}</div>`:''}</li>`;}
+function reviewStep(qb){vizRoute(false);const S=R.stops;
+ const DK=decisions().key;const first=byId(S[0].id),x=exitOf(),last=S[S.length-1];const a1=apOf(first.id),a2=apOf(x);
+ const pace=lab('pace',prof&&prof.pace)||'מאוזן';const N=S.map(s=>({d:byId(s.id),s,n:nightsNote(byId(s.id),s.n)}));
+ const ext=N.filter(o=>o.n.tip.startsWith('כדאי')).map(o=>o.d.he),cut=N.filter(o=>o.n.tip.startsWith('אפשר')).map(o=>o.d.he);
+ const twos=S.filter(s=>s.n===2).length;
+ qb.innerHTML=`<h2>המסלול שלכם</h2><p class="sub">${R.days+1} ימים · ${R.days} לילות · ${S.length} יעדים. לחצו על יעד כדי להבין למה בחרנו אותו, ושנו לילות או אמצעי מעבר.</p>
  ${DK.length?`<details class="rvwhyc"><summary>${svg('spark')} למה בנינו את המסלול כך</summary><ul class="bkey">${DK.map(k=>`<li>${esc(k)}</li>`).join('')}</ul></details>`:''}
  ${balHTML()}
- <ol class="rvlist">${S.map((s,i)=>{const d=byId(s.id);return `${legs(i)}<li class="rv"><img src="img/dest/s/${d.id}-hero.webp" alt="" loading="lazy"><div class="rvt"><div class="rvh"><span class="rvn">${i+1}</span><b>${esc(d.he)}</b><small>${RGN[REG[d.id]].t}</small></div><p>${esc(d.blurb||'')}</p><p class="rvwhy">${esc(why(d,S.map(x=>x.id).filter(x=>x!==d.id)))}</p></div>
-  <div class="rvc"><div class="pctl"><button type="button" data-rv="${i}" data-d="-1" aria-label="פחות לילות ב${esc(d.he)}">−</button><span><b>${s.n}</b> לילות</span><button type="button" data-rv="${i}" data-d="1" aria-label="עוד לילה ב${esc(d.he)}">+</button></div><button type="button" class="rvx" data-rvx="${i}" aria-label="הסרה של ${esc(d.he)} מהמסלול">הסרה</button></div></li>`;}).join('')}${(()=>{const x=exitOf(),l=S[S.length-1];if(!x||x===l.id)return '';const lg=leg(byId(l.id),byId(x));return `<li class="rvleg ret" style="--lc:#cfd9d6">${svg(KIC[lg.k]||'car')}<span>${esc(lg.mode)} · ${esc(lg.h)}</span></li><li class="rvend">✈ טסים הביתה מ${esc(byId(x).he)}</li>`;})()}</ol>
+ <div class="rvnights"><b>${svg('moon')} על הלילות</b><p>${twos>=S.length/2?`רוב היעדים מקבלים 2 לילות: ב${R.days+1} ימים ובקצב ${pace} זה מספיק כדי לראות את העיקר בלי לרוץ, ומשאיר מקום ל-${S.length} יעדים. `:''}ביעדים שהכי מתאימים לכם הוספנו לילות.</p>
+ ${ext.length?`<p><span class="g">כדאי להאריך:</span> ${esc(ext.join(', '))}</p>`:''}${cut.length?`<p><span class="r">אפשר לקצר:</span> ${esc(cut.join(', '))}</p>`:''}</div>
+ <ol class="rvlist"><li class="rvfly in"><i>${svg('plane')}</i><div><b>נוחתים ב${esc(first.he)}</b><span>${esc(a1[1])} (${a1[0]})${prof&&prof.d1?' · '+fmtD(prof.d1):''} · מישראל בדרך כלל עם עצירה אחת</span></div></li>
+ ${S.map((s,i)=>{const d=byId(s.id);const nn=N[i].n;return `${i?rvLeg(byId(S[i-1].id),d,i,false):''}<li class="rv"><button type="button" class="rvtap" data-rvo="${i}" aria-expanded="false" aria-controls="rvm${i}"><img src="img/dest/s/${d.id}-hero.webp" alt="" loading="lazy"><div class="rvt"><div class="rvh"><span class="rvn">${i+1}</span><b>${esc(d.he)}</b><small>${RGN[REG[d.id]].t}${match(d)?' · '+match(d).p+'%':''}</small></div><p>${esc(d.blurb||'')}</p><p class="rvwhy">${esc(why(d,S.map(x=>x.id).filter(x=>x!==d.id)))}</p><span class="rvexp">למה זה מתאים לכם ומה יש שם <i aria-hidden="true">⌄</i></span></div></button>
+  <div class="rvc"><div class="pctl"><button type="button" data-rv="${i}" data-d="-1" aria-label="פחות לילות ב${esc(d.he)}">−</button><span><b>${s.n}</b> לילות</span><button type="button" data-rv="${i}" data-d="1" aria-label="עוד לילה ב${esc(d.he)}">+</button></div><small class="rvnn">${esc(nn.base)}</small><button type="button" class="rvx" data-rvx="${i}" aria-label="הסרה של ${esc(d.he)} מהמסלול">הסרה</button></div>
+  ${rvMore(d,s,i)}</li>`;}).join('')}
+ ${x&&x!==last.id?rvLeg(byId(last.id),byId(x),S.length,true):''}
+ <li class="rvfly out"><i>${svg('plane')}</i><div><b>טסים הביתה מ${esc(byId(x).he)}</b><span>${esc(a2[1])} (${a2[0]})${prof&&prof.d1?' · '+fmtD(tripEnd()):''}${x!==last.id?` · אחרי ${esc(byId(last.id).he)}`:''}</span></div></li></ol>
  ${(()=>{const w=whyNot();return w.length?`<div class="wnot"><b>למה לא הכנסנו</b>${w.map(x=>`<p><span>${esc(x.d.he)}:</span> ${esc(x.r)}</p>`).join('')}</div>`:'';})()}
  ${tetWarn()?`<p class="tetw">${esc(tetWarn())}</p>`:''}
  <div class="rvadd"><b>רוצים להוסיף?</b>${addCandidates().slice(0,4).map(c=>`<button type="button" class="chip addc2" data-rva="${c.d.id}"><b>+ ${esc(c.d.he)}</b><small>${addInfo(c)}</small></button>`).join('')}</div>
 `;
- const re=()=>{saveR();reviewStep(qb);};
+ const open=new Set((reviewStep.open||[]));const re=()=>{reviewStep.open=[...qb.querySelectorAll('.rvmore:not([hidden])')].map(e=>e.id);saveR();reviewStep(qb);};
+ (reviewStep.open||[]).forEach(id=>{const m=document.getElementById(id);if(m){m.hidden=false;const t=qb.querySelector(`[aria-controls="${id}"]`);if(t)t.setAttribute('aria-expanded','true');}});
+ qb.querySelectorAll('[data-rvo]').forEach(b=>b.onclick=()=>{const m=$('#rvm'+b.dataset.rvo);m.hidden=!m.hidden;b.setAttribute('aria-expanded',!m.hidden);});
+ qb.querySelectorAll('[data-rvl]').forEach(b=>b.onclick=()=>{const m=$('#rvl'+b.dataset.rvl);m.hidden=!m.hidden;b.setAttribute('aria-expanded',!m.hidden);b.textContent=m.hidden?'שינוי':'סגירה';});
+ qb.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{R.lm=R.lm||{};R.lm[b.dataset.from+'>'+b.dataset.to]=b.dataset.lk;fit();vizRoute(false);re();toastMsg('אמצעי המעבר עודכן');});
+ qb.querySelectorAll('[data-rvfull]').forEach(b=>b.onclick=()=>{closeQuiz();showDest(byId(b.dataset.rvfull));});
  qb.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const s=S[+b.dataset.rv];const d=byId(s.id);s.n=Math.max(1,Math.min(d.days[2]+3,s.n+ +b.dataset.d));s.lock=true;balLast=+b.dataset.rv;re();});
  bindBal(qb,re);
- qb.querySelectorAll('[data-rvx]').forEach(b=>b.onclick=()=>{if(S.length<=1)return;const s=S.splice(+b.dataset.rvx,1)[0];R.must=(R.must||[]).filter(x=>x!==s.id);fit();re();toastMsg(byId(s.id).he+' הוסר מהמסלול');});
- qb.querySelectorAll('[data-rva]').forEach(b=>b.onclick=()=>{insertStop(b.dataset.rva);fit();re();});
+ qb.querySelectorAll('[data-rvx]').forEach(b=>b.onclick=()=>{if(S.length<=1)return;const s=S.splice(+b.dataset.rvx,1)[0];R.must=(R.must||[]).filter(x=>x!==s.id);fit();reviewStep.open=[];vizRoute(false);re();toastMsg(byId(s.id).he+' הוסר מהמסלול');});
+ qb.querySelectorAll('[data-rva]').forEach(b=>b.onclick=()=>{insertStop(b.dataset.rva);fit();reviewStep.open=[];vizRoute(false);re();});
 }
 // טיסה: אם עוד אין תאריכים
 function flyStep(qb){const a=apOf(R.stops[0].id),b=apOf(exitOf());const has=prof.d1;
