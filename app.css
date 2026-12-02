@@ -1150,10 +1150,10 @@ html,.book{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vd .vh{fill:transparent}
 .vd .vc{fill:#f3efe4;opacity:.5;transition:all .4s}
 .vd.core .vc{fill:var(--gold);opacity:.9}
-.vd text{font:600 12.5px Rubik,sans-serif;fill:#f3efe4;paint-order:stroke;stroke:#062a31;stroke-width:3.2px;stroke-linejoin:round;transition:opacity .4s}
-.vd:not(.core) text{opacity:0}
+.vd .vlb{font:600 12.5px Rubik,sans-serif;fill:#f3efe4;paint-order:stroke;stroke:#062a31;stroke-width:3.2px;stroke-linejoin:round;transition:opacity .4s}
+.vd:not(.core) .vlb{opacity:0}
 .vd.lit .vc{opacity:1}
-.vd.on text{opacity:1;font-weight:700}
+.vd.on .vlb{opacity:1;font-weight:700}
 .vd.off{opacity:.3}
 .vleg{fill:none;stroke:var(--c);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(0,0,0,.6))}
 .vleg.m-fly{stroke-width:2.4;stroke-dasharray:.014 .012;stroke-linecap:butt}
@@ -1294,3 +1294,81 @@ html,.book{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .lp .lpm em{font-style:normal;font:700 11.5px Rubik,sans-serif;background:rgba(245,165,36,.18);color:var(--gold);padding:3px 7px;border-radius:99px;margin-inline-end:6px}
 .lp .lpa{color:var(--mist);font-size:12.5px}
 .lpb{margin-top:6px;background:none;border:0;padding:0;color:var(--gold);font:700 13px Assistant,sans-serif;cursor:pointer}
+/* ===== סצנת "בונים מסלול" ===== */
+.vgrid{opacity:0;transition:opacity .6s}.vgrid line{stroke:#7fe3c9;stroke-width:.5;opacity:.12}
+.scan .vgrid{opacity:1}
+.vsweep{opacity:0}
+.scan .vsweep{animation:vsweep 2.5s cubic-bezier(.45,0,.55,1) .3s both}
+@keyframes vsweep{0%{opacity:1;transform:translateY(0)}92%{opacity:1}100%{opacity:0;transform:translateY(900px)}}
+.vsc{opacity:0;pointer-events:none}
+.vsc rect{fill:#0b2f36;stroke:currentColor;stroke-width:1.2}
+.vsc text{font:800 10.5px Rubik,sans-serif;fill:currentColor}
+.vsc[data-lv=hi]{color:#3fe0b4}.vsc[data-lv=mid]{color:#f5c04a}.vsc[data-lv=lo]{color:#ff7b7b}
+.scan .vd .vc{animation:vblip .5s var(--sd) both}
+@keyframes vblip{0%{r:2;opacity:.2}50%{r:8;opacity:1}100%{opacity:1}}
+.scan .drop .vsc{animation:vscout 1.6s var(--sd) both}
+.scan .pick .vsc{animation:vscin .4s var(--sd) both}
+.scan.routed .pick .vsc{animation:vscout2 .4s both}
+@keyframes vscout{0%{opacity:0;transform:translateY(5px)}18%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+@keyframes vscin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes vscout2{from{opacity:1}to{opacity:0}}
+.scan .drop{animation:vdim .7s 2.9s both}
+@keyframes vdim{to{opacity:.22}}
+.vring{fill:none;stroke:var(--gold);stroke-width:1.6;opacity:0;transform-box:fill-box;transform-origin:center}
+.scan .pick .vring{animation:vring 1.4s ease-out 2.9s 3}
+@keyframes vring{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.8)}}
+.scan .pick .vlb{opacity:1}
+.vgl{fill:none;stroke:#b9ffe9;stroke-width:1.3;stroke-dasharray:4 3;opacity:0}
+.scan .vgl{animation:vghost .55s var(--gd) both}
+@keyframes vghost{0%{opacity:0}35%{opacity:.85}100%{opacity:0}}
+.vleg.ret{stroke-dasharray:.012 .012;opacity:.75;stroke-width:2.4}
+.qviz.anim .vleg.ret{stroke-dashoffset:0;opacity:0}
+.qviz.anim.go .vleg.ret{animation:vfade .6s ease-out var(--d) forwards}
+.vd.exitd .vlb{opacity:1;font-weight:700}.vd.exitd .vc{fill:#cfd9d6;opacity:1}
+.bld .bh{font-size:clamp(26px,3vw,38px)!important}
+.bmeter{display:flex;align-items:center;gap:16px;margin:18px 0 14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,rgba(47,191,155,.1),rgba(245,165,36,.06));border:1px solid rgba(127,227,201,.22)}
+.bring{position:relative;width:72px;height:72px;flex:none}
+.bring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.bring circle{fill:none;stroke:rgba(255,255,255,.08);stroke-width:5}
+.bring .bra{stroke:url(#none);stroke:var(--gold);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 4px rgba(245,165,36,.7))}
+.bring b{position:absolute;inset:0;display:grid;place-items:center;font:800 17px Rubik,sans-serif;direction:ltr;font-variant-numeric:tabular-nums}
+.bphase{min-width:0}
+.bphase span{display:block;font:700 17px/1.35 Rubik,sans-serif;color:var(--rice)}
+.bphase span.in{animation:bfin .35s ease-out}
+.bphase small{display:block;margin-top:4px;color:#7fe3c9;font:600 13.5px Assistant,sans-serif;font-variant-numeric:tabular-nums}
+.bchips{display:flex;flex-wrap:wrap;gap:6px}
+.bchips span{font:600 13px Assistant,sans-serif;padding:6px 11px;border-radius:99px;background:rgba(47,191,155,.14);border:1px solid rgba(127,227,201,.35);color:#dff7ef!important;opacity:0;animation:vpop .4s cubic-bezier(.3,1.6,.5,1) var(--d) forwards;transform:scale(.6)}
+@media(max-width:980px){
+ .studio.building .qviz{height:56svh!important;padding-top:0}
+ .studio.building .qcol{padding-top:4px}
+ .studio.building .bld .kick{display:none}
+ .studio.building .bld .bh{font-size:22px!important;margin-bottom:0}
+ .studio.building .bmeter{margin:8px 0 8px;padding:10px 12px;gap:12px}
+ .studio.building .bring{width:56px;height:56px}.studio.building .bring b{font-size:14px}
+ .studio.building .bphase span{font-size:15px}
+ .studio.building .bchips{max-height:66px;overflow:hidden}
+ .studio.building .bchips span{white-space:nowrap;font-size:12.5px;padding:5px 10px}
+ .studio.building .bres{margin-top:8px;padding:10px 14px}.studio.building .bres b{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.scan .vsweep,.scan .vgl,.scan .vring{animation:none!important;opacity:0}.scan .vsc,.scan .drop,.scan .vd .vc{animation-duration:.01s!important;animation-delay:0s!important}}
+/* איזון לילות */
+.bal{border-radius:16px;padding:12px 14px;margin:12px 0;border:1px solid}
+.bal.ok{background:rgba(47,191,155,.08);border-color:rgba(47,191,155,.35)}
+.bal.free{background:rgba(94,200,255,.07);border-color:rgba(94,200,255,.3)}
+.bal.over{background:rgba(245,165,36,.08);border-color:rgba(245,165,36,.45)}
+.bal.over.hard{background:rgba(255,93,93,.08);border-color:rgba(255,120,120,.5)}
+.balh b{display:block;font:800 16px Rubik,sans-serif}
+.bal.ok .balh b{color:var(--jade)}.bal.free .balh b{color:#8fd8ff}.bal.over .balh b{color:var(--gold)}.bal.over.hard .balh b{color:#ff8a8a}
+.balh span{font-size:14px;color:var(--mist)}
+.bal p{margin:8px 0 6px!important;font-size:14px!important;color:var(--rice)!important}
+.balr{display:flex;flex-wrap:wrap;gap:7px}
+.balb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--rice);font:700 14px Assistant,sans-serif;cursor:pointer}
+.balb small{font:600 12px Rubik,sans-serif;color:var(--mist);direction:ltr}
+.balb:hover{border-color:var(--gold)}
+.balb.ext{border-style:dashed;color:var(--gold)}
+.rvend{list-style:none;margin:2px 0 0;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.04);font:700 15px Rubik,sans-serif;color:#cfd9d6}
+.rvleg.ret{border-inline-start-style:dotted}
+.chip.addc2{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;min-height:44px}
+.chip.addc2 small{margin:0!important;font-size:12.5px}
+.lgb-ret{border-style:dotted;opacity:.9}
+@media(max-width:980px){.studio.building .bld.done .bchips{display:none}}
