@@ -1969,3 +1969,8 @@ body.qs-open{overflow:hidden}
 .syjoin input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--rice);padding:0 12px;font:700 20px Rubik,monospace;letter-spacing:.1em;text-transform:uppercase;text-align:center}
 .symsg{margin:0;padding:10px 12px;border-radius:10px;background:rgba(255,122,61,.14);color:#ffb08a;font-size:13.5px}
 .cta.wide{width:100%}
+.barr{display:grid;gap:2px;background:#fff6e3;border-radius:12px;padding:10px 14px;margin:0 0 10px;font-size:14px}.barr b{color:#6b4500}.barr small{color:#555}
+/* מפה בנייד: תג "+N" לא נמתח על כל הסיכה, ותמונת הריחוף לא נתקעת במגע */
+.pin[data-more]::after{bottom:auto;inset-inline-end:auto;width:auto;height:auto;min-width:0}
+@media (hover:none){.pin .peek{display:none!important}}
+@media(max-width:979px){.filters{inset-inline-end:110px!important;padding-inline-end:4px}}
