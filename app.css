@@ -1781,3 +1781,4 @@ body.mapfull{overflow:hidden}
 .maplibregl-marker:has(.poi:hover),.maplibregl-marker:has(.pin:hover){z-index:20}
 .pin.pcur{opacity:0;pointer-events:none;transition:opacity .3s}
 .poi:not(.fpin){z-index:4}.poi.fpin{z-index:2}
+.maplibregl-marker{opacity:1!important}
