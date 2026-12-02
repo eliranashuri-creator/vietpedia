@@ -1779,7 +1779,7 @@ body.mapfull{overflow:hidden}
 .poi:hover .lhide,.poi:focus-visible .lhide,.poi.on .lhide,.pin:hover .lhide,.pin:focus-visible .lhide{visibility:visible;position:relative;z-index:3}
 .poi:hover,.poi:focus-visible,.poi.on,.pin:hover{z-index:5}
 .maplibregl-marker:has(.poi:hover),.maplibregl-marker:has(.pin:hover){z-index:20}
-.pin.pcur{opacity:0;pointer-events:none;transition:opacity .3s}
+.pin.pcur{opacity:0!important;visibility:hidden;pointer-events:none}
 .poi:not(.fpin){z-index:4}.poi.fpin{z-index:2}
 .maplibregl-marker{opacity:1!important}
 /* הנקודה היא מרכז הסמן, והשם צמוד אליה בצד, בלי להזיז אותה */
