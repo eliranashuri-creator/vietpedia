@@ -1458,3 +1458,8 @@ body.mode-go .me{display:none}
 .danger{border:0;border-radius:14px;background:#c4262b;color:#fff;font:700 16px Rubik,sans-serif;cursor:pointer}
 .danger:hover{background:#a81f23}
 .clrl{text-align:center;margin:18px 0 0}
+.nowtog{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 6px}
+.nowhere{display:inline-flex;align-items:center;gap:8px;font:700 14.5px Assistant,sans-serif;cursor:pointer;padding:6px 12px;border-radius:99px;background:rgba(47,191,155,.1);border:1px solid rgba(47,191,155,.35)}
+.nowhere input{width:18px;height:18px;accent-color:var(--jade)}
+.nowin{font:700 14px Assistant,sans-serif;color:var(--jade)}
+.nowd8{margin:0 0 4px!important;font-size:13.5px!important;color:var(--mist)!important}

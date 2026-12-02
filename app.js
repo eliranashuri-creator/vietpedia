@@ -1776,55 +1776,61 @@ function legalModal(){const L=[
  m.hidden=false;document.body.classList.add('lb-open');m.scrollTop=0;const close=()=>{m.hidden=true;document.body.classList.remove('lb-open');};m.querySelector('.amx').onclick=close;m.onclick=e=>{if(e.target===m)close();};}
 document.addEventListener('click',e=>{if(e.target.closest('[data-legal]')){e.preventDefault();legalModal();}});
 
-/* ---------- מצב "בדרכים": כבר בווייטנאם, או רק יעד אחד ---------- */
+/* ---------- מצב "יעד אחד": לחקור יעד בלי מסלול מלא, לפני הטיול או כשכבר שם ---------- */
 let MODE=ld('vp_mode','plan',v=>v==='plan'||v==='go');
 const NOWK='vp_now';
 function setMode(m,nav=true){MODE=m;try{localStorage.setItem('vp_mode',JSON.stringify(m))}catch(e){}document.body.classList.toggle('mode-go',m==='go');
  document.querySelectorAll('[data-mode]').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
- if(nav){if(m==='go')showNow();else if(curView==='now')showPlan(0);}say(m==='go'?'מצב בדרכים':'מצב תכנון');}
+ if(nav){if(m==='go')showNow();else if(curView==='now')showPlan(0);}say(m==='go'?'מצב יעד אחד':'מצב מסלול מלא');}
+const HEREK='vp_here';const hereOf=id=>{try{return JSON.parse(localStorage.getItem(HEREK)||'null')===id}catch(e){return false}};
 // איפה אתם היום לפי התכנון והתאריכים
 function todayStop(){if(!prof||!prof.d1||!R.stops.length)return null;const t=iso(new Date());const S=sched();const st=S.stays;
  for(let i=0;i<st.length;i++){const ci=st[i].ci,co=addD(ci,st[i].n);if(t>=ci&&t<co){const day=Math.round((new Date(t+'T12:00')-new Date(S.start+'T12:00'))/864e5)+1;return{id:st[i].id,day,days:S.days,left:Math.round((new Date(co+'T12:00')-new Date(t+'T12:00'))/864e5),next:st[i+1]?st[i+1].id:null};}}
  return null;}
 function nowPick(){const ts=todayStop();const in1=R.stops.map(s=>s.id);
  const L=[...in1.map(id=>byId(id)),...D.filter(d=>!in1.includes(d.id))];
- return `<div class="nowpick"><p class="kick">${svg('pin')} בדרכים</p><h2>איפה אתם עכשיו?</h2><p class="sub">בחרו יעד ותקבלו את כל מה שצריך לכאן ועכשיו: מה עושים היום, איפה אוכלים, איפה ישנים הלילה ואיך ממשיכים. התכנון שלכם נשמר כמו שהוא.</p>
+ return `<div class="nowpick"><p class="kick">${svg('pin')} יעד אחד</p><h2>איזה יעד מעניין אתכם?</h2><p class="sub">לא חייבים מסלול מלא. בחרו יעד ותקבלו את כל מה שיש בו: מה עושים, איפה אוכלים, איפה ישנים ואיך מגיעים. כבר שם? אפשר לאתר לפי המיקום. התכנון שלכם נשמר כמו שהוא.</p>
  ${ts?`<button type="button" class="nowts" data-now="${ts.id}"><b>לפי התכנון אתם היום ב${esc(byId(ts.id).he)}</b><span>יום ${ts.day} מתוך ${ts.days} · לפתוח ←</span></button>`:''}
- <button type="button" class="ghost nowgeo" id="nowgeo">${svg('nav')} לפי המיקום שלי</button><p class="nowgerr" id="nowgerr" aria-live="polite"></p>
+ <button type="button" class="ghost nowgeo" id="nowgeo">${svg('nav')} אני כבר בווייטנאם: לפי המיקום שלי</button><p class="nowgerr" id="nowgerr" aria-live="polite"></p>
  ${in1.length?'<h3 class="nowh">במסלול שלכם</h3>':''}<div class="nowgrid">${L.map((d,i)=>`${i===in1.length&&in1.length?'<h3 class="nowh">כל היעדים</h3>':''}<button type="button" class="nowd" data-now="${d.id}"><img src="img/dest/s/${d.id}-hero.webp" alt="" loading="lazy"><span>${esc(d.he)}</span></button>`).join('')}</div></div>`;}
 function showNow(id){const el=openPanel();setView('now');curDest=null;markTab('now');clearRoute();
  if(MODE!=='go')setMode('go',false);
  if(id===undefined){try{id=JSON.parse(localStorage.getItem(NOWK)||'null')}catch(e){}if(!id){const ts=todayStop();id=ts&&ts.id;}}
  const d=id&&byId(id);setHash('#/now'+(d?'/'+d.id:''));
- if(!d){el.innerHTML=nowPick();bindNowPick(el);return;}
+ if(!d){el.innerHTML=nowPick();bindNowPick(el);$('#panel').scrollTop=0;return;}
  try{localStorage.setItem(NOWK,JSON.stringify(d.id))}catch(e){}
  if(map&&map.flyTo)map.flyTo({center:d.ll,zoom:10.5,pitch:45,duration:1400,essential:true});
- const ts=todayStop();const here=ts&&ts.id===d.id;const A=ATT(d).filter(x=>!(x.ss&&x.ss.off));const top=[...A].sort((a,b)=>(isRec(b)-isRec(a))||a.i-b.i).slice(0,4);
+ const ts=todayStop();const plan=ts&&ts.id===d.id;const here=plan||hereOf(d.id);const A=ATT(d).filter(x=>!(x.ss&&x.ss.off));const top=[...A].sort((a,b)=>(isRec(b)-isRec(a))||a.i-b.i).slice(0,4);
  const F=(window.VP_FOOD||{})[d.id]||{};const eat=['bib','loc','fam','star'].flatMap(k=>(F[k]||[]).map(x=>[k,x])).slice(0,3);
  const C=((window.VP_CAFE||{})[d.id]||[]).map(x=>({x,f:cafeFit(x)})).sort((a,b)=>b.f-a.f).slice(0,2);
  const N=((window.VP_NIGHT||{})[d.id]||[]).map(x=>({x,f:nightFit(x)})).filter(o=>o.f>0).sort((a,b)=>b.f-a.f).slice(0,2);
- const H=(window.VP_HOTELS||{})[d.id];const tier=(prof&&prof.budget)||'mid';const today=iso(new Date());const hd={ci:today,n:1};
+ const H=(window.VP_HOTELS||{})[d.id];const tier=(prof&&prof.budget)||'mid';const today=iso(new Date());const hd=here?{ci:today,n:1}:hDates(d);
  const HL=H?H.list.filter(h=>h[0]===tier).slice(0,2):[];
- const nxt=here&&ts.next?[byId(ts.next)]:D.filter(x=>x.id!==d.id&&!ISLAND[x.id]).map(x=>[x,legH(d.id,x.id)]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0]);
+ const nxt=plan&&ts.next?[byId(ts.next)]:D.filter(x=>x.id!==d.id&&!ISLAND[x.id]).map(x=>[x,legH(d.id,x.id)]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0]);
  const T=window.VP_TIPS||{};const em=T.emergency||[];
- el.innerHTML=`<div class="nowhd"><img src="img/dest/s/${d.id}-hero.webp" alt=""><div><p class="kick">${svg('pin')} בדרכים</p><h2>אתם ב${esc(d.he)}</h2>
-  <p class="nowsub" id="nowwx">${here?`יום ${ts.day} מתוך ${ts.days} בטיול · ${ts.left===1?'הלילה האחרון כאן':`עוד ${ts.left} לילות כאן`}`:esc(d.region)}</p></div><button type="button" class="linkbtn" id="nowchg">להחליף יעד</button></div>
- <section class="nowc"><h3>${svg('star')} מה עושים היום</h3><ol class="nowl">${top.map(x=>`<li><a href="#/d/${d.id}/${x.i}"><b>${esc(x.n)}</b><small>${isRec(x)?'<i class="recf">מומלץ עבורכם</i> ':''}${x.dur?esc(x.dur):''}</small></a></li>`).join('')}</ol><button type="button" class="nowmore" data-jump="todo">כל ${A.length} המקומות ←</button></section>
+ const inR=R.stops.some(x=>x.id===d.id);
+ el.innerHTML=`<div class="nowhd"><img src="img/dest/s/${d.id}-hero.webp" alt=""><div><p class="kick">${svg('pin')} יעד אחד</p><h2>${here?'אתם ב':''}${esc(d.he)}</h2>
+  <p class="nowsub" id="nowwx">${plan?`יום ${ts.day} מתוך ${ts.days} בטיול · ${ts.left===1?'הלילה האחרון כאן':`עוד ${ts.left} לילות כאן`}`:esc(d.region)}</p></div><button type="button" class="linkbtn" id="nowchg">יעד אחר</button></div>
+ <div class="nowtog">${plan?'':`<label class="nowhere"><input type="checkbox" id="nowhere"${here?' checked':''}> אנחנו כבר כאן</label>`}${inR?'<span class="nowin">✓ במסלול שלכם</span>':`<button type="button" class="linkbtn" id="nowadd">+ להוסיף למסלול</button>`}<button type="button" class="linkbtn" id="nowfull">הדף המלא של היעד ←</button></div>
+ <section class="nowc"><h3>${svg('star')} ${here?'מה עושים היום':'מה עושים'}</h3><ol class="nowl">${top.map(x=>`<li><a href="#/d/${d.id}/${x.i}"><b>${esc(x.n)}</b><small>${isRec(x)?'<i class="recf">מומלץ עבורכם</i> ':''}${x.dur?esc(x.dur):''}</small></a></li>`).join('')}</ol><button type="button" class="nowmore" data-jump="todo">כל ${A.length} המקומות ←</button></section>
  ${eat.length?`<section class="nowc"><h3>${svg('food')} איפה אוכלים</h3><ul class="nowl">${eat.map(([k,x])=>`<li><div><b>${esc(x[0])}</b><small>${esc(FGL[k]||'')} · ${esc(x[1])}</small></div>${placeNav(x[0],'',d)}</li>`).join('')}</ul><button type="button" class="nowmore" data-jump="sec-food">עוד מקומות ←</button></section>`:''}
  ${C.length||N.length?`<section class="nowc"><h3>${svg('cup')} קפה וערב</h3><ul class="nowl">${C.map(({x})=>`<li><div><b>${esc(x[1])}</b><small>${esc((window.VP_CAFET||{})[x[0]]||'')}</small></div>${placeNav(x[1],x[3],d)}</li>`).join('')}${N.map(({x})=>`<li><div><b>${esc(x[1])}</b><small>${esc(((window.VP_NIGHTT||{})[x[0]]||[])[0]||'')} · ${AUD[x[3]]}</small></div>${placeNav(x[1],x[4],d)}</li>`).join('')}</ul><button type="button" class="nowmore" data-jump="sec-night">עוד ←</button></section>`:''}
- ${HL.length?`<section class="nowc"><h3>${svg('house')} איפה ישנים הלילה</h3><ul class="nowl">${HL.map(h=>`<li><div><b>${esc(h[1])}</b><small>${esc(h[2])}</small></div><a class="hbtn sm" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">פנוי הלילה?</a></li>`).join('')}</ul><a class="nowmore" href="${esc(bk(H.city,tier,hd))}" target="_blank" rel="sponsored noopener">כל המלונות הפנויים הלילה ←</a></section>`:''}
- <section class="nowc"><h3>${svg('road')} ממשיכים מכאן</h3><ul class="nowl">${nxt.map(x=>{const lg=leg(d,x);return `<li><div><b>${esc(x.he)}</b><small>${esc(lg.mode)} · ${esc(lg.h)}</small></div><button type="button" class="linkbtn" data-nowgo="${x.id}">${here&&ts.next===x.id?'הבא בתכנון':'פרטים'}</button></li>`;}).join('')}</ul><button type="button" class="nowmore" data-jump="sec-go">איך מגיעים ויוצאים ←</button></section>
- <section class="nowc nowu"><h3>${svg('heart')} שימושי</h3><div class="nowbtns">${em.map(e=>`<a class="nowb" href="tel:${e[1]}"><b>${e[1]}</b><span>${esc(e[0])}</span></a>`).join('')}<a class="nowb" href="https://embassies.gov.il/vietnam/" target="_blank" rel="noopener"><b>🇮🇱</b><span>שגרירות ישראל</span></a><a class="nowb" href="#/tips"><b>${svg('chat')}</b><span>שיחון ומדריך</span></a></div></section>
- <button type="button" class="ghost nowplan" data-mode="plan">${svg('flag')} חזרה לתכנון המלא</button>`;
- bindNow(el,d);
- wxGet(d).then(w=>{const p=$('#nowwx');if(p&&w)p.textContent=`${WXI(w.s)} ${w.t}° עכשיו · `+p.textContent;}).catch(()=>{});}
+ ${HL.length?`<section class="nowc"><h3>${svg('house')} ${here?'איפה ישנים הלילה':'איפה ישנים'}</h3>${here?'':`<p class="nowd8">לתאריכים ${fmtD(hd.ci)}, ${hd.n} לילות · <button type="button" class="linkbtn" data-jump="hotels">שינוי תאריכים</button></p>`}<ul class="nowl">${HL.map(h=>`<li><div><b>${esc(h[1])}</b><small>${esc(h[2])}</small></div><a class="hbtn sm" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">${here?'פנוי הלילה?':'מחירים וזמינות'}</a></li>`).join('')}</ul><a class="nowmore" href="${esc(bk(H.city,tier,hd))}" target="_blank" rel="sponsored noopener">${here?'כל המלונות הפנויים הלילה':'כל המלונות ב'+esc(d.he)} ←</a></section>`:''}
+ <section class="nowc"><h3>${svg('road')} ${here?'ממשיכים מכאן':'יעדים קרובים'}</h3><ul class="nowl">${nxt.map(x=>{const lg=leg(d,x);return `<li><div><b>${esc(x.he)}</b><small>${esc(lg.mode)} · ${esc(lg.h)}</small></div><button type="button" class="linkbtn" data-nowgo="${x.id}">${plan&&ts.next===x.id?'הבא בתכנון':'פרטים'}</button></li>`;}).join('')}</ul><button type="button" class="nowmore" data-jump="sec-go">איך מגיעים ויוצאים ←</button></section>
+ ${here?'':''}<section class="nowc nowu"${here?'':' hidden'}><h3>${svg('heart')} שימושי</h3><div class="nowbtns">${em.map(e=>`<a class="nowb" href="tel:${e[1]}"><b>${e[1]}</b><span>${esc(e[0])}</span></a>`).join('')}<a class="nowb" href="https://embassies.gov.il/vietnam/" target="_blank" rel="noopener"><b>🇮🇱</b><span>שגרירות ישראל</span></a><a class="nowb" href="#/tips"><b>${svg('chat')}</b><span>שיחון ומדריך</span></a></div></section>
+ <button type="button" class="ghost nowplan" data-mode="plan">${svg('flag')} לתכנון מסלול מלא</button>`;
+ bindNow(el,d);$('#panel').scrollTop=0;el.scrollTop=0;
+ wxGet(d).then(w=>{const p=$('#nowwx');if(p&&w)p.textContent=`${WXI(w.s)} ${w.t}° עכשיו · `+p.textContent;}).catch(()=>{});
+ const hc=$('#nowhere');if(hc)hc.onchange=()=>{try{localStorage.setItem(HEREK,JSON.stringify(hc.checked?d.id:null))}catch(e){}showNow(d.id);};
+ const ad=$('#nowadd');if(ad)ad.onclick=()=>{insertStop(d.id);fit();saveR();toastMsg(d.he+' נוסף למסלול שלכם');showNow(d.id);};
+ $('#nowfull').onclick=()=>showDest(d);}
 function bindNowPick(el){el.querySelectorAll('[data-now]').forEach(b=>b.onclick=()=>showNow(b.dataset.now));
  const g=$('#nowgeo');if(g)g.onclick=()=>{const er=$('#nowgerr');if(!navigator.geolocation){er.textContent='הדפדפן לא תומך באיתור מיקום. בחרו יעד מהרשימה.';return;}
   g.disabled=true;er.textContent='מאתרים...';navigator.geolocation.getCurrentPosition(p=>{const me={ll:[p.coords.longitude,p.coords.latitude]};const n=D.map(d=>[d,km(me,d)]).sort((a,b)=>a[1]-b[1])[0];
-   if(n[1]>120){er.textContent=`היעד הקרוב אליכם הוא ${n[0].he}, כ-${Math.round(n[1])} ק"מ מכם.`;g.disabled=false;return;}showNow(n[0].id);},
+   if(n[1]>120){er.textContent=`היעד הקרוב אליכם הוא ${n[0].he}, כ-${Math.round(n[1])} ק"מ מכם.`;g.disabled=false;return;}try{localStorage.setItem(HEREK,JSON.stringify(n[0].id))}catch(e){}showNow(n[0].id);},
    ()=>{g.disabled=false;er.textContent='לא הצלחנו לאתר את המיקום. בחרו יעד מהרשימה.';},{timeout:9000,maximumAge:6e5});};}
 function bindNow(el,d){$('#nowchg').onclick=()=>{try{localStorage.removeItem(NOWK)}catch(e){}const x=$('#pdest');x.innerHTML=nowPick();bindNowPick(x);setHash('#/now');};
- el.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const k=b.dataset.jump;showDest(d);setTimeout(()=>{const t=k==='todo'?document.querySelector('#pdest .todo'):document.getElementById(k);if(t)t.scrollIntoView({block:'start',behavior:'smooth'});},350);});
+ el.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const k=b.dataset.jump;showDest(d);setTimeout(()=>{const t=k==='todo'?document.querySelector('#pdest .todo'):document.getElementById(k);if(k==='hotels'&&t){t.scrollIntoView({block:'start'});return;}if(t)t.scrollIntoView({block:'start',behavior:'smooth'});},350);});
  el.querySelectorAll('[data-nowgo]').forEach(b=>b.onclick=()=>showNow(b.dataset.nowgo));
  el.querySelectorAll('.nowplan[data-mode]').forEach(b=>b.onclick=()=>setMode('plan'));}
 document.addEventListener('click',e=>{const b=e.target.closest('.mode [data-mode]');if(!b)return;setMode(b.dataset.mode);});
