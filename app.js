@@ -176,7 +176,8 @@ function renderStep(){clearTimeout(sTimer);const qb=$('#qbody');$('#quiz').class
  if(sk==='intro'){vizClear();
   qb.innerHTML=`<p class="kick">${svg('spark')} סטודיו הטיול</p><h2>בואו נבנה לכם את וייטנאם</h2><p class="sub">כמה שאלות קצרות, ונבנה לכם מסלול שמתאים בדיוק לכם. קודם, היכרות קצרה עם המדינה:</p>
   <div class="rgns">${Object.entries(RGN).map(([k,r])=>`<button type="button" class="rgn" data-r="${k}" style="--rc:${r.c}"><b>${r.t}<small>${r.s}</small></b><span>${r.d}</span></button>`).join('')}</div>
-  <ul class="facts"><li><b>1,650</b><span>ק"מ מצפון לדרום</span></li><li><b>2</b><span>שעות טיסה מהאנוי להו צ'י מין</span></li><li><b>3</b><span>אזורי אקלים שונים</span></li></ul>`;
+  <ul class="facts"><li><b>1,650</b><span>ק"מ מצפון לדרום</span></li><li><b>2</b><span>שעות טיסה מהאנוי להו צ'י מין</span></li><li><b>3</b><span>אזורי אקלים שונים</span></li></ul><button type="button" class="linkbtn qbrowse" id="qbrowse">רק להסתכל קודם על המפה והיעדים ←</button>`;
+  $('#qbrowse').onclick=()=>$('#qskip').click();
   const B=[...qb.querySelectorAll('.rgn')];let k=0;const on=r=>{B.forEach(b=>b.classList.toggle('on',b.dataset.r===r));vizRegions(r);};
   const cyc=()=>{on(['N','C','S'][k%3]);k++;sTimer=setTimeout(k<3?cyc:()=>{on(null);vizRegions('all');},k<3?2300:2300);};
   B.forEach(b=>{b.onmouseenter=b.onfocus=()=>{clearTimeout(sTimer);on(b.dataset.r);};b.onclick=()=>{clearTimeout(sTimer);on(b.dataset.r);};});
@@ -227,11 +228,19 @@ function legacyStep(){const S=STEPS[st];const qb=$('#qbody');
  const pct=v=>(v-mn)/(mx-mn)*100;
  qb.innerHTML=`<h2>${single?(draft.who==='solo'?'בן/בת כמה את/ה?':'בני כמה אתם?'):S.t}</h2><p class="sub">${single?'גיל אחד מספיק, או טווח אם יש פער':S.s}</p>
  <div class="ages"><div class="agebig" id="agebig"></div><div class="dual"><div class="rail"></div><div class="fill" id="afill"></div>
- <input type="range" id="a1" min="${mn}" max="${mx}" value="${a[0]}" aria-label="הגיל הצעיר"><input type="range" id="a2" min="${mn}" max="${mx}" value="${a[1]}" aria-label="הגיל המבוגר"></div><p class="agehint" id="agehint"></p></div>`;
+ <input type="range" id="a1" min="${mn}" max="${mx}" value="${a[0]}" aria-label="הגיל הצעיר"><input type="range" id="a2" min="${mn}" max="${mx}" value="${a[1]}" aria-label="הגיל המבוגר"></div>
+ <div class="agescale" aria-hidden="true">${[mn,Math.round(mn+(mx-mn)/3),Math.round(mn+2*(mx-mn)/3),mx].map(v=>`<span style="left:${pct(v)}%">${v}</span>`).join('')}</div>
+ <div class="agestep">${(draft.who==='solo'?[['a1','הגיל']]:[['a1','הצעיר ביותר'],['a2','המבוגר ביותר']]).map(([id,t])=>`<div class="agest"><span>${t}</span><div><button type="button" data-ag="${id}" data-d="-1" aria-label="להוריד את ${t}">−</button><b id="${id}v" aria-live="polite"></b><button type="button" data-ag="${id}" data-d="1" aria-label="להעלות את ${t}">+</button></div></div>`).join('')}</div>
+ ${single?'':`<div class="agepre" aria-label="טווחים נפוצים">${(draft.who==='family'?[[3,40,'ילדים קטנים'],[8,45,'ילדים בגיל בית ספר'],[14,50,'נוער'],[5,70,'שלושה דורות']]:draft.who==='seniors'?[[55,65,'55-65'],[62,70,'62-70'],[68,80,'68-80'],[75,90,'75+']]:[[20,26,'20-26'],[25,32,'25-32'],[30,40,'30-40'],[40,55,'40-55']]).filter(x=>x[0]>=mn&&x[1]<=mx).map(x=>`<button type="button" class="chip" data-ap="${x[0]},${x[1]}">${x[2]}</button>`).join('')}</div>`}
+ <p class="agehint" id="agehint"></p></div>`;
  const up=()=>{let x=+$('#a1').value,y=+$('#a2').value;if(x>y)[x,y]=[y,x];draft.ages=[x,y];$('#agebig').textContent=x===y?`${x}`:`${x} - ${y}`;
   $('#afill').style.left=pct(x)+'%';$('#afill').style.width=(pct(y)-pct(x))+'%';
   $('#agehint').textContent=x<6?'עם פעוטות: נסמן יעדים ומסלולים נוחים במיוחד':x<12?'עם ילדים: נסמן יעדים שפחות מתאימים לגילאים צעירים':y>=65?'נעדיף מעברים נוחים ופחות טרקים מאתגרים':'';};
- $('#a1').oninput=up;$('#a2').oninput=up;up();}
+ $('#a1').oninput=up;$('#a2').oninput=up;
+ qb.querySelectorAll('[data-ag]').forEach(bt=>bt.onclick=()=>{const i=$('#'+bt.dataset.ag);i.value=Math.max(mn,Math.min(mx,+i.value+ +bt.dataset.d));if(draft.who==='solo')$('#a2').value=i.value;up();});
+ qb.querySelectorAll('[data-ap]').forEach(bt=>bt.onclick=()=>{const [x,y]=bt.dataset.ap.split(',');$('#a1').value=x;$('#a2').value=y;up();});
+ const up0=up;const upx=()=>{up0();const [x,y]=draft.ages;const v1=$('#a1v'),v2=$('#a2v');if(v1)v1.textContent=x;if(v2)v2.textContent=y;qb.querySelectorAll('[data-ap]').forEach(c=>c.classList.toggle('on',c.dataset.ap===x+','+y));};
+ $('#a1').oninput=upx;$('#a2').oninput=upx;qb.querySelectorAll('[data-ag],[data-ap]').forEach(bt=>{const f=bt.onclick;bt.onclick=()=>{f();upx();};});upx();}
 // מתי: רמזור לכל אזור בכל חודש
 function whenStep(qb){vizClear();const m=+draft.month||0;const Z=window.VP_WXMON||[];
  const cell=i=>['N','C','S'].map(r=>`<i style="background:${SVV[regScore(r,i)][0]}" title="${RGN[r].t}: ${SVV[regScore(r,i)][1]}"></i>`).join('');
@@ -559,10 +568,10 @@ function youngest(){if(!prof||prof.skipped)return null;const P=prof.party;if(pro
 function ageNote(x){const y=youngest();const lim=x.m||x.r||0;
  if(y==null||y>=lim)return null;
  return x.m?'לא מתאים לצעיר בקבוצה':'פחות מתאים לגיל '+y;}
-function meta(x){
+function meta(x,cp){
  const age=x.m?'מגיל '+x.m:x.r?'מומלץ מגיל '+x.r:'מכל גיל';const w=ageNote(x);
  const m=curMonth();const ssl=x.ss?(x.ss.off?`<i class="soff">לא בעונה ב${MON[m-1]}</i>`:`<i class="ssoft">פחות מומלץ ב${MON[m-1]}</i>`):'';
- return `<div class="meta">${isRec(x)?'<i class="recf">✓ מומלץ עבורכם</i>':''}${ssl}${x.boat?`<i class="boat">⛴ ${esc(x.boat)}</i>`:''}${CRUISE[x.did]===x.i?`<i class="boat">⛴ כולל את הפעילויות שבשייט</i>`:''}<i class="lv l${x.lv||1}" title="${esc(LVT[x.lv||1])}">קושי: ${LV[x.lv||1]}</i><i class="age${w?' warn':''}">${age}</i>${x.dur?`<i>${esc(x.dur)}</i>`:''}${x.c?`<i class="cost">${esc(x.c)}</i>`:''}${w?`<em>${w}</em>`:''}</div>`;}
+ return `<div class="meta">${isRec(x)?'<i class="recf">✓ מומלץ עבורכם</i>':''}${ssl}${x.boat?`<i class="boat">⛴ ${esc(x.boat)}</i>`:''}${CRUISE[x.did]===x.i?`<i class="boat">⛴ כולל את הפעילויות שבשייט</i>`:''}${!cp||(x.lv||1)>=2?`<i class="lv l${x.lv||1}" title="${esc(LVT[x.lv||1])}">קושי: ${LV[x.lv||1]}</i>`:''}${!cp||x.m&&!w?`<i class="age${w?' warn':''}">${age}</i>`:''}${x.dur?`<i>${esc(x.dur)}</i>`:''}${x.c&&(!cp||/חינם/.test(x.c))?`<i class="cost">${esc(x.c)}</i>`:''}${w?`<em>${w}</em>`:''}</div>`;}
 const navBtns=x=>x.boat?'':`<a href="${esc(gmaps(x.q||x.n))}" class="nv" target="_blank" rel="noopener" title="פתיחה בגוגל מפות" aria-label="גוגל מפות">${svg('pin')}<span>מפות</span></a><a href="${esc(waze(x.q||x.n))}" class="nv" target="_blank" rel="noopener" title="ניווט ב-Waze" aria-label="Waze">${svg('nav')}<span>Waze</span></a>`;
 const DPL=[['why','מה זה ולמה ללכת'],['hist','רקע היסטורי'],['do','מה עושים שם'],['eff','רמת קושי ומאמץ'],['how','איך מגיעים'],['when','מתי הכי טוב'],['buy','כרטיסים ואיך קונים'],['tip','טיפ של מקומי']];
 function more(x,im){const dp=x.dp||{};const has=DPL.some(([k])=>dp[k]);
@@ -801,7 +810,7 @@ function body(d){
  return `${kpref&&!kskip?kbox:''}
  ${matchBox(d)}
  ${ddeep(d)}
- <h3>מה עושים <small class="gcount">${ATT(d).length}</small></h3><p class="maphint">${svg('road')}<span>כל המקומות מסומנים במספרים על המפה. לוחצים על מקום כדי לראות אותו.</span></p><ol class="todo">${ATT(d).map(x=>{const im=photos(d).find(e=>e.a===x.i);return `<li data-i="${x.i}" class="${im?'wimg':''}${x.ss&&x.ss.off?' off':''}${x.boat?' sub':''}"><b role="button" tabindex="0" aria-label="${esc(x.n)}: פרטים ומיקום במפה">${esc(x.n)}<u aria-hidden="true">⌄</u></b><span>${esc(x.t)}</span>${meta(x)}${more(x,im)}${im?`<button class="tthumb" data-g="${esc(im.u)}" aria-label="הגדלת התמונה: ${esc(x.n)}"><img src="${esc(im.s)}" alt="${esc(x.n)}" loading="lazy">${im.ai?'<i class="aib">AI</i>':''}</button>`:''}</li>`}).join('')}</ol>
+ <h3>מה עושים <small class="gcount">${ATT(d).length}</small></h3><p class="maphint">${svg('road')}<span>כל המקומות מסומנים במספרים על המפה. לוחצים על מקום כדי לראות אותו.</span></p><ol class="todo">${ATT(d).map(x=>{const im=photos(d).find(e=>e.a===x.i);return `<li data-i="${x.i}" class="${im?'wimg':''}${x.ss&&x.ss.off?' off':''}${x.boat?' sub':''}"><b role="button" tabindex="0" aria-label="${esc(x.n)}: פרטים ומיקום במפה">${esc(x.n)}<u aria-hidden="true">⌄</u></b><span>${esc(x.t)}</span>${meta(x,1)}${more(x,im)}${im?`<button class="tthumb" data-g="${esc(im.u)}" aria-label="הגדלת התמונה: ${esc(x.n)}"><img src="${esc(im.s)}" alt="${esc(x.n)}" loading="lazy">${im.ai?'<i class="aib">AI</i>':''}</button>`:''}</li>`}).join('')}</ol>
  ${kids}
  ${d.id==='halong'?cruiseBox():''}
  ${whenBox(d,C)}
@@ -1732,7 +1741,7 @@ function step3(){if(!R.stops.length)return needRoute();
  return R.stops.map((s,k)=>{const d=byId(s.id);const A=ATT(d);const sv=SV[d.id]||[];const ok=A.filter(x=>!(x.ss&&x.ss.off)).sort((a,b)=>(isRec(b)-isRec(a))||a.i-b.i);
   const L=[...ok.slice(0,6),...A.filter(x=>sv.includes(x.i)&&!ok.slice(0,6).includes(x))];const eatN=Object.keys(EAT[d.id]||{}).length;
   return `<details class="pstop"${k===0||!sv.length&&k===R.stops.findIndex(x=>!(SV[x.id]||[]).length)?' open':''}><summary><span class="rn">${k+1}</span><span class="ptx"><b>${esc(d.he)}</b><small data-cnt="${d.id}">${s.n} ימים · ${sv.length?`${sv.length} נבחרו`:'עוד לא נבחרו'}</small></span></summary>
-  <ul class="patt">${L.map(x=>`<li${x.boat?' class="sub"':''}><button type="button" class="pan" data-am="${d.id}|${x.i}"><b>${esc(x.n)}</b>${meta(x)}</button>${saveBtn(d.id,x.i)}</li>`).join('')}</ul>
+  <ul class="patt">${L.map(x=>`<li${x.boat?' class="sub"':''}><button type="button" class="pan" data-am="${d.id}|${x.i}"><b>${esc(x.n)}</b>${meta(x,1)}</button>${saveBtn(d.id,x.i)}</li>`).join('')}</ul>
   <p class="pfood">${eatN?`נשמרו ${eatN} מקומות אוכל.`:'בדף היעד יש גם מסעדות מומלצות, מישלן ומה שהמקומיים אוהבים.'}</p>
   <button type="button" class="linkbtn" data-godest="${d.id}">כל ${A.length} האטרקציות, האוכל והקניות ב${esc(d.he)} ←</button></details>`;}).join('');}
 /* ---------- טיסה: נגזרת מהמסלול, ואפשר להתאים את המסלול לטיסה ---------- */

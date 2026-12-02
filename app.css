@@ -1692,3 +1692,18 @@ button.gotap:focus-visible{outline:2px solid var(--gold);outline-offset:3px;bord
 .lheavy b{color:var(--gold);font:800 14px Rubik,sans-serif}.lheavy span{color:#e9dcc4;font-size:13px;line-height:1.45}
 .lheavy .linkbtn{justify-self:start;margin-top:2px;font-weight:700}
 .lp .lseg{margin:6px 0}.lpw{margin:6px 0 0;color:var(--gold);font-weight:700;font-size:13px}
+
+/* גילאים: סולם, מונים וטווחים מוכנים */
+.agescale{position:relative;height:18px;direction:ltr;margin:2px 15px 0}
+.agescale span{position:absolute;transform:translateX(-50%);font-size:12px;color:var(--mist)}
+.agestep{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0 6px}
+.agest{background:var(--glass);border:1px solid var(--edge);border-radius:16px;padding:10px 12px;display:grid;gap:6px;justify-items:center}
+.agest>span{font-size:13.5px;color:var(--mist);font-weight:700}
+.agest>div{display:flex;align-items:center;gap:14px}
+.agest b{font:800 26px Rubik,sans-serif;min-width:40px;text-align:center;color:var(--rice)}
+.agest button{width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);background:none;color:var(--gold);font:700 20px Rubik,sans-serif;cursor:pointer}
+.agest button:active{transform:scale(.92)}
+.agepre{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.agepre .chip.on{background:var(--gold);color:#2a1700;border-color:var(--gold)}
+.agepre .chip{color:var(--rice);cursor:pointer;padding:9px 14px;font:inherit;font-size:14px;font-weight:700}
+.qbrowse{display:block;margin:14px auto 0;color:var(--mist);font-weight:700;text-decoration:underline;text-underline-offset:3px}
