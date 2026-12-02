@@ -6,6 +6,8 @@ function setView(v){const was=/^plan/.test(curView);curView=v;const now=/^plan/.
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const ld=(k,def,ok)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');if(v!==null&&(!ok||ok(v)))return v;if(v!==null)localStorage.removeItem(k);}catch(e){try{localStorage.removeItem(k)}catch(x){}}return def;};
 let PS=ld('vp_steps',{},isObj);
+// סנכרון קוד טיול (מוגדר כאן כי המסכים בודקים אותו כבר בטעינה)
+let SY=ld('vp_sync',null,v=>v&&typeof v.code==='string'&&isObj(v.ts));
 ['done','booked','prep','legs'].forEach(k=>{if(!isObj(PS[k]))PS[k]={};});
 const bd=t=>esc(t).replace(/(?<![&#\w])([A-Za-z][A-Za-z0-9.\-\/:]*[A-Za-z0-9])(?!;)/g,'<bdi dir="ltr">$1</bdi>');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1763,8 +1765,8 @@ function planTab(){const ids=tripIds();const m=curMonth();const ZS=sched();const
 function showTrip(keep){say('הטיול שלי');const y0=$('#panel').scrollTop;
  const el=openPanel();setView('plan6');curDest=null;clearPois();markTab('trip');setHash('#/plan/6');
  const p=party(),m=curMonth(),total=R.stops.length?sched().days:0,left=decLeft();const L=bookItems(),bdone=L.filter(isOk).length;
- el.innerHTML=`<div class="thd"><h2>הטיול שלי</h2><button type="button" class="linkbtn" data-step="0">שלבי התכנון ←</button></div><div class="tsum">${R.stops.length?`<span><b>${total}</b> ימים</span><span><b>${R.stops.length}</b> יעדים</span>`:''}${m?`<span>ב<b>${MON[m-1]}</b></span>`:''}<span><b>${p.ad}</b> מבוגרים${p.ch.length?` ו-<b>${p.ch.length}</b> ילדים`:''}</span></div>
- <div class="ttabs" role="tablist" aria-label="הטיול שלי">${[['plan','לתכנן',left?`נשארו ${left}`:'✓ הכל סגור'],['book','להזמין',L.length?`${bdone}/${L.length}`:''],['go','בטיול','']].map(([k,t,s])=>`<button type="button" role="tab" data-tt="${k}" aria-selected="${TT===k}" class="${TT===k?'on':''}"><b>${t}</b>${s?`<small>${s}</small>`:''}</button>`).join('')}</div>
+ el.innerHTML=`<div class="thd"><h2>הטיול שלי</h2><button type="button" class="linkbtn" data-step="0">שלבי התכנון ←</button></div><button type="button" class="syncb${SY?' on':''}" data-sync><i aria-hidden="true">⇄</i><span><b>להמשיך במכשיר אחר</b><small>${SY?'מסונכרן':'נייד ומחשב'}</small></span></button><div class="tsum">${R.stops.length?`<span><b>${total}</b> ימים</span><span><b>${R.stops.length}</b> יעדים</span>`:''}${m?`<span>ב<b>${MON[m-1]}</b></span>`:''}<span><b>${p.ad}</b> מבוגרים${p.ch.length?` ו-<b>${p.ch.length}</b> ילדים`:''}</span></div>
+ <div class="ttabs" role="tablist" aria-label="הטיול שלי">${[['plan','לתכנן',left?`נשארו ${left}`:tripIds().length?'✓ הכל סגור':''],['book','להזמין',L.length?`${bdone}/${L.length}`:''],['go','בטיול','']].map(([k,t,s])=>`<button type="button" role="tab" data-tt="${k}" aria-selected="${TT===k}" class="${TT===k?'on':''}"><b>${t}</b>${s?`<small>${s}</small>`:''}</button>`).join('')}</div>
  <div class="tpane" role="tabpanel">${TT==='book'?bookTab():TT==='go'?goTab():planTab()}</div>`;
  el.insertAdjacentHTML('beforeend','<p class="clrl"><button type="button" class="linkbtn" data-clear>מחיקת כל הנתונים שלי מהמכשיר</button></p>');
  const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f;};
@@ -1944,6 +1946,7 @@ function hubHTML(){const S=planState(),p=planPct(),nx=nextStep();
  <div class="pbar big"><i style="width:${p}%"></i></div><p class="ppct">${p?`${p}% מהתכנון הושלם`:'עוד לא התחלנו'}</p>
  <button class="cta pgo" data-step="${nx}" type="button">${p===100?'לדף הטיול שלי':(p?'להמשיך':'להתחיל')+`: שלב ${nx}, ${STEPN[nx].t}`} ←</button>
  <ol class="psteps">${[1,2,3,4,5,6].map(i=>`<li><button type="button" data-step="${i}" class="pst${S[i].done?' ok':i===nx?' nx':''}"><span class="num">${S[i].done?'✓':i}</span><span class="ptx"><b>${STEPN[i].t}</b><small>${esc(S[i].sum)}</small></span><em>${S[i].done?'הושלם':i===nx?'הבא בתור':S[i].part?'בתהליך':''}</em></button></li>`).join('')}</ol>
+ <button type="button" class="syncb${SY?' on':''}" data-sync><i aria-hidden="true">⇄</i><span><b>להמשיך במכשיר אחר</b><small>${SY?'מסונכרן':'נייד ומחשב'}</small></span></button>
  <p class="pnote">אפשר גם לשוטט חופשי במפה. כל יעד ואטרקציה ששומרים שם נכנסים לתכנון אוטומטית.</p>`;}
 function step1(){if(!prof||prof.skipped)return `<div class="pempty"><p>כמה שאלות קצרות, פחות מדקה, ונתאים לכם יעדים, מספר ימים, מלונות ואוכל.</p><button class="cta" data-quiz type="button">בואו נתחיל</button></div>`;
  const p=party(),m=curMonth();const row=(k,v)=>`<div><dt>${k}</dt><dd>${v||'<span class="muted">לא נבחר</span>'}</dd></div>`;
@@ -2106,7 +2109,7 @@ function openBook(){if(!R.stops.length){toastMsg('קודם בונים מסלול
  v.querySelector('#bvx').onclick=()=>{v.hidden=true;document.body.classList.remove('lb-open');removeEventListener('resize',fit);};
  v.querySelector('#bvdl').onclick=()=>{if(BOOKCFG.paywall){toastMsg('התשלום עוד לא מחובר.');return;}makePdf(pages);};}
 /* ---------- הורדת PDF אמיתי ישירות בדפדפן (בלי הדפסה ובלי שרת) ---------- */
-const SRI={'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js':'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js':'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk'};
+const SRI={'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js':'sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js':'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js':'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk'};
 const ldJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');if(SRI[src]){s.integrity=SRI[src];s.crossOrigin='anonymous';}s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});
 let PDFBUSY=false;
 async function makePdf(pages){if(PDFBUSY)return;PDFBUSY=true;
@@ -2357,7 +2360,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-clear]')){e.pre
 let navLock=false;
 let TABNAV=false;
 function setHash(h,replace){if(navLock)return;if(TABNAV)replace=true;if(location.hash===h||(h==='#/'&&!location.hash))return;try{history[replace?'replaceState':'pushState'](null,'',h);}catch(e){}}
-function applyHash(){const h=location.hash;if(/^#[rw]=/.test(h))return;navLock=true;
+function applyHash(){const h=location.hash;if(/^#[rws]=/.test(h))return;navLock=true;
  try{const m=h.match(/^#\/(\w+)?(?:\/(\w+))?(?:\/(\d+))?/)||[];const v=m[1]||'',id=m[2],i=m[3];
   const pd=document.getElementById('poid');const poiShut=()=>{if(pd&&!pd.hidden&&pd._close)pd._close(true);};
   const tab=x=>{const t=document.querySelector(`.tab[data-view=${x}]`);if(t&&!t.classList.contains('on'))t.click();else if(t&&x!=='map')t.click();};
@@ -2424,4 +2427,82 @@ else if(/^#\/./.test(location.hash))setTimeout(applyHash,300);
 if(!prof&&(!location.hash||location.hash==='#'||location.hash==='#/')){const go=()=>{if(!prof&&$('#quiz').hidden&&MODE!=='go')openQuiz();};if(document.readyState==='complete')setTimeout(go,900);else addEventListener('load',()=>setTimeout(go,900));}
 
 setMode(MODE,false);if(MODE==='go'&&(!location.hash||location.hash==='#'||location.hash==='#/'))setTimeout(()=>showNow(),300);
+
+/* ---------- סנכרון "קוד טיול": אותו טיול בנייד ובמחשב, ואפשר לשתף עם מי שמטייל איתכם ---------- */
+// כל מפתח נשמר עם זמן השינוי האחרון שלו. במיזוג, הגרסה החדשה יותר של כל מפתח מנצחת
+const SYNC_URL='https://gm-sync.eliranashuri.workers.dev';
+const SYNK=['vp_saved','vp_maybe','vp_no','vp_eat','vp_taste','vp_hsel','vp_conf','vp_hd','vp_steps','vp_route','vp_profile','vp_wallet','vp_go'];
+
+const sySave=()=>{try{if(SY)localStorage.setItem('vp_sync',JSON.stringify(SY));else localStorage.removeItem('vp_sync');}catch(e){}};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const fmtCode=c=>c?c.slice(0,3)+'-'+c.slice(3):'';
+let syT=null,syBusy=false,syLast=0,syErr=false,SYAPPLY=false;
+// מסמנים זמן שינוי לכל מפתח שהשתנה מאז הסנכרון האחרון
+function syMark(){if(!SY)return;const now=Date.now();SY.h=SY.h||{};SYNK.forEach(k=>{const v=lsGet(k);const h=v==null?'':String(v.length)+':'+v.slice(0,40)+v.slice(-40);if(SY.h[k]!==h){SY.h[k]=h;SY.ts[k]=now;}});sySave();}
+function sySnap(){const o={};SYNK.forEach(k=>{const v=lsGet(k);if(v!=null||SY.ts[k])o[k]={v,t:SY.ts[k]||0};});return o;}
+// ממזגים מהשרת: מפתח שהשתנה שם אחרי השינוי כאן מחליף את המקומי
+function syApply(R){let ch=0;Object.entries(R||{}).forEach(([k,x])=>{if(!SYNK.includes(k)||!x)return;if((x.t||0)>(SY.ts[k]||0)){SYAPPLY=true;try{if(x.v==null)localStorage.removeItem(k);else localStorage.setItem(k,x.v);}catch(e){}SYAPPLY=false;SY.ts[k]=x.t;const v=lsGet(k);SY.h[k]=v==null?'':String(v.length)+':'+v.slice(0,40)+v.slice(-40);ch++;}});sySave();return ch;}
+const syReq=async(m,p,b)=>{const r=await fetch(SYNC_URL+p,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined,cache:'no-store'});let j={};try{j=await r.json()}catch(e){}return [r.status,j];};
+function syReload(){toastMsg('הטיול עודכן ממכשיר אחר');setTimeout(()=>location.reload(),900);}
+async function syncPush(now){if(!SY||SYAPPLY)return;syMark();clearTimeout(syT);if(!now){syT=setTimeout(()=>syncPush(true),1500);return;}
+ if(syBusy){syT=setTimeout(()=>syncPush(true),1200);return;}syBusy=true;
+ try{for(let k=0;k<3;k++){const [s,j]=await syReq('PUT','/t/'+SY.code,{data:sySnap(),base:SY.ver});
+   if(s===200){SY.ver=j.ver;syLast=Date.now();syErr=false;sySave();break;}
+   if(s===409){SY.ver=j.ver;const ch=syApply(j.data);sySave();if(ch){syReload();break;}continue;}
+   if(s===404){SY=null;sySave();toastMsg('קוד הטיול לא נמצא. הסנכרון במכשיר הזה הופסק.');break;}
+   syErr=true;break;}}catch(e){syErr=true;}finally{syBusy=false;syUi();}}
+async function syncPull(){if(!SY||syBusy||document.hidden)return;syMark();syBusy=true;
+ try{const [s,j]=await syReq('GET','/t/'+SY.code);if(s===200){syErr=false;syLast=Date.now();if(j.ver!==SY.ver){SY.ver=j.ver;const ch=syApply(j.data);sySave();if(ch){syReload();return;}}}else if(s===404){SY=null;sySave();}else syErr=true;}
+ catch(e){syErr=true;}finally{syBusy=false;syUi();}}
+// כל כתיבה של בחירה בטיול מפעילה סנכרון (עם השהיה קצרה, כדי לאחד כמה לחיצות)
+(function(){try{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){o.call(this,k,v);if(this===localStorage&&SYNK.includes(k)&&!SYAPPLY)syncPush();};
+ const r=Storage.prototype.removeItem;Storage.prototype.removeItem=function(k){r.call(this,k);if(this===localStorage&&SYNK.includes(k)&&!SYAPPLY)syncPush();};}catch(e){}})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPull();});addEventListener('focus',syncPull);setInterval(syncPull,45000);
+async function syCreate(){const now=Date.now();SY={code:'',ver:0,ts:{},h:{}};syMark();SYNK.forEach(k=>{if(lsGet(k)!=null)SY.ts[k]=now;});
+ const [s,j]=await syReq('POST','/t',{data:sySnap()});if(s!==200||!j.code){SY=null;sySave();throw new Error('create');}SY.code=j.code;SY.ver=j.ver;syLast=Date.now();sySave();}
+async function syJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6)throw new Error('len');
+ const [s,j]=await syReq('GET','/t/'+code);if(s===404)throw new Error('notfound');if(s!==200)throw new Error('net');
+ // מצטרפים: הטיול מהשרת קובע. מה שנבחר כאן ולא קיים שם נשמר ונשלח לשם
+ SY={code,ver:j.ver,ts:{},h:{}};const mine={};SYNK.forEach(k=>{const v=lsGet(k);if(v!=null&&!(j.data||{})[k])mine[k]=v;});
+ SYNK.forEach(k=>{if((j.data||{})[k])SY.ts[k]=0;});const ch=syApply(j.data);Object.keys(mine).forEach(k=>{SY.ts[k]=Date.now();});SY.h={};syMark();sySave();
+ await syncPush(true);return ch;}
+const syAgo=()=>{if(!syLast)return '';const m=Math.round((Date.now()-syLast)/6e4);return m<1?'עכשיו':m===1?'לפני דקה':m<60?`לפני ${m} דקות`:'לפני יותר משעה';};
+function syUi(){const b=document.querySelectorAll('[data-sync]');b.forEach(x=>{x.classList.toggle('on',!!SY);x.classList.toggle('err',!!(SY&&syErr));const s=x.querySelector('small');if(s)s.textContent=SY?(syErr?'אין חיבור, ננסה שוב':'מסונכרן'):'נייד ומחשב';});
+ const m=document.getElementById('sym');if(m){const st=m.querySelector('.systat');if(st)st.textContent=SY?(syErr?'אין חיבור כרגע. השינויים נשמרים כאן ויישלחו כשיחזור החיבור.':`✓ מסונכרן${syLast?' · עודכן '+syAgo():''}`):'';}}
+const syLink=()=>location.origin+location.pathname+'#s='+SY.code;
+async function syQr(el){try{await ldJs('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');const q=window.qrcode(0,'M');q.addData(syLink());q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});const s=el.querySelector('svg');if(s){s.setAttribute('role','img');s.setAttribute('aria-label','ברקוד לפתיחת הטיול בנייד');}}catch(e){el.innerHTML='';}}
+function syncModal(join){const back=document.activeElement;const M=document.createElement('div');M.className='qsm sym';M.id='sym';M.setAttribute('role','dialog');M.setAttribute('aria-modal','true');M.setAttribute('aria-label','להמשיך במכשיר אחר');document.body.appendChild(M);document.body.classList.add('qs-open');
+ const close=()=>{M.remove();document.body.classList.remove('qs-open');removeEventListener('keydown',kd);if(back&&back.isConnected)back.focus();};
+ const kd=e=>{if(e.key==='Escape')close();};addEventListener('keydown',kd);
+ const draw=(msg)=>{
+  M.innerHTML=`<div class="syc"><button type="button" class="qsx" data-y="x" aria-label="סגירה">✕</button><h2>להמשיך במכשיר אחר</h2>
+  ${SY?`<p class="syl">קוד הטיול שלכם:</p><div class="sycode" dir="ltr">${fmtCode(SY.code)}</div><p class="systat" aria-live="polite"></p>
+   <div class="syqr" aria-hidden="false"></div>
+   <ol class="syst"><li><b>במכשיר השני</b> פותחים את GlobeMaestro ← "הטיול שלי" ← "להמשיך במכשיר אחר".</li><li>מקלידים את הקוד, <b>או</b> סורקים את הברקוד בטלפון, <b>או</b> פותחים את הקישור ששלחתם לעצמכם.</li></ol>
+   <div class="syact"><button type="button" class="cta" data-y="share">שליחת קישור לעצמי</button><button type="button" class="ghost" data-y="copy">העתקת הקוד</button></div>
+   <p class="synote">מי שיש לו את הקוד יכול לראות ולשנות את הטיול, וזה מאפשר גם לתכנן יחד. שתפו רק עם מי שמטייל איתכם. לא נשמרים שם, מייל או טלפון.</p>
+   <button type="button" class="linkbtn" data-y="stop">הפסקת הסנכרון במכשיר הזה</button>`
+  :`<p class="syl">הטיול נשמר בענן ומתעדכן לבד בנייד ובמחשב, בשני הכיוונים. בלי הרשמה ובלי סיסמה.</p>
+   <button type="button" class="cta wide" data-y="new">יצירת קוד טיול</button>
+   <div class="syor"><span>או</span></div>
+   <form class="syjoin" data-y="joinf"><label for="syin">יש לכם כבר קוד ממכשיר אחר?</label><div><input id="syin" dir="ltr" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="ABC-123" value="${esc(join||'')}"><button type="submit" class="ghost">התחברות</button></div></form>
+   <p class="synote">מי שיש לו את הקוד יכול לראות ולשנות את הטיול. לא נשמרים שם, מייל או טלפון, רק הבחירות שלכם.</p>`}
+  ${msg?`<p class="symsg" role="alert">${esc(msg)}</p>`:''}</div>`;
+  const on=(y,f)=>{const b=M.querySelector(`[data-y="${y}"]`);if(b)b.onclick=f;};
+  on('x',close);
+  on('new',async e=>{e.target.disabled=true;e.target.textContent='יוצרים קוד...';try{await syCreate();draw();}catch(x){draw('לא הצלחנו להתחבר לשרת. בדקו את החיבור ונסו שוב.');}});
+  const f=M.querySelector('[data-y="joinf"]');if(f)f.onsubmit=async e=>{e.preventDefault();const v=f.querySelector('input').value;const b=f.querySelector('button');b.disabled=true;b.textContent='מתחברים...';
+   try{const ch=await syJoin(v);draw();if(ch){toastMsg('הטיול נטען מהמכשיר השני');setTimeout(()=>location.reload(),1200);}}catch(x){draw(x.message==='notfound'?'לא מצאנו טיול עם הקוד הזה. בדקו שהוא הוקלד נכון.':x.message==='len'?'הקוד בנוי מ-6 תווים, למשל ABC-123.':'לא הצלחנו להתחבר לשרת. נסו שוב.');}};
+  on('share',()=>{const u=syLink();if(navigator.share)navigator.share({title:'הטיול שלי ב-GlobeMaestro',text:'קוד הטיול: '+fmtCode(SY.code),url:u}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(u);toastMsg('הקישור הועתק. שלחו אותו לעצמכם בוואטסאפ או במייל.');}});
+  on('copy',()=>{navigator.clipboard&&navigator.clipboard.writeText(fmtCode(SY.code));toastMsg('הקוד הועתק');});
+  on('stop',()=>{SY=null;sySave();draw();syUi();toastMsg('הסנכרון הופסק במכשיר הזה. הטיול נשאר כאן.');});
+  const q=M.querySelector('.syqr');if(q)syQr(q);syUi();
+  const first=M.querySelector('#syin')||M.querySelector('[data-y="new"]')||M.querySelector('[data-y="share"]');if(first)first.focus({preventScroll:true});};
+ draw();if(SY)syncPull();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sync]');if(b){e.preventDefault();syncModal();}});
+// קישור עם קוד (#s=CODE) פותח את חלון ההתחברות עם הקוד כבר בפנים
+function syHash(){const m=location.hash.match(/^#s=([A-Za-z0-9-]{6,7})$/);if(!m)return false;const c=m[1].toUpperCase().replace(/-/g,'');try{history.replaceState(null,'',location.pathname+'#/plan/6');}catch(e){}
+ if(SY&&SY.code===c){toastMsg('המכשיר הזה כבר מסונכרן עם הטיול');return true;}setTimeout(()=>syncModal(fmtCode(c)),600);return true;}
+addEventListener('hashchange',syHash);setTimeout(()=>{syHash();if(SY)syncPull();},300);
+
 }

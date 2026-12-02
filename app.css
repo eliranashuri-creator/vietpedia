@@ -1950,3 +1950,22 @@ body.qs-open{overflow:hidden}
 .dbret{flex:none;border:1px solid rgba(245,165,36,.55);background:rgba(245,165,36,.12);color:var(--gold);border-radius:99px;padding:4px 10px;min-height:32px;font:700 12.5px Assistant,sans-serif;cursor:pointer}
 .dbh b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
 .thd{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.thd h2{margin:4px 0}
+/* סנכרון */
+.syncb{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 4px;padding:10px 14px;min-height:52px;border-radius:14px;border:1px dashed rgba(94,200,255,.55);background:rgba(94,200,255,.07);color:var(--rice);cursor:pointer;text-align:right;font-family:Assistant,sans-serif}
+.syncb i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(94,200,255,.2);color:#bfe9ff;font-size:16px}
+.syncb span{display:grid}.syncb b{font-size:14.5px}.syncb small{color:var(--mist);font-size:12.5px}
+.syncb.on{border-style:solid;border-color:rgba(47,191,155,.5);background:rgba(47,191,155,.07)}.syncb.on i{background:rgba(47,191,155,.25);color:#7fe3c6}.syncb.err small{color:#ffc867}
+.syc{position:relative;width:min(420px,100%);max-height:calc(100svh - 24px);overflow:auto;background:#0b3038;border:1px solid var(--edge);border-radius:20px;padding:22px 18px;display:grid;gap:10px}
+.syc .qsx{position:absolute;top:12px;left:12px}.syc h2{margin:0 0 2px;font:700 20px Rubik,sans-serif}
+.syl{margin:0;color:var(--mist);line-height:1.5}
+.sycode{font:800 34px/1.1 Rubik,monospace;letter-spacing:.12em;text-align:center;padding:12px;border-radius:14px;background:rgba(245,165,36,.12);border:1px solid rgba(245,165,36,.45);color:var(--gold)}
+.systat{margin:0;text-align:center;color:#7fe3c6;font-size:13.5px;min-height:1em}
+.syqr{width:168px;margin:0 auto;background:#fff;border-radius:12px;padding:6px}.syqr:empty{display:none}.syqr svg{display:block;width:100%;height:auto}
+.syst{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:14px;line-height:1.5}
+.syact{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.synote{margin:0;font-size:12.5px;color:var(--mist);line-height:1.5}
+.syor{display:flex;align-items:center;gap:10px;color:var(--mist);font-size:13px}.syor::before,.syor::after{content:'';flex:1;height:1px;background:var(--edge)}
+.syjoin{display:grid;gap:6px}.syjoin label{font-size:13.5px}.syjoin div{display:flex;gap:6px}
+.syjoin input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--rice);padding:0 12px;font:700 20px Rubik,monospace;letter-spacing:.1em;text-transform:uppercase;text-align:center}
+.symsg{margin:0;padding:10px 12px;border-radius:10px;background:rgba(255,122,61,.14);color:#ffb08a;font-size:13.5px}
+.cta.wide{width:100%}
