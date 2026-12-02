@@ -1252,7 +1252,7 @@ function initMap(){
  map=window.__vpmap=new maplibregl.Map({container:'map',cooperativeGestures:COOP,locale:{'CooperativeGesturesHandler.WindowsHelpText':'להגדלה: Ctrl + גלגלת','CooperativeGesturesHandler.MacHelpText':'להגדלה: ⌘ + גלגלת','CooperativeGesturesHandler.MobileHelpText':'להזזה: שתי אצבעות, או "הגדלה" למסך מלא'},style:STYLE,pixelRatio:Math.min(devicePixelRatio||1,innerWidth<980?1.5:2),renderWorldCopies:false,fadeDuration:200,center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,maxPitch:75,minZoom:3.5,maxZoom:14,
   maxBounds:[[96,4],[116,27]],attributionControl:{compact:true,customAttribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap'}});
  map.on('load',()=>setTimeout(()=>document.querySelectorAll('.maplibregl-ctrl-attrib').forEach(a=>a.classList.remove('maplibregl-compact-show')),50));
- if(!COOP&&maplibregl.NavigationControl)try{map.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-left');}catch(e){}
+ if(!COOP&&maplibregl.NavigationControl)try{map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');}catch(e){}
  const far=()=>$('#map').classList.toggle('far',map.getZoom()<6.3);
  map.on('zoom',far);
  setTimeout(()=>{if(!$('#mapcard').classList.contains('ready'))$('#mapcard').classList.add('slow');},12000);
@@ -1966,7 +1966,7 @@ function updPill(){const b=$('#meBtn');if(!b)return;const p=planPct(),nx=nextSte
  b.style.setProperty('--p',p+'%');b.classList.toggle('set',p>0);
  const L=R.stops.length?decLeft():0;$('#meLabel').textContent=!p?'מתחילים לתכנן':L?`הטיול שלי · נשארו ${L}`:`התכנון שלי · ${p}%`;b.title=p<100?`השלב הבא: ${STEPN[nx].t}`:'התכנון הושלם';
  const rb=$('#recBtn');if(rb)rb.textContent=p?`להמשיך לתכנן: ${STEPN[nx].t}`:'מתחילים לתכנן את הטיול';
- const ip=$('#pprog');if(ip){ip.hidden=!p;ip.innerHTML=p?`<div class="pbar"><i style="width:${p}%"></i></div><small>התכנון שלכם: ${p}% · השלב הבא: ${STEPN[nx].t}</small>`:'';}}
+ const ip=$('#pprog');if(ip){ip.hidden=!p;ip.innerHTML=p?`<div class="pbar"><i style="width:${p}%"></i></div><small>${L?leftT(L)+' בטיול':'התכנון שלכם: '+p+'%'} · השלב הבא: ${STEPN[nx].t}</small>`:'';}}
 function markTab(v){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view===v));}
 function openPanel(){$('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');sheetMini(false);return el;}
 function sheetMini(on){const p=$('#panel');if(!p)return;p.classList.toggle('mini',!!on);document.body.classList.toggle('sheet-mini',!!on);const g=$('#sgrip');if(g){g.setAttribute('aria-expanded',on?'false':'true');g.setAttribute('aria-label',on?'להגדיל את החלונית':'להקטין את החלונית ולראות את המפה');}}

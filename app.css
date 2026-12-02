@@ -1975,10 +1975,10 @@ body.qs-open{overflow:hidden}
 .qnav .cta{min-height:48px;padding:0 26px;font:700 16px Rubik,sans-serif}
 .qnav .cta:disabled{opacity:.45;box-shadow:none;cursor:default}
 @media(min-width:1100px){.stage{grid-template-columns:minmax(0,1fr) clamp(400px,33vw,480px)}}
-.maplibregl-ctrl-bottom-left .maplibregl-ctrl-group{margin:0 0 34px 12px;border-radius:12px;overflow:hidden;background:#06262d;border:1px solid var(--edge);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.maplibregl-ctrl-bottom-left .maplibregl-ctrl-group button{width:36px;height:36px}
-.maplibregl-ctrl-bottom-left .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1) brightness(1.6)}
-.maplibregl-ctrl-bottom-left .maplibregl-ctrl-group button+button{border-top:1px solid var(--edge)}
+.maplibregl-ctrl-top-left .maplibregl-ctrl-group{margin:12px 0 0 12px;border-radius:12px;overflow:hidden;background:#06262d;border:1px solid var(--edge);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.maplibregl-ctrl-top-left .maplibregl-ctrl-group button{width:36px;height:36px}
+.maplibregl-ctrl-top-left .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1) brightness(1.6)}
+.maplibregl-ctrl-top-left .maplibregl-ctrl-group button+button{border-top:1px solid var(--edge)}
 body.rview .pin:not(.inroute){opacity:0;pointer-events:none}
 body.rsoft .lgb{display:none}
 @media(max-width:979px){
