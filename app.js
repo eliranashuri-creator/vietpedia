@@ -1020,10 +1020,10 @@ function cityItems(d){const LL=(window.VP_FOODLL||{})[d.id]||{};const F=(window.
 let decT=null;const declutter=()=>{clearTimeout(decT);decT=setTimeout(declutterNow,60);};
 function declutterNow(){if(!map||!map.project)return;
  // 1. נקודות (אטרקציות ואוכל): מניפה לנקודות שנופלות כמעט באותו מקום
- const M=[...poiMk,...foodMk].filter(m=>!m.getElement().hidden);M.forEach(m=>m.setOffset([0,0]));
+ const M=[...poiMk,...foodMk].filter(m=>!m.getElement().hidden);M.forEach(m=>m.setOffset&&m.setOffset([0,0]));
  const P=M.map(m=>({m,p:map.project(m.getLngLat())}));const used=new Set();
  P.forEach((a,i)=>{if(used.has(i))return;const g=[a];P.forEach((b,j)=>{if(j>i&&!used.has(j)&&Math.hypot(a.p.x-b.p.x,a.p.y-b.p.y)<26){g.push(b);used.add(j);}});
-  if(g.length>1){const r=14+g.length*3;g.forEach((o,k)=>{const an=-Math.PI/2+k*2*Math.PI/g.length;o.m.setOffset([Math.round(Math.cos(an)*r),Math.round(Math.sin(an)*r)]);});}});
+  if(g.length>1){const r=14+g.length*3;g.forEach((o,k)=>{const an=-Math.PI/2+k*2*Math.PI/g.length;o.m.setOffset&&o.m.setOffset([Math.round(Math.cos(an)*r),Math.round(Math.sin(an)*r)]);});}});
  // 2. שמות: הכי חשובים קודם, ומה שמתנגש עם שם שכבר הוצג נעלם
  requestAnimationFrame(()=>{const box=document.getElementById('map');if(!box)return;const W=box.getBoundingClientRect();
   const L=[];const add=(el,lab,pri)=>{if(!el||el.hidden||!lab)return;lab.classList.remove('lhide');L.push({el,lab,pri});};
