@@ -1021,9 +1021,14 @@ let decT=null;const declutter=()=>{clearTimeout(decT);decT=setTimeout(declutterN
 function declutterNow(){if(!map||!map.project)return;
  // 1. נקודות (אטרקציות ואוכל): מניפה לנקודות שנופלות כמעט באותו מקום
  const M=[...poiMk,...foodMk].filter(m=>!m.getElement().hidden);M.forEach(m=>m.setOffset&&m.setOffset([0,0]));
- const P=M.map(m=>({m,p:map.project(m.getLngLat())}));const used=new Set();
- P.forEach((a,i)=>{if(used.has(i))return;const g=[a];P.forEach((b,j)=>{if(j>i&&!used.has(j)&&Math.hypot(a.p.x-b.p.x,a.p.y-b.p.y)<26){g.push(b);used.add(j);}});
-  if(g.length>1){const r=14+g.length*3;g.forEach((o,k)=>{const an=-Math.PI/2+k*2*Math.PI/g.length;o.m.setOffset&&o.m.setOffset([Math.round(Math.cos(an)*r),Math.round(Math.sin(an)*r)]);});}});
+ // היעד עצמו מוסתר כשרואים את המקומות בתוכו, כדי שלא יכסה אותם
+ for(const d of D){const el=pins[d.id];if(el)el.classList.toggle('pcur',!!(curDest&&curDest.id===d.id&&poiMk.length));}
+ // קבוצות לפי קרבה (טרנזיטיבית), ואז פריסה במעגל סביב מרכז הקבוצה
+ const P=M.map(m=>({m,p:map.project(m.getLngLat()),f:m.getElement().classList.contains('fpin')}));const gi=P.map((_,i)=>i);const root=i=>gi[i]===i?i:(gi[i]=root(gi[i]));
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(Math.hypot(P[i].p.x-P[j].p.x,P[i].p.y-P[j].p.y)<32)gi[root(j)]=root(i);
+ const G={};P.forEach((o,i)=>{(G[root(i)]=G[root(i)]||[]).push(o);});
+ Object.values(G).filter(g=>g.length>1).forEach(g=>{g.sort((a,b)=>a.f-b.f);const cx=g.reduce((a,o)=>a+o.p.x,0)/g.length,cy=g.reduce((a,o)=>a+o.p.y,0)/g.length;
+  const n=g.length;const r=Math.max(22,Math.min(70,n*34/(2*Math.PI)*1.15));g.forEach((o,k)=>{const an=-Math.PI/2+k*2*Math.PI/n;o.m.setOffset&&o.m.setOffset([Math.round(cx+Math.cos(an)*r-o.p.x),Math.round(cy+Math.sin(an)*r-o.p.y)]);});});
  // 2. שמות: הכי חשובים קודם, ומה שמתנגש עם שם שכבר הוצג נעלם
  requestAnimationFrame(()=>{const box=document.getElementById('map');if(!box)return;const W=box.getBoundingClientRect();
   const L=[];const add=(el,lab,pri)=>{if(!el||el.hidden||!lab)return;lab.classList.remove('lhide');L.push({el,lab,pri});};
