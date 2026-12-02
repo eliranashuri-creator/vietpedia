@@ -1028,7 +1028,8 @@ function declutterNow(){if(!map||!map.project)return;
  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(Math.hypot(P[i].p.x-P[j].p.x,P[i].p.y-P[j].p.y)<32)gi[root(j)]=root(i);
  const G={};P.forEach((o,i)=>{(G[root(i)]=G[root(i)]||[]).push(o);});
  Object.values(G).filter(g=>g.length>1).forEach(g=>{g.sort((a,b)=>a.f-b.f);const cx=g.reduce((a,o)=>a+o.p.x,0)/g.length,cy=g.reduce((a,o)=>a+o.p.y,0)/g.length;
-  const n=g.length;const r=Math.max(22,Math.min(70,n*34/(2*Math.PI)*1.15));g.forEach((o,k)=>{const an=-Math.PI/2+k*2*Math.PI/n;o.m.setOffset&&o.m.setOffset([Math.round(cx+Math.cos(an)*r-o.p.x),Math.round(cy+Math.sin(an)*r-o.p.y)]);});});
+  const n=g.length;g.forEach((o,k)=>{let x,y;if(n<=6){const r=Math.max(20,n*36/(2*Math.PI));const an=-Math.PI/2+k*2*Math.PI/n;x=Math.cos(an)*r;y=Math.sin(an)*r;}else{const r=19*Math.sqrt(k+.5),an=k*2.39996;x=Math.cos(an)*r;y=Math.sin(an)*r;}
+   o.m.setOffset&&o.m.setOffset([Math.round(cx+x-o.p.x),Math.round(cy+y-o.p.y)]);});});
  // 2. שמות: הכי חשובים קודם, ומה שמתנגש עם שם שכבר הוצג נעלם
  requestAnimationFrame(()=>{const box=document.getElementById('map');if(!box)return;const W=box.getBoundingClientRect();
   const L=[];const add=(el,lab,pri)=>{if(!el||el.hidden||!lab)return;lab.classList.remove('lhide');L.push({el,lab,pri});};
