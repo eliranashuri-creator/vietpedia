@@ -2064,3 +2064,10 @@ details.nokos summary{cursor:pointer;font-weight:600;color:var(--mist)}
 .fbk .chip small{opacity:.7;font-size:11px;margin-right:4px}
 .fbd{display:flex;flex-direction:column;gap:4px;margin:10px 0 4px;font-size:13px;color:var(--mist)}
 .fbd input{font:600 16px Assistant,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);background:rgba(0,0,0,.25);color:var(--rice);color-scheme:dark;min-height:44px}
+.trav{display:grid;gap:10px;margin:16px 0 10px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;align-items:end}
+.trow .tn:only-child{grid-column:1/-1}
+.trow label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mist)}
+.trow input{font:500 17px Assistant,sans-serif;padding:11px 12px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--rice);min-height:46px;width:100%}
+.trow input:focus{outline:2px solid var(--jade);outline-offset:1px}
+.ta input{text-align:center}

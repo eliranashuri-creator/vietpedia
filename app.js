@@ -128,8 +128,8 @@ function addInfo(c){const nn=planDays(c.d);const left=R.days-total(R.stops);cons
 /* ---------- סטודיו הטיול: מהיכרות עם המדינה ועד מסלול מוכן ---------- */
 const SNIGHT=[['roof','רופטופ ונוף','sun','קוקטייל מעל העיר'],['bar','ברים וקוקטיילים','moon','מקומות עם אווירה'],['live','מוזיקה חיה','music','ג\'אז, להקות, הופעות'],['street','רחוב ושווקי לילה','road','אוכל, אנשים, המולה'],['show','מופעים','star','אש, מים ואורות'],['club','מסיבות ומועדונים','bolt','לרקוד עד מאוחר']];
 const SFOOD=[['street','אוכל רחוב אותנטי','food','שרפרפים קטנים ומנות מהדוכן'],['chef','מסעדות שף ומישלן','star','ערב מיוחד אחד או שניים'],['cafe','בתי קפה מיוחדים','cup','קפה ביצה, גנים, בריכות קוי'],['cook','שיעור בישול ושווקים','leaf','מבשלים עם מקומיים'],['sea','פירות ים טריים','fish','בוחרים מהדלי'],['safe','מוכר ובטוח לבטן','heart','בלי הרפתקאות קולינריות']];
-const SQ=['intro','who','names','booked','party','ages','likes','top','night','foodp','kosher','kroute','pace','budget','when','days','build','review','fly','done'];
-const SCH=[['היכרות',['intro']],['מי אתם',['who','names','booked','party','ages','likes','top','night']],['טעמים וסגנון',['foodp','kosher','kroute','pace','budget']],['מתי וכמה',['when','days']],['המסלול',['build','review']],['טיסה',['fly','done']]];
+const SQ=['intro','who','booked','party','names','ages','likes','top','night','foodp','kosher','kroute','pace','budget','when','days','build','review','fly','done'];
+const SCH=[['היכרות',['intro']],['מי אתם',['who','booked','party','names','ages','likes','top','night']],['טעמים וסגנון',['foodp','kosher','kroute','pace','budget']],['מתי וכמה',['when','days']],['המסלול',['build','review']],['טיסה',['fly','done']]];
 const SDEF={who:STEPS[0],party:STEPS[1],ages:STEPS[2],likes:STEPS[4],pace:STEPS[5],budget:STEPS[6],kosher:STEPS[7],
  night:{k:'night',t:'איך נראה ערב מושלם?',s:'נמליץ על מקומות שמתאימים לכם ולגילאים שלכם. אפשר לבחור כמה',multi:true},
  foodp:{k:'foodp',t:'ומה חשוב לכם באוכל?',s:'וייטנאם היא מעצמת אוכל. אפשר לבחור כמה',multi:true}};
@@ -186,8 +186,7 @@ function renderStep(){clearTimeout(sTimer);const qb=$('#qbody');$('#quiz').class
   B.forEach(b=>{b.onmouseenter=b.onfocus=()=>{clearTimeout(sTimer);on(b.dataset.r);};b.onclick=()=>{clearTimeout(sTimer);on(b.dataset.r);};});
   setTimeout(cyc,500);return;}
  if(sk==='party'||sk==='ages'){st=STEPS.findIndex(s=>s.k===sk);return legacyStep();}
- if(sk==='names'){qb.innerHTML=`<h2>מי נוסעים?</h2><p class="sub">השמות יופיעו בספר הטיול ובמסלול. לא חובה.</p><label class="qnames"><span class="sr">שמות הנוסעים</span><input type="text" id="qnames" maxlength="60" autocomplete="off" placeholder="למשל: דנה ויואב" value="${esc(draft.names||'')}"></label><button type="button" class="linkbtn" id="qnskip">לדלג</button>`;
-  const i=$('#qnames');i.oninput=()=>{draft.names=i.value.replace(/\s+/g,' ').trimStart().slice(0,60);};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();next();}};$('#qnskip').onclick=()=>{draft.names='';next();};return;}
+ if(sk==='names')return namesStep(qb);
  if(sk==='booked')return bookedStep(qb);
  if(sk==='kroute'){const C=chabadList();qb.innerHTML=`<h2>בתי חב"ד בווייטנאם</h2><p class="sub">יש בתי חב"ד עם אוכל כשר ב${C.map(c=>c.he).join(', ')}. ${C.near.length?`${C.near.join(', ')} קרובות לבית חב"ד (עד כשעה). `:''}בשאר היעדים מצטיידים מראש או מזמינים משלוח.</p>${iconOpts([['stick','להצמיד את המסלול לבתי חב"ד','house','רק יעדים עם בית חב"ד או קרובים אליו'],['flex','אפשר לחרוג','road2','נכניס גם יעדים בלי חב"ד, ונסביר איך מצטיידים בכל אחד']],draft.kroute,false)}`;bindOpts('kroute',false);return;}
  if(sk==='night'){const kids=draft.who==='family'||draft.who==='seniors';const L=SNIGHT.filter(o=>!(kids&&o[0]==='club'));
@@ -254,6 +253,24 @@ function legacyStep(){const S=STEPS[st];const qb=$('#qbody');
  $('#a1').oninput=upx;$('#a2').oninput=upx;qb.querySelectorAll('[data-ag],[data-ap]').forEach(bt=>{const f=bt.onclick;bt.onclick=()=>{f();upx();};});upx();}
 // מתי: רמזור לכל אזור בכל חודש
 // כבר הזמנתם טיסה? אם כן, המסלול נבנה סביב שדה הנחיתה, שדה ההמראה והתאריכים
+// מי נוסעים: שדה לכל נוסע לפי ההרכב, וגיל למבוגרים (לא חובה). גיל הילדים כבר נשאל בשלב ההרכב
+function travList(){const w=draft.who,P=draft.party||{};const L=[];
+ const ad=w==='solo'?1:['romantic','couple'].includes(w)?2:(P.ad||2);for(let i=0;i<ad;i++)L.push({k:'ad'});
+ if(!['solo','romantic','couple'].includes(w)){(P.ka||[]).slice(0,P.ch||0).forEach(a=>L.push({k:'ch',a}));for(let i=0;i<(P.inf||0);i++)L.push({k:'inf'});}
+ const old=draft.trav||[];return L.map((t,i)=>({...t,n:(old[i]&&old[i].k===t.k?old[i].n:'')||'',...(t.k==='ad'&&old[i]&&old[i].k==='ad'&&old[i].a?{a:old[i].a}:{})}));}
+const joinHe=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' ו'+a[a.length-1];
+function travSync(){const T=draft.trav||[];draft.names=joinHe(T.map(t=>(t.n||'').trim()).filter(Boolean));
+ const ag=T.filter(t=>t.k==='ad').map(t=>t.a).filter(a=>a>0);const adN=T.filter(t=>t.k==='ad').length;
+ if(adN&&ag.length===adN){const kids=T.filter(t=>t.k!=='ad').map(t=>t.k==='inf'?0:t.a||7);const all=[...ag,...kids];draft.ages=[Math.min(...all),Math.max(...all)];draft.agesFor=draft.who;draft.agesFromTrav=1;}else delete draft.agesFromTrav;}
+const travAges=()=>!!draft.agesFromTrav;
+function namesStep(qb){draft.trav=travList();const T=draft.trav;const one=T.length===1;let ai=0,ci=0;
+ qb.innerHTML=`<h2>${one?'איך קוראים לך?':'מי נוסעים?'}</h2><p class="sub">השמות יופיעו בספר הטיול ובמסלול. הגיל עוזר לנו להתאים אטרקציות ומלונות. הכל לא חובה.</p>
+ <div class="trav">${T.map((t,i)=>{const lab=t.k==='ad'?(one?'':`נוסע/ת ${++ai}`):t.k==='ch'?`ילד/ה ${++ci} · בן/בת ${t.a}`:'תינוק/ת';
+  return `<div class="trow"><label class="tn"><span>${lab||'השם'}</span><input type="text" data-tn="${i}" maxlength="24" autocomplete="off" placeholder="שם" value="${esc(t.n)}"></label>${t.k==='ad'?`<label class="ta"><span>גיל</span><input type="number" inputmode="numeric" data-ta="${i}" min="16" max="99" placeholder="-" value="${t.a||''}"></label>`:''}</div>`;}).join('')}</div>
+ <button type="button" class="linkbtn" id="qnskip">לדלג על השלב</button>`;
+ qb.querySelectorAll('[data-tn]').forEach(x=>x.oninput=()=>{T[+x.dataset.tn].n=x.value.replace(/\s+/g,' ').slice(0,24);travSync();});
+ qb.querySelectorAll('[data-ta]').forEach(x=>x.oninput=()=>{const v=parseInt(x.value,10);T[+x.dataset.ta].a=v>=16&&v<=99?v:null;travSync();});
+ $('#qnskip').onclick=()=>{T.forEach(t=>{t.n='';if(t.k==='ad')delete t.a;});travSync();next();};travSync();}
 function bookedStep(qb){const yes=draft.fbook==='yes';const today=iso(new Date());
  const ap=(k,cur)=>`<div class="rland">${Object.entries(LAND).map(([id,t])=>`<button type="button" class="chip${cur===id?' on':''}" data-${k}="${id}" aria-pressed="${cur===id}">${esc(t)} <small dir="ltr">${apOf(id)[0]}</small></button>`).join('')}</div>`;
  qb.innerHTML=`<h2>כבר הזמנתם טיסה?</h2><p class="sub">אם כן, נבנה את המסלול סביב הטיסה: מתחילים איפה שנוחתים, ומסיימים איפה שממריאים הביתה.</p>
@@ -301,7 +318,7 @@ function commitProfile(){const wasBk=prof&&prof.fbook==='yes';prof={...draft,lik
  if(draft.d1){prof.d2set=!!draft.d2;PS.prep.fly=PS.prep.fly||false;}
  if(draft.fbook==='yes'&&draft.fland){R.land=draft.fland;R.exit=draft.fexit||draft.fland;if(draft.d1&&draft.d2){PS.prep.fly=1;delete PS.flyLater;prof.d2set=true;savePS();}}
  if(draft.fbook==='no'&&wasBk){R.exit='';R.land='';}
- save();saveR();}
+ save();saveR();if(typeof wSyncNames==='function')wSyncNames();}
 
 // ההחלטות מאחורי המסלול: יומן חי בזמן הבנייה, ותקציר בתוצאה
 const DEFT={culture:'התרבות',food:'האוכל',nightlife:'חיי הלילה',nature:'הטבע',relax:'המנוחה',adventure:'ההרפתקאות',beach:'החופים'};
@@ -451,7 +468,7 @@ function doneStep(qb){$('#qnav').hidden=true;applyProfile();updPill();
  <ol class="snext"><li><b>מה עושים בכל יעד</b><span>האטרקציות, בתי הקפה והערבים שמתאימים לכם מסומנים "מומלץ עבורכם".</span></li><li><b>טיסה, לינה ומעברים</b><span>מלונות בתאריכים הנכונים, ברמה שבחרתם.</span></li><li><b>הכנות וספר הטיול</b><span>ויזה, ביטוח, ו-PDF מוכן לדרך.</span></li></ol>
  <div class="sdb"><button type="button" class="cta" id="sgo3">לבחור מה עושים ←</button><button type="button" class="ghost" id="sgo2">לראות את המסלול על המפה</button></div></div>`;
  $('#sgo3').onclick=()=>{closeQuiz();showPlan(3);};$('#sgo2').onclick=()=>{closeQuiz();showPlan(2);};$('#sgo3').focus();}
-const skipStep=k=>(k==='party'&&['solo','romantic','couple'].includes(draft.who))||(k==='top'&&(draft.likes||[]).length<2)||(k==='night'&&!(draft.likes||[]).includes('nightlife'))||(k==='kroute'&&!KOSP(draft.kosher))||(k==='when'&&draft.fbook==='yes'&&!!draft.d1)||(k==='fly'&&draft.fbook==='yes'&&!!draft.d1);
+const skipStep=k=>(k==='party'&&['solo','romantic','couple'].includes(draft.who))||(k==='ages'&&travAges())||(k==='top'&&(draft.likes||[]).length<2)||(k==='night'&&!(draft.likes||[]).includes('nightlife'))||(k==='kroute'&&!KOSP(draft.kosher))||(k==='when'&&draft.fbook==='yes'&&!!draft.d1)||(k==='fly'&&draft.fbook==='yes'&&!!draft.d1);
 const NEED={who:1,kosher:1,kroute:1,pace:1,budget:1};
 const NAMES=()=>prof&&!prof.skipped&&prof.names?String(prof.names).trim():'';
 const KOSP=k=>k==='cert'||k==='chabad';
@@ -2439,7 +2456,12 @@ const WCAT={food:['אוכל','food'],sleep:['לינה','house'],ride:['תחבו�
 let WAL=ld(WK,null,v=>isObj(v)&&Array.isArray(v.p)&&Array.isArray(v.x));
 const wSave=()=>{try{localStorage.setItem(WK,JSON.stringify(WAL))}catch(e){}};
 const wId=()=>Math.random().toString(36).slice(2,9);
-function wInit(){if(WAL)return;const p=party();const n=Math.max(1,Math.min(6,p.ad));WAL={base:'ILS',cur:'VND',p:Array.from({length:n},(_,i)=>({id:wId(),n:n===1?'אני':['אני','שותף/ה','חבר/ה 3','חבר/ה 4','חבר/ה 5','חבר/ה 6'][i]})),x:[]};wSave();}
+const WDEF=['אני','שותף/ה','חבר/ה 3','חבר/ה 4','חבר/ה 5','חבר/ה 6'];
+// שמות הנוסעים מהשאלון נכנסים לארנק (מבוגרים בלבד). אפשר לשנות, להוסיף ולהסיר בארנק עצמו
+const wTravNames=()=>((prof&&prof.trav)||[]).filter(t=>t.k==='ad').map(t=>(t.n||'').trim().slice(0,16));
+function wInit(){if(WAL)return;const p=party();const n=Math.max(1,Math.min(6,p.ad));const TN=wTravNames();WAL={base:'ILS',cur:'VND',p:Array.from({length:n},(_,i)=>({id:wId(),n:TN[i]||(n===1?'אני':WDEF[i])})),x:[]};wSave();}
+// אם הארנק עוד עם שמות ברירת מחדל, מעדכנים לפי השמות שהוזנו (בלי לגעת בשמות שהמשתמש שינה בארנק)
+function wSyncNames(){if(!WAL)return;const TN=wTravNames();if(!TN.some(Boolean))return;let ch=0;WAL.p.forEach((p,i)=>{if(TN[i]&&(WDEF.includes(p.n)||p.n==='אני')){p.n=TN[i];ch=1;}});if(ch)wSave();}
 const wRate=c=>FX.r[c]||({ILS:3.6,EUR:.92,VND:26300,USD:1})[c];
 const wTo=(usd,c)=>usd*wRate(c);
 const wFmt=(v,c)=>{const a=Math.abs(v);const d=c==='VND'?0:a<100?2:0;return (v<0?'-':'')+WCUR[c][0]+a.toLocaleString('he-IL',{maximumFractionDigits:d,minimumFractionDigits:c==='VND'||a>=100?0:a%1?2:0});};
