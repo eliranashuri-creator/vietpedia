@@ -1029,7 +1029,11 @@ function declutterNow(){if(!map||!map.project)return;
  const G={};P.forEach((o,i)=>{(G[root(i)]=G[root(i)]||[]).push(o);});
  Object.values(G).filter(g=>g.length>1).forEach(g=>{g.sort((a,b)=>a.f-b.f);const cx=g.reduce((a,o)=>a+o.p.x,0)/g.length,cy=g.reduce((a,o)=>a+o.p.y,0)/g.length;
   const n=g.length;g.forEach((o,k)=>{let x,y;if(n<=6){const r=Math.max(20,n*36/(2*Math.PI));const an=-Math.PI/2+k*2*Math.PI/n;x=Math.cos(an)*r;y=Math.sin(an)*r;}else{const r=19*Math.sqrt(k+.5),an=k*2.39996;x=Math.cos(an)*r;y=Math.sin(an)*r;}
-   o.m.setOffset&&o.m.setOffset([Math.round(cx+x-o.p.x),Math.round(cy+y-o.p.y)]);});});
+   o.q={x:cx+x,y:cy+y};});});
+ // ליטוש: דוחפים בעדינות נקודות שעדיין קרובות מדי, עד שאין חפיפות
+ P.forEach(o=>{if(!o.q)o.q={x:o.p.x,y:o.p.y};});
+ for(let it=0;it<12;it++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i].q,b=P[j].q;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<31){if(d<.01){dx=1;dy=0;d=1;}const k=(31-d)/2/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;moved=true;}}if(!moved)break;}
+ P.forEach(o=>o.m.setOffset&&o.m.setOffset([Math.round(o.q.x-o.p.x),Math.round(o.q.y-o.p.y)]));
  // 2. שמות: הכי חשובים קודם, ומה שמתנגש עם שם שכבר הוצג נעלם
  requestAnimationFrame(()=>{const box=document.getElementById('map');if(!box)return;const W=box.getBoundingClientRect();
   const L=[];const add=(el,lab,pri)=>{if(!el||el.hidden||!lab)return;lab.classList.remove('lhide');L.push({el,lab,pri});};
