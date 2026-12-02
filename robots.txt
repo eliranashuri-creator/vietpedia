@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://eliranashuri-creator.github.io/vietpedia/sitemap.xml
