@@ -183,10 +183,23 @@ function renderStep(){clearTimeout(sTimer);const qb=$('#qbody');$('#quiz').class
   setTimeout(cyc,500);return;}
  if(sk==='party'||sk==='ages'){st=STEPS.findIndex(s=>s.k===sk);return legacyStep();}
  if(sk==='night'){const kids=draft.who==='family'||draft.who==='seniors';const L=SNIGHT.filter(o=>!(kids&&o[0]==='club'));
-  qb.innerHTML=`<h2>${SDEF.night.t}</h2><p class="sub">${SDEF.night.s}</p><div class="opts">${L.map((o,i)=>{const on=(draft.night||[]).includes(o[0]);return `<button class="opt${on?' on':''}" data-v="${o[0]}" aria-pressed="${on}" style="animation-delay:${i*45}ms"><img src="img/quiz/night-${o[0]}.webp" alt="" loading="lazy"><span>${o[1]}</span><small>${o[3]}</small></button>`;}).join('')}</div>${kids?'<p class="agehint">מועדונים לא נכללים, כי פחות מתאימים להרכב שלכם.</p>':''}`;return bindOpts('night',true);}
- if(sk==='top'){const L=(draft.likes||[]);if(draft.top&&!L.includes(draft.top))delete draft.top;const S=STEPS[4];
-  qb.innerHTML=`<h2>ומה מכל אלה הכי חשוב לכם?</h2><p class="sub">זה יקבל משקל כפול כשנבנה את המסלול</p><div class="opts">${S.o.filter(o=>L.includes(o[0])).map((o,i)=>`<button class="opt${draft.top===o[0]?' on':''}" data-v="${o[0]}" aria-pressed="${draft.top===o[0]}" style="animation-delay:${i*45}ms"><img src="img/quiz/like-${o[0]}.webp" alt="" loading="lazy"><span>${o[1]}</span></button>`).join('')}</div>`;return bindOpts('top',false);}
- if(sk==='foodp'){qb.innerHTML=`<h2>${SDEF.foodp.t}</h2><p class="sub">${SDEF.foodp.s}</p><div class="opts">${SFOOD.map((o,i)=>{const on=(draft.foodp||[]).includes(o[0]);return `<button class="opt${on?' on':''}" data-v="${o[0]}" aria-pressed="${on}" style="animation-delay:${i*45}ms"><img src="img/quiz/food-${o[0]}.webp" alt="" loading="lazy"><span>${o[1]}</span><small>${o[3]}</small></button>`;}).join('')}</div>`;return bindOpts('foodp',true);}
+  qb.innerHTML=`<h2>${SDEF.night.t}</h2><p class="sub">${SDEF.night.s}</p><div class="opts">${L.map((o,i)=>{const on=(draft.night||[]).includes(o[0]);return `<button class="opt${on?' on':''}" data-v="${o[0]}" aria-pressed="${on}" style="animation-delay:${i*45}ms"><img src="img/quiz/night-${o[0]}.webp?v=3" alt="" loading="lazy"><span>${o[1]}</span><small>${o[3]}</small></button>`;}).join('')}</div>${kids?'<p class="agehint">מועדונים לא נכללים, כי פחות מתאימים להרכב שלכם.</p>':''}`;return bindOpts('night',true);}
+ if(sk==='top'){const L=(draft.likes||[]);if(draft.top&&!L.includes(draft.top))delete draft.top;const S=STEPS[4];const O=S.o.filter(o=>L.includes(o[0]));
+  if(!draft.top)draft.top=O[0][0];
+  qb.innerHTML=`<h2>ומה מכל אלה הכי חשוב לכם?</h2><p class="sub">גללו או געו כדי להביא את הדבר הכי חשוב אל תוך הזכוכית המגדלת. הוא יקבל משקל כפול כשנבנה את המסלול.</p>
+  <div class="topw"><div class="topspot" aria-hidden="true"></div><div class="topc" id="topc" role="radiogroup" aria-label="מה הכי חשוב">${O.map(o=>`<button type="button" class="topi" role="radio" data-v="${o[0]}" aria-checked="${draft.top===o[0]}"><span class="topimg"><img src="img/quiz/like-${o[0]}.webp?v=3" alt="" loading="eager"><i class="lens" aria-hidden="true"></i></span><b>${o[1]}</b></button>`).join('')}</div></div>
+  <div class="topdots" aria-hidden="true">${O.map(o=>`<i data-v="${o[0]}"></i>`).join('')}</div><p class="toplab" id="toplab" aria-live="polite"></p>`;
+  const c=$('#topc'),I=[...c.querySelectorAll('.topi')],dots=[...qb.querySelectorAll('.topdots i')];let raf=0,tmo=0;
+  const setAct=v=>{if(draft.top!==v){draft.top=v;}I.forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('act',on);b.setAttribute('aria-checked',on);});dots.forEach(d=>d.classList.toggle('on',d.dataset.v===v));$('#toplab').innerHTML=`הכי חשוב לכם: <b>${esc(O.find(o=>o[0]===v)[1])}</b>`;};
+  const paint=()=>{raf=0;const r=c.getBoundingClientRect(),cx=r.left+r.width/2;let best=null,bd=1e9;
+   I.forEach(b=>{const q=b.getBoundingClientRect(),d=Math.abs(q.left+q.width/2-cx)/q.width;b.style.setProperty('--k',Math.min(1,d).toFixed(3));if(d<bd){bd=d;best=b;}});
+   clearTimeout(tmo);tmo=setTimeout(()=>best&&setAct(best.dataset.v),90);};
+  c.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint);},{passive:true});
+  const go=(b,sm)=>{const r=c.getBoundingClientRect(),q=b.getBoundingClientRect();c.scrollBy({left:q.left+q.width/2-(r.left+r.width/2),behavior:sm?'smooth':'auto'});};
+  I.forEach(b=>{b.onclick=()=>{go(b,true);setAct(b.dataset.v);};b.onkeydown=e=>{const k=I.indexOf(b);const n=e.key==='ArrowLeft'?I[k+1]:e.key==='ArrowRight'?I[k-1]:null;if(n){e.preventDefault();n.focus();go(n,true);setAct(n.dataset.v);}};});
+  requestAnimationFrame(()=>{go(I.find(b=>b.dataset.v===draft.top)||I[0],false);paint();setAct(draft.top);});
+  $('#qnext').textContent='זה הכי חשוב לנו ←';return;}
+ if(sk==='foodp'){qb.innerHTML=`<h2>${SDEF.foodp.t}</h2><p class="sub">${SDEF.foodp.s}</p><div class="opts">${SFOOD.map((o,i)=>{const on=(draft.foodp||[]).includes(o[0]);return `<button class="opt${on?' on':''}" data-v="${o[0]}" aria-pressed="${on}" style="animation-delay:${i*45}ms"><img src="img/quiz/food-${o[0]}.webp?v=3" alt="" loading="lazy"><span>${o[1]}</span><small>${o[3]}</small></button>`;}).join('')}</div>`;return bindOpts('foodp',true);}
  if(sk==='when')return whenStep(qb);
  if(sk==='days')return daysStep(qb);
  if(sk==='build')return buildStep(qb);
@@ -195,7 +208,7 @@ function renderStep(){clearTimeout(sTimer);const qb=$('#qbody');$('#quiz').class
  if(sk==='done')return doneStep(qb);
  const S=SDEF[sk];const cur=draft[S.k];
  qb.innerHTML=`<h2>${S.t}</h2><p class="sub">${S.s}</p><div class="opts">${S.o.map((o,i)=>{const on=S.multi?(cur||[]).includes(o[0]):cur===o[0];
-  return `<button class="opt${on?' on':''}" data-v="${o[0]}" aria-pressed="${on}" style="animation-delay:${i*45}ms"><img src="img/quiz/${QIMG[S.k]}-${QMAP[o[0]]||o[0]}.webp" alt="" ${sk==='who'&&i<4?'loading="eager" fetchpriority="high"':'loading="lazy"'}><span>${o[1]}</span>${o[3]?`<small>${o[3]}</small>`:''}</button>`}).join('')}</div>`;
+  return `<button class="opt${on?' on':''}" data-v="${o[0]}" aria-pressed="${on}" style="animation-delay:${i*45}ms"><img src="img/quiz/${QIMG[S.k]}-${QMAP[o[0]]||o[0]}.webp?v=3" alt="" ${sk==='who'&&i<4?'loading="eager" fetchpriority="high"':'loading="lazy"'}><span>${o[1]}</span>${o[3]?`<small>${o[3]}</small>`:''}</button>`}).join('')}</div>`;
  bindOpts(S.k,S.multi);}
 function bindOpts(k,multi){$('#qbody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const v=b.dataset.v;
  if(multi){const a=new Set(draft[k]||[]);a.has(v)?a.delete(v):a.add(v);draft[k]=[...a];b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));}
