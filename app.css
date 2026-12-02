@@ -1377,3 +1377,17 @@ html,.book{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .wnot p{margin:3px 0!important;font-size:14px!important;color:#cfdcd8!important}
 .wnot p span{font-weight:700;color:var(--rice)}
 .tetw{margin:10px 0;padding:10px 14px;border-radius:14px;background:rgba(255,122,61,.1);border:1px solid rgba(255,122,61,.4);font-size:14px!important;color:#ffd2bd!important}
+/* תמונות השאלון: שקופות, גדולות וברורות */
+.studio .opts{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.studio .opt{padding:12px 10px 14px;gap:6px;justify-content:flex-start}
+.studio .opt img{width:100%;max-width:150px;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.studio .opt:hover img,.studio .opt.on img{transform:scale(1.06) translateY(-2px)}
+.studio .opt span{font-size:17px;line-height:1.2}
+.studio .opt small{font-size:13.5px;line-height:1.35}
+@media(max-width:640px){
+ .studio .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .studio .opt{padding:8px 8px 12px;border-radius:18px}
+ .studio .opt img{max-width:132px;width:92%}
+ .studio .opt span{font-size:16px}
+ .studio .opt small{font-size:12.5px}
+}
