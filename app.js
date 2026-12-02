@@ -1502,7 +1502,7 @@ function plan(regions){ // בונה מסלול בתוך אזורים נתוני�
  st.forEach(x=>{if(seeded.includes(x.id)&&prof&&!prof.skipped&&match(byId(x.id)).p<MINP+5)x.n=1;});const val=ids.reduce((a,id,i)=>a+value(byId(id),ids.slice(0,i)),0);
  return{st,val};
 }
-window.__vp={plan:o=>plan(o),value:(id,ch)=>value(byId(id),ch),total:ids=>total(mkStops(ids)),order:ids=>orderStops(ids),R:()=>R};
+window.__vp={alt:ids=>{const k=R.stops;R.stops=orderStops(ids).map(id=>({id,n:2}));const o=R.stops.map((x,i)=>[x.id,easyAlt(i)]);R.stops=k;return o;},plan:o=>plan(o),value:(id,ch)=>value(byId(id),ch),total:ids=>total(mkStops(ids)),order:ids=>orderStops(ids),R:()=>R};
 function autoRoute(){
  const L=R.land?REG[R.land]:null;
  let opts=[['N'],['C'],['S'],['N','C'],['C','S'],['N','S'],['N','C','S']];
@@ -1531,6 +1531,19 @@ function load(){
  return['ok','מאוזן','קצב טוב: מספיק זמן בכל מקום, בלי לבזבז ימים.'];
 }
 function suggestCut(){return R.stops.filter(s=>!R.must.includes(s.id)&&s.id!==R.land).map(s=>({s,v:value(byId(s.id),R.stops.filter(x=>x!==s).map(x=>x.id))})).sort((a,b)=>a.v-b.v)[0]?.s;}
+// חלופה נוחה: יעד שנכנס בגלל ההעדפות אבל מוסיף הרבה דרך. היעד נשאר, ומציעים חלופה דומה שחוסכת שעות, עם הסבר מה מפסידים
+const rawH=ids=>{if(!ids.length)return 0;const g=id=>INTL.includes(id)?0:Math.min(...INTL.map(x=>leg(byId(x),byId(id)).hours));let h=g(ids[0])+g(ids[ids.length-1]);for(let i=1;i<ids.length;i++)h+=leg(byId(ids[i-1]),byId(ids[i])).hours;return h;};
+function easyAlt(i){const S=R.stops,s=S[i];if(!prof||prof.skipped||!s||S.length<2||s.id===R.land)return null;const ids=S.map(x=>x.id);
+ const h0=rawH(ids),c0=hrs(S),without=ids.filter(x=>x!==s.id);const detour=h0-rawH(orderStops(without));if(detour<4)return null;
+ const tp=prof&&prof.top&&STR_K.includes(prof.top)?prof.top:null;const pool=[...new Set([...(SIMILAR[s.id]||[]),...D.filter(d=>(KIND[d.id]&&KIND[d.id]===KIND[s.id])||(tp&&strOf(d,tp)>=2&&strOf(byId(s.id),tp)>=2)).map(d=>d.id)])];
+ let best=null;for(const a of pool){if(ids.includes(a)||a===s.id)continue;const d=byId(a);if(!d||banned(d))continue;if(prof&&!prof.skipped&&match(d).p<MINP-10)continue;
+  const o=orderStops([...without,a]);const save=h0-rawH(o),gain=c0-hrs(o.map(id=>({id,n:1})));if(save<3||gain<2)continue;const sc=save*(d=>{const m=match(d);return m?m.p/100:1;})(d);
+  const pa=match(d),ps=match(byId(s.id));if(pa&&ps&&pa.p<ps.p-30)continue;if(!best||sc>best.sc)best={a,save,pa,ps,sc};}
+ if(!best)return null;const likes=(prof&&prof.likes||[]).filter(t=>STR_K.includes(t));const lost=likes.filter(t=>strOf(byId(s.id),t)>strOf(byId(best.a),t)).map(t=>TAGS[t]);
+ return {...best,detour,lost};}
+function altHTML(i){const x=easyAlt(i);if(!x)return '';const d=byId(R.stops[i].id),a=byId(x.a);const H=n=>`כ-${Math.round(n)} שעות`;
+ const cost=x.pa&&x.ps?(x.pa.p>=x.ps.p?'ומתאים לכם לא פחות.':`אבל ההתאמה להעדפות שלכם יורדת (${x.ps.p}% ← ${x.pa.p}%)${x.lost.length?`: פחות ${x.lost.join(', ')}`:''}.`):'';
+ return `<div class="ralt"><p><b>${esc(d.he)} נשאר במסלול כי הוא מתאים לכם.</b> ההגעה אליו מוסיפה ${H(x.detour)} דרך. חלופה נוחה יותר: <b>${esc(a.he)}</b>, שחוסכת ${H(x.save)}, ${esc(cost)}</p><button type="button" class="ghost sm" data-sw="${a.id}" data-i="${i}">להחליף ל${esc(a.he)}</button></div>`;}
 function addCandidates(){
  const ids=R.stops.map(s=>s.id);
  return D.filter(d=>!ids.includes(d.id)).map(d=>{const st=mkStops([...ids,d.id]);const extra=Math.round((total(st)-total(R.stops))*2)/2;const near=ids.some(id=>REG[id]===REG[d.id]);return{d,extra,near,v:value(d,ids)*(near?1.3:1)};}).sort((a,b)=>b.v-a.v);
@@ -1583,7 +1596,7 @@ function showRoute(){
   return `${lg?legUI(byId(R.stops[i-1].id),d,i):''}<li class="rstop"><span class="rn">${i+1}</span><div><b>${esc(d.he)}${R.must.includes(s.id)?' <em class="rpin">חובה</em>':''}</b><small>${esc(why(d,ids.filter(x=>x!==s.id)))}</small></div>
   <div class="rctl"><button data-a="-" data-i="${i}" aria-label="פחות לילה ב${esc(d.he)}">−</button><span>${s.n} ${s.n===1?'לילה':'לילות'}${s.lock?' ✎':''}</span><button data-a="+" data-i="${i}" aria-label="עוד לילה ב${esc(d.he)}">+</button></div>
   <div class="rmv">${alts.length?`<button class="rtxt" data-a="sw" data-i="${i}">החלפה</button>`:''}<button data-a="up" data-i="${i}" aria-label="הזזה למעלה">▲</button><button data-a="dn" data-i="${i}" aria-label="הזזה למטה">▼</button><button data-a="x" data-i="${i}" aria-label="הסרה">✕</button></div>
-  ${ui.swap===i?`<div class="rswap"><span>במקום ${esc(d.he)}:</span>${alts.map(a=>`<button class="chip" data-sw="${a}" data-i="${i}">${esc(byId(a).he)}</button>`).join('')}</div>`:''}</li>`}).join('')}</ol>
+  ${altHTML(i)}${ui.swap===i?`<div class="rswap"><span>במקום ${esc(d.he)}:</span>${alts.map(a=>`<button class="chip" data-sw="${a}" data-i="${i}">${esc(byId(a).he)}</button>`).join('')}</div>`:''}</li>`}).join('')}</ol>
  ${homeBox()}
  ${(()=>{const w=whyNot();return w.length?`<div class="wnot"><b>למה לא הכנסנו</b>${w.map(x=>`<p><span>${esc(x.d.he)}:</span> ${esc(x.r)}</p>`).join('')}</div>`:'';})()}
  ${tetWarn()?`<p class="tetw">${esc(tetWarn())}</p>`:''}

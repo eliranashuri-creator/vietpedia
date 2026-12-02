@@ -2042,3 +2042,6 @@ details.nokos summary{cursor:pointer;font-weight:600;color:var(--mist)}
 .tauto em{font-style:normal;color:var(--jade)}.tauto b{color:var(--rice)}
 .autot{font:600 11.5px Assistant,sans-serif;color:var(--jade);margin-right:6px}
 @media(max-width:980px){.dbopt{font-size:10.5px;margin-top:4px}}
+.ralt{grid-column:1/-1;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(94,200,255,.45);background:rgba(94,200,255,.06);font-size:13.5px;line-height:1.5;color:var(--mist)}
+.ralt p{margin:0 0 8px}.ralt b{color:var(--rice)}
+.ralt p b{display:inline}.ralt p b:first-child{display:block;margin-bottom:2px}
