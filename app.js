@@ -679,7 +679,16 @@ function matchBox(d){const m=match(d);
 const PR={1:'זול',2:'בינוני',3:'יקר'};
 function food(d){const F=(window.VP_FOOD||{})[d.id]||{};const dish=(window.VP_DISH||{})[d.id];const S=window.VP_FOOD_SRC;
  const dishInfo=t=>{const im=window.VP_DISHOF?window.VP_DISHOF(t):null;if(!im)return null;const key=Object.keys(window.VP_DISHIMG).find(k=>window.VP_DISHIMG[k]===im);return (window.VP_DISHES||[]).find(x=>x.img===key)||null;};
- const row=(r,cls)=>{const im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]):null;return `<li class="${cls}${im?' wim':''}">${im?`<img class="dimg" src="${esc(im.s)}" data-u="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="" loading="lazy" title="${im.ai?'הדמיית AI של מנת הדגל':'המנה, לא המסעדה עצמה'}">`:''}<a href="${esc(gmaps(r[0].replace(/\(.*\)/,'')+' '+d.en))}" target="_blank" rel="noopener"><b>${esc(r[0])}</b><span>${esc(r[1])}</span><em class="grt">★ דירוג וביקורות בגוגל ↗</em>${(()=>{const dd=dishInfo(r[0]+' '+r[1]);return dd?`<small class="dwhat"><b>${esc(dd.n)}:</b> ${esc(dd.t.split('. ')[0])}.</small>`:'';})()}</a>${isVi(r[0])?sayBtn(r[0].replace(/\(.*\)/,'').trim()):''}<i class="pr p${r[2]}">${PR[r[2]]}</i>${eatBtn(d.id,r[0],r[1])}</li>`;};
+ const X=window.VP_FOODX||{},used=new Set(),BK=['בלי הזמנה','מומלץ להזמין','חובה להזמין מראש'];
+ const rt=c=>{try{return FX.r[c]}catch(e){return {ILS:3.6,VND:26300}[c]}},sh=(v,up)=>{const x=v/rt('VND')*rt('ILS'),q=x<50?5:10,f=up?Math.ceil:Math.floor;return Math.max(5,f(x/q)*q);};
+ const price=(x,lv)=>{if(!x||!x.p)return `<span class="fc-p">${PR[lv]}</span>`;const[a,b]=x.p;return `<span class="fc-p" title="${(a/1000).toLocaleString('he-IL')}${b?'-'+(b/1000).toLocaleString('he-IL'):'+'} אלף דונג">${b?(sh(a)>=sh(b,1)?`כ-₪${sh(b,1)}`:`₪${sh(a)}-${sh(b,1)}`):`החל מ-₪${sh(a)}`}<small> לאדם</small></span>`;};
+ const row=(r,cls)=>{const x=X[r[0]];let im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]+' '+(x?x.d:'')):null;if(im&&used.has(im.s))im=null;if(im)used.add(im.s);
+  const parts=String(r[1]).split(' · '),typ=parts[0].split('. ')[0],addr=parts[1]||'',g=esc(gmaps(r[0].replace(/\(.*\)/,'')+' '+d.en));
+  const dd=!x&&dishInfo(r[0]+' '+r[1]);
+  return `<li class="fcard ${cls}">${im?`<img class="dimg" src="${esc(im.s)}" data-u="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="" loading="lazy" title="${im.ai?'הדמיית AI של מנת הדגל':'המנה, לא המסעדה עצמה'}">`:''}<div class="fc-body"><a class="fc-n" href="${g}" target="_blank" rel="noopener"><b>${esc(r[0])}</b></a><span class="fc-t">${x&&x.d.includes(typ.slice(0,10))?'':esc(typ)}${addr?`<i dir="ltr">${esc(addr)}</i>`:''}</span>
+  ${x?`<p class="fc-d"><b>מנת הדגל:</b> ${esc(x.d)}</p>`:dd?`<p class="fc-d"><b>${esc(dd.n)}:</b> ${esc(dd.t.split('. ')[0])}.</p>`:''}
+  <div class="fc-meta">${price(x,r[2])}${x?`<span class="fc-b b${x.b}">${BK[x.b]}</span>`:''}</div>${x&&x.n?`<p class="fc-note">${esc(x.n)}</p>`:''}${x&&x.f?`<div class="fc-f">${x.f.split(' · ').map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
+  <div class="fc-act">${eatBtn(d.id,r[0],r[1])}${isVi(r[0])?sayBtn(r[0].replace(/\(.*\)/,'').trim()):''}<a class="fc-g" href="${g}" target="_blank" rel="noopener">דירוג וביקורות בגוגל ↗</a></div></div></li>`;};
  const grp=(t,list,cls,sub)=>list&&list.length?`<h4 class="fh ${cls}">${t}${sub?`<small>${sub}</small>`:''}</h4><ul class="food">${list.map(r=>row(r,cls)).join('')}</ul>`:'';
  const any=F.star||F.bib||F.fam||F.loc;
  if(!dish&&!any)return '';
@@ -689,7 +698,7 @@ function food(d){const F=(window.VP_FOOD||{})[d.id]||{};const dish=(window.VP_DI
  ${kos?'<p class="fnote">המסעדות כאן אינן כשרות. את האפשרויות הכשרות תמצאו בתיבת הכשרות למעלה.</p>':''}
  ${F.loc?`${grp('מה המקומיים ממליצים',F.loc.map(r=>[r[0],r[1],r[2]]),'loc','מתוך מדריכי אוכל וייטנאמיים')}<p class="fnote">מקורות: ${(window.VP_FOOD_LOC_SRC||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p>`:''}
  ${grp('כוכב מישלן',F.star,'st','ארוחה מיוחדת. מזמינים מראש')}${grp('כוכב ירוק של מישלן',F.green,'gr','מסעדות עם דגש על קיימות')}${grp('ביב גורמן: טעים וזול',F.bib,'bib','בחירות מישלן לאוכל טוב במחיר נמוך')}${grp('מוסדות מפורסמים',F.fam,'fam','')}
- ${any?`<p class="fnote">לחיצה פותחת את המקום בגוגל מפות, עם הדירוג והביקורות העדכניים.${F.star||F.bib?` מקור: <a href="${esc(S[1])}" target="_blank" rel="noopener">${esc(S[0])}</a>.`:''}</p>`:''}</section>`;}
+ ${any?`<p class="fnote">המחירים לאדם על האוכל, בשער עדכני, ומשתנים - כדאי לאמת לפני הזמנה. "דירוג וביקורות" פותח את גוגל מפות.${F.star||F.bib?` מקור: <a href="${esc(S[1])}" target="_blank" rel="noopener">${esc(S[0])}</a>.`:''}</p>`:''}</section>`;}
 
 /* ---------- בתי קפה וחיי לילה ---------- */
 // התאמה לפי הרכב, גיל וסגנון הלילה שבחרו: 2 מתאים במיוחד, 1 מתאים, 0 פחות מתאים
