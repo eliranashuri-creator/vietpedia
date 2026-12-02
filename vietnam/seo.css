@@ -34,3 +34,4 @@ section{margin-top:34px}h2{font:800 26px/1.25 Rubik,sans-serif;margin:0 0 12px}h
 .sfoot{max-width:860px;margin:0 auto;padding:20px 16px 40px;color:var(--mist);font-size:14px;border-top:1px solid var(--edge)}.sfoot a{color:var(--mist)}
 a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
 @media (max-width:560px){.sbar nav a:not(.scta){display:none}.sfacts b{font-size:17px}}
+.svi{display:block;font:600 15px Assistant,sans-serif;color:#9fe5d0;margin-top:2px}

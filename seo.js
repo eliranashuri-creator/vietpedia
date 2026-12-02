@@ -1,6 +1,6 @@
 // GlobeMaestro - בונה דפי HTML סטטיים לכל יעד (בשביל גוגל ושיתוף), מתוך אותם נתונים שהאפליקציה משתמשת בהם
 const fs=require('fs');global.window={};
-for(const f of ['data','credits','content','hotels','attr','food','season','night','lure','extra','getto'])try{require('./'+f+'.js')}catch(e){}
+for(const f of ['data','credits','content','hotels','attr','food','season','night','lure','extra','getto','vi'])try{require('./'+f+'.js')}catch(e){}
 const W=window,U='https://eliranashuri-creator.github.io/vietpedia/';
 const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
@@ -12,7 +12,7 @@ const CT={garden:'גן קסום',koi:'בריכת קוי',view:'נוף',concept:'
 const km=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[1]-a[1])*r,dn=(b[0]-a[0])*r;const x=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
 const D=W.VP_DEST;const today=new Date().toISOString().slice(0,10);
 function att(d){const C=(W.VP_CONTENT||{})[d.id]||{do:[]};const A=(W.VP_ATTR||{})[d.id]||[];const L=(W.VP_LURE||{})[d.id]||[];
- const out=C.do.map((x,i)=>({...(A[i]||{}),n:x[0],t:L[i]||x[1],i}));A.slice(C.do.length).forEach((a,j)=>out.push({...a,t:L[C.do.length+j]||a.t,i:C.do.length+j}));return out;}
+ const VI=((W.VP_VI||{}).att||{})[d.id]||[];const out=C.do.map((x,i)=>({...(A[i]||{}),n:x[0],t:L[i]||x[1],i}));A.slice(C.do.length).forEach((a,j)=>out.push({...a,t:L[C.do.length+j]||a.t,i:C.do.length+j}));out.forEach(x=>{x.vi=VI[x.i]||'';});return out;}
 const head=(title,desc,path,img,ld)=>`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${U}${path}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${U}${img}"><meta property="og:url" content="${U}${path}"><meta property="og:type" content="article"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="GlobeMaestro"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#04181d">
@@ -28,17 +28,17 @@ for(const d of D){const C=(W.VP_CONTENT||{})[d.id]||{};const A=att(d);const S=(W
  const near=D.filter(x=>x.id!==d.id).map(x=>[x,km(d.ll,x.ll)]).sort((a,b)=>a[1]-b[1]).slice(0,4);
  const title=`${d.he} (${d.en}): מה עושים, איפה ישנים ומתי לטוס | GlobeMaestro`;
  const desc=`${d.blurb} מדריך מלא בעברית: ${A.length} מקומות, אוכל, מלונות לפי תקציב, עונות ואיך מגיעים.`.slice(0,300);
- const ld={'@context':'https://schema.org','@graph':[{'@type':'TouristDestination','name':d.he,'alternateName':d.en,'description':d.blurb,'url':U+path,'image':U+`img/dest/${d.id}-hero.webp`,'geo':{'@type':'GeoCoordinates','latitude':d.ll[1],'longitude':d.ll[0]},'containedInPlace':{'@type':'Country','name':'וייטנאם'},
-  'includesAttraction':A.map(x=>({'@type':'TouristAttraction','name':x.n,'description':x.t,...(x.ll?{'geo':{'@type':'GeoCoordinates','latitude':x.ll[1],'longitude':x.ll[0]}}:{})}))},
+ const ld={'@context':'https://schema.org','@graph':[{'@type':'TouristDestination','name':d.he,'alternateName':[d.en,((W.VP_VI||{}).dest||{})[d.id]].filter(Boolean),'description':d.blurb,'url':U+path,'image':U+`img/dest/${d.id}-hero.webp`,'geo':{'@type':'GeoCoordinates','latitude':d.ll[1],'longitude':d.ll[0]},'containedInPlace':{'@type':'Country','name':'וייטנאם'},
+  'includesAttraction':A.map(x=>({'@type':'TouristAttraction','name':x.n,...(x.vi?{'alternateName':x.vi}:{}),'description':x.t,...(x.ll?{'geo':{'@type':'GeoCoordinates','latitude':x.ll[1],'longitude':x.ll[0]}}:{})}))},
   {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'GlobeMaestro','item':U},{'@type':'ListItem','position':2,'name':'וייטנאם','item':U+'vietnam/'},{'@type':'ListItem','position':3,'name':d.he,'item':U+path}]}]};
  let h=head(title,desc,path,`img/dest/${d.id}-hero.webp`,ld)+bar(up)+`<main class="sp">
 <nav class="crumbs" aria-label="פירורי לחם"><a href="${up}">ראשי</a> › <a href="${up}vietnam/">וייטנאם</a> › <span>${esc(d.he)}</span></nav>
 <figure class="shero"><img src="${up}img/dest/${d.id}-hero.webp" alt="${esc(d.he)}" width="1600" height="1067" fetchpriority="high"><figcaption>${cr.by?`צילום: ${esc(cr.by)} · <a href="${esc(cr.src||'')}" rel="noopener">${esc(cr.lic||'')}</a>`:''}</figcaption></figure>
-<header class="shd"><p class="srg">${esc(d.region)} · וייטנאם</p><h1>${esc(d.he)} <small lang="en">${esc(d.en)}</small></h1><p class="slead">${esc(d.blurb)}</p>
+<header class="shd"><p class="srg">${esc(d.region)} · וייטנאם</p><h1>${esc(d.he)} <small lang="vi">${esc(((W.VP_VI||{}).dest||{})[d.id]||d.en)}</small></h1><p class="slead">${esc(d.blurb)}</p>
 <div class="sfacts"><div><b>${d.days[0]}-${d.days[2]}</b><span>ימים מומלצים</span></div><div><b>${A.length}</b><span>מקומות לראות</span></div><div><b>${esc(best)}</b><span>העונה הטובה</span></div></div>
 <a class="sbtn" href="${up}#/d/${d.id}">לפתוח את ${esc(d.he)} במפה האינטראקטיבית ←</a></header>
 <nav class="toc" aria-label="בדף הזה"><a href="#do">מה עושים</a><a href="#when">מתי לטוס</a>${Object.keys(F).length?'<a href="#food">אוכל</a>':''}${H?'<a href="#sleep">איפה ישנים</a>':''}<a href="#get">איך מגיעים</a></nav>
-<section id="do"><h2>מה עושים ב${esc(d.he)}</h2><ol class="satt">${A.map(x=>`<li id="a${x.i}"><h3>${esc(x.n)}</h3><p>${esc(x.t)}</p><p class="smeta">${x.dur?`<span>⏱ ${esc(x.dur)}</span>`:''}${x.lv?`<span>קושי: ${['','קל','בינוני','מאתגר'][x.lv]||'קל'}</span>`:''}<a href="${up}#/d/${d.id}/${x.i}">פרטים, מפה ושמירה לטיול ←</a></p></li>`).join('')}</ol></section>
+<section id="do"><h2>מה עושים ב${esc(d.he)}</h2><ol class="satt">${A.map(x=>`<li id="a${x.i}"><h3>${esc(x.n)}${x.vi?` <small lang="vi" class="svi">${esc(x.vi)}</small>`:''}</h3><p>${esc(x.t)}</p><p class="smeta">${x.dur?`<span>⏱ ${esc(x.dur)}</span>`:''}${x.lv?`<span>קושי: ${['','קל','בינוני','מאתגר'][x.lv]||'קל'}</span>`:''}<a href="${up}#/d/${d.id}/${x.i}">פרטים, מפה ושמירה לטיול ←</a></p></li>`).join('')}</ol></section>
 <section id="when"><h2>מתי לטוס ל${esc(d.he)}</h2>${C.season?`<p>${esc(C.season)}</p>`:''}${S?`<div class="smon">${S.m.split('').map((g,i)=>`<div class="${GR[g][1]}"><b>${MON[i]}</b><span>${GR[g][0]}</span>${S.t&&S.t[i+1]?`<small>${esc(S.t[i+1])}</small>`:''}</div>`).join('')}</div>`:''}</section>
 ${Object.keys(F).length?`<section id="food"><h2>איפה אוכלים</h2><ul class="slist">${['star','green','bib','fam','loc'].flatMap(k=>(F[k]||[]).map(x=>`<li><b lang="vi">${esc(x[0])}</b><span>${esc(FGL[k])} · ${esc(x[1])}</span></li>`)).join('')}</ul></section>`:''}
 ${CF.length||N.length?`<section id="night"><h2>בתי קפה מיוחדים וערב</h2><ul class="slist">${CF.map(x=>`<li><b>${esc(x[1])}</b><span>${esc(CT[x[0]]||'')} · ${esc(x[2])}</span></li>`).join('')}${N.map(x=>`<li><b>${esc(x[1])}</b><span>${esc(NT[x[0]]||'')} · ${esc(x[2])}</span></li>`).join('')}</ul></section>`:''}

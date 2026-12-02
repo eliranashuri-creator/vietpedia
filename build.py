@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # ויאטפדיה - איחוד כל קבצי ה-JS לקובץ אחד (bundle.js) ועדכון הגרסה ב-index.html
 import re,hashlib
-ORDER=['data.js','credits.js','content.js','hotels.js','attr.js','getto.js','rides.js','food.js','roads.js','routes.js','tips.js','guide.js','phrase.js','extra.js','more.js','season.js','cruise.js','shop.js','foodll.js','night.js','vnmap.js','clim.js','wx.js','dishes.js','deep_n.js','deep_c.js','deep_s.js','hist.js','lure.js','effort.js','aiimg.js','app.js']
+ORDER=['data.js','credits.js','content.js','hotels.js','attr.js','getto.js','rides.js','food.js','roads.js','routes.js','tips.js','guide.js','phrase.js','extra.js','more.js','season.js','cruise.js','shop.js','foodll.js','night.js','vnmap.js','clim.js','wx.js','dishes.js','deep_n.js','deep_c.js','deep_s.js','hist.js','lure.js','effort.js','aiimg.js','vi.js','app.js']
 src='\n;\n'.join(f'/* {f} */\n'+open(f,encoding='utf-8').read() for f in ORDER)
 open('bundle.js','w',encoding='utf-8').write(src)
 import subprocess,os

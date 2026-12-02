@@ -1785,3 +1785,13 @@ body.mapfull{overflow:hidden}
 /* הנקודה היא מרכז הסמן, והשם צמוד אליה בצד, בלי להזיז אותה */
 .poi{display:block}
 .poi .pl{position:absolute;top:50%;right:calc(100% + 5px);transform:translateY(-50%)}
+/* שמות בווייטנאמית עם כפתור השמעה */
+.vin{display:inline-flex;align-items:center;gap:6px;color:#9fe5d0;font:600 14px/1.3 Assistant,system-ui,sans-serif;margin-top:2px}
+.vin [lang=vi]{letter-spacing:.01em}
+.vin .say,.gora .say{flex:none}
+.todo li>.vin{display:flex;margin:2px 0 4px}
+.amvi{margin:6px 0 0}.amvi .vin{font-size:16px;color:#c9f5e7}
+p.en{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}p.en small{color:var(--mist);font-size:14px}
+.govi{margin:2px 0 6px}.govi .vin{color:#e6fff6;font-size:16px}
+.vis{color:#9fe5d0;font-weight:600}
+.vin .say{width:28px;height:28px}.vin .say svg{width:14px;height:14px}
