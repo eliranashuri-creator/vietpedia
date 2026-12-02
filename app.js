@@ -395,6 +395,7 @@ function reviewStep(qb){vizRoute(false);const S=R.stops;
  <li class="rvfly out"><i>${svg('plane')}</i><div><b>טסים הביתה מ${esc(byId(x).he)}</b><span>${esc(a2[1])} (${a2[0]})${prof&&prof.d1?' · '+fmtD(tripEnd()):''}${x!==last.id?` · אחרי ${esc(byId(last.id).he)}`:''}</span></div></li></ol>
  ${(()=>{const w=whyNot();return w.length?`<div class="wnot"><b>למה לא הכנסנו</b>${w.map(x=>`<p><span>${esc(x.d.he)}:</span> ${esc(x.r)}</p>`).join('')}</div>`:'';})()}
  ${tetWarn()?`<p class="tetw">${esc(tetWarn())}</p>`:''}
+ ${budgetBox()}
  <div class="rvadd"><b>רוצים להוסיף?</b>${addCandidates().slice(0,4).map(c=>`<button type="button" class="chip addc2" data-rva="${c.d.id}"><b>+ ${esc(c.d.he)}</b><small>${addInfo(c)}</small></button>`).join('')}</div>
 `;
  const open=new Set((reviewStep.open||[]));const re=()=>{reviewStep.open=[...qb.querySelectorAll('.rvmore:not([hidden])')].map(e=>e.id);saveR();reviewStep(qb);};
@@ -1182,7 +1183,7 @@ function flyOpt(a,b){const A=APT[a.id],B=APT[b.id];if(!A||!B||A[0]===B[0])return
   if(j<path.length-1){seg.push({k:'wait',t:`החלפת מטוס ב${APN[y]}`,h:2.2});h+=2.2;}});
  h+=.4;acc(b.id,B[0],0);
  const via=path.length>1;const rare=path.some(x=>x[2][0]<28);
- return {k:'fly',name:via?'טיסה עם החלפה':'טיסה',h,c:`סה"כ כ-${Math.round(lo/5)*5}-${Math.round(hi/5)*5} דולר לאדם`,night:false,seg,via:via?path[0][1]:null,rare,
+ return {k:'fly',lo,hi,name:via?'טיסה עם החלפה':'טיסה',h,c:`סה"כ כ-${Math.round(lo/5)*5}-${Math.round(hi/5)*5} דולר לאדם`,night:false,seg,via:via?path[0][1]:null,rare,
   det:seg.filter(x=>x.k!=='wait').map(x=>x.t).join(' ← ')+(rare?'. הקו פועל רק כמה פעמים בשבוע, כדאי לבדוק תאריכים לפני שקובעים':''),combo:seg.length>1};}
 
 function roadKm(a,b){const R1=(window.VP_RJ||{})[a.id+'>'+b.id]||(window.VP_RJ||{})[b.id+'>'+a.id];if(R1)return R1[0];const q=typeof rjPath==='function'?rjPath(a.id,b.id):null;if(q&&q.length>1){let s=0;for(let i=1;i<q.length;i++)s+=km({ll:q[i-1]},{ll:q[i]});return s*1.08;}
@@ -1523,19 +1524,27 @@ function rideModal(key){const h=rideHTML(key);if(!h)return;let m=document.getEle
  const close=()=>{m.hidden=true;document.body.classList.remove('lb-open');};m.querySelector('.amx').onclick=close;m.onclick=e=>{if(e.target===m)close();};
  const r=window.VP_RIDE[key];const L=(r.img||[]).map(x=>({u:x.u,cap:x.cap,by:x.by,lic:x.lic,src:x.src}));m.querySelectorAll('.amhero img,.amgal img').forEach(im=>(kbd(im),im).onclick=()=>lightbox(L,Math.max(0,L.findIndex(p=>p.u===im.dataset.g))));}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ride]');if(!b)return;e.preventDefault();e.stopPropagation();rideModal(b.dataset.ride);},true);
+// תקציב: לינה לפי סגנון ויעד, אוכל, תחבורה בעיר ואטרקציות לכל יום, ומעברים לפי המחיר האמיתי של כל מעבר במסלול
+const BLOC={halong:2.2,phuquoc:1.25,condao:1.3,hanoi:1.1,hcmc:1.1,danang:1.05,hoian:1.05,hagiang:.75,caobang:.7,phongnha:.85,mekong:.8,ninhbinh:.9,muine:.95};
+function legPP(o){if(!o)return[0,0];if(o.lo!=null)return[o.lo,o.hi];const m=(o.c||'').match(/(\d[\d,]*)\D+(\d[\d,]*)/);if(!m)return[0,0];const a=+m[1].replace(/,/g,''),b=+m[2].replace(/,/g,'');
+ if(/לרכב/.test(o.c)){const p=party();const pax=Math.max(1,p.ad+p.ch.length);const cars=Math.ceil(pax/4);return[a*cars/pax,b*cars/pax];}return[a,b];}
 function budget(){const B=window.VP_BUDGET;const t=(prof&&prof.budget)||'mid';const c=B[t];const p=party();const ppl=p.ad+p.ch.filter(a=>a>=2).length;
- const nights=R.stops.reduce((a,s)=>a+s.n,0);let fl=0,rides=0;for(let i=1;i<R.stops.length;i++){const l=leg(byId(R.stops[i-1].id),byId(R.stops[i].id));if(l.fly)fl++;else if(l.hours>=3)rides++;}
- const day=c.reduce((a,x)=>a+x,0);const per=Math.round(nights*day+fl*B.flight+rides*B.longRide);
- return {t,per,all:per*ppl,ppl,fl,rides,nights,parts:c.map(x=>x*nights)};}
-function budgetBox(){const b=budget();const T={low:'משתלם',mid:'נוח ומעוצב',high:'יוקרה'};const L=['לינה','אוכל','תחבורה בעיר','אטרקציות'];
- return `<section class="rbud"><h3>כמה זה יעלה, בערך</h3><p class="bwhat">בתוך וייטנאם: לינה, אוכל, תחבורה ואטרקציות. <b>לא כולל טיסות מישראל.</b></p><div class="bnum"><b>${b.per.toLocaleString('he-IL')}</b><span>דולר לאדם</span>${b.ppl>1?`<em>כ-${b.all.toLocaleString('he-IL')} דולר ל-${b.ppl} מטיילים</em>`:''}</div>
- <div class="bbar">${b.parts.map((x,i)=>`<i style="flex:${x}" title="${L[i]}"></i>`).join('')}<i style="flex:${b.fl*window.VP_BUDGET.flight+b.rides*window.VP_BUDGET.longRide}" title="נסיעות בין יעדים"></i></div>
- <div class="blegend">${[...L,'נסיעות בין יעדים'].map((x,i)=>`<span><i class="c${i}"></i>${x}</span>`).join('')}</div>
+ const nights=R.stops.reduce((a,s)=>a+s.n,0);const lodge=R.stops.reduce((a,s)=>a+s.n*c[0]*(BLOC[s.id]||1),0);
+ const food=nights*c[1],local=nights*c[2],act=nights*c[3];let tl=0,th=0,fl=0,rides=0;
+ legPairs().forEach(([a,b])=>{const l=leg(a,b);const [x,y]=legPP(l.o);tl+=x;th+=y;if(l.fly)fl++;else if(l.hours>=3)rides++;});
+ const extra=25+15;// ויזה אלקטרונית וכרטיס סים/eSIM
+ const base=lodge+food+local+act+extra;const lo=Math.round((base*.88+tl)/10)*10,hi=Math.round((base*1.15+th)/10)*10;
+ return {t,lo,hi,per:Math.round((lo+hi)/2),all:[lo*ppl,hi*ppl],ppl,fl,rides,nights,parts:[lodge,food,local,act,(tl+th)/2,extra],tr:[Math.round(tl),Math.round(th)]};}
+function budgetBox(){const b=budget();const T={low:'משתלם',mid:'נוח ומעוצב',high:'יוקרה'};const L=['לינה','אוכל','תחבורה בעיר','אטרקציות','מעברים בין יעדים','ויזה ו-eSIM'];const n=v=>Math.round(v).toLocaleString('he-IL');
+ const ils=v=>FX&&FX.r&&FX.r.ILS?n(Math.round(v*FX.r.ILS/10)*10):'';const tot=b.parts.reduce((a,x)=>a+x,0)||1;
+ return `<section class="rbud"><h3>כמה זה יעלה, בערך</h3><p class="bwhat">כל מה שבתוך וייטנאם, לפי המסלול שלכם, הסגנון "${T[b.t]}" ומחירי המעברים שבחרתם. <b>לא כולל טיסות מישראל.</b></p>
+ <div class="bnum"><b dir="ltr">$${n(b.lo)}-${n(b.hi)}</b><span>לאדם</span>${ils(b.lo)?`<span class="bils">כ-${ils(b.lo)}-${ils(b.hi)} ש"ח</span>`:''}${b.ppl>1?`<em>כ-${n(b.all[0])}-${n(b.all[1])} דולר ל-${b.ppl} מטיילים</em>`:''}</div>
+ <div class="bbar" role="img" aria-label="חלוקת התקציב">${b.parts.map((x,i)=>`<i class="c${i}" style="flex:${x}"></i>`).join('')}</div>
+ <ul class="blist">${b.parts.map((x,i)=>`<li><i class="c${i}"></i><span>${L[i]}</span><b dir="ltr">$${n(x)}</b><small>${Math.round(x/tot*100)}%</small></li>`).join('')}</ul>
  <div class="bfly"><span>✈ טיסות הלוך-חזור מישראל</span><b>כ-1,000-1,300 דולר לאדם</b><small>לא כלול בסכום למעלה. משתנה לפי עונה, חברה ועצירות.</small></div>
- <div class="btot"><span>הכל ביחד, כולל טיסות</span><b>כ-${(b.per+1000).toLocaleString('he-IL')}-${(b.per+1300).toLocaleString('he-IL')} דולר לאדם</b></div>
- <small>סגנון "${T[b.t]}", ${b.nights} לילות, ${b.fl} טיסות פנים ו-${b.rides} נסיעות ארוכות. בלי ביטוח נסיעות. הערכה בלבד: המחירים בפועל משתנים לפי עונה ובחירות.</small></section>`;}
-
-/* ---------- הטיול שלי: אוכל ---------- */
+ <div class="btot"><span>הכל ביחד, כולל טיסות</span><b dir="ltr">~$${n(b.lo+1000)}-${n(b.hi+1300)}</b></div>
+ <small>${b.nights} לילות, ${b.fl} טיסות פנים ו-${b.rides} נסיעות ארוכות. בלי ביטוח נסיעות. הערכה לפי מחירים לתיירים: בפועל משתנה לפי עונה ובחירות.</small>
+ <button type="button" class="linkbtn" data-wallet>לתעד הוצאות בארנק המשותף ←</button></section>`;}
 function eatBlock(did){const E=EAT[did];if(!E||!Object.keys(E).length)return '';
  const ord={b:1,l:2,d:3,s:4,x:5,'':6};const L=Object.entries(E).sort((a,b)=>ord[a[1].m]-ord[b[1].m]);
  return `<div class="teat"><h4>איפה אוכלים</h4>${L.map(([n,v])=>`<div class="terow"><div><b dir="ltr">${esc(n)}</b>${v.i?`<small>${esc(v.i)}</small>`:''}</div><div class="meals">${MEALS.slice(1).map(([k,t])=>`<button class="${v.m===k?'on':''}" data-meal="${k}" data-md="${did}" data-mn="${esc(n)}">${t}</button>`).join('')}<button class="tdel" data-edel data-md="${did}" data-mn="${esc(n)}">הסרה</button></div></div>`).join('')}<small class="tnote">בוחרים לאיזו ארוחה כל מקום מתאים (לא חובה). הרשימה מסתדרת לפי סדר היום.</small></div>`;}
@@ -1551,7 +1560,7 @@ function showTrip(){say('הטיול שלי');
  const nSaved=Object.values(SV).reduce((a,v)=>a+v.length,0);
  const head=`${stepHead(6)}
  <div class="tsum">${R.stops.length?`<span><b>${total}</b> ימים</span><span><b>${R.stops.length}</b> יעדים</span>`:''}<span>${nSaved===1?'<b>אטרקציה</b> אחת':`<b>${nSaved}</b> אטרקציות`}</span>${m?`<span>ב<b>${MON[m-1]}</b></span>`:''}<span><b>${p.ad}</b> מבוגרים${p.ch.length?` ו-<b>${p.ch.length}</b> ילדים`:''}</span></div>`+(R.stops.length?wxHTML():'');
- if(!ids.length&&!Object.keys(TASTE).length){el.innerHTML=head+`<div class="tempty"><p>כאן נאסף כל מה שבחרתם: המסלול, האטרקציות שסימנתם והמלונות. בסוף אפשר לשמור הכל כקובץ PDF.</p><ol><li>בונים מסלול בשלב "המסלול", או</li><li>פותחים יעד במפה, לוחצים על אטרקציה ובוחרים "להוסיף לטיול שלי".</li></ol><button class="cta" id="trgo">לבנות מסלול</button></div>`;
+ if(!ids.length&&!Object.keys(TASTE).length){el.innerHTML=head+`<div class="tempty"><p>כאן נאסף כל מה שבחרתם: המסלול, האטרקציות שסימנתם והמלונות. בסוף אפשר לשמור הכל כקובץ PDF.</p><ol><li>בונים מסלול בשלב "המסלול", או</li><li>פותחים יעד במפה, לוחצים על אטרקציה ובוחרים "להוסיף לטיול שלי".</li></ol><button class="cta" id="trgo">לבנות מסלול</button></div>`+walletCard();
   el.insertAdjacentHTML('beforeend',stepFoot(6));$('#trgo').onclick=()=>showPlan(2);return;}
  const ZS=sched();
  const blocks=ids.map((id,k)=>{const d=byId(id);const st=R.stops.find(s=>s.id===id);const ri=rIds.indexOf(id);const lg=ri>0?leg(byId(rIds[ri-1]),d):null;const legHtml=lg?`<p class="tleg">${lg.fly?'✈':'⇣'} ${esc(lg.mode)} · ${esc(lg.h)}${lg.det?' · '+esc(lg.det):''}</p>`:'';const A=ATT(d).filter(x=>isSaved(id,x.i));const so=seasonOf(d);
@@ -1562,7 +1571,7 @@ function showTrip(){say('הטיול שלי');
   ${eatBlock(id)}
   ${h?`<p class="thotel"><b>לינה:</b> ${esc(h[1])} <a href="${esc(bk(h[1]+', '+H.city,null,hDates(d)))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></p>`:''}</section>`;}).join('');
  el.innerHTML=head+`<div class="tact"><button class="cta" id="trpdf">ספר הטיול: תצוגה והורדה כ-PDF</button>${R.stops.length?'<button class="ghost" id="trshare">שיתוף המסלול</button>':''}<button class="ghost" id="trroute">עריכת המסלול</button></div>
- ${R.stops.length?budgetBox():''}${tasteBlock()}${blocks}<p class="tfoot">המחירים, הזמנים והעונות משוערים ונכונים ל${esc(window.VP_CHECKED||'')}. כדאי לאמת לפני הנסיעה.</p>`;
+ ${R.stops.length?budgetBox():''}${walletCard()}${tasteBlock()}${blocks}<p class="tfoot">המחירים, הזמנים והעונות משוערים ונכונים ל${esc(window.VP_CHECKED||'')}. כדאי לאמת לפני הנסיעה.</p>`;
  el.insertAdjacentHTML('beforeend','<p class="clrl"><button type="button" class="linkbtn" data-clear>מחיקת כל הנתונים שלי מהמכשיר</button></p>'+stepFoot(6));
  $('#trroute').onclick=()=>showPlan(2);
  $('#trpdf').onclick=openBook;
@@ -1584,11 +1593,11 @@ function avUrl(to,d1,d2){const p=party();const kids=p.ch.filter(a=>a>=2).length,
  return 'https://www.aviasales.com/search/TLV'+dm(d1)+to+(d2?dm(d2):'')+p.ad+(kids||inf?''+kids+inf:'');}
 /* ---------- מחשבון מטבע ---------- */
 const FXC={VND:['דונג','₫'],USD:['דולר','$'],ILS:['שקל','₪']};
-let FX={t:0,r:{USD:1,VND:26300,ILS:3.6},live:0};try{const c=JSON.parse(localStorage.getItem('vp_fx')||'null');if(c&&c.r&&c.r.VND)FX={...c,live:1};}catch(e){}
+let FX={t:0,r:{USD:1,VND:26300,ILS:3.6,EUR:.92},live:0};try{const c=JSON.parse(localStorage.getItem('vp_fx')||'null');if(c&&c.r&&c.r.VND)FX={...c,r:{EUR:.92,...c.r},live:1};}catch(e){}
 let fxS={amt:100000,cur:'VND'};
 const fmtN=(n,c)=>{const d=c==='VND'?0:n<10?2:n<100?1:0;return n.toLocaleString('he-IL',{maximumFractionDigits:d,minimumFractionDigits:0});};
-function fxLoad(){if(FX.live&&Date.now()-FX.t<6*36e5)return Promise.resolve();
- return fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.result==='success'&&j.rates&&j.rates.VND&&j.rates.ILS){FX={t:j.time_last_update_unix*1000||Date.now(),r:{USD:1,VND:j.rates.VND,ILS:j.rates.ILS},live:1};try{localStorage.setItem('vp_fx',JSON.stringify(FX))}catch(e){}}}).catch(()=>{});}
+function fxLoad(){if(FX.live&&FX.r.EUR&&Date.now()-FX.t<6*36e5)return Promise.resolve();
+ return fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{if(j&&j.result==='success'&&j.rates&&j.rates.VND&&j.rates.ILS){FX={t:j.time_last_update_unix*1000||Date.now(),r:{USD:1,VND:j.rates.VND,ILS:j.rates.ILS,EUR:j.rates.EUR||.92},live:1};try{localStorage.setItem('vp_fx',JSON.stringify(FX))}catch(e){}}}).catch(()=>{});}
 function fxBox(){return `<div class="fx" id="fx"><div class="fxin"><input type="text" inputmode="decimal" id="fxa" aria-label="סכום להמרה" aria-describedby="fxerr" value="${fxS.amt.toLocaleString('en-US')}"><small id="fxerr" class="fxerr" role="alert" hidden>מקלידים רק מספר חיובי, למשל 50000</small><div class="fxc">${Object.keys(FXC).map(c=>`<button type="button" data-fx="${c}" class="${fxS.cur===c?'on':''}">${FXC[c][1]} ${FXC[c][0]}</button>`).join('')}</div></div>
  <div class="fxout" id="fxo"></div><div class="fxq">${[20000,50000,100000,500000,1000000].map(v=>`<button type="button" data-fq="${v}">${v>=1e6?'מיליון':v/1000+' אלף'} ₫</button>`).join('')}</div>
  <p class="fxt" id="fxt"></p></div>`;}
@@ -2054,6 +2063,81 @@ function bindNow(el,d){el.querySelectorAll('[data-goshelf]').forEach(b=>b.onclic
  el.querySelectorAll('[data-here]').forEach(b=>b.onclick=()=>{try{localStorage.setItem(HEREK,JSON.stringify(b.dataset.here==='1'?d.id:null))}catch(e){}showNow(d.id);});
  const sv=$('#gosv');if(sv)sv.onclick=()=>{nowPane(d,'ov');const t=document.querySelector('.gosaved');if(t)t.scrollIntoView({block:'start',behavior:'smooth'});};}
 document.addEventListener('click',e=>{const b=e.target.closest('.mode [data-mode]');if(!b)return;setMode(b.dataset.mode);});
+/* ---------- הארנק המשותף: מי שילם מה, בכל מטבע, ומי מעביר למי בסוף ---------- */
+const WK='vp_wallet';const WCUR={ILS:['₪','שקל'],USD:['$','דולר'],EUR:['€','יורו'],VND:['₫','דונג']};
+const WCAT={food:['אוכל','food'],sleep:['לינה','house'],ride:['תחבורה','bus'],fun:['אטרקציות','star'],shop:['קניות','gem'],other:['אחר','spark']};
+let WAL=ld(WK,null,v=>isObj(v)&&Array.isArray(v.p)&&Array.isArray(v.x));
+const wSave=()=>{try{localStorage.setItem(WK,JSON.stringify(WAL))}catch(e){}};
+const wId=()=>Math.random().toString(36).slice(2,9);
+function wInit(){if(WAL)return;const p=party();const n=Math.max(1,Math.min(6,p.ad));WAL={base:'ILS',cur:'VND',p:Array.from({length:n},(_,i)=>({id:wId(),n:n===1?'אני':['אני','שותף/ה','חבר/ה 3','חבר/ה 4','חבר/ה 5','חבר/ה 6'][i]})),x:[]};wSave();}
+const wRate=c=>FX.r[c]||({ILS:3.6,EUR:.92,VND:26300,USD:1})[c];
+const wTo=(usd,c)=>usd*wRate(c);
+const wFmt=(v,c)=>{const a=Math.abs(v);const d=c==='VND'?0:a<100?2:0;return (v<0?'-':'')+WCUR[c][0]+a.toLocaleString('he-IL',{maximumFractionDigits:d,minimumFractionDigits:c==='VND'||a>=100?0:a%1?2:0});};
+const wName=id=>(WAL.p.find(p=>p.id===id)||{n:'?'}).n;
+function wBal(){const B={};WAL.p.forEach(p=>B[p.id]=0);WAL.x.forEach(x=>{const sp=(x.s&&x.s.length?x.s:WAL.p.map(p=>p.id)).filter(id=>id in B);if(!sp.length)return;if(x.py in B)B[x.py]+=x.u;sp.forEach(id=>B[id]-=x.u/sp.length);});return B;}
+function wSettle(B){const P=Object.entries(B).map(([id,v])=>({id,v})).filter(o=>Math.abs(o.v)>.005);const cr=P.filter(o=>o.v>0).sort((a,b)=>b.v-a.v),db=P.filter(o=>o.v<0).sort((a,b)=>a.v-b.v);const T=[];let i=0,j=0;
+ while(i<cr.length&&j<db.length){const m=Math.min(cr[i].v,-db[j].v);if(m>.01)T.push({f:db[j].id,t:cr[i].id,u:m});cr[i].v-=m;db[j].v+=m;if(cr[i].v<.01)i++;if(db[j].v>-.01)j++;}return T;}
+let wEdit=null;
+function showWallet(){wInit();fxLoad().then(()=>{if(curView==='wallet')wRender();});const el=openPanel();setView('wallet');curDest=null;markTab('trip');clearRoute();setHash('#/wallet');wRender();$('#panel').scrollTop=0;}
+function wRender(){const el=$('#pdest');if(!el||curView!=='wallet')return;const b=WAL.base;const tot=WAL.x.reduce((a,x)=>a+x.u,0);const B=wBal();const T=wSettle(B);const multi=WAL.p.length>1;
+ const byC={};WAL.x.forEach(x=>byC[x.c||'other']=(byC[x.c||'other']||0)+x.u);const bud=R.stops.length?budget():null;const pp=multi?tot/WAL.p.length:tot;
+ const ed=wEdit?WAL.x.find(x=>x.id===wEdit):null;const f=ed||{a:'',cur:WAL.cur,py:WAL.p[0].id,s:WAL.p.map(p=>p.id),c:'food',d:''};
+ el.innerHTML=`<button type="button" class="linkbtn wback" data-step="6">→ הטיול שלי</button>
+ <header class="whd"><p class="kick">${svg('coin')} הארנק המשותף</p><h2>${multi?'מי שילם מה':'ההוצאות שלי'}</h2><p class="sub">${multi?'כל אחד רושם מה שילם, ובסוף רואים בדיוק מי מעביר למי. בכל מטבע.':'רושמים הוצאות בכל מטבע ורואים כמה הוצאתם. אפשר להוסיף שותפים לטיול בכל רגע.'}</p></header>
+ <section class="wsum"><div class="wtot"><small>הוצאנו עד עכשיו</small><b dir="ltr">${wFmt(wTo(tot,b),b)}</b>${multi?`<span>כ-<bdi>${wFmt(wTo(pp,b),b)}</bdi> לאדם</span>`:''}</div>
+  <div class="wbase" role="radiogroup" aria-label="מטבע התצוגה">${Object.keys(WCUR).map(c=>`<button type="button" role="radio" aria-checked="${c===b}" data-wbase="${c}">${WCUR[c][0]}</button>`).join('')}</div>
+  ${bud?`<div class="wbud"><div class="wbudb"><i style="width:${Math.min(100,Math.round(pp/bud.per*100))}%"></i></div><small>${Math.round(pp/bud.per*100)}% מהתקציב המשוער לאדם (<bdi>${wFmt(wTo(bud.per,b),b)}</bdi>)</small></div>`:''}
+  ${tot?`<div class="wcats">${Object.entries(byC).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span>${svg(WCAT[k][1])}${WCAT[k][0]} <b dir="ltr">${wFmt(wTo(v,b),b)}</b></span>`).join('')}</div>`:''}</section>
+ <section class="wadd" id="wadd"><h3>${ed?'עריכת הוצאה':'הוצאה חדשה'}</h3>
+  <div class="wamt"><input type="text" inputmode="decimal" id="wa" placeholder="0" value="${ed?String(ed.a):''}" aria-label="סכום" autocomplete="off"><div class="wcur" role="radiogroup" aria-label="מטבע">${Object.keys(WCUR).map(c=>`<button type="button" role="radio" aria-checked="${c===f.cur}" data-wcur="${c}">${WCUR[c][0]} ${WCUR[c][1]}</button>`).join('')}</div></div>
+  <p class="wconv" id="wconv" aria-live="polite"></p>${f.cur==='VND'?`<div class="wk">${[50000,100000,200000,500000].map(v=>`<button type="button" data-wq="${v}">${v/1000} אלף</button>`).join('')}</div>`:''}
+  <input type="text" id="wd" class="wdesc" placeholder="על מה? למשל: ארוחת ערב בהוי אן" value="${esc(f.d||'')}" aria-label="תיאור" maxlength="60">
+  <div class="wrow"><span>קטגוריה</span><div class="wchips" role="radiogroup">${Object.entries(WCAT).map(([k,v])=>`<button type="button" role="radio" aria-checked="${k===f.c}" data-wcat="${k}">${svg(v[1])}${v[0]}</button>`).join('')}</div></div>
+  ${multi?`<div class="wrow"><span>מי שילם</span><div class="wchips" role="radiogroup">${WAL.p.map(p=>`<button type="button" role="radio" aria-checked="${p.id===f.py}" data-wpy="${p.id}">${esc(p.n)}</button>`).join('')}</div></div>
+  <div class="wrow"><span>מתחלקים</span><div class="wchips">${WAL.p.map(p=>`<button type="button" aria-pressed="${f.s.includes(p.id)}" data-wsp="${p.id}">${esc(p.n)}</button>`).join('')}</div></div>`:''}
+  <p class="werr" id="werr" role="alert" hidden></p>
+  <div class="wact">${ed?'<button type="button" class="ghost" id="wcancel">ביטול</button>':''}<button type="button" class="cta" id="wsave">${ed?'שמירה':'+ להוסיף'}</button></div></section>
+ ${multi&&tot?`<section class="wset"><h3>מי מעביר למי</h3>${T.length?`<ul>${T.map(t=>`<li><b>${esc(wName(t.f))}</b><span class="warr">מעביר/ה ל</span><b>${esc(wName(t.t))}</b><em dir="ltr">${wFmt(wTo(t.u,b),b)}</em></li>`).join('')}</ul>`:'<p class="wok">✓ כולם מאוזנים</p>'}
+  <div class="wbal">${WAL.p.map(p=>`<span><b>${esc(p.n)}</b><bdi class="${B[p.id]>=0?'pos':'neg'}">${B[p.id]>=0?'+':''}${wFmt(wTo(B[p.id],b),b)}</bdi></span>`).join('')}</div></section>`:''}
+ <section class="wlist"><h3>כל ההוצאות <small>${WAL.x.length}</small></h3>${WAL.x.length?`<ul>${[...WAL.x].reverse().map(x=>`<li><i>${svg(WCAT[x.c||'other'][1])}</i><div><b>${esc(x.d||WCAT[x.c||'other'][0])}</b><small>${multi?esc(wName(x.py))+' שילם/ה · ':''}${new Date(x.t).toLocaleDateString('he-IL',{day:'numeric',month:'short'})}${multi&&x.s&&x.s.length<WAL.p.length?' · '+x.s.map(wName).map(esc).join(', '):''}</small></div><span class="wamtx"><b dir="ltr">${wFmt(x.a,x.cur)}</b>${x.cur!==b?`<small dir="ltr">${wFmt(wTo(x.u,b),b)}</small>`:''}</span><button type="button" class="wed" data-wed="${x.id}" aria-label="עריכה">✎</button></li>`).join('')}</ul>`:'<p class="wempty">עוד אין הוצאות. הראשונה בדרך.</p>'}</section>
+ <section class="wppl"><h3>המטיילים</h3><div class="wpl">${WAL.p.map(p=>`<span class="wp"><input type="text" value="${esc(p.n)}" data-wpn="${p.id}" aria-label="שם" maxlength="16">${WAL.p.length>1?`<button type="button" data-wpx="${p.id}" aria-label="להסיר את ${esc(p.n)}">${svg('x')}</button>`:''}</span>`).join('')}${WAL.p.length<8?'<button type="button" class="chip wpadd" id="wpadd">+ מטייל/ת</button>':''}</div></section>
+ <section class="wshare"><h3>לשתף עם השותפים</h3><p>ההוצאות שמורות במכשיר שלכם. שולחים קישור, והשותפים מקבלים את כל ההוצאות. כשכל אחד רושם אצלו ושולח בחזרה, הכל מתאחד בלי כפילויות.</p>
+  <div class="wsh"><button type="button" class="ghost" id="wlink">${svg('link')} שליחת קישור לארנק</button><button type="button" class="ghost" id="wtxt">${svg('chat')} סיכום לוואטסאפ</button><button type="button" class="ghost" id="wcsv">קובץ לאקסל</button></div>
+  <small>השער: ${FX.live?'עדכני מ-'+new Date(FX.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}):'משוער'}. כל הוצאה נשמרת לפי השער ביום שנרשמה.</small></section>`;
+ wBind(el,f);}
+function wBind(el,f){const st={cur:f.cur,py:f.py,s:[...f.s],c:f.c};const a=$('#wa');
+ const num=()=>{const v=parseFloat((a.value||'').replace(/[^\d.]/g,''));return isFinite(v)?v:0;};
+ const conv=()=>{const v=num();const o=$('#wconv');if(!o)return;o.textContent=v?Object.keys(WCUR).filter(c=>c!==st.cur).map(c=>'≈ '+wFmt(v/wRate(st.cur)*wRate(c),c)).join('   '):'';};
+ a.oninput=()=>{const raw=a.value.replace(/[^\d.]/g,'');if(!raw){a.value='';conv();return;}const [i,dd]=raw.split('.');a.value=(+i||0).toLocaleString('en-US')+(dd!==undefined?'.'+dd.slice(0,2):'');conv();};conv();
+ const grp=(sel,key,multi)=>el.querySelectorAll(sel).forEach(b=>b.onclick=()=>{const v=b.dataset[key];if(multi){const i=st.s.indexOf(v);i>=0?st.s.splice(i,1):st.s.push(v);b.setAttribute('aria-pressed',i<0);}else{el.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-checked',x===b));}
+  if(key==='wcur'){st.cur=v;WAL.cur=v;wSave();const k=el.querySelector('.wk');if(k)k.hidden=v!=='VND';conv();}if(key==='wpy')st.py=v;if(key==='wcat')st.c=v;});
+ grp('[data-wcur]','wcur');grp('[data-wpy]','wpy');grp('[data-wcat]','wcat');grp('[data-wsp]','wsp',1);
+ el.querySelectorAll('[data-wq]').forEach(b=>b.onclick=()=>{a.value=(+b.dataset.wq).toLocaleString('en-US');conv();});
+ el.querySelectorAll('[data-wbase]').forEach(b=>b.onclick=()=>{WAL.base=b.dataset.wbase;wSave();wRender();});
+ $('#wsave').onclick=()=>{const v=num();const er=$('#werr');if(!v){er.textContent='מקלידים סכום, למשל 120000';er.hidden=false;a.focus();return;}if(WAL.p.length>1&&!st.s.length){er.textContent='בוחרים לפחות מטייל אחד שמתחלק בהוצאה';er.hidden=false;return;}
+  const it={a:v,cur:st.cur,u:v/wRate(st.cur),py:st.py,s:WAL.p.length>1&&st.s.length<WAL.p.length?[...st.s]:[],c:st.c,d:$('#wd').value.trim().slice(0,60)};
+  if(wEdit){const x=WAL.x.find(x=>x.id===wEdit);if(x){const keepRate=x.cur===it.cur&&x.a?x.u/x.a:null;Object.assign(x,it);if(keepRate)x.u=it.a*keepRate;x.m=Date.now();}wEdit=null;toastMsg('ההוצאה עודכנה');}
+  else{WAL.x.push({id:wId(),t:Date.now(),...it});toastMsg('נרשם: '+wFmt(v,st.cur));}wSave();wRender();const w=$('#wadd');if(w)w.scrollIntoView({block:'start'});};
+ const cn=$('#wcancel');if(cn)cn.onclick=()=>{wEdit=null;wRender();};
+ el.querySelectorAll('[data-wed]').forEach(b=>b.onclick=()=>{wEdit=b.dataset.wed;wRender();$('#wadd').scrollIntoView({block:'start',behavior:'smooth'});const del=document.createElement('button');del.type='button';del.className='linkbtn wdel';del.textContent='למחוק את ההוצאה';del.onclick=()=>{if(del.dataset.sure){WAL.x=WAL.x.filter(x=>x.id!==wEdit);wEdit=null;wSave();wRender();toastMsg('ההוצאה נמחקה');}else{del.dataset.sure=1;del.textContent='בטוח? לחיצה נוספת מוחקת';}};$('#wadd').appendChild(del);});
+ el.querySelectorAll('[data-wpn]').forEach(i=>i.onchange=()=>{const p=WAL.p.find(p=>p.id===i.dataset.wpn);if(p){p.n=i.value.trim().slice(0,16)||p.n;wSave();wRender();}});
+ el.querySelectorAll('[data-wpx]').forEach(b=>b.onclick=()=>{const id=b.dataset.wpx;if(WAL.x.some(x=>x.py===id||(x.s||[]).includes(id))){toastMsg('יש הוצאות על השם הזה. קודם עורכים או מוחקים אותן');return;}WAL.p=WAL.p.filter(p=>p.id!==id);wSave();wRender();});
+ const ad=$('#wpadd');if(ad)ad.onclick=()=>{WAL.p.push({id:wId(),n:'מטייל/ת '+(WAL.p.length+1)});wSave();wRender();const ins=el.querySelectorAll('[data-wpn]');const l=ins[ins.length-1];if(l){l.focus();l.select();}};
+ $('#wlink').onclick=()=>{const u=location.origin+location.pathname+'#w='+btoa(unescape(encodeURIComponent(JSON.stringify(WAL))));const t='הארנק המשותף שלנו לטיול בווייטנאם: '+u;
+  if(navigator.share)navigator.share({title:'הארנק המשותף',text:t}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>toastMsg('הקישור הועתק'),()=>toastMsg('לא הצלחנו להעתיק'));};
+ $('#wtxt').onclick=()=>{const b=WAL.base;const B=wBal();const T=wSettle(B);const tot=WAL.x.reduce((a,x)=>a+x.u,0);
+  const t=`💰 הארנק המשותף - וייטנאם\nסה"כ: ${wFmt(wTo(tot,b),b)}\n`+(WAL.p.length>1?`\nמי מעביר למי:\n${T.length?T.map(x=>`• ${wName(x.f)} ← ${wName(x.t)}: ${wFmt(wTo(x.u,b),b)}`).join('\n'):'כולם מאוזנים ✓'}\n`:'')+`\nנוצר ב-GlobeMaestro`;
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>toastMsg('הסיכום הועתק'),()=>{});};
+ $('#wcsv').onclick=()=>{const rows=[['תאריך','תיאור','קטגוריה','סכום','מטבע','בדולרים','שילם','מתחלקים']].concat(WAL.x.map(x=>[new Date(x.t).toLocaleDateString('he-IL'),x.d||'',WCAT[x.c||'other'][0],x.a,x.cur,x.u.toFixed(2),wName(x.py),(x.s&&x.s.length?x.s:WAL.p.map(p=>p.id)).map(wName).join(' + ')]));
+  const csv='﻿'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));l.download='wallet-vietnam.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2e3);};}
+// קישור ארנק שהתקבל: מאחדים בלי כפילויות
+function wImport(h){try{const o=JSON.parse(decodeURIComponent(escape(atob(h))));if(!isObj(o)||!Array.isArray(o.p)||!Array.isArray(o.x))return false;wInit();
+ const ok=x=>isObj(x)&&typeof x.id==='string'&&isFinite(+x.a)&&isFinite(+x.u)&&WCUR[x.cur];let add=0;const fresh=!WAL.x.length&&WAL.p.every(p=>/^(אני|שותף\/ה|חבר\/ה \d)$/.test(p.n));if(fresh&&o.p.length)WAL.p=[];
+ o.p.filter(p=>isObj(p)&&typeof p.id==='string').forEach(p=>{if(!WAL.p.some(q=>q.id===p.id)){WAL.p.push({id:p.id,n:String(p.n||'מטייל/ת').slice(0,16)});}});
+ o.x.filter(ok).forEach(x=>{const e=WAL.x.find(y=>y.id===x.id);const c={id:x.id,t:+x.t||Date.now(),a:+x.a,cur:x.cur,u:+x.u,py:String(x.py),s:Array.isArray(x.s)?x.s.map(String):[],c:WCAT[x.c]?x.c:'other',d:String(x.d||'').slice(0,60),m:+x.m||0};
+  if(!e){WAL.x.push(c);add++;}else if((c.m||0)>(e.m||0))Object.assign(e,c);});WAL.x.sort((a,b)=>a.t-b.t);wSave();toastMsg(add?`נוספו ${add} הוצאות לארנק`:'הארנק כבר מעודכן');return true;}catch(e){return false;}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wallet]');if(!b)return;e.preventDefault();if(!$('#quiz').hidden)closeQuiz();showWallet();});
+function walletCard(){const n=WAL?WAL.x.length:0;const tot=WAL?WAL.x.reduce((a,x)=>a+x.u,0):0;return `<button type="button" class="wcard" data-wallet><i>${svg('coin')}</i><span><b>הארנק המשותף</b><small>${n?`${n} הוצאות · ${wFmt(wTo(tot,WAL.base),WAL.base)}`:'מי שילם מה, בשקל, יורו, דולר ודונג, ומי מעביר למי בסוף'}</small></span><em>←</em></button>`;}
 /* ---------- מחיקת הנתונים: עם הסבר ואישור ---------- */
 function clearDataModal(){let m=document.getElementById('clrm');if(!m){m=document.createElement('div');m.id='clrm';m.className='clrm';m.setAttribute('role','alertdialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','clrt');m.setAttribute('aria-describedby','clrd');document.body.appendChild(m);}
  const n=Object.keys(localStorage).filter(k=>k.indexOf('vp_')===0).length;const hasR=R.stops.length>0;const ret=document.activeElement;
@@ -2073,12 +2157,13 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-clear]')){e.pre
 let navLock=false;
 let TABNAV=false;
 function setHash(h,replace){if(navLock)return;if(TABNAV)replace=true;if(location.hash===h||(h==='#/'&&!location.hash))return;try{history[replace?'replaceState':'pushState'](null,'',h);}catch(e){}}
-function applyHash(){const h=location.hash;if(/^#r=/.test(h))return;navLock=true;
+function applyHash(){const h=location.hash;if(/^#[rw]=/.test(h))return;navLock=true;
  try{const m=h.match(/^#\/(\w+)?(?:\/(\w+))?(?:\/(\d+))?/)||[];const v=m[1]||'',id=m[2],i=m[3];
   const pd=document.getElementById('poid');const poiShut=()=>{if(pd&&!pd.hidden&&pd._close)pd._close(true);};
   const tab=x=>{const t=document.querySelector(`.tab[data-view=${x}]`);if(t&&!t.classList.contains('on'))t.click();else if(t&&x!=='map')t.click();};
   if(v==='plan'||v==='route'||v==='trip'){poiShut();showPlan(v==='route'?2:v==='trip'?6:+id||0);}
   else if(v==='tips'){poiShut();tab(v);}
+  else if(v==='wallet'){poiShut();showWallet();}
   else if(v==='now'){poiShut();showNow(id==='new'?'new':id&&byId(id)?id:null);}
   else if(v==='d'&&byId(id)){const d=byId(id);document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view==='map'));
    if(!curDest||curDest.id!==id)showDest(d);
@@ -2133,7 +2218,8 @@ $('#sq').oninput=e=>sRun(e.target.value);$('#sq').onkeydown=e=>{if(e.key==='Esca
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.err){t.dataset.err=1;if(t.classList.contains('dimg')||t.closest('.dish')||t.closest('.tthumb')||t.classList.contains('mbig'))t.style.display='none';}},true);
 renderFilters();initMap();applyProfile();tcount();if(AFF.bookingAid&&$('#affnote'))$('#affnote').hidden=false;
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));$('#wxBtn').onclick=wxMap;
-if(readHash()){markTab('plan');showRoute();}
+if(/^#w=/.test(location.hash)){const ok=wImport(location.hash.slice(3));try{history.replaceState(null,'','#/wallet')}catch(e){}if(ok)setTimeout(showWallet,300);}
+else if(readHash()){markTab('plan');showRoute();}
 else if(/^#\/./.test(location.hash))setTimeout(applyHash,300);
 if(!prof&&(!location.hash||location.hash==='#'||location.hash==='#/')){const go=()=>{if(!prof&&$('#quiz').hidden&&MODE!=='go')openQuiz();};if(document.readyState==='complete')setTimeout(go,900);else addEventListener('load',()=>setTimeout(go,900));}
 
