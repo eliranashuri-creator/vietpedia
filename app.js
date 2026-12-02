@@ -1024,7 +1024,7 @@ function declutterNow(){if(!map||!map.project)return;
  // היעד עצמו מוסתר כשרואים את המקומות בתוכו, כדי שלא יכסה אותם
  for(const d of D){const el=pins[d.id];if(el)el.classList.toggle('pcur',!!(curDest&&curDest.id===d.id&&poiMk.length));}
  // קבוצות לפי קרבה (טרנזיטיבית), ואז פריסה במעגל סביב מרכז הקבוצה
- const P=M.map(m=>({m,p:map.project(m.getLngLat()),f:m.getElement().classList.contains('fpin')}));const gi=P.map((_,i)=>i);const root=i=>gi[i]===i?i:(gi[i]=root(gi[i]));
+ const P=M.map(m=>{const el=m.getElement(),n=el.querySelector('.pn')||el,r=n.getBoundingClientRect();return {m,p:r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:map.project(m.getLngLat()),f:el.classList.contains('fpin')};});const gi=P.map((_,i)=>i);const root=i=>gi[i]===i?i:(gi[i]=root(gi[i]));
  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(Math.hypot(P[i].p.x-P[j].p.x,P[i].p.y-P[j].p.y)<32)gi[root(j)]=root(i);
  const G={};P.forEach((o,i)=>{(G[root(i)]=G[root(i)]||[]).push(o);});
  Object.values(G).filter(g=>g.length>1).forEach(g=>{g.sort((a,b)=>a.f-b.f);const cx=g.reduce((a,o)=>a+o.p.x,0)/g.length,cy=g.reduce((a,o)=>a+o.p.y,0)/g.length;
