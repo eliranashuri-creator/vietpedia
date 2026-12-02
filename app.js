@@ -1005,7 +1005,7 @@ function showPois(d,fly){
   el.setAttribute('aria-label',(x.i+1)+' '+x.n);el.innerHTML=`<span class="pn">${x.i+1}</span><span class="pl">${esc(x.n)}</span>`;
   el.onclick=e=>{e.stopPropagation();openPoi(d,x.i,false);};
   poiMk.push(new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(x.ll).addTo(map));el.setAttribute('aria-label',(x.i+1)+' '+x.n);});
- cityF='all';showCity(d);
+ cityF='all';showCity(d);map.once('idle',declutter);
  if(!fly)return;
  const b=new maplibregl.LngLatBounds(d.ll,d.ll);A.forEach(x=>b.extend(x.ll));
  map.fitBounds(b,{padding:padFor(),maxZoom:13,pitch:55,bearing:-15,duration:2200,essential:true});
