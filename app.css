@@ -2019,7 +2019,8 @@ details.nokos summary{cursor:pointer;font-weight:600;color:var(--mist)}
 .flform{margin-top:12px;border:1px dashed rgba(245,165,36,.5);border-radius:14px;padding:10px 12px;background:rgba(245,165,36,.06)}
 .flform summary{cursor:pointer;display:grid;gap:2px;list-style:none}.flform summary::-webkit-details-marker{display:none}
 .flform summary b{color:var(--gold)}.flform summary small{color:var(--mist);font-size:13px}
-.flrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 8px;margin-top:10px}
+.flrow{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-top:10px}
+.flrow label:first-of-type{grid-column:1/-1}
 .flrow .fll{grid-column:1/-1;font-weight:700;display:flex;gap:8px;align-items:baseline}.flrow .fll i{font-style:normal;color:var(--mist);font-size:13px}
 .flrow label{display:grid;gap:3px;font-size:12px;color:var(--mist);min-width:0}
 .flrow input{width:100%;min-width:0;box-sizing:border-box;min-height:42px;padding:6px 8px;border-radius:10px;border:1px solid var(--edge);background:rgba(0,0,0,.25);color:var(--rice);font:600 15px Rubik,sans-serif}
