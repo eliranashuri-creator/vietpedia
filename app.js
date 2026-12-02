@@ -488,19 +488,41 @@ function depSave(did,i){const p=CRUISE[did];if(p==null)return;const d=byId(did);
  else if(i===p&&!isSaved(did,p)){const k=A.filter(a=>a.boat&&isSaved(did,a.i));if(k.length){k.forEach(a=>toggleSave(did,a.i));toastMsg('הסרנו גם את הפעילויות שבתוך השייט.');}}}
 const syncSave=()=>document.querySelectorAll('.savebtn').forEach(x=>{const on=isSaved(x.dataset.sd,+x.dataset.si);x.classList.toggle('on',on);x.textContent=on?'✓ בטיול שלי':'+ להוסיף לטיול שלי';});
 document.addEventListener('click',e=>{const b=e.target.closest('.savebtn');if(!b)return;e.stopPropagation();toggleSave(b.dataset.sd,+b.dataset.si);depSave(b.dataset.sd,+b.dataset.si);afterSave(b.dataset.sd);syncSave();if(isSaved(b.dataset.sd,+b.dataset.si)){addFx(b);autoClose(b);}},true);
-// אנימציה: תגית "נוסף לטיול שלכם" קופצת מעל הכפתור ועפה ללשונית "הטיול שלי"
+// אנימציה: כרטיס המקום "יוצא" מהכפתור עם ניצוצות, עף בקשת ללשונית "הטיול שלי" ונבלע בה
 function addFx(b){try{const r=b.getBoundingClientRect(),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const t=[...document.querySelectorAll('.tab[data-view="trip"]')].find(x=>x.offsetWidth);const el=document.createElement('div');el.className='addfx';el.setAttribute('aria-hidden','true');
- el.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg><span>נוסף לטיול שלכם</span>';document.body.appendChild(el);
- const w=el.offsetWidth,h=el.offsetHeight;const x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));let y=r.top-h-12;if(y<8)y=r.bottom+12;el.style.left=x+'px';el.style.top=y+'px';
- el.animate([{opacity:0,transform:'translateY(10px) scale(.8)'},{opacity:1,transform:'translateY(-2px) scale(1.06)',offset:.65},{opacity:1,transform:'none'}],{duration:red?1:420,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
- {const lv=document.getElementById('srlive');if(lv){lv.textContent='';setTimeout(()=>{lv.textContent='נוסף לטיול שלכם';},60);}}
- setTimeout(()=>{const tr=t&&t.getBoundingClientRect();let a;
-  if(tr&&!red){const dx=tr.left+tr.width/2-(x+w/2),dy=tr.top+tr.height/2-(y+h/2);a=el.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.4}px,${dy*.4-30}px) scale(.7)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.15)`,opacity:.3}],{duration:700,easing:'cubic-bezier(.45,0,.7,.4)',fill:'forwards'});}
-  else a=el.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});
-  a.onfinish=()=>{el.remove();if(t){t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');setTimeout(()=>t.classList.remove('bump'),700);}};},red?1400:1000);}catch(e){}}
+ const lv=document.getElementById('srlive');if(lv){lv.textContent='';setTimeout(()=>{lv.textContent='נוסף לטיול שלכם';},60);}
+ const box=b.closest('#poid,article,li,figure,.card')||document.body;
+ const im=[...box.querySelectorAll('img')].find(x=>x.complete&&x.naturalWidth>40);
+ const nm=((box.querySelector('h2,h3,b')||{}).textContent||'').trim().slice(0,28);
+ const t=[...document.querySelectorAll('.tab[data-view="trip"]')].find(x=>x.offsetWidth);
+ const L=document.createElement('div');L.className='afx';L.setAttribute('aria-hidden','true');document.body.appendChild(L);
+ const c=document.createElement('div');c.className='afcard';
+ c.innerHTML=`<div class="afph">${im?`<img src="${im.currentSrc||im.src}" alt="">`:''}<i class="afok"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8.5"/></svg></i><i class="afsh"></i></div><div class="aftx"><small>נוסף לטיול שלכם</small>${nm?`<b>${esc(nm)}</b>`:''}</div>`;
+ L.appendChild(c);const w=c.offsetWidth,h=c.offsetHeight;
+ const x0=Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2));let y0=r.top-h-16;if(y0<10)y0=Math.min(innerHeight-h-10,r.bottom+16);
+ c.style.left=x0+'px';c.style.top=y0+'px';
+ // ניצוצות מהכפתור
+ const cx=r.left+r.width/2,cy=r.top+r.height/2;
+ if(!red)for(let k=0;k<14;k++){const s=document.createElement('i');s.className='afsp'+(k%3?'':' g');L.appendChild(s);const a=(k/14)*Math.PI*2+Math.random()*.4,d=40+Math.random()*50;
+  s.style.left=cx+'px';s.style.top=cy+'px';s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(0)`,opacity:0}],{duration:600+Math.random()*300,easing:'cubic-bezier(.1,.7,.3,1)',fill:'forwards'});}
+ // כניסה: הכרטיס מתרומם בתלת-ממד
+ c.animate([{opacity:0,transform:'perspective(600px) translateY(24px) rotateX(55deg) scale(.6)'},{opacity:1,transform:'perspective(600px) translateY(-6px) rotateX(-8deg) scale(1.05)',offset:.6},{opacity:1,transform:'perspective(600px) none'}],{duration:red?1:560,easing:'cubic-bezier(.2,.9,.25,1)',fill:'forwards'});
+ const done=()=>{L.remove();if(t){t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');setTimeout(()=>t.classList.remove('bump'),900);}};
+ setTimeout(()=>{const tr=t&&t.getBoundingClientRect();
+  if(!tr||red){c.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}).onfinish=done;return;}
+  // מעוף בקשת (בזייה) עם שובל, סיבוב קל והתכווצות
+  const P0=[x0+w/2,y0+h/2],P2=[tr.left+tr.width/2,tr.top+tr.height*.35],mx=(P0[0]+P2[0])/2,P1=[Math.max(40,Math.min(innerWidth-40,mx+(innerWidth/2-mx)*1.1)),Math.max(60,Math.min(P0[1],P2[1])-70)];
+  const T=980,st=performance.now();let lastS=0;
+  const step=now=>{let u=Math.min(1,(now-st)/T);const e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+   const X=(1-e)*(1-e)*P0[0]+2*(1-e)*e*P1[0]+e*e*P2[0],Y=(1-e)*(1-e)*P0[1]+2*(1-e)*e*P1[1]+e*e*P2[1];
+   const sc=1-.88*e;c.style.transform=`translate(${X-P0[0]}px,${Y-P0[1]}px) rotate(${(P2[0]<P0[0]?-1:1)*18*Math.sin(e*Math.PI)}deg) scale(${sc})`;c.style.opacity=u>.85?(1-u)/.15:1;
+   if(now-lastS>28&&u<.95){lastS=now;const s=document.createElement('i');s.className='aftr';s.style.left=X+'px';s.style.top=Y+'px';L.appendChild(s);s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:.9},{transform:'translate(-50%,-50%) scale(.1)',opacity:0}],{duration:520,fill:'forwards'});}
+   if(u<1)requestAnimationFrame(step);else{const rg=document.createElement('i');rg.className='afring';rg.style.left=P2[0]+'px';rg.style.top=P2[1]+'px';L.appendChild(rg);
+    rg.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(2.6)',opacity:0}],{duration:600,easing:'ease-out',fill:'forwards'}).onfinish=done;if(t){t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');}}};
+  c.getAnimations().forEach(a=>a.cancel());c.style.opacity=1;requestAnimationFrame(step);},red?1300:1150);
+ }catch(e){}}
 // אחרי הוספה לטיול: סוגרים את חלון הפרטים, אחרי רגע שרואים את ה-✓
-function autoClose(b){const w=b.closest('#poid');const x=w?w.querySelector('.pbk'):(b.closest('.amod,[role=dialog]')||{querySelector:()=>null}).querySelector('.amx');if(x)setTimeout(()=>{if(b.isConnected)x.click();},1050);}
+function autoClose(b){const w=b.closest('#poid');const x=w?w.querySelector('.pbk'):(b.closest('.amod,[role=dialog]')||{querySelector:()=>null}).querySelector('.amx');if(x)setTimeout(()=>{if(b.isConnected)x.click();},1250);}
 
 /* ---------- אטרקציות: קושי, גיל, מיקום ---------- */
 function ATT(d){const C=(window.VP_CONTENT||{})[d.id]||{do:[]};const A=(window.VP_ATTR||{})[d.id]||[];const K=(window.VP_COST||{})[d.id]||[];const M=(window.VP_MORE||{})[d.id]||[];
