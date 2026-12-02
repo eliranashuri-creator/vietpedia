@@ -2045,3 +2045,16 @@ details.nokos summary{cursor:pointer;font-weight:600;color:var(--mist)}
 .ralt{grid-column:1/-1;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(94,200,255,.45);background:rgba(94,200,255,.06);font-size:13.5px;line-height:1.5;color:var(--mist)}
 .ralt p{margin:0 0 8px}.ralt b{color:var(--rice)}
 .ralt p b{display:inline}.ralt p b:first-child{display:block;margin-bottom:2px}
+/* מי נוסעים */
+.qnames{display:block;margin:18px 0 10px}.qnames input{width:100%;font:500 18px Assistant,sans-serif;padding:14px 16px;border-radius:14px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--rice)}
+.qnames input:focus{outline:2px solid var(--jade);outline-offset:1px}
+/* תאריך נחיתה במקומות הנכונים */
+.dnudge{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:10px 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(245,165,36,.55);background:rgba(245,165,36,.09)}
+.dnudge b{display:block;font:700 15px Rubik,sans-serif;color:var(--gold)}.dnudge small{display:block;color:var(--mist);font-size:13px;line-height:1.45}
+.dnr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dnr input,.nxal input{font:600 16px Assistant,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--gold);background:rgba(0,0,0,.25);color:var(--rice);color-scheme:dark;min-height:44px}
+.nxcard .dnr{margin-top:8px}.nxal input{margin-top:6px;display:block}
+/* בתי חב"ד במסלול */
+.kroute{margin:10px 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(47,191,155,.4);background:rgba(47,191,155,.07);font-size:14px;line-height:1.5}
+.kroute b{display:block;font:700 15px Rubik,sans-serif;color:var(--jade)}.kroute p{margin:4px 0;color:var(--rice)}.kroute .krl,.kroute .krh{color:var(--mist);font-size:13px}
+.krb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cnames{font:600 20px Rubik,sans-serif;margin:6px 0 0}
