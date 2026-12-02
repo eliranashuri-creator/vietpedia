@@ -1,6 +1,6 @@
 // ויאטפדיה - עבודה גם בלי אינטרנט: שומר את האתר ואת התמונות שנצפו
-const V='vp-da6b83cb';
-const CORE=['./','index.html','manifest.json','bundle.js?v=da6b83cb','app.min.css?v=da6b83cb','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];
+const V='vp-03f9636e';
+const CORE=['./','index.html','manifest.json','bundle.js?v=03f9636e','app.min.css?v=03f9636e','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='vp-img').map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
