@@ -2058,3 +2058,9 @@ details.nokos summary{cursor:pointer;font-weight:600;color:var(--mist)}
 .kroute b{display:block;font:700 15px Rubik,sans-serif;color:var(--jade)}.kroute p{margin:4px 0;color:var(--rice)}.kroute .krl,.kroute .krh{color:var(--mist);font-size:13px}
 .krb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .cnames{font:600 20px Rubik,sans-serif;margin:6px 0 0}
+/* כבר הזמנתם טיסה */
+.fbk{margin-top:14px;padding:14px;border-radius:16px;border:1px solid var(--edge);background:rgba(255,255,255,.04)}
+.fbl{margin:10px 0 6px;font:700 14px Rubik,sans-serif;color:var(--jade)}.fbl:first-child{margin-top:0}
+.fbk .chip small{opacity:.7;font-size:11px;margin-right:4px}
+.fbd{display:flex;flex-direction:column;gap:4px;margin:10px 0 4px;font-size:13px;color:var(--mist)}
+.fbd input{font:600 16px Assistant,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);background:rgba(0,0,0,.25);color:var(--rice);color-scheme:dark;min-height:44px}
