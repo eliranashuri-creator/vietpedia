@@ -1005,7 +1005,7 @@ function showPois(d,fly){
   el.setAttribute('aria-label',(x.i+1)+' '+x.n);el.innerHTML=`<span class="pn">${x.i+1}</span><span class="pl">${esc(x.n)}</span>`;
   el.onclick=e=>{e.stopPropagation();openPoi(d,x.i,false);};
   poiMk.push(new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(x.ll).addTo(map));el.setAttribute('aria-label',(x.i+1)+' '+x.n);});
- cityF='all';showCity(d);map.once('idle',declutter);setTimeout(declutter,1800);
+ cityF='all';showCity(d);map.once('idle',declutter);[700,1800,3500].forEach(t=>setTimeout(declutter,t));
  if(!fly)return;
  const b=new maplibregl.LngLatBounds(d.ll,d.ll);A.forEach(x=>b.extend(x.ll));
  map.fitBounds(b,{padding:padFor(),maxZoom:13,pitch:55,bearing:-15,duration:2200,essential:true});
@@ -1032,7 +1032,7 @@ function declutterNow(){if(!map||!map.project)return;
    o.q={x:cx+x,y:cy+y};});});
  // ליטוש: דוחפים בעדינות נקודות שעדיין קרובות מדי, עד שאין חפיפות
  P.forEach(o=>{if(!o.q)o.q={x:o.p.x,y:o.p.y};});
- for(let it=0;it<12;it++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i].q,b=P[j].q;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<31){if(d<.01){dx=1;dy=0;d=1;}const k=(31-d)/2/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;moved=true;}}if(!moved)break;}
+ for(let it=0;it<30;it++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i].q,b=P[j].q;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<31){if(d<.01){dx=1;dy=0;d=1;}const k=(31-d)/2/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;moved=true;}}if(!moved)break;}
  P.forEach(o=>o.m.setOffset&&o.m.setOffset([Math.round(o.q.x-o.p.x),Math.round(o.q.y-o.p.y)]));
  // 2. שמות: הכי חשובים קודם, ומה שמתנגש עם שם שכבר הוצג נעלם
  requestAnimationFrame(()=>{const box=document.getElementById('map');if(!box)return;const W=box.getBoundingClientRect();
