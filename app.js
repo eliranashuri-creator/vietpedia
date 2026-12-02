@@ -179,7 +179,7 @@ function renderStep(){clearTimeout(sTimer);const qb=$('#qbody');$('#quiz').class
   setTimeout(cyc,500);return;}
  if(sk==='party'||sk==='ages'){st=STEPS.findIndex(s=>s.k===sk);return legacyStep();}
  if(sk==='night'){const kids=draft.who==='family'||draft.who==='seniors';const L=SNIGHT.filter(o=>!(kids&&o[0]==='club'));
-  qb.innerHTML=`<h2>${SDEF.night.t}</h2><p class="sub">${SDEF.night.s}</p>${iconOpts(L,draft.night,true)}${kids?'<p class="agehint">מועדונים לא נכללים, כי פחות מתאימים להרכב שלכם.</p>':''}`;return bindOpts('night',true);}
+  qb.innerHTML=`<h2>${SDEF.night.t}</h2><p class="sub">${SDEF.night.s}</p><div class="opts">${L.map((o,i)=>{const on=(draft.night||[]).includes(o[0]);return `<button class="opt${on?' on':''}" data-v="${o[0]}" aria-pressed="${on}" style="animation-delay:${i*45}ms"><img src="img/quiz/night-${o[0]}.webp" alt="" loading="lazy"><span>${o[1]}</span><small>${o[3]}</small></button>`;}).join('')}</div>${kids?'<p class="agehint">מועדונים לא נכללים, כי פחות מתאימים להרכב שלכם.</p>':''}`;return bindOpts('night',true);}
  if(sk==='top'){const L=(draft.likes||[]);if(draft.top&&!L.includes(draft.top))delete draft.top;const S=STEPS[4];
   qb.innerHTML=`<h2>ומה מכל אלה הכי חשוב לכם?</h2><p class="sub">זה יקבל משקל כפול כשנבנה את המסלול</p><div class="opts">${S.o.filter(o=>L.includes(o[0])).map((o,i)=>`<button class="opt${draft.top===o[0]?' on':''}" data-v="${o[0]}" aria-pressed="${draft.top===o[0]}" style="animation-delay:${i*45}ms"><img src="img/quiz/like-${o[0]}.webp" alt="" loading="lazy"><span>${o[1]}</span></button>`).join('')}</div>`;return bindOpts('top',false);}
  if(sk==='foodp'){qb.innerHTML=`<h2>${SDEF.foodp.t}</h2><p class="sub">${SDEF.foodp.s}</p>${iconOpts(SFOOD,draft.foodp,true)}`;return bindOpts('foodp',true);}
