@@ -1783,5 +1783,5 @@ body.mapfull{overflow:hidden}
 .poi:not(.fpin){z-index:4}.poi.fpin{z-index:2}
 .maplibregl-marker{opacity:1!important}
 /* הנקודה היא מרכז הסמן, והשם צמוד אליה בצד, בלי להזיז אותה */
-.poi{position:relative;display:block}
+.poi{display:block}
 .poi .pl{position:absolute;top:50%;right:calc(100% + 5px);transform:translateY(-50%)}
