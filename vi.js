@@ -2,7 +2,7 @@
 window.VP_VI={
  dest:{hanoi:'Hà Nội',halong:'Vịnh Hạ Long',ninhbinh:'Ninh Bình',sapa:'Sa Pa',hagiang:'Hà Giang',caobang:'Cao Bằng',phongnha:'Phong Nha',hue:'Huế',danang:'Đà Nẵng',hoian:'Hội An',quynhon:'Quy Nhơn',nhatrang:'Nha Trang',dalat:'Đà Lạt',muine:'Mũi Né',hcmc:'Thành phố Hồ Chí Minh',mekong:'Đồng bằng sông Cửu Long',phuquoc:'Phú Quốc',condao:'Côn Đảo'},
  att:{
-  hanoi:['Phố cổ Hà Nội','Hồ Hoàn Kiếm','Văn Miếu - Quốc Tử Giám','Nhà hát Múa rối nước Thăng Long','Ẩm thực đường phố','Lăng Chủ tịch Hồ Chí Minh','Hồ Tây và Chùa Trấn Quốc','Cầu Long Biên'],
+  hanoi:['Phố cổ Hà Nội','Hồ Hoàn Kiếm','Văn Miếu - Quốc Tử Giám','Nhà hát Múa rối nước Thăng Long','Ẩm thực đường phố','Lăng Chủ tịch Hồ Chí Minh','Hồ Tây và Chùa Trấn Quốc','Cầu Long Biên','Nhà tù Hỏa Lò','Bảo tàng Dân tộc học Việt Nam'],
   halong:['Du thuyền ngủ đêm','Vịnh Lan Hạ','Hang Sửng Sốt','Chèo thuyền kayak','Đảo Ti Tốp','Vườn quốc gia Cát Bà'],
   ninhbinh:['Tràng An','Tam Cốc','Hang Múa','Đạp xe qua đồng lúa','Chùa Bái Đính','Cố đô Hoa Lư','Khu bảo tồn Vân Long'],
   sapa:['Đi bộ qua các bản làng','Đỉnh Fansipan','Chợ Bắc Hà','Thung lũng Mường Hoa','Bản Cát Cát','Đèo Ô Quy Hồ và Thác Bạc'],
@@ -13,7 +13,7 @@ window.VP_VI={
   danang:['Bãi biển Mỹ Khê','Bà Nà Hills','Ngũ Hành Sơn','Cầu Rồng','Bán đảo Sơn Trà','Bảo tàng Điêu khắc Chăm','Chợ Hàn'],
   hoian:['Phố cổ Hội An','Tiệm may đo','Cánh đồng lúa Hội An','Thánh địa Mỹ Sơn','Lớp học nấu ăn','Rừng dừa Bảy Mẫu','Biển An Bàng','Cù Lao Chàm'],
   quynhon:['Bãi Kỳ Co','Eo Gió','Tháp Đôi','Làng chài Nhơn Lý','Ghềnh Ráng Tiên Sa','Bãi Xép'],
-  nhatrang:['Các đảo vịnh Nha Trang','Lặn biển','Tháp Bà Ponagar','Tắm bùn khoáng','Chùa Long Sơn','Thác Ba Hồ'],
+  nhatrang:['Các đảo vịnh Nha Trang','Lặn biển','Tháp Bà Ponagar','Tắm bùn khoáng','Chùa Long Sơn','Thác Ba Hồ','VinWonders Nha Trang'],
   dalat:['Vượt thác Datanla','Thác và hồ Đà Lạt','Vườn cà phê và hoa','Biệt thự Hằng Nga','Núi Langbiang','Cáp treo Trúc Lâm','Chợ đêm Đà Lạt'],
   muine:['Đồi cát trắng','Đồi cát đỏ','Làng chài Mũi Né','Lướt ván diều','Suối Tiên','Tháp Pô Sah Inư'],
   hcmc:['Địa đạo Củ Chi','Bảo tàng Chứng tích Chiến tranh','Chợ Bến Thành','Quận 1','Dinh Độc Lập','Chợ Lớn','Phố đi bộ Bùi Viện'],
