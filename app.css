@@ -1570,3 +1570,14 @@ body.mode-go .me{display:none}
  .rvbars{grid-template-columns:1fr}
 }
 .rvlh{flex-wrap:nowrap;align-items:flex-start}.rvlh>svg{margin-top:3px;flex:none}.rvlh>span{flex:1;min-width:0}
+
+/* אנימציית "נוסף לטיול שלכם" */
+.addfx{position:fixed;z-index:300;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:999px;background:linear-gradient(135deg,#2fbf9b,#1d9a7c);color:#04181d;font-weight:700;font-size:15px;white-space:nowrap;pointer-events:none;box-shadow:0 10px 30px rgba(47,191,155,.45),0 0 0 4px rgba(47,191,155,.18);opacity:0}
+.addfx svg{width:22px;height:22px;fill:none;stroke:#04181d;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.addfx circle{stroke-dasharray:63;stroke-dashoffset:63;animation:afdraw .45s .1s ease-out forwards}
+.addfx path{stroke-dasharray:16;stroke-dashoffset:16;animation:afdraw .3s .45s ease-out forwards}
+@keyframes afdraw{to{stroke-dashoffset:0}}
+.tab.bump .ti,.tab.bump .tcount{animation:tbump .6s cubic-bezier(.3,1.6,.5,1)}
+.tab.bump{color:var(--jade)}
+@keyframes tbump{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.addfx circle,.addfx path{animation:none;stroke-dashoffset:0}.tab.bump .ti,.tab.bump .tcount{animation:none}}

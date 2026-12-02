@@ -472,7 +472,7 @@ function toggleEat(did,n,info){EAT[did]=EAT[did]||{};if(EAT[did][n])delete EAT[d
 const tasteBtn=id=>`<button class="tbtn${TASTE[id]!=null?' on':''}" data-taste="${id}" type="button">${TASTE[id]!=null?'♥ ברשימת הטעימות':'♡ חייב לטעום'}</button>`;
 const eatBtn=(did,n,info)=>{const on=EAT[did]&&EAT[did][n];return `<button class="ebtn${on?' on':''}" data-eatd="${did}" data-eatn="${esc(n)}" data-eati="${esc(info||'')}" type="button" title="${on?'בטיול שלי':'להוסיף לטיול שלי'}">${on?'✓':'+'}</button>`;};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-taste]');if(t){e.stopPropagation();toggleTaste(t.dataset.taste);document.querySelectorAll(`[data-taste="${t.dataset.taste}"]`).forEach(b=>{const on=TASTE[b.dataset.taste]!=null;b.classList.toggle('on',on);b.textContent=on?'♥ ברשימת הטעימות':'♡ חייב לטעום';});return;}
- const b=e.target.closest('[data-eatd]');if(b){e.preventDefault();e.stopPropagation();toggleEat(b.dataset.eatd,b.dataset.eatn,b.dataset.eati);const on=!!(EAT[b.dataset.eatd]&&EAT[b.dataset.eatd][b.dataset.eatn]);b.classList.toggle('on',on);b.textContent=b.classList.contains('big')?(on?'✓ בטיול שלי':'+ להוסיף לטיול שלי'):(on?'✓':'+');b.title=on?'בטיול שלי':'להוסיף לטיול שלי';if(on&&b.classList.contains('big'))autoClose(b);}},true);
+ const b=e.target.closest('[data-eatd]');if(b){e.preventDefault();e.stopPropagation();toggleEat(b.dataset.eatd,b.dataset.eatn,b.dataset.eati);const on=!!(EAT[b.dataset.eatd]&&EAT[b.dataset.eatd][b.dataset.eatn]);b.classList.toggle('on',on);b.textContent=b.classList.contains('big')?(on?'✓ בטיול שלי':'+ להוסיף לטיול שלי'):(on?'✓':'+');b.title=on?'בטיול שלי':'להוסיף לטיול שלי';if(on){addFx(b);if(b.classList.contains('big'))autoClose(b);}}},true);
 function dishCard(x){const im=x.img?(window.VP_DISHIMG||{})[x.img]:null;const TG={pork:'חזיר',sea:'פירות ים',beef:'בקר',chick:'עוף',veg:'יש גרסה צמחונית'};
  return `<figure class="dish${im&&im.ai?' isai':''}">${im?`<img src="${esc(im.s)}" data-du="${esc(im.u)}" data-by="${esc(im.by)}" data-lic="${esc(im.lic)}" data-src="${esc(im.src)}" alt="${esc(x.n)}" loading="lazy">`:`<div class="noimg">${svg('food')}</div>`}
  <figcaption><b>${esc(x.n)}</b><small lang="vi">${esc(x.vi)} ${x.vi?sayBtn(x.vi):""}</small><p>${esc(x.t)}</p><p class="eat2">${esc(x.eat)}</p><div class="dtags">${x.tags.map(t=>`<i class="t-${t}">${TG[t]}</i>`).join('')}</div>${tasteBtn(x.id)}${im?`<span class="dcred">${CRD(im)}</span>`:''}</figcaption></figure>`;}
@@ -487,9 +487,20 @@ function depSave(did,i){const p=CRUISE[did];if(p==null)return;const d=byId(did);
  if(x&&x.boat&&isSaved(did,i)&&!isSaved(did,p)){toggleSave(did,p);toastMsg('הוספנו גם את השייט עם הלינה: '+x.n+' נעשה במסגרת השייט.');}
  else if(i===p&&!isSaved(did,p)){const k=A.filter(a=>a.boat&&isSaved(did,a.i));if(k.length){k.forEach(a=>toggleSave(did,a.i));toastMsg('הסרנו גם את הפעילויות שבתוך השייט.');}}}
 const syncSave=()=>document.querySelectorAll('.savebtn').forEach(x=>{const on=isSaved(x.dataset.sd,+x.dataset.si);x.classList.toggle('on',on);x.textContent=on?'✓ בטיול שלי':'+ להוסיף לטיול שלי';});
-document.addEventListener('click',e=>{const b=e.target.closest('.savebtn');if(!b)return;e.stopPropagation();toggleSave(b.dataset.sd,+b.dataset.si);depSave(b.dataset.sd,+b.dataset.si);afterSave(b.dataset.sd);syncSave();if(isSaved(b.dataset.sd,+b.dataset.si))autoClose(b);},true);
+document.addEventListener('click',e=>{const b=e.target.closest('.savebtn');if(!b)return;e.stopPropagation();toggleSave(b.dataset.sd,+b.dataset.si);depSave(b.dataset.sd,+b.dataset.si);afterSave(b.dataset.sd);syncSave();if(isSaved(b.dataset.sd,+b.dataset.si)){addFx(b);autoClose(b);}},true);
+// אנימציה: תגית "נוסף לטיול שלכם" קופצת מעל הכפתור ועפה ללשונית "הטיול שלי"
+function addFx(b){try{const r=b.getBoundingClientRect(),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const t=[...document.querySelectorAll('.tab[data-view="trip"]')].find(x=>x.offsetWidth);const el=document.createElement('div');el.className='addfx';el.setAttribute('aria-hidden','true');
+ el.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg><span>נוסף לטיול שלכם</span>';document.body.appendChild(el);
+ const w=el.offsetWidth,h=el.offsetHeight;const x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));let y=r.top-h-12;if(y<8)y=r.bottom+12;el.style.left=x+'px';el.style.top=y+'px';
+ el.animate([{opacity:0,transform:'translateY(10px) scale(.8)'},{opacity:1,transform:'translateY(-2px) scale(1.06)',offset:.65},{opacity:1,transform:'none'}],{duration:red?1:420,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+ {const lv=document.getElementById('srlive');if(lv){lv.textContent='';setTimeout(()=>{lv.textContent='נוסף לטיול שלכם';},60);}}
+ setTimeout(()=>{const tr=t&&t.getBoundingClientRect();let a;
+  if(tr&&!red){const dx=tr.left+tr.width/2-(x+w/2),dy=tr.top+tr.height/2-(y+h/2);a=el.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.4}px,${dy*.4-30}px) scale(.7)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.15)`,opacity:.3}],{duration:700,easing:'cubic-bezier(.45,0,.7,.4)',fill:'forwards'});}
+  else a=el.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});
+  a.onfinish=()=>{el.remove();if(t){t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');setTimeout(()=>t.classList.remove('bump'),700);}};},red?1400:1000);}catch(e){}}
 // אחרי הוספה לטיול: סוגרים את חלון הפרטים, אחרי רגע שרואים את ה-✓
-function autoClose(b){const w=b.closest('#poid');const x=w?w.querySelector('.pbk'):(b.closest('.amod,[role=dialog]')||{querySelector:()=>null}).querySelector('.amx');if(x)setTimeout(()=>{if(b.isConnected)x.click();},650);}
+function autoClose(b){const w=b.closest('#poid');const x=w?w.querySelector('.pbk'):(b.closest('.amod,[role=dialog]')||{querySelector:()=>null}).querySelector('.amx');if(x)setTimeout(()=>{if(b.isConnected)x.click();},1050);}
 
 /* ---------- אטרקציות: קושי, גיל, מיקום ---------- */
 function ATT(d){const C=(window.VP_CONTENT||{})[d.id]||{do:[]};const A=(window.VP_ATTR||{})[d.id]||[];const K=(window.VP_COST||{})[d.id]||[];const M=(window.VP_MORE||{})[d.id]||[];
