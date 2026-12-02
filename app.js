@@ -489,15 +489,15 @@ function depSave(did,i){const p=CRUISE[did];if(p==null)return;const d=byId(did);
 const syncSave=()=>document.querySelectorAll('.savebtn').forEach(x=>{const on=isSaved(x.dataset.sd,+x.dataset.si);x.classList.toggle('on',on);x.textContent=on?'✓ בטיול שלי':'+ להוסיף לטיול שלי';});
 document.addEventListener('click',e=>{const b=e.target.closest('.savebtn');if(!b)return;e.stopPropagation();toggleSave(b.dataset.sd,+b.dataset.si);depSave(b.dataset.sd,+b.dataset.si);afterSave(b.dataset.sd);syncSave();if(isSaved(b.dataset.sd,+b.dataset.si)){addFx(b);autoClose(b);}},true);
 // אנימציה: כרטיס המקום "יוצא" מהכפתור עם ניצוצות, עף בקשת ללשונית "הטיול שלי" ונבלע בה
-function addFx(b){try{const r=b.getBoundingClientRect(),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const lv=document.getElementById('srlive');if(lv){lv.textContent='';setTimeout(()=>{lv.textContent='נוסף לטיול שלכם';},60);}
+function addFx(b,tgt,lbl){try{const r=b.getBoundingClientRect(),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const lv=document.getElementById('srlive');if(lv){lv.textContent='';setTimeout(()=>{lv.textContent=lbl||'נוסף לטיול שלכם';},60);}
  const box=b.closest('#poid,article,li,figure,.card')||document.body;
  const im=[...box.querySelectorAll('img')].find(x=>x.complete&&x.naturalWidth>40);
  const nm=((box.querySelector('h2,h3,b')||{}).textContent||'').trim().slice(0,28);
- const t=[...document.querySelectorAll('.tab[data-view="trip"]')].find(x=>x.offsetWidth);
+ const t=tgt||[...document.querySelectorAll(`.tab[data-view="${lbl?'now':'trip'}"]`)].find(x=>x.offsetWidth);
  const L=document.createElement('div');L.className='afx';L.setAttribute('aria-hidden','true');document.body.appendChild(L);
  const c=document.createElement('div');c.className='afcard';
- c.innerHTML=`<div class="afph">${im?`<img src="${im.currentSrc||im.src}" alt="">`:''}<i class="afok"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8.5"/></svg></i><i class="afsh"></i></div><div class="aftx"><small>נוסף לטיול שלכם</small>${nm?`<b>${esc(nm)}</b>`:''}</div>`;
+ c.innerHTML=`<div class="afph">${im?`<img src="${im.currentSrc||im.src}" alt="">`:''}<i class="afok"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8.5"/></svg></i><i class="afsh"></i></div><div class="aftx"><small>${esc(lbl||'נוסף לטיול שלכם')}</small>${nm?`<b>${esc(nm)}</b>`:''}</div>`;
  L.appendChild(c);const w=c.offsetWidth,h=c.offsetHeight;
  const x0=Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2));let y0=r.top-h-16;if(y0<10)y0=Math.min(innerHeight-h-10,r.bottom+16);
  c.style.left=x0+'px';c.style.top=y0+'px';
@@ -849,15 +849,15 @@ function showPoiPanel(did,i){const h=attBody(did,i);if(!h)return;const d=byId(di
  let P=document.getElementById('poid');if(!P){P=document.createElement('section');P.id='poid';P.setAttribute('role','dialog');P.setAttribute('aria-label','פרטי המקום');document.body.appendChild(P);}
  const mob=innerWidth<980;P.className=mob?'pmob':'pdesk';
  if(!mob){const r=$('#panel').getBoundingClientRect();P.style.cssText=`top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px`;}else P.style.cssText='';
- const inPlan=curView.startsWith('plan');P.innerHTML=`<div class="phd"><button class="pbk" type="button">→ ${inPlan?'חזרה לתכנון':'חזרה ל'+esc(d.he)}</button>${saveBtn(did,i)}</div><div class="pin2">${h}</div>`;
- const before=location.hash;const prevF=P.hidden?document.activeElement:P._prevF;P._prevF=prevF;P.hidden=false;P.scrollTop=0;poiOpen={did,i};setTimeout(()=>{const f=P.querySelector('.pbk');if(f)f.focus({preventScroll:true});},60);setHash('#/d/'+did+'/'+i);P._back=before==='#/d/'+did&&location.hash!==before;document.body.classList.add('poi-open');
- const close=(fromNav)=>{P.hidden=true;poiOpen=null;const pf=P._prevF;P._prevF=null;setTimeout(()=>{try{const t=pf&&document.contains(pf)?pf:document.querySelector(`#pdest .todo li[data-i="${i}"] b`);if(t&&t.focus)t.focus({preventScroll:true});}catch(e){}},80);document.body.classList.remove('poi-open');poiMk.forEach(m=>m.getElement().classList.remove('on'));if(fromNav!==true){if(P._back){P._back=false;history.back();}else setHash('#/d/'+did,true);}};P._close=close;
+ const inPlan=curView.startsWith('plan'),goc=curView==='now';const xa=goc&&ATT(d).find(a=>a.i===i);P.innerHTML=`<div class="phd"><button class="pbk" type="button">→ ${inPlan?'חזרה לתכנון':'חזרה ל'+esc(d.he)}</button>${goc&&xa?goBtn(did,'a:'+i,xa.n,xa.dur||'',1):saveBtn(did,i)}</div><div class="pin2">${h}</div>`;
+ const before=location.hash;const prevF=P.hidden?document.activeElement:P._prevF;P._prevF=prevF;P.hidden=false;P.scrollTop=0;poiOpen={did,i};setTimeout(()=>{const f=P.querySelector('.pbk');if(f)f.focus({preventScroll:true});},60);if(!goc)setHash('#/d/'+did+'/'+i);P._goc=goc;P._back=!goc&&before==='#/d/'+did&&location.hash!==before;document.body.classList.add('poi-open');
+ const close=(fromNav)=>{P.hidden=true;poiOpen=null;const pf=P._prevF;P._prevF=null;setTimeout(()=>{try{const t=pf&&document.contains(pf)?pf:document.querySelector(`#pdest .todo li[data-i="${i}"] b`);if(t&&t.focus)t.focus({preventScroll:true});}catch(e){}},80);document.body.classList.remove('poi-open');poiMk.forEach(m=>m.getElement().classList.remove('on'));if(fromNav!==true&&!P._goc){if(P._back){P._back=false;history.back();}else setHash('#/d/'+did,true);}};P._close=close;
  P.querySelector('.pbk').onclick=close;bindAttImgs(P,d);
  if(mob){let y0=null;const hd=P.querySelector('.phd');hd.ontouchstart=e=>{y0=e.touches[0].clientY;};hd.ontouchend=e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>60)close();y0=null;};}
 }
 window.addEventListener('resize',()=>{if(poiOpen&&!document.getElementById('poid').hidden)showPoiPanel(poiOpen.did,poiOpen.i);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&poiOpen){const P=document.getElementById('poid');P&&P._close&&P._close();}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b)return;e.stopPropagation();const lb=document.getElementById('lb');if(lb&&!lb.hidden&&lb.contains(b))lb.querySelector('.lbx')?.click();const [did,i]=b.dataset.am.split('|');const d=byId(did),x=d&&ATT(d).find(a=>a.i===+i);if(x&&x.ll&&map&&typeof openPoi==='function'&&curDest&&curDest.id===did)openPoi(d,+i);else showPoiPanel(did,+i);},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b||e.target.closest('.gobm,.gora'))return;e.stopPropagation();const lb=document.getElementById('lb');if(lb&&!lb.hidden&&lb.contains(b))lb.querySelector('.lbx')?.click();const [did,i]=b.dataset.am.split('|');const d=byId(did),x=d&&ATT(d).find(a=>a.i===+i);if(x&&x.ll&&map&&typeof openPoi==='function'&&curDest&&curDest.id===did)openPoi(d,+i);else showPoiPanel(did,+i);},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('am');if(m&&!m.hidden){m.hidden=true;document.body.classList.remove('lb-open');}}});
 
 function lbInfo(p){if(!p.did)return '';const d=byId(p.did);if(!d)return '';
@@ -1918,52 +1918,96 @@ const HEREK='vp_here';const hereOf=id=>{try{return JSON.parse(localStorage.getIt
 function todayStop(){if(!prof||!prof.d1||!R.stops.length)return null;const t=iso(new Date());const S=sched();const st=S.stays;
  for(let i=0;i<st.length;i++){const ci=st[i].ci,co=addD(ci,st[i].n);if(t>=ci&&t<co){const day=Math.round((new Date(t+'T12:00')-new Date(S.start+'T12:00'))/864e5)+1;return{id:st[i].id,day,days:S.days,left:Math.round((new Date(co+'T12:00')-new Date(t+'T12:00'))/864e5),next:st[i+1]?st[i+1].id:null};}}
  return null;}
-function nowPick(){const ts=todayStop();const in1=R.stops.map(s=>s.id);
- const L=[...in1.map(id=>byId(id)),...D.filter(d=>!in1.includes(d.id))];
- return `<div class="nowpick"><p class="kick">${svg('pin')} יעד אחד</p><h2>איזה יעד מעניין אתכם?</h2><p class="sub">לא חייבים מסלול מלא. בחרו יעד ותקבלו את כל מה שיש בו: מה עושים, איפה אוכלים, איפה ישנים ואיך מגיעים. כבר שם? אפשר לאתר לפי המיקום. התכנון שלכם נשמר כמו שהוא.</p>
- ${ts?`<button type="button" class="nowts" data-now="${ts.id}"><b>לפי התכנון אתם היום ב${esc(byId(ts.id).he)}</b><span>יום ${ts.day} מתוך ${ts.days} · לפתוח ←</span></button>`:''}
+// --- "היעדים שלי": כל יעד הוא סביבת עבודה נפרדת, עם רשימת שמורים משלו (נפרדת מהמסלול המלא) ---
+const GOK='vp_go';let GO=ld(GOK,{l:[],s:{}},v=>v&&Array.isArray(v.l)&&v.s&&typeof v.s==='object');
+const saveGO=()=>{try{localStorage.setItem(GOK,JSON.stringify(GO))}catch(e){}};
+const goHas=(did,k)=>(GO.s[did]||[]).some(x=>x.k===k);
+const goCnt=did=>(GO.s[did]||[]).length;
+function goTog(did,k,n,m){const a=GO.s[did]=GO.s[did]||[];const j=a.findIndex(x=>x.k===k);if(j>=0)a.splice(j,1);else a.push({k,n,m:m||''});if(!a.length)delete GO.s[did];goShelf(did);saveGO();return j<0;}
+function goShelf(did){if(!GO.l.includes(did))GO.l.unshift(did);}
+const BMK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/></svg>';
+const goBtn=(did,k,n,m,big)=>{const on=goHas(did,k);return `<button type="button" class="gobm${big?' big':''}${on?' on':''}" data-gd="${did}" data-gk="${esc(k)}" data-gn="${esc(n)}" data-gm="${esc(m||'')}" aria-pressed="${on}" aria-label="${on?'שמור ביעד':'לשמור ביעד'}: ${esc(n)}">${BMK}${big?`<span>${on?'שמור ביעד':'לשמור ביעד'}</span>`:''}</button>`;};
+document.addEventListener('click',e=>{const b=e.target.closest('.gobm');if(!b)return;e.preventDefault();e.stopPropagation();
+ const {gd,gk,gn,gm}=b.dataset;const on=goTog(gd,gk,gn,gm);
+ document.querySelectorAll('.gobm').forEach(x=>{if(x.dataset.gd===gd&&x.dataset.gk===gk){x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);x.setAttribute('aria-label',(on?'שמור ביעד':'לשמור ביעד')+': '+gn);const sp=x.querySelector('span');if(sp)sp.textContent=on?'שמור ביעד':'לשמור ביעד';}});
+ const c=document.getElementById('gocnt');if(c){const n=goCnt(gd);c.textContent=n;c.parentElement.classList.toggle('has',n>0);}
+ if(on){const tg=document.getElementById('gosv');addFx(b,tg&&tg.getBoundingClientRect().bottom>0&&!b.closest('#poid')?tg:null,'נשמר ב'+(byId(gd)||{}).he);if(b.classList.contains('big'))autoClose(b);}
+ else if(NOWP==='ov'&&b.closest('.gosaved'))nowPane(byId(gd),'ov');},true);
+
+let NOWP='ov';const NOWTABS=[['ov','סקירה'],['do','לעשות'],['eat','לאכול'],['sleep','לישון'],['go','הגעה']];
+function attThumb(d,x){const ph=photos(d).find(p=>p.a===x.i);return ph?(ph.s||ph.m):'';}
+function nowShelf(){const ts=todayStop();const L=GO.l.map(byId).filter(Boolean);
+ return `<div class="goshelf"><header class="goshh"><p class="kick">${svg('pin')} יעד אחד</p><h2>היעדים שלי</h2><p class="sub">כל יעד נשמר בנפרד, עם המקומות שסימנתם בו. המסלול המלא נשאר כמו שהוא.</p></header>
+ ${ts&&!GO.l.includes(ts.id)?`<button type="button" class="nowts" data-now="${ts.id}"><b>לפי התכנון אתם היום ב${esc(byId(ts.id).he)}</b><span>יום ${ts.day} מתוך ${ts.days} · לפתוח ←</span></button>`:''}
+ <div class="gocards">${L.map(d=>{const n=goCnt(d.id),here=hereOf(d.id)||(ts&&ts.id===d.id);return `<div class="gocard"><button type="button" class="gcopen" data-now="${d.id}"><img src="img/dest/s/${d.id}-hero.webp" alt="" loading="lazy"><span class="gcin"><b>${esc(d.he)}</b><small>${here?'<i class="gchere">אתם כאן</i>':''}${n===1?'מקום אחד שמור':n?`${n} מקומות שמורים`:'עוד לא שמרתם מקומות'}</small></span></button><button type="button" class="gcrm" data-gorm="${d.id}" aria-label="להסיר את ${esc(d.he)} מהיעדים שלי">${svg('x')}</button></div>`;}).join('')}
+ <button type="button" class="gocard gcnew" id="gonew"><span>+</span><b>יעד חדש</b></button></div>
+ <button type="button" class="ghost nowplan" data-mode="plan">${svg('flag')} לתכנון מסלול מלא</button></div>`;}
+function nowPick(){const in1=R.stops.map(s=>s.id);const L=[...in1.map(id=>byId(id)),...D.filter(d=>!in1.includes(d.id))].filter(d=>!GO.l.includes(d.id));
+ return `<div class="nowpick">${GO.l.length?`<button type="button" class="linkbtn gobk" data-goshelf>→ היעדים שלי</button>`:`<p class="kick">${svg('pin')} יעד אחד</p>`}<h2>${GO.l.length?'איזה יעד להוסיף?':'איזה יעד מעניין אתכם?'}</h2><p class="sub">לא חייבים מסלול מלא. בוחרים יעד ומקבלים את כל מה שיש בו, ושומרים את המקומות שאהבתם. התכנון שלכם נשמר כמו שהוא.</p>
  <button type="button" class="ghost nowgeo" id="nowgeo">${svg('nav')} אני כבר בווייטנאם: לפי המיקום שלי</button><p class="nowgerr" id="nowgerr" aria-live="polite"></p>
- ${in1.length?'<h3 class="nowh">במסלול שלכם</h3>':''}<div class="nowgrid">${L.map((d,i)=>`${i===in1.length&&in1.length?'<h3 class="nowh">כל היעדים</h3>':''}<button type="button" class="nowd" data-now="${d.id}"><img src="img/dest/s/${d.id}-hero.webp" alt="" loading="lazy"><span>${esc(d.he)}</span></button>`).join('')}</div></div>`;}
+ <div class="nowgrid">${L.map((d,i)=>`${i===0&&in1.filter(x=>!GO.l.includes(x)).length?'<h3 class="nowh">במסלול שלכם</h3>':''}${i===in1.filter(x=>!GO.l.includes(x)).length&&i>0?'<h3 class="nowh">כל היעדים</h3>':''}<button type="button" class="nowd" data-now="${d.id}"><img src="img/dest/s/${d.id}-hero.webp" alt="" loading="lazy"><span>${esc(d.he)}</span></button>`).join('')}</div></div>`;}
+function bindShelf(el){el.querySelectorAll('[data-now]').forEach(b=>b.onclick=()=>showNow(b.dataset.now));
+ const nw=$('#gonew');if(nw)nw.onclick=()=>{el.innerHTML=nowPick();bindNowPick(el);setHash('#/now/new');$('#panel').scrollTop=0;};
+ el.querySelectorAll('[data-gorm]').forEach(b=>b.onclick=()=>{const id=b.dataset.gorm,n=goCnt(id);
+  if(n&&!b.classList.contains('sure')){b.classList.add('sure');b.innerHTML=`להסיר עם ${n} השמורים?`;setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.innerHTML=svg('x');}},3500);return;}
+  GO.l=GO.l.filter(x=>x!==id);delete GO.s[id];saveGO();try{if(JSON.parse(localStorage.getItem(NOWK)||'null')===id)localStorage.removeItem(NOWK)}catch(e){}showNow(null);toastMsg(byId(id).he+' הוסר מהיעדים שלי');});
+ el.querySelectorAll('.nowplan[data-mode]').forEach(b=>b.onclick=()=>setMode('plan'));}
 function showNow(id){const el=openPanel();setView('now');curDest=null;markTab('now');clearRoute();
  if(MODE!=='go')setMode('go',false);
- if(id===undefined){try{id=JSON.parse(localStorage.getItem(NOWK)||'null')}catch(e){}if(!id){const ts=todayStop();id=ts&&ts.id;}}
- const d=id&&byId(id);setHash('#/now'+(d?'/'+d.id:''));
- if(!d){el.innerHTML=nowPick();bindNowPick(el);$('#panel').scrollTop=0;return;}
- try{localStorage.setItem(NOWK,JSON.stringify(d.id))}catch(e){}
+ if(id==='new'){el.innerHTML=nowPick();bindNowPick(el);setHash('#/now/new');$('#panel').scrollTop=0;return;}
+ const d=id&&byId(id);
+ if(!d){setHash('#/now');if(!GO.l.length){const ts=todayStop();if(ts&&id!==null)return showNow(ts.id);el.innerHTML=nowPick();bindNowPick(el);}else{el.innerHTML=nowShelf();bindShelf(el);}$('#panel').scrollTop=0;return;}
+ setHash('#/now/'+d.id);goShelf(d.id);saveGO();
+ try{if(JSON.parse(localStorage.getItem(NOWK)||'null')!==d.id)NOWP='ov';localStorage.setItem(NOWK,JSON.stringify(d.id))}catch(e){}
  if(map&&map.flyTo)map.flyTo({center:d.ll,zoom:10.5,pitch:45,duration:1400,essential:true});
- const ts=todayStop();const plan=ts&&ts.id===d.id;const here=plan||hereOf(d.id);const A=ATT(d).filter(x=>!(x.ss&&x.ss.off));const top=[...A].sort((a,b)=>(isRec(b)-isRec(a))||a.i-b.i).slice(0,4);
- const F=(window.VP_FOOD||{})[d.id]||{};const eat=['bib','loc','fam','star'].flatMap(k=>(F[k]||[]).map(x=>[k,x])).slice(0,3);
- const C=((window.VP_CAFE||{})[d.id]||[]).map(x=>({x,f:cafeFit(x)})).sort((a,b)=>b.f-a.f).slice(0,2);
- const N=((window.VP_NIGHT||{})[d.id]||[]).map(x=>({x,f:nightFit(x)})).filter(o=>o.f>0).sort((a,b)=>b.f-a.f).slice(0,2);
- const H=(window.VP_HOTELS||{})[d.id];const tier=(prof&&prof.budget)||'mid';const today=iso(new Date());const hd=here?{ci:today,n:1}:hDates(d);
- const HL=H?H.list.filter(h=>h[0]===tier).slice(0,2):[];
- const nxt=plan&&ts.next?[byId(ts.next)]:D.filter(x=>x.id!==d.id&&!ISLAND[x.id]).map(x=>[x,legH(d.id,x.id)]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0]);
- const T=window.VP_TIPS||{};const em=T.emergency||[];
- const inR=R.stops.some(x=>x.id===d.id);
- el.innerHTML=`<div class="nowhd"><img src="img/dest/s/${d.id}-hero.webp" alt=""><div><p class="kick">${svg('pin')} יעד אחד</p><h2>${here?'אתם ב':''}${esc(d.he)}</h2>
-  <p class="nowsub" id="nowwx">${plan?`יום ${ts.day} מתוך ${ts.days} בטיול · ${ts.left===1?'הלילה האחרון כאן':`עוד ${ts.left} לילות כאן`}`:esc(d.region)}</p></div><button type="button" class="linkbtn" id="nowchg">יעד אחר</button></div>
- <div class="nowtog">${plan?'':`<label class="nowhere"><input type="checkbox" id="nowhere"${here?' checked':''}> אנחנו כבר כאן</label>`}${inR?'<span class="nowin">✓ במסלול שלכם</span>':`<button type="button" class="linkbtn" id="nowadd">+ להוסיף למסלול</button>`}<button type="button" class="linkbtn" id="nowfull">הדף המלא של היעד ←</button></div>
- <section class="nowc"><h3>${svg('star')} ${here?'מה עושים היום':'מה עושים'}</h3><ol class="nowl">${top.map(x=>`<li><a href="#/d/${d.id}/${x.i}"><b>${esc(x.n)}</b><small>${isRec(x)?'<i class="recf">מומלץ עבורכם</i> ':''}${x.dur?esc(x.dur):''}</small></a></li>`).join('')}</ol><button type="button" class="nowmore" data-jump="todo">כל ${A.length} המקומות ←</button></section>
- ${eat.length?`<section class="nowc"><h3>${svg('food')} איפה אוכלים</h3><ul class="nowl">${eat.map(([k,x])=>`<li><div><b>${esc(x[0])}</b><small>${esc(FGL[k]||'')} · ${esc(x[1])}</small></div>${placeNav(x[0],'',d)}</li>`).join('')}</ul><button type="button" class="nowmore" data-jump="sec-food">עוד מקומות ←</button></section>`:''}
- ${C.length||N.length?`<section class="nowc"><h3>${svg('cup')} קפה וערב</h3><ul class="nowl">${C.map(({x})=>`<li><div><b>${esc(x[1])}</b><small>${esc((window.VP_CAFET||{})[x[0]]||'')}</small></div>${placeNav(x[1],x[3],d)}</li>`).join('')}${N.map(({x})=>`<li><div><b>${esc(x[1])}</b><small>${esc(((window.VP_NIGHTT||{})[x[0]]||[])[0]||'')} · ${AUD[x[3]]}</small></div>${placeNav(x[1],x[4],d)}</li>`).join('')}</ul><button type="button" class="nowmore" data-jump="sec-night">עוד ←</button></section>`:''}
- ${HL.length?`<section class="nowc"><h3>${svg('house')} ${here?'איפה ישנים הלילה':'איפה ישנים'}</h3>${here?'':`<p class="nowd8">לתאריכים ${fmtD(hd.ci)}, ${hd.n} לילות · <button type="button" class="linkbtn" data-jump="hotels">שינוי תאריכים</button></p>`}<ul class="nowl">${HL.map(h=>`<li><div><b>${esc(h[1])}</b><small>${esc(h[2])}</small></div><a class="hbtn sm" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">${here?'פנוי הלילה?':'מחירים וזמינות'}</a></li>`).join('')}</ul><a class="nowmore" href="${esc(bk(H.city,tier,hd))}" target="_blank" rel="sponsored noopener">${here?'כל המלונות הפנויים הלילה':'כל המלונות ב'+esc(d.he)} ←</a></section>`:''}
- <section class="nowc"><h3>${svg('road')} ${here?'ממשיכים מכאן':'יעדים קרובים'}</h3><ul class="nowl">${nxt.map(x=>{const lg=leg(d,x);return `<li><div><b>${esc(x.he)}</b><small>${esc(lg.mode)} · ${esc(lg.h)}</small></div><button type="button" class="linkbtn" data-nowgo="${x.id}">${plan&&ts.next===x.id?'הבא בתכנון':'פרטים'}</button></li>`;}).join('')}</ul><button type="button" class="nowmore" data-jump="sec-go">איך מגיעים ויוצאים ←</button></section>
- ${here?'':''}<section class="nowc nowu"${here?'':' hidden'}><h3>${svg('heart')} שימושי</h3><div class="nowbtns">${em.map(e=>`<a class="nowb" href="tel:${e[1]}"><b>${e[1]}</b><span>${esc(e[0])}</span></a>`).join('')}<a class="nowb" href="https://embassies.gov.il/vietnam/" target="_blank" rel="noopener"><b>🇮🇱</b><span>שגרירות ישראל</span></a><a class="nowb" href="#/tips"><b>${svg('chat')}</b><span>שיחון ומדריך</span></a></div></section>
- <button type="button" class="ghost nowplan" data-mode="plan">${svg('flag')} לתכנון מסלול מלא</button>`;
- bindNow(el,d);$('#panel').scrollTop=0;el.scrollTop=0;
- wxGet(d).then(w=>{const p=$('#nowwx');if(p&&w)p.textContent=`${WXI(w.s)} ${w.t}° עכשיו · `+p.textContent;}).catch(()=>{});
- const hc=$('#nowhere');if(hc)hc.onchange=()=>{try{localStorage.setItem(HEREK,JSON.stringify(hc.checked?d.id:null))}catch(e){}showNow(d.id);};
- const ad=$('#nowadd');if(ad)ad.onclick=()=>{insertStop(d.id);fit();saveR();toastMsg(d.he+' נוסף למסלול שלכם');showNow(d.id);};
- $('#nowfull').onclick=()=>showDest(d);}
+ const ts=todayStop();const plan=ts&&ts.id===d.id;const here=plan||hereOf(d.id);const n=goCnt(d.id);
+ el.innerHTML=`<div class="gohero"><img src="img/dest/s/${d.id}-hero-m.webp" alt="" onerror="this.src='img/dest/s/${d.id}-hero.webp'"><div class="gohtop"><button type="button" class="gobk" data-goshelf>→ היעדים שלי</button><button type="button" class="gosv${n?' has':''}" id="gosv" aria-label="השמורים שלי ב${esc(d.he)}">${BMK}<b id="gocnt">${n}</b></button></div>
+  <div class="gohtx"><p class="gorg">${esc(d.region)}<span id="nowwx"></span></p><h2>${here?'<small>אתם ב</small>':''}${esc(d.he)}</h2><p class="goblurb">${esc(d.blurb||'')}</p></div></div>
+ ${plan?`<p class="goday">יום ${ts.day} מתוך ${ts.days} בטיול · ${ts.left===1?'הלילה האחרון כאן':`עוד ${ts.left} לילות כאן`}</p>`:`<div class="goseg" role="radiogroup" aria-label="מצב"><button type="button" role="radio" data-here="0" aria-checked="${!here}">מתכננים</button><button type="button" role="radio" data-here="1" aria-checked="${here}">אנחנו כבר כאן</button></div>`}
+ <div class="gotabs" role="tablist">${NOWTABS.map(([k,t])=>`<button type="button" role="tab" data-np="${k}" aria-selected="${NOWP===k}">${t}</button>`).join('')}</div>
+ <div class="gopane" id="gopane" role="tabpanel"></div>`;
+ nowPane(d,NOWP);bindNow(el,d);$('#panel').scrollTop=0;el.scrollTop=0;
+ wxGet(d).then(w=>{const p=$('#nowwx');if(p&&w)p.textContent=` · ${WXI(w.s)} ${w.t}°`;}).catch(()=>{});}
+function nowPane(d,k){NOWP=k;const el=$('#gopane');if(!el)return;document.querySelectorAll('.gotabs [data-np]').forEach(b=>b.setAttribute('aria-selected',b.dataset.np===k));
+ const ts=todayStop();const plan=ts&&ts.id===d.id;const here=plan||hereOf(d.id);const A=ATT(d).filter(x=>!(x.ss&&x.ss.off));
+ const row=(img,title,sub,btn,att)=>{const tg=att!=null?'button':'div';return `<li class="gor"><${tg} class="gotap"${att!=null?` type="button" data-am="${d.id}|${att}"`:''}>${img?`<img src="${esc(img)}" alt="" loading="lazy">`:`<i class="gorph">${svg(d.icon)}</i>`}<span class="gotx"><b>${esc(title)}</b>${sub?`<small>${sub}</small>`:''}</span></${tg}>${btn||''}</li>`;};
+ const attRow=x=>row(attThumb(d,x),x.n,`${isRec(x)?'<i class="recf">מומלץ עבורכם</i> ':''}${x.dur?esc(x.dur):''}`,goBtn(d.id,'a:'+x.i,x.n,x.dur||''),x.i);
+ const F=(window.VP_FOOD||{})[d.id]||{};const eat=['star','green','bib','fam','loc'].flatMap(k=>(F[k]||[]).map(x=>[k,x]));
+ const C=((window.VP_CAFE||{})[d.id]||[]).map(x=>({x,f:cafeFit(x)})).sort((a,b)=>b.f-a.f);
+ const N=((window.VP_NIGHT||{})[d.id]||[]).map(x=>({x,f:nightFit(x)})).filter(o=>o.f>0).sort((a,b)=>b.f-a.f);
+ const H=(window.VP_HOTELS||{})[d.id];const tier=(prof&&prof.budget)||'mid';const hd=here?{ci:iso(new Date()),n:1}:hDates(d);
+ let h='';
+ if(k==='ov'){const sv=GO.s[d.id]||[];const top=[...A].sort((a,b)=>(isRec(b)-isRec(a))||a.i-b.i).slice(0,3);const inR=R.stops.some(x=>x.id===d.id);
+  h=`<section class="gosaved"><h3>${BMK} השמורים שלי</h3>${sv.length?`<ul class="gol">${sv.map(o=>{const [t,v]=[o.k.slice(0,1),o.k.slice(2)];const x=t==='a'?A.find(a=>a.i===+v):null;return row(x?attThumb(d,x):'',o.n,esc(o.m||({a:'אטרקציה',e:'אוכל',c:'בית קפה',n:'ערב',h:'מלון'})[t]||''),goBtn(d.id,o.k,o.n,o.m),x?x.i:null);}).join('')}</ul>`:`<p class="goempty">לוחצים על ${BMK} ליד מקום, והוא נשמר כאן. רק ליעד הזה.</p>`}</section>
+  <section class="gosec"><h3>${here?'מה עושים היום':'לא לפספס'}</h3><ul class="gol">${top.map(attRow).join('')}</ul><button type="button" class="nowmore" data-np2="do">כל ${A.length} המקומות ←</button></section>
+  <div class="gofacts"><div><b>${d.days?`${d.days[0]}-${d.days[2]}`:'2-3'}</b><span>ימים מומלצים</span></div><div><b>${A.length}</b><span>מקומות</span></div><div><b>${eat.length+C.length}</b><span>אוכל וקפה</span></div></div>
+  ${here?`<section class="gosec nowu"><h3>שימושי</h3><div class="nowbtns">${((window.VP_TIPS||{}).emergency||[]).map(e=>`<a class="nowb" href="tel:${e[1]}"><b>${e[1]}</b><span>${esc(e[0])}</span></a>`).join('')}<a class="nowb" href="https://embassies.gov.il/vietnam/" target="_blank" rel="noopener"><b>🇮🇱</b><span>שגרירות ישראל</span></a><a class="nowb" href="#/tips"><b>${svg('chat')}</b><span>שיחון ומדריך</span></a></div></section>`:''}
+  <div class="golinks">${inR?'<span class="nowin">✓ חלק מהמסלול המלא שלכם</span>':`<button type="button" class="linkbtn" id="nowadd">+ להוסיף גם למסלול המלא</button>`}<button type="button" class="linkbtn" id="nowfull">הדף המלא של ${esc(d.he)} ←</button></div>`;}
+ else if(k==='do')h=`<ul class="gol">${[...A].sort((a,b)=>(isRec(b)-isRec(a))||a.i-b.i).map(attRow).join('')}</ul>`;
+ else if(k==='eat')h=`${eat.length?`<h3 class="goh">מסעדות ואוכל רחוב</h3><ul class="gol">${eat.map(([g,x])=>row('',x[0],esc(FGL[g]||'')+' · '+esc(x[1]),`<span class="gora">${placeNav(x[0],'',d)}${goBtn(d.id,'e:'+x[0],x[0],FGL[g]||'')}</span>`)).join('')}</ul>`:''}
+  ${C.length?`<h3 class="goh">בתי קפה מיוחדים</h3><ul class="gol">${C.map(({x})=>row('',x[1],esc((window.VP_CAFET||{})[x[0]]||'')+' · '+esc(x[2]),`<span class="gora">${placeNav(x[1],x[3],d)}${goBtn(d.id,'c:'+x[1],x[1],(window.VP_CAFET||{})[x[0]]||'')}</span>`)).join('')}</ul>`:''}
+  ${N.length?`<h3 class="goh">בערב</h3><ul class="gol">${N.map(({x})=>row('',x[1],esc(((window.VP_NIGHTT||{})[x[0]]||[])[0]||'')+' · '+esc(x[2]),`<span class="gora">${placeNav(x[1],x[4],d)}${goBtn(d.id,'n:'+x[1],x[1],((window.VP_NIGHTT||{})[x[0]]||[])[0]||'')}</span>`)).join('')}</ul>`:''}
+  ${eat.length||C.length||N.length?'':'<p class="goempty">עוד אין לנו המלצות אוכל ליעד הזה.</p>'}<button type="button" class="nowmore" data-jump="sec-food">כל האוכל בדף היעד ←</button>`;
+ else if(k==='sleep'){const TN={low:'חסכוני',mid:'בינוני',high:'יוקרתי',top:'הכי מיוחד'};const L=H?[...H.list].sort((a,b)=>(b[0]===tier)-(a[0]===tier)):[];
+  h=H?`<p class="nowd8">${here?'פנוי הלילה':`לתאריכים ${fmtD(hd.ci)}, ${hd.n} לילות`} · <button type="button" class="linkbtn" data-jump="hotels">שינוי תאריכים</button></p><ul class="gol">${L.map(x=>row('',x[1],`${x[0]===tier?'<i class="recf">בתקציב שלכם</i> ':''}${esc(TN[x[0]]||'')} · ${esc(x[2])}`,`<span class="gora"><a class="hbtn sm" href="${esc(bk(x[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">${here?'פנוי?':'מחירים'}</a>${goBtn(d.id,'h:'+x[1],x[1],TN[x[0]]||'')}</span>`)).join('')}</ul><a class="nowmore" href="${esc(bk(H.city,tier,hd))}" target="_blank" rel="sponsored noopener">כל המלונות ב${esc(d.he)} ←</a>`:'<p class="goempty">עוד אין לנו המלצות לינה ליעד הזה.</p>';}
+ else if(k==='go'){const nxt=plan&&ts.next?[byId(ts.next)]:D.filter(x=>x.id!==d.id&&!ISLAND[x.id]).map(x=>[x,legH(d.id,x.id)]).sort((a,b)=>a[1]-b[1]).slice(0,4).map(x=>x[0]);
+  h=`<h3 class="goh">${here?'ממשיכים מכאן':'יעדים קרובים'}</h3><ul class="gol">${nxt.map(x=>{const lg=leg(d,x);return row(`img/dest/s/${x.id}-hero.webp`,x.he,esc(lg.mode)+' · '+esc(lg.h),`<button type="button" class="linkbtn" data-nowgo="${x.id}">${plan&&ts.next===x.id?'הבא בתכנון':'פתיחה'}</button>`);}).join('')}</ul><button type="button" class="nowmore" data-jump="sec-go">איך מגיעים ויוצאים, כולל שדות תעופה ←</button>`;}
+ el.innerHTML=h;bindPane(el,d);}
+function bindPane(el,d){el.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const k=b.dataset.jump;showDest(d);setTimeout(()=>{const t=k==='todo'?document.querySelector('#pdest .todo'):document.getElementById(k);if(t)t.scrollIntoView({block:'start',behavior:k==='hotels'?'auto':'smooth'});},350);});
+ el.querySelectorAll('[data-nowgo]').forEach(b=>b.onclick=()=>showNow(b.dataset.nowgo));
+ el.querySelectorAll('[data-np2]').forEach(b=>b.onclick=()=>{nowPane(d,b.dataset.np2);const t=document.querySelector('.gotabs');if(t)t.scrollIntoView({block:'start',behavior:'smooth'});});
+ const ad=$('#nowadd');if(ad)ad.onclick=()=>{insertStop(d.id);fit();saveR();toastMsg(d.he+' נוסף למסלול המלא');nowPane(d,'ov');};
+ const fl=$('#nowfull');if(fl)fl.onclick=()=>showDest(d);}
 function bindNowPick(el){el.querySelectorAll('[data-now]').forEach(b=>b.onclick=()=>showNow(b.dataset.now));
+ el.querySelectorAll('[data-goshelf]').forEach(b=>b.onclick=()=>showNow(null));
  const g=$('#nowgeo');if(g)g.onclick=()=>{const er=$('#nowgerr');if(!navigator.geolocation){er.textContent='הדפדפן לא תומך באיתור מיקום. בחרו יעד מהרשימה.';return;}
   g.disabled=true;er.textContent='מאתרים...';navigator.geolocation.getCurrentPosition(p=>{const me={ll:[p.coords.longitude,p.coords.latitude]};const n=D.map(d=>[d,km(me,d)]).sort((a,b)=>a[1]-b[1])[0];
    if(n[1]>120){er.textContent=`היעד הקרוב אליכם הוא ${n[0].he}, כ-${Math.round(n[1])} ק"מ מכם.`;g.disabled=false;return;}try{localStorage.setItem(HEREK,JSON.stringify(n[0].id))}catch(e){}showNow(n[0].id);},
    ()=>{g.disabled=false;er.textContent='לא הצלחנו לאתר את המיקום. בחרו יעד מהרשימה.';},{timeout:9000,maximumAge:6e5});};}
-function bindNow(el,d){$('#nowchg').onclick=()=>{try{localStorage.removeItem(NOWK)}catch(e){}const x=$('#pdest');x.innerHTML=nowPick();bindNowPick(x);setHash('#/now');};
- el.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const k=b.dataset.jump;showDest(d);setTimeout(()=>{const t=k==='todo'?document.querySelector('#pdest .todo'):document.getElementById(k);if(k==='hotels'&&t){t.scrollIntoView({block:'start'});return;}if(t)t.scrollIntoView({block:'start',behavior:'smooth'});},350);});
- el.querySelectorAll('[data-nowgo]').forEach(b=>b.onclick=()=>showNow(b.dataset.nowgo));
- el.querySelectorAll('.nowplan[data-mode]').forEach(b=>b.onclick=()=>setMode('plan'));}
+function bindNow(el,d){el.querySelectorAll('[data-goshelf]').forEach(b=>b.onclick=()=>showNow(null));
+ el.querySelectorAll('.gotabs [data-np]').forEach((b,i,all)=>{b.onclick=()=>nowPane(d,b.dataset.np);b.onkeydown=e=>{const dir=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(!dir)return;const n=all[(i+dir+all.length)%all.length];n.focus();n.click();};});
+ el.querySelectorAll('[data-here]').forEach(b=>b.onclick=()=>{try{localStorage.setItem(HEREK,JSON.stringify(b.dataset.here==='1'?d.id:null))}catch(e){}showNow(d.id);});
+ const sv=$('#gosv');if(sv)sv.onclick=()=>{nowPane(d,'ov');const t=document.querySelector('.gosaved');if(t)t.scrollIntoView({block:'start',behavior:'smooth'});};}
 document.addEventListener('click',e=>{const b=e.target.closest('.mode [data-mode]');if(!b)return;setMode(b.dataset.mode);});
 /* ---------- מחיקת הנתונים: עם הסבר ואישור ---------- */
 function clearDataModal(){let m=document.getElementById('clrm');if(!m){m=document.createElement('div');m.id='clrm';m.className='clrm';m.setAttribute('role','alertdialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','clrt');m.setAttribute('aria-describedby','clrd');document.body.appendChild(m);}
@@ -1990,7 +2034,7 @@ function applyHash(){const h=location.hash;if(/^#r=/.test(h))return;navLock=true
   const tab=x=>{const t=document.querySelector(`.tab[data-view=${x}]`);if(t&&!t.classList.contains('on'))t.click();else if(t&&x!=='map')t.click();};
   if(v==='plan'||v==='route'||v==='trip'){poiShut();showPlan(v==='route'?2:v==='trip'?6:+id||0);}
   else if(v==='tips'){poiShut();tab(v);}
-  else if(v==='now'){poiShut();showNow(id&&byId(id)?id:undefined);}
+  else if(v==='now'){poiShut();showNow(id==='new'?'new':id&&byId(id)?id:null);}
   else if(v==='d'&&byId(id)){const d=byId(id);document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view==='map'));
    if(!curDest||curDest.id!==id)showDest(d);
    if(i!=null){if(typeof openPoi==='function'&&map)setTimeout(()=>openPoi(d,+i),curDest&&curDest.id===id?0:500);else showPoiPanel(id,+i);}else poiShut();}
