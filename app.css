@@ -2091,3 +2091,11 @@ details.nokos summary{cursor:pointer;font-weight:600;color:var(--mist)}
 .rtxt.on{color:var(--jade)}
 .fc-w{display:inline-block;margin:4px 0 2px;padding:3px 9px;border-radius:99px;background:rgba(245,165,36,.14);border:1px solid rgba(245,165,36,.4);color:var(--gold);font:600 12.5px Assistant,sans-serif}
 .fc-w{width:fit-content;max-width:100%;align-self:flex-start}
+.xaccs{display:grid;gap:10px;margin:14px 0}
+.xacc{border:1px solid var(--edge);border-radius:16px;background:rgba(255,255,255,.03)}
+.xacc[open]{border-color:rgba(47,191,155,.45)}
+.xacc>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;min-height:56px}
+.xacc>summary::-webkit-details-marker{display:none}
+.xacc>summary::after{content:'⌄';color:var(--mist);font-size:18px;transition:transform .2s}.xacc[open]>summary::after{transform:rotate(180deg)}
+.xacc>summary b{font:600 16px Rubik,sans-serif;color:var(--rice);flex:1}.xacc>summary small{color:var(--mist);font-size:12.5px}
+.xbody{padding:0 12px 12px}.xbody .srows{margin:4px 0}

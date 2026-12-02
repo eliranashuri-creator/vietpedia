@@ -128,8 +128,8 @@ function addInfo(c){const nn=planDays(c.d);const left=R.days-total(R.stops);cons
 /* ---------- סטודיו הטיול: מהיכרות עם המדינה ועד מסלול מוכן ---------- */
 const SNIGHT=[['roof','רופטופ ונוף','sun','קוקטייל מעל העיר'],['bar','ברים וקוקטיילים','moon','מקומות עם אווירה'],['live','מוזיקה חיה','music','ג\'אז, להקות, הופעות'],['street','רחוב ושווקי לילה','road','אוכל, אנשים, המולה'],['show','מופעים','star','אש, מים ואורות'],['club','מסיבות ומועדונים','bolt','לרקוד עד מאוחר']];
 const SFOOD=[['street','אוכל רחוב אותנטי','food','שרפרפים קטנים ומנות מהדוכן'],['chef','מסעדות שף ומישלן','star','ערב מיוחד אחד או שניים'],['cafe','בתי קפה מיוחדים','cup','קפה ביצה, גנים, בריכות קוי'],['cook','שיעור בישול ושווקים','leaf','מבשלים עם מקומיים'],['sea','פירות ים טריים','fish','בוחרים מהדלי'],['safe','מוכר ובטוח לבטן','heart','בלי הרפתקאות קולינריות']];
-const SQ=['intro','who','booked','party','names','ages','likes','top','night','foodp','kosher','kroute','pace','budget','move','stay','special','when','days','build','review','fly','done'];
-const SCH=[['היכרות',['intro']],['מי אתם',['who','booked','party','names','ages','likes','top','night']],['טעמים וסגנון',['foodp','kosher','kroute','pace','budget']],['פרטים',['move','stay','special']],['מתי וכמה',['when','days']],['המסלול',['build','review']],['טיסה',['fly','done']]];
+const SQ=['intro','who','booked','party','names','ages','likes','top','night','foodp','kosher','kroute','pace','budget','extra','when','days','build','review','fly','done'];
+const SCH=[['היכרות',['intro']],['מי אתם',['who','booked','party','names','ages','likes','top','night']],['טעמים וסגנון',['foodp','kosher','kroute','pace','budget']],['פרטים',['extra']],['מתי וכמה',['when','days']],['המסלול',['build','review']],['טיסה',['fly','done']]];
 const SDEF={who:STEPS[0],party:STEPS[1],ages:STEPS[2],likes:STEPS[4],pace:STEPS[5],budget:STEPS[6],kosher:STEPS[7],
  night:{k:'night',t:'איך נראה ערב מושלם?',s:'נמליץ על מקומות שמתאימים לכם ולגילאים שלכם. אפשר לבחור כמה',multi:true},
  foodp:{k:'foodp',t:'ומה חשוב לכם באוכל?',s:'וייטנאם היא מעצמת אוכל. אפשר לבחור כמה',multi:true}};
@@ -188,9 +188,7 @@ function renderStep(){clearTimeout(sTimer);const qb=$('#qbody');$('#quiz').class
  if(sk==='party'||sk==='ages'){st=STEPS.findIndex(s=>s.k===sk);return legacyStep();}
  if(sk==='names')return namesStep(qb);
  if(sk==='booked')return bookedStep(qb);
- if(sk==='move')return moveStep(qb);
- if(sk==='stay')return stayStep(qb);
- if(sk==='special')return specialStep(qb);
+ if(sk==='extra')return extraStep(qb);
  if(sk==='kroute'){const C=chabadList();qb.innerHTML=`<h2>בתי חב"ד בווייטנאם</h2><p class="sub">יש בתי חב"ד עם אוכל כשר ב${C.map(c=>c.he).join(', ')}. ${C.near.length?`${C.near.join(', ')} קרובות לבית חב"ד (עד כשעה). `:''}בשאר היעדים מצטיידים מראש או מזמינים משלוח.</p>${iconOpts([['stick','להצמיד את המסלול לבתי חב"ד','house','רק יעדים עם בית חב"ד או קרובים אליו'],['flex','אפשר לחרוג','road2','נכניס גם יעדים בלי חב"ד, ונסביר איך מצטיידים בכל אחד']],draft.kroute,false)}`;bindOpts('kroute',false);return;}
  if(sk==='night'){const kids=draft.who==='family'||draft.who==='seniors';const L=SNIGHT.filter(o=>!(kids&&o[0]==='club'));
   qb.innerHTML=`<h2>${SDEF.night.t}</h2><p class="sub">${SDEF.night.s}</p><div class="opts">${L.map((o,i)=>{const on=(draft.night||[]).includes(o[0]);return `<button class="opt${on?' on':''}" data-v="${o[0]}" aria-pressed="${on}" style="animation-delay:${i*45}ms"><img src="img/quiz/night-${o[0]}.webp?v=3" alt="" loading="lazy"><span>${o[1]}</span><small>${o[3]}</small></button>`;}).join('')}</div>${kids?'<p class="agehint">מועדונים לא נכללים, כי פחות מתאימים להרכב שלכם.</p>':''}`;return bindOpts('night',true);}
@@ -278,16 +276,24 @@ function namesStep(qb){draft.trav=travList();const T=draft.trav;const one=T.leng
 const kidsU12=()=>draft.who==='family'&&((draft.party&&draft.party.inf)||((draft.party&&draft.party.ka)||[]).some(a=>a<12));
 const SROW=(k,on,t,d,sub)=>`<div class="srow${on?' on':''}"><button type="button" class="srb" data-sr="${k}" aria-pressed="${on}"><i aria-hidden="true">${on?'✓':''}</i><span><b>${t}</b><small>${d}</small></span></button>${on&&sub?`<div class="srsub">${sub}</div>`:''}</div>`;
 function moveStep(qb){if(!draft.move){draft.move=kidsU12()||draft.who==='seniors'?['nonight']:[];}const M=draft.move,on=k=>M.includes(k);
- qb.innerHTML=`<h2>איך אוהבים לזוז בין היעדים?</h2><p class="sub">נבחר לכם את דרך המעבר בהתאם. אפשר לא לסמן כלום.</p><div class="srows">
+ qb.innerHTML=`<div class="srows">
  ${SROW('nonight',on('nonight'),'בלי נסיעות לילה','בלי אוטובוס או רכבת לילה'+(kidsU12()?'. סימנו לכם, כי יש ילדים מתחת ל-12':''))}
  ${SROW('nofly',on('nofly'),'בלי טיסות פנים','רק ביבשה. לפו קוק וקון דאו יש מעבורת או טיסה בלבד')}
  ${SROW('driver',on('driver'),'נהג פרטי בין היעדים','נוח וגמיש, יקר יותר מאוטובוס')}
  ${SROW('self',on('self'),'רוצים לנהוג בעצמנו','אופנוע או רכב',`<p>חובה רישיון נהיגה בינלאומי לפי אמנת 1968 (זה מה שמנפיקים בישראל), יחד עם הרישיון הישראלי. לאופנוע צריך שיהיה מסומן בו סוג A1 או A. בלי זה הנהיגה לא חוקית, וביטוח הנסיעות לרוב לא יכסה תאונה.</p>`)}</div>`;
  qb.querySelectorAll('[data-sr]').forEach(b=>b.onclick=()=>{const k=b.dataset.sr;const a=new Set(M);a.has(k)?a.delete(k):a.add(k);draft.move=[...a];moveStep(qb);});}
+// אפשרויות התאמה נוספות: אקורדיון אחד, הכל סגור כברירת מחדל
+function extraStep(qb){if(!draft.move)draft.move=kidsU12()||draft.who==='seniors'?['nonight']:[];
+ const X=draft.sp||{};const cnt=[(draft.move||[]).length,(draft.stype?1:0)+(draft.endbeach?1:0)+((draft.rooms||1)>1?1:0),['shab','seen','nb','walk','work','event'].filter(k=>X[k]).length];
+ const sec=(k,t,sub,i)=>`<details class="xacc" data-x="${k}"${EXO[k]?' open':''}><summary><b>${t}</b><small>${cnt[i]?`נבחרו ${cnt[i]}`:sub}</small></summary><div class="xbody" id="xb-${k}"></div></details>`;
+ qb.innerHTML=`<h2>אפשרויות התאמה נוספות</h2><p class="sub">מומלץ למלא לפני בניית המסלול, לתוצאות מדויקות עבורכם. אפשר גם לדלג.</p><div class="xaccs">${sec('move','איך זזים בין היעדים','טיסות, נסיעות לילה, נהג',0)}${sec('stay','לינה','סוג לינה, חדרים, סיום בחוף',1)}${sec('special','מצבים מיוחדים','שבת, מדינה שכנה, נגישות, אירוע ועוד',2)}</div>`;
+ const fill=k=>{const c=$('#xb-'+k);if(c)({move:moveStep,stay:stayStep,special:specialStep})[k](c);};
+ qb.querySelectorAll('.xacc').forEach(d=>{const k=d.dataset.x;if(d.open)fill(k);d.ontoggle=()=>{EXO[k]=d.open;if(d.open)fill(k);};});}
+const EXO={};
 const STYPE=[['','לא משנה'],['resort','ריזורט'],['boutique','בוטיק'],['homestay','הומסטיי'],['villa','וילה']];
 function stayStep(qb){const ad=draft.who==='solo'?1:['romantic','couple'].includes(draft.who)?2:((draft.party||{}).ad||2);const many=ad>2||draft.who==='family';
  if(draft.rooms==null)draft.rooms=draft.who==='friends'||draft.who==='backpackers'?Math.ceil(ad/2):1;
- qb.innerHTML=`<h2>ואיפה נוח לכם לישון?</h2><p class="sub">נמליץ על מלונות בסגנון שלכם. הכל לא חובה.</p>
+ qb.innerHTML=`
  <p class="fbl">סוג לינה</p><div class="rland">${STYPE.map(([k,t])=>`<button type="button" class="chip${(draft.stype||'')===k?' on':''}" data-st="${k}">${t}</button>`).join('')}</div>
  ${many?`<div class="prow sm rmrow"><div><b>כמה חדרים?</b><small>החיפוש בבוקינג יתאים בדיוק</small></div><div class="pctl"><button type="button" data-rm="-1" aria-label="פחות חדרים">−</button><span aria-live="polite">${draft.rooms}</span><button type="button" data-rm="1" aria-label="עוד חדר">+</button></div></div>`:''}
  <div class="srows">${SROW('endbeach',!!draft.endbeach,'לסיים בכמה ימי מנוחה בחוף','היעד האחרון לפני הטיסה הביתה יהיה חוף')}</div>`;
@@ -301,7 +307,7 @@ function specialStep(qb){const X=draft.sp||(draft.sp={});const kos=KOSP(draft.ko
  const nb=X.nb?`<div class="rland">${Object.entries(NEIGH).map(([k,v])=>`<button type="button" class="chip${X.nbC===k?' on':''}" data-nb="${k}">${v.he}</button>`).join('')}</div><div class="rland">${[['after','אחרי וייטנאם'],['before','לפני וייטנאם']].map(([k,t])=>`<button type="button" class="chip${(X.nbW||'after')===k?' on':''}" data-nbw="${k}">${t}</button>`).join('')}</div>${X.nbC?`<p>${esc(NEIGH[X.nbC].how)}</p>`:''}`:'';
  const wk=X.work?`<div class="prow sm"><div><b>ימי עבודה בשבוע</b></div><div class="pctl"><button type="button" data-wk="-1" aria-label="פחות">−</button><span>${X.workD||2}</span><button type="button" data-wk="1" aria-label="יותר">+</button></div></div>`:'';
  const ev=X.event?`<div class="rland">${Object.entries(EVTT).map(([k,t])=>`<button type="button" class="chip${X.evT===k?' on':''}" data-evt="${k}">${t}</button>`).join('')}</div>${draft.d1?`<label class="fbd">באיזה תאריך?<input type="date" id="evd" value="${X.evD||''}" min="${draft.d1}" max="${draft.d2||addD(draft.d1,(draft.tripDays||15)-1)}"></label>`:`<label class="fbd">באיזה יום בטיול?<select id="evday" class="fbsel"><option value="">בוחרים יום</option>${Array.from({length:draft.tripDays||15},(_,i)=>`<option value="${i+1}"${X.evDay===i+1?' selected':''}>יום ${i+1}</option>`).join('')}</select></label>`}`:'';
- qb.innerHTML=`<h2>עוד משהו שכדאי שנדע?</h2><p class="sub">מסמנים רק מה שרלוונטי. כל השאר נשאר כמו שהוא.</p><div class="srows">
+ qb.innerHTML=`<div class="srows">
  ${SROW('shab',!!X.shab,'שומרים שבת','בלי מעברים בשבת, ונראה איפה תהיו בכל שבת'+(kos?' ואם יש שם בית חב"ד':''))}
  ${SROW('seen',!!X.seen,'כבר היינו בווייטנאם','נסמן מה כבר ראיתם, ונציע מקומות חדשים',vis)}
  ${SROW('nb',!!X.nb,'ממשיכים למדינה שכנה','קמבודיה, לאוס או תאילנד, לפני או אחרי',nb)}
