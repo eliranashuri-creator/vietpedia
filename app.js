@@ -1023,16 +1023,10 @@ function declutterNow(){if(!map||!map.project)return;
  const M=[...poiMk,...foodMk].filter(m=>!m.getElement().hidden);
  // היעד עצמו מוסתר כשרואים את המקומות בתוכו, כדי שלא יכסה אותם
  for(const d of D){const el=pins[d.id];if(el)el.classList.toggle('pcur',!!(curDest&&curDest.id===d.id&&poiMk.length));}
- // קבוצות לפי קרבה (טרנזיטיבית), ואז פריסה במעגל סביב מרכז הקבוצה
- const P=M.map(m=>{const el=m.getElement(),n=el.querySelector('.pn')||el,r=n.getBoundingClientRect(),o=m.getOffset?m.getOffset():{x:0,y:0};return {m,p:r.width?{x:r.left+r.width/2-o.x,y:r.top+r.height/2-o.y}:map.project(m.getLngLat()),f:el.classList.contains('fpin')};});const gi=P.map((_,i)=>i);const root=i=>gi[i]===i?i:(gi[i]=root(gi[i]));
- for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(Math.hypot(P[i].p.x-P[j].p.x,P[i].p.y-P[j].p.y)<32)gi[root(j)]=root(i);
- const G={};P.forEach((o,i)=>{(G[root(i)]=G[root(i)]||[]).push(o);});
- Object.values(G).filter(g=>g.length>1).forEach(g=>{g.sort((a,b)=>a.f-b.f);const cx=g.reduce((a,o)=>a+o.p.x,0)/g.length,cy=g.reduce((a,o)=>a+o.p.y,0)/g.length;
-  const n=g.length;g.forEach((o,k)=>{let x,y;if(n<=6){const r=Math.max(20,n*36/(2*Math.PI));const an=-Math.PI/2+k*2*Math.PI/n;x=Math.cos(an)*r;y=Math.sin(an)*r;}else{const r=19*Math.sqrt(k+.5),an=k*2.39996;x=Math.cos(an)*r;y=Math.sin(an)*r;}
-   o.q={x:cx+x,y:cy+y};});});
- // ליטוש: דוחפים בעדינות נקודות שעדיין קרובות מדי, עד שאין חפיפות
- P.forEach(o=>{if(!o.q)o.q={x:o.p.x,y:o.p.y};});
- for(let it=0;it<30;it++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i].q,b=P[j].q;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<31){if(d<.01){dx=1;dy=0;d=1;}const k=(31-d)/2/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;moved=true;}}if(!moved)break;}
+ // הזזה מינימלית: רק נקודות שנוגעות זו בזו נדחפות הצידה, כל אחת קרוב ככל האפשר למקום האמיתי שלה
+ P.forEach((o,k)=>{o.q={x:o.p.x+(k%3-1)*.01,y:o.p.y+((k>>1)%3-1)*.01};});
+ for(let it=0;it<40;it++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i].q,b=P[j].q;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<30){if(d<.05){const an=(i*7+j*3)%12/12*2*Math.PI;dx=Math.cos(an);dy=Math.sin(an);d=1;}
+   const wi=P[i].f&&!P[j].f?.8:!P[i].f&&P[j].f?.2:.5;const k=(30-d)/d;a.x-=dx*k*wi;a.y-=dy*k*wi;b.x+=dx*k*(1-wi);b.y+=dy*k*(1-wi);moved=true;}}if(!moved)break;}
  P.forEach(o=>o.m.setOffset&&o.m.setOffset([Math.round(o.q.x-o.p.x),Math.round(o.q.y-o.p.y)]));
  // 2. שמות: הכי חשובים קודם, ומה שמתנגש עם שם שכבר הוצג נעלם
  requestAnimationFrame(()=>{const box=document.getElementById('map');if(!box)return;const W=box.getBoundingClientRect();
