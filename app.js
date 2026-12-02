@@ -59,6 +59,10 @@ const P={
  moto:'<circle cx="5.5" cy="16" r="3.2"/><circle cx="18.5" cy="16" r="3.2"/><path d="M5.5 16l5-6h5l3 6M10 10l-2-3H6M15 10l1-3h2"/>',
  pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
  nav:'<path d="M3 11l18-8-8 18-2-8z"/>',
+ x:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+ flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
+ link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
  star:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
  cup:'<path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h2a2.5 2.5 0 0 1 0 5h-2M8 2v3M12 2v3"/>',
@@ -659,10 +663,10 @@ function body(d){
  ${kids}
  ${d.id==='halong'?cruiseBox():''}
  ${whenBox(d,C)}
- ${getto(d,C)}
+ <span id="sec-go" class="anc"></span>${getto(d,C)}
  ${kpref||kskip?'':kbox}
- ${food(d)}
- ${nightCafe(d)}
+ <span id="sec-food" class="anc"></span>${food(d)}
+ <span id="sec-night" class="anc"></span>${nightCafe(d)}
  ${shopBox(d)}
  <h3>תמונות <small class="gcount">${photos(d).length}</small></h3><div class="gal">${photos(d).slice(1).map(e=>`<figure><img src="${esc(e.s)}" data-g="${esc(e.u)}" alt="${esc(e.cap)}" loading="lazy"><figcaption><b>${esc(e.cap)}</b> · ${CRD(e)}</figcaption></figure>`).join('')}</div><button class="crlink" data-cr="${d.id}">קרדיטים ורישיונות לתמונות</button>
  ${src.length?`<p class="srcs">מקורות: ${src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`:''}
@@ -1383,7 +1387,7 @@ function showTrip(){say('הטיול שלי');
   ${h?`<p class="thotel"><b>לינה:</b> ${esc(h[1])} <a href="${esc(bk(h[1]+', '+H.city,null,hDates(d)))}" target="_blank" rel="sponsored noopener">מחירים בבוקינג</a></p>`:''}</section>`;}).join('');
  el.innerHTML=head+`<div class="tact"><button class="cta" id="trpdf">ספר הטיול: תצוגה והורדה כ-PDF</button>${R.stops.length?'<button class="ghost" id="trshare">שיתוף המסלול</button>':''}<button class="ghost" id="trroute">עריכת המסלול</button></div>
  ${R.stops.length?budgetBox():''}${tasteBlock()}${blocks}<p class="tfoot">המחירים, הזמנים והעונות משוערים ונכונים ל${esc(window.VP_CHECKED||'')}. כדאי לאמת לפני הנסיעה.</p>`;
- el.insertAdjacentHTML('beforeend',stepFoot(6));
+ el.insertAdjacentHTML('beforeend','<p class="clrl"><button type="button" class="linkbtn" data-clear>מחיקת כל הנתונים שלי מהמכשיר</button></p>'+stepFoot(6));
  $('#trroute').onclick=()=>showPlan(2);
  $('#trpdf').onclick=openBook;
  const sh=$('#trshare');if(sh)sh.onclick=()=>{const u=shareUrl();if(navigator.share)navigator.share({title:'המסלול שלי בווייטנאם',url:u}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(u);sh.textContent='הקישור הועתק';}};
@@ -1771,6 +1775,74 @@ function legalModal(){const L=[
  m.innerHTML=`<div class="amc crm"><button class="amx" aria-label="סגירה">✕</button><div class="amb"><h2>קרדיטים ורישיונות</h2><dl class="lgl">${L.map(x=>`<dt>${x[0]}</dt><dd>${bd(x[1])}${x[2]?` <a href="${esc(x[2])}" target="_blank" rel="noopener">מקור ↗</a>`:''}</dd>`).join('')}</dl></div></div>`;
  m.hidden=false;document.body.classList.add('lb-open');m.scrollTop=0;const close=()=>{m.hidden=true;document.body.classList.remove('lb-open');};m.querySelector('.amx').onclick=close;m.onclick=e=>{if(e.target===m)close();};}
 document.addEventListener('click',e=>{if(e.target.closest('[data-legal]')){e.preventDefault();legalModal();}});
+
+/* ---------- מצב "בדרכים": כבר בווייטנאם, או רק יעד אחד ---------- */
+let MODE=ld('vp_mode','plan',v=>v==='plan'||v==='go');
+const NOWK='vp_now';
+function setMode(m,nav=true){MODE=m;try{localStorage.setItem('vp_mode',JSON.stringify(m))}catch(e){}document.body.classList.toggle('mode-go',m==='go');
+ document.querySelectorAll('[data-mode]').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+ if(nav){if(m==='go')showNow();else if(curView==='now')showPlan(0);}say(m==='go'?'מצב בדרכים':'מצב תכנון');}
+// איפה אתם היום לפי התכנון והתאריכים
+function todayStop(){if(!prof||!prof.d1||!R.stops.length)return null;const t=iso(new Date());const S=sched();const st=S.stays;
+ for(let i=0;i<st.length;i++){const ci=st[i].ci,co=addD(ci,st[i].n);if(t>=ci&&t<co){const day=Math.round((new Date(t+'T12:00')-new Date(S.start+'T12:00'))/864e5)+1;return{id:st[i].id,day,days:S.days,left:Math.round((new Date(co+'T12:00')-new Date(t+'T12:00'))/864e5),next:st[i+1]?st[i+1].id:null};}}
+ return null;}
+function nowPick(){const ts=todayStop();const in1=R.stops.map(s=>s.id);
+ const L=[...in1.map(id=>byId(id)),...D.filter(d=>!in1.includes(d.id))];
+ return `<div class="nowpick"><p class="kick">${svg('pin')} בדרכים</p><h2>איפה אתם עכשיו?</h2><p class="sub">בחרו יעד ותקבלו את כל מה שצריך לכאן ועכשיו: מה עושים היום, איפה אוכלים, איפה ישנים הלילה ואיך ממשיכים. התכנון שלכם נשמר כמו שהוא.</p>
+ ${ts?`<button type="button" class="nowts" data-now="${ts.id}"><b>לפי התכנון אתם היום ב${esc(byId(ts.id).he)}</b><span>יום ${ts.day} מתוך ${ts.days} · לפתוח ←</span></button>`:''}
+ <button type="button" class="ghost nowgeo" id="nowgeo">${svg('nav')} לפי המיקום שלי</button><p class="nowgerr" id="nowgerr" aria-live="polite"></p>
+ ${in1.length?'<h3 class="nowh">במסלול שלכם</h3>':''}<div class="nowgrid">${L.map((d,i)=>`${i===in1.length&&in1.length?'<h3 class="nowh">כל היעדים</h3>':''}<button type="button" class="nowd" data-now="${d.id}"><img src="img/dest/s/${d.id}-hero.webp" alt="" loading="lazy"><span>${esc(d.he)}</span></button>`).join('')}</div></div>`;}
+function showNow(id){const el=openPanel();setView('now');curDest=null;markTab('now');clearRoute();
+ if(MODE!=='go')setMode('go',false);
+ if(id===undefined){try{id=JSON.parse(localStorage.getItem(NOWK)||'null')}catch(e){}if(!id){const ts=todayStop();id=ts&&ts.id;}}
+ const d=id&&byId(id);setHash('#/now'+(d?'/'+d.id:''));
+ if(!d){el.innerHTML=nowPick();bindNowPick(el);return;}
+ try{localStorage.setItem(NOWK,JSON.stringify(d.id))}catch(e){}
+ if(map&&map.flyTo)map.flyTo({center:d.ll,zoom:10.5,pitch:45,duration:1400,essential:true});
+ const ts=todayStop();const here=ts&&ts.id===d.id;const A=ATT(d).filter(x=>!(x.ss&&x.ss.off));const top=[...A].sort((a,b)=>(isRec(b)-isRec(a))||a.i-b.i).slice(0,4);
+ const F=(window.VP_FOOD||{})[d.id]||{};const eat=['bib','loc','fam','star'].flatMap(k=>(F[k]||[]).map(x=>[k,x])).slice(0,3);
+ const C=((window.VP_CAFE||{})[d.id]||[]).map(x=>({x,f:cafeFit(x)})).sort((a,b)=>b.f-a.f).slice(0,2);
+ const N=((window.VP_NIGHT||{})[d.id]||[]).map(x=>({x,f:nightFit(x)})).filter(o=>o.f>0).sort((a,b)=>b.f-a.f).slice(0,2);
+ const H=(window.VP_HOTELS||{})[d.id];const tier=(prof&&prof.budget)||'mid';const today=iso(new Date());const hd={ci:today,n:1};
+ const HL=H?H.list.filter(h=>h[0]===tier).slice(0,2):[];
+ const nxt=here&&ts.next?[byId(ts.next)]:D.filter(x=>x.id!==d.id&&!ISLAND[x.id]).map(x=>[x,legH(d.id,x.id)]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0]);
+ const T=window.VP_TIPS||{};const em=T.emergency||[];
+ el.innerHTML=`<div class="nowhd"><img src="img/dest/s/${d.id}-hero.webp" alt=""><div><p class="kick">${svg('pin')} בדרכים</p><h2>אתם ב${esc(d.he)}</h2>
+  <p class="nowsub" id="nowwx">${here?`יום ${ts.day} מתוך ${ts.days} בטיול · ${ts.left===1?'הלילה האחרון כאן':`עוד ${ts.left} לילות כאן`}`:esc(d.region)}</p></div><button type="button" class="linkbtn" id="nowchg">להחליף יעד</button></div>
+ <section class="nowc"><h3>${svg('star')} מה עושים היום</h3><ol class="nowl">${top.map(x=>`<li><a href="#/d/${d.id}/${x.i}"><b>${esc(x.n)}</b><small>${isRec(x)?'<i class="recf">מומלץ עבורכם</i> ':''}${x.dur?esc(x.dur):''}</small></a></li>`).join('')}</ol><button type="button" class="nowmore" data-jump="todo">כל ${A.length} המקומות ←</button></section>
+ ${eat.length?`<section class="nowc"><h3>${svg('food')} איפה אוכלים</h3><ul class="nowl">${eat.map(([k,x])=>`<li><div><b>${esc(x[0])}</b><small>${esc(FGL[k]||'')} · ${esc(x[1])}</small></div>${placeNav(x[0],'',d)}</li>`).join('')}</ul><button type="button" class="nowmore" data-jump="sec-food">עוד מקומות ←</button></section>`:''}
+ ${C.length||N.length?`<section class="nowc"><h3>${svg('cup')} קפה וערב</h3><ul class="nowl">${C.map(({x})=>`<li><div><b>${esc(x[1])}</b><small>${esc((window.VP_CAFET||{})[x[0]]||'')}</small></div>${placeNav(x[1],x[3],d)}</li>`).join('')}${N.map(({x})=>`<li><div><b>${esc(x[1])}</b><small>${esc(((window.VP_NIGHTT||{})[x[0]]||[])[0]||'')} · ${AUD[x[3]]}</small></div>${placeNav(x[1],x[4],d)}</li>`).join('')}</ul><button type="button" class="nowmore" data-jump="sec-night">עוד ←</button></section>`:''}
+ ${HL.length?`<section class="nowc"><h3>${svg('house')} איפה ישנים הלילה</h3><ul class="nowl">${HL.map(h=>`<li><div><b>${esc(h[1])}</b><small>${esc(h[2])}</small></div><a class="hbtn sm" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">פנוי הלילה?</a></li>`).join('')}</ul><a class="nowmore" href="${esc(bk(H.city,tier,hd))}" target="_blank" rel="sponsored noopener">כל המלונות הפנויים הלילה ←</a></section>`:''}
+ <section class="nowc"><h3>${svg('road')} ממשיכים מכאן</h3><ul class="nowl">${nxt.map(x=>{const lg=leg(d,x);return `<li><div><b>${esc(x.he)}</b><small>${esc(lg.mode)} · ${esc(lg.h)}</small></div><button type="button" class="linkbtn" data-nowgo="${x.id}">${here&&ts.next===x.id?'הבא בתכנון':'פרטים'}</button></li>`;}).join('')}</ul><button type="button" class="nowmore" data-jump="sec-go">איך מגיעים ויוצאים ←</button></section>
+ <section class="nowc nowu"><h3>${svg('heart')} שימושי</h3><div class="nowbtns">${em.map(e=>`<a class="nowb" href="tel:${e[1]}"><b>${e[1]}</b><span>${esc(e[0])}</span></a>`).join('')}<a class="nowb" href="https://embassies.gov.il/vietnam/" target="_blank" rel="noopener"><b>🇮🇱</b><span>שגרירות ישראל</span></a><a class="nowb" href="#/tips"><b>${svg('chat')}</b><span>שיחון ומדריך</span></a></div></section>
+ <button type="button" class="ghost nowplan" data-mode="plan">${svg('flag')} חזרה לתכנון המלא</button>`;
+ bindNow(el,d);
+ wxGet(d).then(w=>{const p=$('#nowwx');if(p&&w)p.textContent=`${WXI(w.s)} ${w.t}° עכשיו · `+p.textContent;}).catch(()=>{});}
+function bindNowPick(el){el.querySelectorAll('[data-now]').forEach(b=>b.onclick=()=>showNow(b.dataset.now));
+ const g=$('#nowgeo');if(g)g.onclick=()=>{const er=$('#nowgerr');if(!navigator.geolocation){er.textContent='הדפדפן לא תומך באיתור מיקום. בחרו יעד מהרשימה.';return;}
+  g.disabled=true;er.textContent='מאתרים...';navigator.geolocation.getCurrentPosition(p=>{const me={ll:[p.coords.longitude,p.coords.latitude]};const n=D.map(d=>[d,km(me,d)]).sort((a,b)=>a[1]-b[1])[0];
+   if(n[1]>120){er.textContent=`היעד הקרוב אליכם הוא ${n[0].he}, כ-${Math.round(n[1])} ק"מ מכם.`;g.disabled=false;return;}showNow(n[0].id);},
+   ()=>{g.disabled=false;er.textContent='לא הצלחנו לאתר את המיקום. בחרו יעד מהרשימה.';},{timeout:9000,maximumAge:6e5});};}
+function bindNow(el,d){$('#nowchg').onclick=()=>{try{localStorage.removeItem(NOWK)}catch(e){}const x=$('#pdest');x.innerHTML=nowPick();bindNowPick(x);setHash('#/now');};
+ el.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const k=b.dataset.jump;showDest(d);setTimeout(()=>{const t=k==='todo'?document.querySelector('#pdest .todo'):document.getElementById(k);if(t)t.scrollIntoView({block:'start',behavior:'smooth'});},350);});
+ el.querySelectorAll('[data-nowgo]').forEach(b=>b.onclick=()=>showNow(b.dataset.nowgo));
+ el.querySelectorAll('.nowplan[data-mode]').forEach(b=>b.onclick=()=>setMode('plan'));}
+document.addEventListener('click',e=>{const b=e.target.closest('.mode [data-mode]');if(!b)return;setMode(b.dataset.mode);});
+/* ---------- מחיקת הנתונים: עם הסבר ואישור ---------- */
+function clearDataModal(){let m=document.getElementById('clrm');if(!m){m=document.createElement('div');m.id='clrm';m.className='clrm';m.setAttribute('role','alertdialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','clrt');m.setAttribute('aria-describedby','clrd');document.body.appendChild(m);}
+ const n=Object.keys(localStorage).filter(k=>k.indexOf('vp_')===0).length;const hasR=R.stops.length>0;const ret=document.activeElement;
+ m.innerHTML=`<div class="clrb"><div class="clri" aria-hidden="true">${svg('x')}</div><h2 id="clrt">למחוק את כל הנתונים שלכם?</h2>
+ <div id="clrd"><p>זה ימחק מהמכשיר הזה את כל מה שבניתם באתר:</p><ul><li>התשובות לשאלון: מי נוסע, מה אוהבים, תקציב, כשרות</li><li>המסלול, הלילות בכל יעד ותאריכי הטיסה</li><li>האטרקציות, המסעדות והמלונות שסימנתם</li><li>רשימת ההכנות לנסיעה וההגדרות</li></ul>
+ <p class="clrw"><b>אי אפשר לבטל את זה.</b> הנתונים שמורים רק אצלכם במכשיר, אז אין לנו עותק לשחזר מהם.</p></div>
+ ${hasR?`<button type="button" class="ghost" id="clrsave">${svg('link')} קודם להעתיק קישור למסלול, כדי שאפשר יהיה לחזור אליו</button>`:''}
+ <div class="clra"><button type="button" class="ghost" id="clrno">ביטול</button><button type="button" class="danger" id="clryes">כן, למחוק הכל</button></div></div>`;
+ m.hidden=false;document.body.classList.add('lb-open');const close=()=>{m.hidden=true;document.body.classList.remove('lb-open');if(ret&&ret.focus)ret.focus();};
+ $('#clrno').onclick=close;m.onclick=e=>{if(e.target===m)close();};m.onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const F=[...m.querySelectorAll('button')];const a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}};
+ const sv=$('#clrsave');if(sv)sv.onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl());sv.textContent='✓ הקישור הועתק. שמרו אותו במקום בטוח';}catch(e){prompt('העתיקו את הקישור:',shareUrl());}};
+ $('#clryes').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.indexOf('vp_')===0).forEach(k=>localStorage.removeItem(k));sessionStorage.clear();}catch(e){}
+  m.querySelector('.clrb').innerHTML=`<div class="clri ok" aria-hidden="true">✓</div><h2 id="clrt">הנתונים נמחקו</h2><p>האתר נטען מחדש, נקי לגמרי.</p>`;say('הנתונים נמחקו');setTimeout(()=>{location.hash='';location.reload();},1300);};
+ setTimeout(()=>$('#clrno').focus(),30);}
+document.addEventListener('click',e=>{if(e.target.closest('[data-clear]')){e.preventDefault();clearDataModal();}});
 /* ---------- ניווט: כתובת לכל מסך, וכפתור "חזור" של הדפדפן עובד ---------- */
 let navLock=false;
 let TABNAV=false;
@@ -1781,6 +1853,7 @@ function applyHash(){const h=location.hash;if(/^#r=/.test(h))return;navLock=true
   const tab=x=>{const t=document.querySelector(`.tab[data-view=${x}]`);if(t&&!t.classList.contains('on'))t.click();else if(t&&x!=='map')t.click();};
   if(v==='plan'||v==='route'||v==='trip'){poiShut();showPlan(v==='route'?2:v==='trip'?6:+id||0);}
   else if(v==='tips'){poiShut();tab(v);}
+  else if(v==='now'){poiShut();showNow(id&&byId(id)?id:undefined);}
   else if(v==='d'&&byId(id)){const d=byId(id);document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view==='map'));
    if(!curDest||curDest.id!==id)showDest(d);
    if(i!=null){if(typeof openPoi==='function'&&map)setTimeout(()=>openPoi(d,+i),curDest&&curDest.id===id?0:500);else showPoiPanel(id,+i);}else poiShut();}
@@ -1803,6 +1876,7 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=e=>{TABNAV=true;setTimeou
  if(v==='plan'){showPlan(0);}
  else if(v==='tips'){clearRoute();curDest=null;setView('tips');showTips();}
  else if(v==='trip'){showTrip();}
+ else if(v==='now'){showNow();}
  else{setView('map');clearRoute();$('#panel').classList.remove('sheet');document.body.classList.remove('sheet-open');$('#pdest').hidden=true;$('#pintro').hidden=false;}
 });
 $('#recBtn').onclick=()=>showPlan(nextStep());
@@ -1835,5 +1909,7 @@ renderFilters();initMap();applyProfile();tcount();if(AFF.bookingAid&&$('#affnote
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));$('#wxBtn').onclick=wxMap;
 if(readHash()){markTab('plan');showRoute();}
 else if(/^#\/./.test(location.hash))setTimeout(applyHash,300);
-if(!prof&&(!location.hash||location.hash==='#'||location.hash==='#/')){const go=()=>{if(!prof&&$('#quiz').hidden)openQuiz();};if(document.readyState==='complete')setTimeout(go,900);else addEventListener('load',()=>setTimeout(go,900));}
+if(!prof&&(!location.hash||location.hash==='#'||location.hash==='#/')){const go=()=>{if(!prof&&$('#quiz').hidden&&MODE!=='go')openQuiz();};if(document.readyState==='complete')setTimeout(go,900);else addEventListener('load',()=>setTimeout(go,900));}
+
+setMode(MODE,false);if(MODE==='go'&&(!location.hash||location.hash==='#'||location.hash==='#/'))setTimeout(()=>showNow(),300);
 }

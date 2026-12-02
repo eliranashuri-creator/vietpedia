@@ -64,7 +64,7 @@
 <nav class="legal"><a href="./">לאתר</a><a href="terms.html">תנאי שימוש</a><a href="disclosure.html">גילוי נאות</a><a href="accessibility.html">הצהרת נגישות</a></nav>
 </main>
 <script>
-document.getElementById('del').onclick=function(){try{Object.keys(localStorage).filter(function(k){return k.indexOf('vp_')===0}).forEach(function(k){localStorage.removeItem(k)});}catch(e){}document.getElementById('ok').hidden=false;};
+var armed=false;document.getElementById('del').onclick=function(){if(!armed){armed=true;this.textContent='בטוחים? זה ימחק את השאלון, המסלול וכל מה שסימנתם, ואי אפשר לבטל. לחצו שוב לאישור';return;}try{Object.keys(localStorage).filter(function(k){return k.indexOf('vp_')===0}).forEach(function(k){localStorage.removeItem(k)});}catch(e){}document.getElementById('ok').hidden=false;};
 </script>
 </body>
 </html>
