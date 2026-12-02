@@ -1024,6 +1024,7 @@ function declutterNow(){if(!map||!map.project)return;
  // היעד עצמו מוסתר כשרואים את המקומות בתוכו, כדי שלא יכסה אותם
  for(const d of D){const el=pins[d.id];if(el)el.classList.toggle('pcur',!!(curDest&&curDest.id===d.id&&poiMk.length));}
  // הזזה מינימלית: רק נקודות שנוגעות זו בזו נדחפות הצידה, כל אחת קרוב ככל האפשר למקום האמיתי שלה
+ const P=M.map(m=>{const el=m.getElement(),n=el.querySelector('.pn')||el,r=n.getBoundingClientRect(),o=m.getOffset?m.getOffset():{x:0,y:0};return {m,p:r.width?{x:r.left+r.width/2-o.x,y:r.top+r.height/2-o.y}:map.project(m.getLngLat()),f:el.classList.contains('fpin')};});
  P.forEach((o,k)=>{o.q={x:o.p.x+(k%3-1)*.01,y:o.p.y+((k>>1)%3-1)*.01};});
  for(let it=0;it<40;it++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i].q,b=P[j].q;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<30){if(d<.05){const an=(i*7+j*3)%12/12*2*Math.PI;dx=Math.cos(an);dy=Math.sin(an);d=1;}
    const wi=P[i].f&&!P[j].f?.8:!P[i].f&&P[j].f?.2:.5;const k=(30-d)/d;a.x-=dx*k*wi;a.y-=dy*k*wi;b.x+=dx*k*(1-wi);b.y+=dy*k*(1-wi);moved=true;}}if(!moved)break;}
