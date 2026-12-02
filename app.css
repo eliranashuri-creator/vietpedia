@@ -2099,3 +2099,4 @@ details.nokos summary{cursor:pointer;font-weight:600;color:var(--mist)}
 .xacc>summary::after{content:'⌄';color:var(--mist);font-size:18px;transition:transform .2s}.xacc[open]>summary::after{transform:rotate(180deg)}
 .xacc>summary b{font:600 16px Rubik,sans-serif;color:var(--rice);flex:1}.xacc>summary small{color:var(--mist);font-size:12.5px}
 .xbody{padding:0 12px 12px}.xbody .srows{margin:4px 0}
+.tev.warn{border-color:rgba(255,122,61,.55);background:rgba(255,122,61,.08)}.tev.warn b{color:#ff9a6a}
