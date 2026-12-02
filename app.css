@@ -890,7 +890,9 @@ small .say{width:26px;height:26px;margin-inline-start:4px}small .say svg{width:1
 @media(min-width:641px) and (max-width:980px){.sft{bottom:calc(-24px - env(safe-area-inset-bottom));margin:16px -18px calc(-24px - env(safe-area-inset-bottom));padding:10px 18px calc(14px + env(safe-area-inset-bottom))}}
 
 #poid .phd .savebtn{flex:none;font-size:13.5px;padding:8px 14px}
-#poid .phd .savebtn:not(.on){background:var(--gold);color:#2a1600;border-color:var(--gold)}
+#poid .phd .savebtn.lv-must:not(.on){background:transparent;color:var(--gold);border-color:var(--gold)}
+#poid .phd .savebtn.lv-must.on{background:var(--gold);color:#2a1600;border-color:var(--gold)}
+#poid .phd .savebtn.lv-maybe:not(.on){background:transparent;color:#8fd4ff;border-color:#5ec8ff}
 #poid .pbk{font-weight:700;color:var(--rice)}
 
 .rbud .bwhat{font-size:13.5px;color:var(--mist);margin:-4px 0 10px}.rbud .bwhat b{color:var(--rice)}
@@ -1795,3 +1797,18 @@ p.en{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}p.en small{colo
 .govi{margin:2px 0 6px}.govi .vin{color:#e6fff6;font-size:16px}
 .vis{color:#9fe5d0;font-weight:600}
 .vin .say{width:28px;height:28px}.vin .say svg{width:14px;height:14px}
+
+/* שתי רמות: חובה / אם יהיה זמן */
+.lvl{display:inline-flex;gap:6px;flex-wrap:wrap}
+.lvl .savebtn{white-space:nowrap}
+.savebtn.lv-maybe{border-style:dashed}
+.savebtn.lv-maybe.on{background:rgba(94,200,255,.16);border-color:#5ec8ff;color:#bfe9ff;border-style:solid}
+.patt .lvl{flex-direction:column;gap:4px}.patt .lvl .savebtn{font-size:12.5px;padding:6px 10px}
+.phd .lvl .savebtn{font-size:13px;padding:8px 11px}
+.poi.svm .pn{box-shadow:0 0 0 3px var(--gold),0 0 14px rgba(245,165,36,.7)}
+.poi.svb .pn{box-shadow:0 0 0 2px #5ec8ff;outline:2px dashed #5ec8ff;outline-offset:3px}
+.tlv{display:flex;align-items:center;gap:8px;font:800 15px Rubik,sans-serif;margin:12px 0 6px}.tlv small{font-weight:700;color:var(--mist)}
+.tlv.must{color:var(--gold)}.tlv.maybe{color:#8fd4ff}
+.tatt.maybe li{opacity:.88;border-inline-start:3px dashed rgba(94,200,255,.45);padding-inline-start:10px}
+.tmv{background:none;border:1px solid var(--edge);color:var(--rice);border-radius:99px;padding:6px 10px;font:700 12.5px Assistant,sans-serif;cursor:pointer}
+.bmaybe{margin-top:10px;padding:10px 12px;border:1px dashed #9cc;border-radius:10px}.bmaybe h3{margin:0 0 6px;font-size:15px}.bmaybe ul{margin:0;padding-inline-start:18px}
