@@ -70,3 +70,14 @@ window.VP_CAFE={
 };
 window.VP_NIGHTT={roof:['רופטופ','sun'],bar:['בר קוקטיילים','moon'],live:['מוזיקה חיה','music'],club:['מסיבות','bolt'],street:['רחוב ושוק לילה','road'],show:['מופע','star']};
 window.VP_CAFET={garden:'גן קסום',koi:'בריכת קוי',view:'נוף',concept:'קונספט',classic:'מוסד היסטורי'};
+// תמונות של בתי הקפה מ-Wikimedia Commons ברישיון חופשי. k: place = בית הקפה עצמו, drink = המשקה שבגללו באים (להמחשה, לא מבית הקפה)
+(()=>{const W='https://upload.wikimedia.org/wikipedia/commons/',T=(p,f)=>({s:W+'thumb/'+p+'/'+f+'/500px-'+f,u:W+'thumb/'+p+'/'+f+'/1280px-'+f});
+window.VP_CAFEIMG={
+ 'Café Giảng':[{...T('c/cb','C%C3%A0_ph%C3%AA_tr%E1%BB%A9ng_Gi%E1%BA%A3ng_%28c%E1%BB%ADa_ti%E1%BB%87m%29.jpg'),k:'place',cap:'הכניסה לסמטה של קפה ג\'יאנג',by:'Phương Huy',lic:'נחלת הכלל',src:'https://commons.wikimedia.org/wiki/File:C%C3%A0_ph%C3%AA_tr%E1%BB%A9ng_Gi%E1%BA%A3ng_(c%E1%BB%ADa_ti%E1%BB%87m).jpg'},
+  {...T('b/bf','Giang_Caf%C3%A9_%28Caf%C3%A9_Gi%E1%BA%A3ng%29_-_Nguyen_Huu_Huan_Street%2C_Hanoi%2C_Vietnam_-_DSC03676.JPG'),k:'place',cap:'בפנים, בקפה ג\'יאנג',by:'Daderot',lic:'CC0',src:'https://commons.wikimedia.org/wiki/File:Giang_Caf%C3%A9_(Caf%C3%A9_Gi%E1%BA%A3ng)_-_Nguyen_Huu_Huan_Street,_Hanoi,_Vietnam_-_DSC03676.JPG'},
+  {...T('e/e0','Egg_coffee_at_Caf%C3%A9_Giang.jpg'),k:'place',cap:'קפה ביצה בקפה ג\'יאנג',by:'Amenoc',lic:'CC0',src:'https://commons.wikimedia.org/wiki/File:Egg_coffee_at_Caf%C3%A9_Giang.jpg'}],
+ 'Café Phố Cổ':[{...T('d/dd','Vietnam-Hanoi-Egg_coffee-P1280590.jpg'),k:'drink',cap:'קפה ביצה',by:'mmmmngai',lic:'CC BY-SA 2.0',src:'https://commons.wikimedia.org/wiki/File:Vietnam-Hanoi-Egg_coffee-P1280590.jpg'}],
+ 'The Café Apartment':[{...T('8/80','42_Nguyen_Hue_Boulevard%2C_Saigon_%2853547606514%29.jpg'),k:'place',cap:'בניין בתי הקפה, 42 נגוין הואה',by:'Werner Bayer',lic:'CC0',src:'https://commons.wikimedia.org/wiki/File:42_Nguyen_Hue_Boulevard,_Saigon_(53547606514).jpg'},
+  {...T('0/04','Saigon_cafe_apartment.jpg'),k:'place',cap:'הבניין בערב',by:'Tranminhthong124',lic:'CC BY-SA 4.0',src:'https://commons.wikimedia.org/wiki/File:Saigon_cafe_apartment.jpg'}],
+ 'Cà Phê Muối':[{...T('2/20','C%C3%A0_Ph%C3%AA_Mu%E1%BB%91i_-_The_Big_Bowl_2024-07-08.jpg'),k:'drink',cap:'קפה מלח',by:'Andy Li',lic:'CC0',src:'https://commons.wikimedia.org/wiki/File:C%C3%A0_Ph%C3%AA_Mu%E1%BB%91i_-_The_Big_Bowl_2024-07-08.jpg'}]
+};})();
