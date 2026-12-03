@@ -2130,3 +2130,12 @@ body.mapfull .mapfs{display:block!important}
 #panel{overflow-anchor:none}
 .pin .nm{background:rgba(4,24,29,.6);padding:2px 7px;border-radius:7px}
 @media(max-width:980px){#qbody{scrollbar-width:none}#qbody::-webkit-scrollbar{display:none}}
+/* שאלון במובייל: מסך נעול - בלי גלילה לצדדים, בלי פסי גלילה ובלי שהעמוד שמאחור זז */
+html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:none}
+#qbody{overflow-x:hidden;overscroll-behavior:contain}
+#quiz{overscroll-behavior:none;touch-action:pan-y}
+#quiz .topc{touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:none}#quiz .topc::-webkit-scrollbar{display:none}
+#quiz ::-webkit-scrollbar{width:0;height:0}
+/* שדות בגודל 16 לפחות: אייפון לא מגדיל את המסך כשנכנסים לשדה */
+@media(max-width:980px){input,select,textarea{font-size:16px!important}}
+.quiz,.withviz .qviz{overflow:hidden}.quiz .qbox{max-width:100vw}
