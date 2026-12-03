@@ -125,6 +125,8 @@ function bindBal(el,re){el.querySelectorAll('[data-bal]').forEach(x=>x.onclick=(
 // "להוסיף יעד": כמה לילות מומלץ שם, והאם זה נכנס בימים שנשארו
 function addInfo(c){const nn=planDays(c.d);const left=R.days-total(R.stops);const need=Math.ceil(c.extra-left-.25);
  return need<=0?`${nn} לילות מומלצים · נכנס בימים שנשארו`:`${nn} לילות מומלצים · צריך עוד ${need} ${need===1?'יום':'ימים'} בטיול`;}
+/* לינו, הדמות של האפליקציה: מופיע ברגעים שבהם הוא עוזר - ברכה, חישוב, הצלחה, המתנה, ריק, תזכורת */
+function LINO(p,c=''){return `<img class="lino ${c}" src="img/lino/${p}.webp" alt="" aria-hidden="true" decoding="async">`;}
 /* ---------- סטודיו הטיול: מהיכרות עם המדינה ועד מסלול מוכן ---------- */
 const SNIGHT=[['roof','רופטופ ונוף','sun','קוקטייל מעל העיר'],['bar','ברים וקוקטיילים','moon','מקומות עם אווירה'],['live','מוזיקה חיה','music','ג\'אז, להקות, הופעות'],['street','רחוב ושווקי לילה','road','אוכל, אנשים, המולה'],['show','מופעים','star','אש, מים ואורות'],['club','מסיבות ומועדונים','bolt','לרקוד עד מאוחר']];
 const SFOOD=[['street','אוכל רחוב אותנטי','food','שרפרפים קטנים ומנות מהדוכן'],['chef','מסעדות שף ומישלן','star','ערב מיוחד אחד או שניים'],['cafe','בתי קפה מיוחדים','cup','קפה ביצה, גנים, בריכות קוי'],['cook','שיעור בישול ושווקים','leaf','מבשלים עם מקומיים'],['sea','פירות ים טריים','fish','בוחרים מהדלי'],['safe','מוכר ובטוח לבטן','heart','בלי הרפתקאות קולינריות']];
@@ -177,7 +179,7 @@ function renderStep(){clearTimeout(sTimer);const qb=$('#qbody');$('#quiz').class
  const viz=['intro','when','days','build','review'].includes(sk);setViz(viz);$('#quiz').dataset.s=sk;
  qb.scrollTop=0;
  if(sk==='intro'){vizClear();
-  qb.innerHTML=`<p class="kick">${svg('spark')} סטודיו הטיול</p><h2>בואו נבנה לכם את וייטנאם</h2><p class="sub">כמה שאלות קצרות, ונבנה לכם מסלול שמתאים בדיוק לכם. קודם, היכרות קצרה עם המדינה:</p><button type="button" class="qbrowse" id="qbrowse">🗺️ רק להסתכל קודם על המפה והיעדים</button>
+  qb.innerHTML=`${LINO('welcome','lintro')}<p class="kick">${svg('spark')} סטודיו הטיול</p><h2>בואו נבנה לכם את וייטנאם</h2><p class="sub">כמה שאלות קצרות, ונבנה לכם מסלול שמתאים בדיוק לכם. קודם, היכרות קצרה עם המדינה:</p><button type="button" class="qbrowse" id="qbrowse">🗺️ רק להסתכל קודם על המפה והיעדים</button>
   <div class="rgns">${Object.entries(RGN).map(([k,r])=>`<button type="button" class="rgn" data-r="${k}" style="--rc:${r.c}"><b>${r.t}<small>${r.s}</small></b><span>${r.d}</span></button>`).join('')}</div>
   <ul class="facts"><li><b>1,650</b><span>ק"מ מצפון לדרום</span></li><li><b>2</b><span>שעות טיסה מהאנוי להו צ'י מין</span></li><li><b>3</b><span>אזורי אקלים שונים</span></li></ul>`;
   $('#qbrowse').onclick=()=>$('#qskip').click();
@@ -418,7 +420,7 @@ function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops
  const chips=[WHO[prof.who]||'מטיילים',...likes.slice(0,3),m?MON[m-1]:null,(R.days+1)+' ימים',lab('pace',prof.pace)].filter(Boolean);
  const PH=[[0,'בודקים 18 יעדים מול מה שסיפרתם'],[.24,m?`בודקים עונה ומזג אוויר ל${MON[m-1]}`:'בודקים עונות ומזג אוויר'],[.42,`בוחנים ${fmt(orders)} סדרים אפשריים בין ${n} יעדים`],[.6,'מחפשים את הדרך עם הכי מעט שעות נסיעה'],[.78,`מחלקים ${R.days} לילות לפי מה שכל יעד צריך`],[.94,'המסלול שלכם מוכן']];
  qb.innerHTML=`<div class="bld"><p class="kick">${svg('spark')} בונים לכם מסלול</p><h2 class="bh">מחשבים מסלול אישי</h2>
- <div class="bmeter"><div class="bring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle class="bra" id="bra" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="bpct">0%</b></div><div class="bphase"><span id="btxt" aria-live="polite"></span><small id="bsub"></small></div></div>
+ <div class="bmeter">${LINO('thinking','lbuild')}<div class="bring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle class="bra" id="bra" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="bpct">0%</b></div><div class="bphase"><span id="btxt" aria-live="polite"></span><small id="bsub"></small></div></div>
   <ul class="bfeed" id="bfeed" aria-live="polite"></ul>
  <div class="bchips">${chips.map((c,i)=>`<span style="--d:${(.15+i*.12).toFixed(2)}s">${esc(c)}</span>`).join('')}</div><div class="bres" id="bres" hidden></div></div>`;
  vizClear();v.querySelectorAll('.vrg').forEach(x=>{x.style.opacity=0;});
@@ -443,7 +445,7 @@ function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops
   $('#bsub').textContent=f<.42?`${Math.min(18,Math.round(f/.42*18))} מתוך 18 יעדים נבדקו`:f<.78?`${fmt(Math.round(Math.min(1,(f-.42)/.36)*orders))} סדרים נבדקו`:`${n} יעדים · ${R.days} לילות`;
   if(f<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);
  sTimer=setTimeout(()=>{if(sk!=='build')return;v.classList.add('routed');vizRoute(reduce?0:legT);
-  sTimer=setTimeout(()=>{if(sk!=='build')return;const b=$('#bres');b.hidden=false;$('.bld').classList.add('done');
+  sTimer=setTimeout(()=>{if(sk!=='build')return;const b=$('#bres');b.hidden=false;$('.bld').classList.add('done');{const lb=$('.lbuild');if(lb){lb.src='img/lino/celebrate.webp';lb.classList.add('lpop');}}
    b.innerHTML=`<b>${n} יעדים · ${R.days+1} ימים · ${R.days} לילות</b><span>${S.map(s=>byId(s.id).he).join(' ← ')}${ex&&ex!==S[n-1].id?` ← ✈ ${byId(ex).he}`:''}</span>${DEC.key.length?`<h4>למה דווקא כך</h4><ul class="bkey">${DEC.key.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:''}`;
    b.scrollIntoView({block:'nearest',behavior:'smooth'});$('#qnav').hidden=false;$('#qnext').textContent='לראות את המסלול ←';$('#qnext').focus({preventScroll:true});say('המסלול מוכן: '+S.map(s=>byId(s.id).he).join(', '));},(reduce?.1:n*legT+.9)*1000);},tRoute*1000);}
 const WHO_IC={solo:'solo',backpackers:'backpack',romantic:'heart',couple:'couple',family:'family',friends:'friends',seniors:'senior'};
@@ -517,7 +519,7 @@ function flyStep(qb){const a=apOf(R.stops[0].id),b=apOf(exitOf());const has=prof
  $('#fd1').onchange=e=>{const v=e.target.value;if(!v)return;prof.d1=v;prof.month=+v.slice(5,7);prof.d2=end(v);prof.d2set=false;delete PS.flyLater;save();savePS();$('#fd2').textContent=fmtD(prof.d2);};
  $('#flater').onclick=()=>{PS.flyLater=true;savePS();next();};}
 function doneStep(qb){$('#qnav').hidden=true;applyProfile();updPill();
- qb.innerHTML=`<div class="sdone"><div class="sbig">✦</div><h2>המסלול שלכם מוכן</h2><p class="sub">${R.stops.map(s=>byId(s.id).he).join(' ← ')}</p>
+ qb.innerHTML=`<div class="sdone">${LINO('celebrate','ldone')}<h2>המסלול שלכם מוכן</h2><p class="sub">${R.stops.map(s=>byId(s.id).he).join(' ← ')}</p>
  <ol class="snext"><li><b>מה עושים בכל יעד</b><span>האטרקציות, בתי הקפה והערבים שמתאימים לכם מסומנים "מומלץ עבורכם".</span></li><li><b>טיסה, לינה ומעברים</b><span>מלונות בתאריכים הנכונים, ברמה שבחרתם.</span></li><li><b>הכנות וספר הטיול</b><span>ויזה, ביטוח, ו-PDF מוכן לדרך.</span></li></ol>
  <div class="sdb"><button type="button" class="cta" id="sgo3">לבחור מה עושים ←</button><button type="button" class="ghost" id="sgo2">לראות את המסלול על המפה</button></div></div>`;
  $('#sgo3').onclick=()=>{closeQuiz();showPlan(3);};$('#sgo2').onclick=()=>{closeQuiz();showPlan(2);};$('#sgo3').focus();}
@@ -1050,7 +1052,7 @@ function quickSort(d,kind){const items=qsItems(d,kind);if(!items.length){toastMs
   if(c&&!matchMedia('(prefers-reduced-motion: reduce)').matches){c.classList.add('out-'+lv);setTimeout(()=>{k++;draw();},230);}else{k++;draw();}};
  const draw=()=>{
   if(k>=items.length){const nx=kind==='att'?'taste':'stay';const sk=hist.filter(x=>x==='skip').length;
-   M.innerHTML=`<div class="qsc done"><div class="qdone"><i aria-hidden="true">${sk?'⏳':'✓'}</i><h2>${sk?(sk===1?'נשאר מקום אחד שדילגתם עליו':`נשארו ${sk} מקומות שדילגתם עליהם`):'סיימתם למיין!'}</h2><p><b>${cnt.must}</b> ${items[0].L[0]} · <b>${cnt.maybe}</b> אם יהיה זמן · <b>${cnt.no}</b> ${items[0].L[2]}</p><p class="qsn">הכל נשמר ב"הטיול שלי", ואפשר לשנות כל סימון בכל רגע.</p>
+   M.innerHTML=`<div class="qsc done"><div class="qdone">${LINO(sk?'thinking':'celebrate','ldone')}<h2>${sk?(sk===1?'נשאר מקום אחד שדילגתם עליו':`נשארו ${sk} מקומות שדילגתם עליהם`):'סיימתם למיין!'}</h2><p><b>${cnt.must}</b> ${items[0].L[0]} · <b>${cnt.maybe}</b> אם יהיה זמן · <b>${cnt.no}</b> ${items[0].L[2]}</p><p class="qsn">הכל נשמר ב"הטיול שלי", ואפשר לשנות כל סימון בכל רגע.</p>
    <div class="qend">${sk?'<button type="button" class="cta" data-q="again">לחזור אליהם ←</button>':''}<button type="button" class="${sk?'ghost':'cta'}" data-q="next">${kind==='att'?'לשלב הבא: מה טועמים ←':'סגירה'}</button>${kind==='att'?'<button type="button" class="ghost" data-q="x">חזרה לרשימה</button>':''}</div></div></div>`;
    M.querySelector('[data-q=next]').onclick=()=>{close();if(kind==='att')setTimeout(()=>decGo('taste'),60);};const ag=M.querySelector('[data-q=again]');if(ag)ag.onclick=()=>{close();setTimeout(()=>quickSort(d,kind),60);};const xb=M.querySelector('[data-q=x]');if(xb)xb.onclick=close;(ag||M.querySelector('[data-q=next]')).focus();return;}
   const x=items[k];
@@ -1691,11 +1693,11 @@ function eventInfo(){const X=SP();if(!X.event||!(X.evD||X.evDay)||!R.stops.lengt
  return {t,d:it.d,txt:`${when} אתם ב${it.d.he}. רעיון לערב: ${idea}. כדאי להזמין מראש.`};}
 function chabadBox(){const k=kroute();if(!k||!R.stops.length)return '';const ids=R.stops.map(s=>s.id);const C=chabadList();
  const on=R.stops.filter(s=>chabadOk(s.id)).map(s=>byId(s.id).he),off=R.stops.filter(s=>!chabadOk(s.id)).map(s=>byId(s.id).he);
- return `<div class="kroute"><b>בתי חב"ד במסלול</b><p>${on.length?`יש בית חב"ד או אחד קרוב ב${on.join(', ')}.`:'אין במסלול יעד עם בית חב"ד.'}${off.length?` בלי בית חב"ד: ${off.join(', ')}. בדף של כל יעד כתוב איך מצטיידים.`:''}</p>
+ return `<div class="kroute">${LINO('candle','lside')}<b>בתי חב"ד במסלול</b><p>${on.length?`יש בית חב"ד או אחד קרוב ב${on.join(', ')}.`:'אין במסלול יעד עם בית חב"ד.'}${off.length?` בלי בית חב"ד: ${off.join(', ')}. בדף של כל יעד כתוב איך מצטיידים.`:''}</p>
  <p class="krl">בתי חב"ד בווייטנאם: ${C.map(c=>c.he).join(' · ')}</p><div class="krb"><button type="button" class="chip${k==='stick'?' on':''}" data-kr="stick">צמוד לבתי חב"ד</button><button type="button" class="chip${k==='flex'?' on':''}" data-kr="flex">אפשר לחרוג</button></div>${k==='stick'&&off.length?'<p class="krh">כדי להוציא את היעדים בלי חב"ד, לוחצים "בנו לי מסלול מחדש".</p>':''}</div>`;}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-kr]');if(!b||!prof)return;prof.kroute=b.dataset.kr;save();if(curView==='plan2')showRoute();});
 // תאריך נחיתה: מציעים במקומות שבהם הוא משנה משהו (מלונות, הזמנות, הדבר הבא)
-function dateNudge(why){if(!R.stops.length||(prof&&prof.d1))return '';return `<div class="dnudge"><div><b>מתי נוחתים בווייטנאם?</b><small>${esc(why)}</small></div><div class="dnr"><label class="sr" for="dn${++dateNudge.n}">תאריך נחיתה</label><input type="date" id="dn${dateNudge.n}" data-dnudge min="${iso(Date.now())}" max="${iso(Date.now()+2*365*864e5)}"><button type="button" class="linkbtn" data-dnx>עוד לא יודעים</button></div></div>`;}
+function dateNudge(why){if(!R.stops.length||(prof&&prof.d1))return '';return `<div class="dnudge">${LINO('warning','lnudge')}<div><b>מתי נוחתים בווייטנאם?</b><small>${esc(why)}</small></div><div class="dnr"><label class="sr" for="dn${++dateNudge.n}">תאריך נחיתה</label><input type="date" id="dn${dateNudge.n}" data-dnudge min="${iso(Date.now())}" max="${iso(Date.now()+2*365*864e5)}"><button type="button" class="linkbtn" data-dnx>עוד לא יודעים</button></div></div>`;}
 dateNudge.n=0;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dnx]');if(b){const c=b.closest('.dnudge');if(c)c.hidden=true;}});
 document.addEventListener('change',e=>{const i=e.target.closest('[data-dnudge]');if(!i||!i.value)return;const v=i.value;
@@ -2193,7 +2195,7 @@ function stepHead(n){const S=planState();
  <ol class="sdots" aria-label="שלבי התכנון">${[1,2,3,4,5,6].map(i=>`<li><button type="button" data-step="${i}" class="${i===n?'on':S[i].done?'ok':''}"${i===n?' aria-current="step"':''}><span class="sr">שלב </span><i>${S[i].done&&i!==n?'✓':i}</i><span>${STEPN[i].t}</span></button></li>`).join('')}</ol>
  <div class="stt"><small>שלב ${n} מתוך 6</small><h2>${STEPN[n].t}</h2><p>${STEPN[n].s}</p></div></div>`;}
 function stepFoot(n){return `<div class="sft">${n>1?`<button class="ghost" data-step="${n-1}" type="button">→ ${STEPN[n-1].t}</button>`:'<span></span>'}${n<6?`<button class="cta" data-step="${n+1}" data-mark="${n}" type="button">הבא: ${STEPN[n+1].t} ←</button>`:`<button class="ghost" data-step="0" type="button">לכל השלבים</button>`}</div>`;}
-const needRoute=()=>`<div class="pempty"><p>השלב הזה נבנה מתוך המסלול שלכם, ועוד אין מסלול.</p><button class="cta" data-step="2" type="button">לבניית המסלול ←</button></div>`;
+const needRoute=()=>`<div class="pempty">${LINO('suitcase','lempty')}<p>השלב הזה נבנה מתוך המסלול שלכם, ועוד אין מסלול.</p><button class="cta" data-step="2" type="button">לבניית המסלול ←</button></div>`;
 function hubHTML(){const S=planState(),p=planPct(),nx=nextStep();
  return `${retBar()}<h2>התכנון שלי</h2><p class="plead">שישה שלבים, מהרעיון ועד דף טיול מוכן. ההתקדמות נשמרת, ואפשר לעצור בכל רגע ולחזור בדיוק לאותה נקודה.</p>
  <div class="pbar big"><i style="width:${p}%"></i></div><p class="ppct">${p?`${p}% מהתכנון הושלם`:'עוד לא התחלנו'}</p>
@@ -2391,7 +2393,7 @@ const SRI={'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode
 const ldJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');if(SRI[src]){s.integrity=SRI[src];s.crossOrigin='anonymous';}s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});
 let PDFBUSY=false;
 async function makePdf(pages){if(PDFBUSY){toastMsg('הקובץ כבר בהכנה, עוד רגע.');return;}PDFBUSY=true;
- const ov=document.createElement('div');ov.id='pdfov';ov.innerHTML='<div><span class="spin"></span><b>מכינים את ספר הטיול</b><small id="pdfst">טוענים...</small><span class="pdfbar"><i id="pdfpr"></i></span><small>זה לוקח כחצי דקה. אפשר להמתין כאן.</small></div>';document.body.appendChild(ov);
+ const ov=document.createElement('div');ov.id='pdfov';ov.innerHTML='<div>'+LINO('trip-book','lpdf')+'<b>מכינים את ספר הטיול</b><small id="pdfst">טוענים...</small><span class="pdfbar"><i id="pdfpr"></i></span><small>זה לוקח כחצי דקה. אפשר להמתין כאן.</small></div>';document.body.appendChild(ov);
  const st=(t,f)=>{const e=document.getElementById('pdfst');if(e)e.textContent=t;const b=document.getElementById('pdfpr');if(b&&f!=null)b.style.width=Math.round(f*100)+'%';};
  const box=document.createElement('div');box.id='pdfsrc';box.innerHTML=`<div class="book">${pages.join('')}</div>`;document.body.appendChild(box);
  const cache={};
@@ -2722,7 +2724,7 @@ const nsp=s=>nrm(s).replace(/ /g,'');
 function sRun(q){const r=$('#sres');q=nrm(q);if(!q){r.innerHTML='';return;}const qs=q.replace(/ /g,'');
  const sc=x=>{const t=nrm(x.t),ts=t.replace(/ /g,''),s=nsp(x.s);const e=x.e?nsp(x.e):'';const v=t.startsWith(q)||ts.startsWith(qs)||(e&&e.startsWith(qs))?3:t.includes(q)||ts.includes(qs)||(e&&e.includes(qs))?2:s.includes(qs)?1:0;return v?v+(x.k==='יעד'?.5:0):0;};
  const all=sIndex().map(x=>({x,sc:sc(x)})).filter(o=>o.sc).sort((a,b)=>b.sc-a.sc);const L=all.slice(0,24);
- r.innerHTML=L.length?L.map((o,i)=>`<button data-si="${SIDX.indexOf(o.x)}"><b>${esc(o.x.t)}</b><small>${esc(o.x.k)}</small></button>`).join('')+(all.length>24?`<p class="smore">ועוד ${all.length-24} תוצאות. נסו לחדד את החיפוש.</p>`:''):'<p>לא מצאנו. נסו מילה אחרת, או חפשו באנגלית.</p>';{const sc=$('#scount');if(sc)sc.textContent=all.length?`נמצאו ${all.length} תוצאות`:'אין תוצאות';}
+ r.innerHTML=L.length?L.map((o,i)=>`<button data-si="${SIDX.indexOf(o.x)}"><b>${esc(o.x.t)}</b><small>${esc(o.x.k)}</small></button>`).join('')+(all.length>24?`<p class="smore">ועוד ${all.length-24} תוצאות. נסו לחדד את החיפוש.</p>`:''):'<div class="lnone">'+LINO('shrug')+'<p>לא מצאנו. נסו מילה אחרת, או חפשו באנגלית.</p></div>';{const sc=$('#scount');if(sc)sc.textContent=all.length?`נמצאו ${all.length} תוצאות`:'אין תוצאות';}
  r.querySelectorAll('[data-si]').forEach(b=>b.onclick=()=>{const x=SIDX[+b.dataset.si];$('#sbox').hidden=true;
   if(x.tip){document.querySelector('.tab[data-view=tips]').click();setTimeout(()=>{const t=document.getElementById('t-'+x.tip);if(t){t.open=true;t.scrollIntoView({behavior:'smooth'});}},80);return;}
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view==='map'));showDest(x.d);
