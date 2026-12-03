@@ -1056,8 +1056,8 @@ html,.book{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sgrip{display:none}
 @media(max-width:980px){
  .panel.sheet::before{display:none}
- .panel.sheet .sgrip{display:block;position:sticky;top:-22px;z-index:5;width:100%;height:30px;margin:-22px 0 4px;background:transparent;border:0;cursor:grab;touch-action:none}
- .panel.sheet .sgrip::after{content:"";display:block;width:48px;height:5px;border-radius:5px;background:rgba(255,255,255,.35);margin:12px auto 0}
+ .panel.sheet .sgrip{display:block;position:sticky;top:-22px;z-index:5;width:100%;height:38px;margin:-24px 0 0;background:transparent;border:0;cursor:grab;touch-action:none}
+ .panel.sheet .sgrip::after{content:"";display:block;width:48px;height:5px;border-radius:5px;background:rgba(255,255,255,.35);margin:14px auto 0}
  .panel.sheet.mini{max-height:38svh}
  body.sheet-mini #cityf{bottom:calc(38svh + 8px)}
 }
@@ -1706,7 +1706,7 @@ button.gotap:focus-visible{outline:2px solid var(--gold);outline-offset:3px;bord
 .agepre{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 .agepre .chip.on{background:var(--gold);color:#2a1700;border-color:var(--gold)}
 .agepre .chip{color:var(--rice);cursor:pointer;padding:9px 14px;font:inherit;font-size:14px;font-weight:700}
-.qbrowse{display:block;margin:14px auto 0;color:var(--mist);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.qbrowse{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;margin:4px 0 14px;border:1px solid var(--edge);border-radius:14px;background:rgba(255,255,255,.06);color:var(--rice);font:700 15px Rubik,sans-serif;cursor:pointer}.qbrowse:hover{border-color:var(--gold)}
 
 /* תקציב: רשימת סעיפים */
 .bbar i.c0,.blist .c0{background:#f5a524}.bbar i.c1,.blist .c1{background:#2fbf9b}.bbar i.c2,.blist .c2{background:#5ec8ff}.bbar i.c3,.blist .c3{background:#c58bff}.bbar i.c4,.blist .c4{background:#ff7a3d}.bbar i.c5,.blist .c5{background:#9cb8b4}
@@ -2100,3 +2100,32 @@ details.nokos summary{cursor:pointer;font-weight:600;color:var(--mist)}
 .xacc>summary b{font:600 16px Rubik,sans-serif;color:var(--rice);flex:1}.xacc>summary small{color:var(--mist);font-size:12.5px}
 .xbody{padding:0 12px 12px}.xbody .srows{margin:4px 0}
 .tev.warn{border-color:rgba(255,122,61,.55);background:rgba(255,122,61,.08)}.tev.warn b{color:#ff9a6a}
+/* סרגל ההחלטות: קומפקטי במובייל, ובלי ספירה כשהיעד לא במסלול */
+.dbsp{flex:1}.dbadd{flex:none;border:1px solid var(--gold);background:rgba(245,165,36,.14);color:var(--gold);font:700 13px Rubik,sans-serif;border-radius:99px;padding:6px 12px;min-height:34px;cursor:pointer}
+@media(max-width:980px){.dbar .dbi{min-height:44px;padding:4px 2px;gap:2px}
+.dbar .dbi small,.dbar .dbopt{display:none}.dbar .dbi b{font-size:12px}.dbar .dbh{margin-bottom:5px}.dsec{scroll-margin-top:100px}}
+/* מחשב: פאנל התוכן רחב יותר, המפה עדיין גדולה */
+@media(min-width:981px){.stage{grid-template-columns:minmax(0,1fr) 420px}}
+@media(min-width:1100px){.stage{grid-template-columns:minmax(0,1fr) clamp(440px,40vw,620px)}}
+@media(min-width:981px){body.planning .stage{grid-template-columns:minmax(0,.8fr) minmax(520px,1.2fr)}}
+/* אזורי מגע של 44 פיקסלים לפחות במסכי מגע, בלי לשנות את המראה */
+@media(pointer:coarse),(max-width:980px){
+ .wxbtn,.mapfs{min-height:40px}
+ .shd .back,#pback{min-height:40px;display:inline-flex;align-items:center}
+ .sdots button,.say,.flink,.fc-g,.nav a.nv{position:relative}
+ .sdots button::before,.say::before,.poi::before,.flink::before,.fc-g::before,.nav a.nv::before{content:"";position:absolute;inset:-8px;z-index:0}
+ .flink{display:inline-block;padding:6px 0}
+ input[type=checkbox]{min-width:22px;min-height:22px}
+ label:has(>input[type=checkbox]){min-height:40px}
+}
+body.mapfull .mapfs{display:block!important}
+/* ספר הטיול: תבליטים בצד ימין, טקסט קריא יותר, קרדיטים צפופים */
+.bfood ul,.btips{list-style:none;padding:0}.bfood ul li,.btips li{position:relative;padding-right:16px}.bfood ul li::before,.btips li::before{content:"";position:absolute;right:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:#c27a00}
+.batt p,.bfood ul,.btips,.bgrid p,.bchk{font-size:15px}.stay{font-size:15px}
+.bcrl{columns:3;column-gap:18px;font-size:9.5px;line-height:1.35;color:#4b5d5d}.bcrl p{margin:0 0 3px;break-inside:avoid}.bcrl b{color:#0b3b42}
+.pdfbar{display:block;width:220px;height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0}.pdfbar i{display:block;height:100%;width:0;background:var(--gold,#f5a524);transition:width .3s}
+.mapfs.nudge{animation:fsnudge .9s ease 2;background:var(--gold);color:#2a1700;border-color:var(--gold)}
+@keyframes fsnudge{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.mapfs.nudge{animation:none}}
+#panel{overflow-anchor:none}
+.pin .nm{background:rgba(4,24,29,.6);padding:2px 7px;border-radius:7px}

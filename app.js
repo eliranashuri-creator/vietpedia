@@ -177,9 +177,9 @@ function renderStep(){clearTimeout(sTimer);const qb=$('#qbody');$('#quiz').class
  const viz=['intro','when','days','build','review'].includes(sk);setViz(viz);$('#quiz').dataset.s=sk;
  qb.scrollTop=0;
  if(sk==='intro'){vizClear();
-  qb.innerHTML=`<p class="kick">${svg('spark')} סטודיו הטיול</p><h2>בואו נבנה לכם את וייטנאם</h2><p class="sub">כמה שאלות קצרות, ונבנה לכם מסלול שמתאים בדיוק לכם. קודם, היכרות קצרה עם המדינה:</p>
+  qb.innerHTML=`<p class="kick">${svg('spark')} סטודיו הטיול</p><h2>בואו נבנה לכם את וייטנאם</h2><p class="sub">כמה שאלות קצרות, ונבנה לכם מסלול שמתאים בדיוק לכם. קודם, היכרות קצרה עם המדינה:</p><button type="button" class="qbrowse" id="qbrowse">🗺️ רק להסתכל קודם על המפה והיעדים</button>
   <div class="rgns">${Object.entries(RGN).map(([k,r])=>`<button type="button" class="rgn" data-r="${k}" style="--rc:${r.c}"><b>${r.t}<small>${r.s}</small></b><span>${r.d}</span></button>`).join('')}</div>
-  <ul class="facts"><li><b>1,650</b><span>ק"מ מצפון לדרום</span></li><li><b>2</b><span>שעות טיסה מהאנוי להו צ'י מין</span></li><li><b>3</b><span>אזורי אקלים שונים</span></li></ul><button type="button" class="linkbtn qbrowse" id="qbrowse">רק להסתכל קודם על המפה והיעדים ←</button>`;
+  <ul class="facts"><li><b>1,650</b><span>ק"מ מצפון לדרום</span></li><li><b>2</b><span>שעות טיסה מהאנוי להו צ'י מין</span></li><li><b>3</b><span>אזורי אקלים שונים</span></li></ul>`;
   $('#qbrowse').onclick=()=>$('#qskip').click();
   const B=[...qb.querySelectorAll('.rgn')];let k=0;const on=r=>{B.forEach(b=>b.classList.toggle('on',b.dataset.r===r));vizRegions(r);};
   const cyc=()=>{on(['N','C','S'][k%3]);k++;sTimer=setTimeout(k<3?cyc:()=>{on(null);vizRegions('all');},k<3?2300:2300);};
@@ -985,7 +985,7 @@ function decState(d){const id=d.id,A=ATT(d);
 function autoEat(d){if(DIET()==='cert')return [];const F=foodRows(d);const all=['loc','bib','fam','green','star'].flatMap(g=>F[g]||[]);
  return [...all.filter(r=>r.fit>0),...all.filter(r=>!(r.fit>0))].slice(0,2).map(r=>[r[0],String(r[1]||'').split(' · ')[0]]);}
 function decBar(d){const st=decState(d);
- return `<nav class="dbar" id="dbar" aria-label="ההחלטות שלכם ב${esc(d.he)}"><div class="dbh">${RET?`<button type="button" class="dbret" data-step="${RET}" aria-label="${RET===6?'חזרה להטיול שלי':'חזרה לתכנון'}">→ ${RET===6?'הטיול שלי':'לתכנון'}</button>`:''}<b>ההחלטות שלכם ב${esc(d.he)}</b><span class="dbp"><i style="width:${st.done/st.core*100}%"></i></span><small>${st.done}/${st.core}</small></div>
+ return `<nav class="dbar" id="dbar" aria-label="ההחלטות שלכם ב${esc(d.he)}"><div class="dbh">${RET?`<button type="button" class="dbret" data-step="${RET}" aria-label="${RET===6?'חזרה להטיול שלי':'חזרה לתכנון'}">→ ${RET===6?'הטיול שלי':'לתכנון'}</button>`:''}<b>ההחלטות שלכם ב${esc(d.he)}</b>${R.stops.some(x=>x.id===d.id)?`<span class="dbp"><i style="width:${st.done/st.core*100}%"></i></span><small>${st.done}/${st.core}</small>`:`<span class="dbsp"></span><button type="button" class="dbadd" data-addroute="${d.id}">+ הוספה למסלול</button>`}</div>
  <div class="dbs">${st.S.map((x,k)=>`<button type="button" class="dbi${x.opt?' opt':''}${x.ok?' ok':''}${x.wait?' wait':''}" data-dgo="${x.k}" aria-label="${x.t}${x.opt?' (רשות)':''}: ${esc(x.sum)}"><i aria-hidden="true">${x.ok?'✓':x.wait?'⏳':x.opt?'+':k+1}</i><b>${x.t}</b><small>${esc(x.sum)}</small></button>`).join('')}</div><p class="dbopt">1-2 בונים את המסלול. אוכל וטעימות הם רשות, אפשר גם בהמשך.</p></nav>`;}
 function attLi(d,x){const im=photos(d).find(e=>e.a===x.i);const lv=lvOf(d.id,x.i);
  const wn=SP().walk&&x.lv>=2?'<small class="wnote">דורש הליכה או מדרגות</small>':'';
@@ -1222,7 +1222,7 @@ function hotels(d){
 }
 function bindHotels(d){const re=()=>{const s=document.getElementById('hotels');const op=s.querySelector('.hmore[open]');s.outerHTML=hotels(d);bindHotels(d);if(op){const m=document.querySelector('#hotels .hmore');if(m)m.open=true;}};
  const hset=v=>{if(v)HSEL[d.id]=v;else delete HSEL[d.id];saveX();re();decBarUpd();};
- document.querySelectorAll('#hotels [data-hpick]').forEach(b=>b.onclick=()=>{const n=b.dataset.hpick;if((HSEL[d.id]||{}).h===n){hset(null);return;}hset({h:n});addFx(b,null,'המלון נשמר');});
+ document.querySelectorAll('#hotels [data-hpick]').forEach(b=>b.onclick=()=>{const n=b.dataset.hpick;const y0=b.getBoundingClientRect().top;const keep=()=>{const nb=document.querySelector(`#hotels [data-hpick="${CSS.escape(n)}"]`);const P=$('#panel');if(nb&&P)P.scrollTop+=nb.getBoundingClientRect().top-y0;return nb;};if((HSEL[d.id]||{}).h===n){hset(null);keep();return;}hset({h:n});const nb=keep();addFx(nb||b,null,'המלון נשמר');});
  const on=(q,f)=>{const b=document.querySelector('#hotels '+q);if(b)b.onclick=f;};
  on('[data-hlater]',()=>{hset({later:1});toastMsg('נשמר להמשך. זה יחכה לכם במרכז ההזמנות.');});
  on('[data-hclear]',()=>{hset(null);const m=document.querySelector('#hotels .hmore');if(m)m.open=true;});
@@ -1289,7 +1289,8 @@ function declutterNow(){if(!map||!map.project)return;
  P.forEach((o,k)=>{o.q={x:o.p.x+(k%3-1)*.01,y:o.p.y+((k>>1)%3-1)*.01};});
  for(let it=0;it<120;it++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i].q,b=P[j].q;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<32){if(d<.05){const an=(i*7+j*3)%12/12*2*Math.PI;dx=Math.cos(an);dy=Math.sin(an);d=1;}
    const wi=P[i].f&&!P[j].f?.8:!P[i].f&&P[j].f?.2:.5;const k=(32-d)/d;a.x-=dx*k*wi;a.y-=dy*k*wi;b.x+=dx*k*(1-wi);b.y+=dy*k*(1-wi);moved=true;}}if(!moved)break;}
- P.forEach(o=>o.m.setOffset&&o.m.setOffset([Math.round(o.q.x-o.p.x),Math.round(o.q.y-o.p.y)]));
+ // הזזה מוגבלת: נקודה לעולם לא מוצגת רחוק מהמיקום האמיתי שלה (עד 16 פיקסלים). בזום רחוק הן חופפות, וזום מקרוב פורש אותן
+ P.forEach(o=>{let dx=o.q.x-o.p.x,dy=o.q.y-o.p.y;const r=Math.hypot(dx,dy);if(r>16){dx*=16/r;dy*=16/r;}o.m.setOffset&&o.m.setOffset([Math.round(dx),Math.round(dy)]);});
  // 2. שמות: הכי חשובים קודם, ומה שמתנגש עם שם שכבר הוצג נעלם
  requestAnimationFrame(()=>{const box=document.getElementById('map');if(!box)return;const W=box.getBoundingClientRect();
   const L=[];const add=(el,lab,pri)=>{if(!el||el.hidden||!lab)return;lab.classList.remove('lhide');L.push({el,lab,pri});};
@@ -1564,7 +1565,7 @@ function orderStops(ids){
  // סיום: בשער השני אם יש שניים, אחרת עלות החזרה לשער הקרוב (שם טסים הביתה)
  const eb=i=>prof&&prof.endbeach&&!(R.exit&&byId(R.exit))&&ids.some(x=>KIND[x]==='beach')&&KIND[ids[i]]!=='beach'?8:0;
  const endCost=i=>eb(i)+endCost0(i);
- const endCost0=i=>{const id=ids[i];if(R.exit&&byId(R.exit)){if(id===R.exit)return 0;return ids.includes(R.exit)?1e9:legCost(id,R.exit);}if(GW.includes(id))return 0;const g2=gws.length>=2&&L<0;return g2?1e9:Math.min(...GW.map(g=>legCost(id,g)-(ids.includes(g)?2.5:0)));};
+ const endCost0=i=>{const id=ids[i];if(R.exit&&byId(R.exit)){if(id===R.exit)return 0;return ids.includes(R.exit)?1e9:legCost(id,R.exit);}if(GW.includes(id))return 0;const g2=gws.length>=2&&L<0;return (g2?1.5:0)+Math.min(...GW.map(g=>legCost(id,g)-(ids.includes(g)?2.5:0)));};
  // הלד-קארפ: הסדר הזול ביותר לפי מטריצת עלויות
  const hk=M=>{const FULL=1<<n,dp=new Float64Array(FULL*n).fill(1e12),par=new Int16Array(FULL*n).fill(-1);
   for(let i=0;i<n;i++)dp[(1<<i)*n+i]=startCost(i);
@@ -1573,7 +1574,7 @@ function orderStops(ids){
   let best=-1,bv=1e12;for(let i=0;i<n;i++){const v=dp[(FULL-1)*n+i]+endCost(i);if(v<bv){bv=v;best=i;}}
   const o=[];let m=FULL-1,i=best;while(i>=0){o.unshift(i);const p=par[m*n+i];m&=~(1<<i);i=p;}return o;};
  // בלי זיגזג: מסלול שעולה צפונה (או יורד דרומה) נענש על כל קטע שחוזר אחורה
- const lat=ids.map(id=>byId(id).ll[1]);const BK=2.4;
+ const lat=ids.map(id=>byId(id).ll[1]);const BK=3.8;
  const pen=(o,dir)=>{if(!dir)return 0;let p=0;for(let k=1;k<o.length;k++){const d=(lat[o[k]]-lat[o[k-1]])*dir;if(d<0)p-=d*BK;}return p;};
  const cost=o=>{let c=startCost(o[0])+endCost(o[o.length-1]);for(let k=1;k<o.length;k++)c+=C[o[k-1]][o[k]];return c;};
  const dirOf=o=>{const a=lat[o[0]],idEnd=ids[o[o.length-1]];const ex=GW.includes(idEnd)?idEnd:GW.map(g=>[g,legCost(idEnd,g)]).sort((x,y)=>x[1]-y[1])[0][0];const b=byId(ex).ll[1];return b-a>1.5?1:a-b>1.5?-1:0;};
@@ -1880,9 +1881,11 @@ function bindLegHover(){if(bindLegHover.on||!map.on)return;bindLegHover.on=1;
  map.on('mouseleave','route-hit',()=>{map.getCanvas().style.cursor='';});
  map.on('click','route-hit',e=>{const f=e.features&&e.features[0];if(!f)return;const i=+f.properties.i;if(!(i>0&&i<=R.stops.length))return;if(document.body.classList.contains('mapfull'))mapFull(false);openLeg=i;showPlan(2);setTimeout(()=>{const t=document.querySelector(`[data-lo="${i}"]`);if(t){t.scrollIntoView({block:'center',behavior:'smooth'});t.focus({preventScroll:true});}},450);});}
 // מפה במסך מלא בנייד: בתצוגה הרגילה היא לא זזה בגלילה, ובמסך מלא יש שליטה מלאה
-function mapFull(on){document.body.classList.toggle('mapfull',on);const b=$('#mapfs');if(b){b.setAttribute('aria-expanded',on);b.innerHTML=on?'✕ סגירה':'⤢ הגדלה';b.setAttribute('aria-label',on?'סגירה של המפה במסך מלא':'הגדלה של המפה למסך מלא');}
- try{if(map&&map.cooperativeGestures)on?map.cooperativeGestures.disable():(matchMedia('(pointer:coarse)').matches||innerWidth<980)&&map.cooperativeGestures.enable();}catch(e){}setTimeout(()=>{try{map&&map.resize&&map.resize();}catch(e){}},60);}
-{const c=document.getElementById('mapcard');if(c){const b=document.createElement('button');b.type='button';b.id='mapfs';b.className='mapfs';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','הגדלה של המפה למסך מלא');b.innerHTML='⤢ הגדלה';b.onclick=()=>mapFull(!document.body.classList.contains('mapfull'));c.appendChild(b);}}
+function mapFull(on,fromPop){const was=document.body.classList.contains('mapfull');if(was===!!on)return;document.body.classList.toggle('mapfull',on);if(on)ovPush(()=>mapFull(false,true));else if(!fromPop)ovDone();const b=$('#mapfs');if(b){b.setAttribute('aria-expanded',on);b.innerHTML=on?'✕ סגירה':'⤢ הגדלה';b.setAttribute('aria-label',on?'סגירה של המפה במסך מלא':'הגדלה של המפה למסך מלא');}
+ try{if(map&&map.cooperativeGestures)on?map.cooperativeGestures.disable():(matchMedia('(pointer:coarse)').matches||innerWidth<980)&&map.cooperativeGestures.enable();}catch(e){}setTimeout(()=>{try{map&&map.resize&&map.resize();if(on&&curDest&&poiMk.length){const b=new maplibregl.LngLatBounds(curDest.ll,curDest.ll);poiMk.forEach(m=>b.extend(m.getLngLat()));map.fitBounds(b,{padding:{top:70,bottom:50,left:40,right:40},maxZoom:13,duration:700});}}catch(e){}},60);}
+{const c=document.getElementById('mapcard');if(c){const b=document.createElement('button');b.type='button';b.id='mapfs';b.className='mapfs';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','הגדלה של המפה למסך מלא');b.innerHTML='⤢ הגדלה';b.onclick=()=>mapFull(!document.body.classList.contains('mapfull'));c.appendChild(b);
+ // גרירה באצבע אחת על המפה הקטנה גוללת את העמוד: מאירים את כפתור ההגדלה כדי שיהיה ברור איך מזיזים את המפה
+ let nt=0;c.addEventListener('touchmove',e=>{if(e.touches.length!==1||document.body.classList.contains('mapfull'))return;clearTimeout(nt);b.classList.add('nudge');nt=setTimeout(()=>b.classList.remove('nudge'),1800);},{passive:true});}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mapfull'))mapFull(false);});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-legopen]');if(!b)return;const i=+b.dataset.legopen;openLeg=i;showPlan(2);setTimeout(()=>document.querySelector(`[data-lo="${i}"]`)?.scrollIntoView({block:'center',behavior:'smooth'}),400);});
 
@@ -2327,7 +2330,7 @@ function bookFood(d){const E=EAT[d.id]||{};const MN={b:'בוקר',l:'צהריי�
 function bookImg(src,cls,cr){return src?`<img class="${cls||''}" src="${esc(src)}" alt="" loading="eager" decoding="sync">`:'';}
 function buildBook(){const B=bookDays();const p=party();const m=curMonth();const S=planState();const used=[];
  const pic=(d,big)=>{const ph=photos(d)[0];used.push({cap:d.he,...ph});return big?ph.u:(ph.m||ph.s);};
- const first=R.stops.length?byId(R.stops[0].id):byId('halong');
+ const first=(()=>{const ids=R.stops.map(x=>x.id);const pref=['halong','ninhbinh','sapa','hagiang','phuquoc','quynhon','nhatrang','condao','dalat','phongnha','hoian'].find(x=>ids.includes(x));return byId(pref||ids[0]||'halong');})();
  const has=!!(prof&&prof.d1);const dates=has?fmtR(B.start,B.end):m?'ב'+MON[m-1]:'';
  const cover=`<section class="bp cover"><div class="cimg" style="background-image:url('${esc(pic(first,true))}')"></div><div class="cin"><img class="clogo" src="img/brand/logo-dark.png" alt="GlobeMaestro"><small>ספר הטיול</small><h1>וייטנאם</h1>${NAMES()?`<p class="cnames">הטיול של ${esc(NAMES())}</p>`:''}<p class="csub">${esc([WHO[prof&&prof.who]||'',B.nights?`${B.days} ימים, ${B.nights} לילות`:''].filter(Boolean).join(' · '))}</p>${dates?`<p class="cdates">${esc(dates)}</p>`:''}
   <ol class="croute">${R.stops.map((s,k)=>`<li><b>${k+1}</b>${esc(byId(s.id).he)}</li>`).join('')}</ol></div><div class="cfoot">נבנה ב-GlobeMaestro · ${new Date().toLocaleDateString('he-IL')}</div></section>`;
@@ -2364,7 +2367,7 @@ function buildBook(){const B=bookDays();const p=party();const m=curMonth();const
   ${(G.tips||[]).length?`<h3>טיפים (תשר)</h3><ul class="btips">${G.tips.slice(0,4).map(t=>`<li><b>${esc(t[0])}:</b> ${esc(t[1])}</li>`).join('')}</ul>`:''}</section>`;
  const seen=new Set();const cr=used.filter(x=>x&&x.u&&!seen.has(x.u)&&seen.add(x.u));
  const credits=`<section class="bp bcred"><header class="bh"><small>קרדיטים</small><h2>תמונות ורישיונות</h2></header><p class="bnote">התצלומים מ-Wikimedia Commons, לפי הרישיון של כל אחד, והוקטנו או נחתכו. תמונות שמסומנות "הדמיית AI" אינן צילום של המקום. המידע נבדק בקפידה, אבל כדאי לאמת מחירים ושעות לפני הנסיעה.</p>
-  <table class="bcr"><tr><th>תמונה</th><th>צילום</th><th>רישיון</th></tr>${cr.map(x=>{const ai=x.ai||x.lic==='הדמיית AI';return `<tr><td>${esc(x.cap||'')}</td><td>${ai?'הדמיית AI':`<bdi>${esc(cleanBy(x.by)||'לא צוין')}</bdi>`}</td><td>${ai?'-':`<bdi>${esc(x.lic||'')}</bdi>`}</td></tr>`;}).join('')}</table></section>`;
+  <div class="bcrl">${cr.map(x=>{const ai=x.ai||x.lic==='הדמיית AI';return `<p><b>${esc(x.cap||'')}</b> · ${ai?'הדמיית AI':`<bdi>${esc(cleanBy(x.by)||'לא צוין')}</bdi> · <bdi>${esc(x.lic||'')}</bdi>`}</p>`;}).join('')}</div></section>`;
  // ההזמנות שלי: כל מה שסומן כהוזמן, עם מספר אישור, במקום אחד לשדה התעופה
  const BI=bookItems().filter(isOk);const bks=BI.length?`<section class="bp"><header class="bh"><small>לשמור בהישג יד</small><h2>ההזמנות שלי</h2></header>
   <table class="bbk"><tr><th>מה</th><th>פרטים</th><th>מספר אישור</th></tr>${BI.map(it=>`<tr><td><b${it.ltr?' dir="auto"':''}>${esc(it.t)}</b></td><td>${String(it.sub).replace(/<[^>]+>/g,'')}</td><td dir="ltr">${esc((CONF[it.k]||{}).c||'')}</td></tr>`).join('')}</table>
@@ -2378,15 +2381,17 @@ function openBook(){if(!R.stops.length){toastMsg('קודם בונים מסלול
  v.hidden=false;document.body.classList.add('lb-open');
  const fit=()=>{const w=v.querySelector('.bvwrap').clientWidth-24;const s=v._z?Math.max(.8,Math.min(1,w/794)):Math.min(1,w/794);const bk=v.querySelector('.book'),sz=v.querySelector('.bsz');bk.style.setProperty('--bs',s);sz.style.width=Math.round(794*s)+'px';sz.style.height=Math.ceil(bk.offsetHeight*s)+'px';};fit();addEventListener('resize',fit);v.querySelectorAll('.book img').forEach(im=>{im.addEventListener('load',fit);const bad=()=>{im.style.display='none';fit();};im.addEventListener('error',bad);if(im.complete&&!im.naturalWidth&&im.src)bad();});setTimeout(fit,600);
  v._z=false;{const z=v.querySelector('#bvz');if(z)z.onclick=()=>{v._z=!v._z;z.setAttribute('aria-pressed',v._z);z.textContent=v._z?'🔍 הקטנה':'🔍 הגדלה';fit();};}
- v.querySelector('#bvx').onclick=()=>{v.hidden=true;document.body.classList.remove('lb-open');removeEventListener('resize',fit);};
+ const shut=fromPop=>{if(v.hidden)return;v.hidden=true;document.body.classList.remove('lb-open');removeEventListener('resize',fit);document.removeEventListener('keydown',esc1);if(!fromPop)ovDone();};
+ const esc1=e=>{if(e.key==='Escape'&&!document.getElementById('pdfov'))shut();};document.addEventListener('keydown',esc1);ovPush(()=>shut(true));
+ v.querySelector('#bvx').onclick=()=>shut();
  v.querySelector('#bvdl').onclick=()=>{if(BOOKCFG.paywall){toastMsg('התשלום עוד לא מחובר.');return;}makePdf(pages);};}
 /* ---------- הורדת PDF אמיתי ישירות בדפדפן (בלי הדפסה ובלי שרת) ---------- */
 const SRI={'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js':'sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js':'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js':'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk'};
 const ldJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');if(SRI[src]){s.integrity=SRI[src];s.crossOrigin='anonymous';}s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});
 let PDFBUSY=false;
-async function makePdf(pages){if(PDFBUSY)return;PDFBUSY=true;
- const ov=document.createElement('div');ov.id='pdfov';ov.innerHTML='<div><span class="spin"></span><b>מכינים את הקובץ שלכם</b><small id="pdfst">טוענים...</small></div>';document.body.appendChild(ov);
- const st=t=>{const e=document.getElementById('pdfst');if(e)e.textContent=t;};
+async function makePdf(pages){if(PDFBUSY){toastMsg('הקובץ כבר בהכנה, עוד רגע.');return;}PDFBUSY=true;
+ const ov=document.createElement('div');ov.id='pdfov';ov.innerHTML='<div><span class="spin"></span><b>מכינים את ספר הטיול</b><small id="pdfst">טוענים...</small><span class="pdfbar"><i id="pdfpr"></i></span><small>זה לוקח כחצי דקה. אפשר להמתין כאן.</small></div>';document.body.appendChild(ov);
+ const st=(t,f)=>{const e=document.getElementById('pdfst');if(e)e.textContent=t;const b=document.getElementById('pdfpr');if(b&&f!=null)b.style.width=Math.round(f*100)+'%';};
  const box=document.createElement('div');box.id='pdfsrc';box.innerHTML=`<div class="book">${pages.join('')}</div>`;document.body.appendChild(box);
  const cache={};
  try{
@@ -2396,17 +2401,17 @@ async function makePdf(pages){if(PDFBUSY)return;PDFBUSY=true;
   const toBlob=u=>{if(!u||u.startsWith('data:')||u.startsWith('blob:'))return Promise.resolve(u);if(cache[u])return cache[u];
    const abs=new URL(u,location.href);const same=abs.origin===location.origin;if(!same)abs.searchParams.set('vpdf','1');
    return cache[u]=fetch(abs.href,{mode:same?'same-origin':'cors',cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>URL.createObjectURL(b)).catch(()=>null);};
-  const imgs=[...box.querySelectorAll('img')],bgs=[...box.querySelectorAll('[style*="background-image"]')];const tot=imgs.length+bgs.length;const tick=()=>st(`טוענים תמונות... ${++done} מתוך ${tot}`);
+  const imgs=[...box.querySelectorAll('img')],bgs=[...box.querySelectorAll('[style*="background-image"]')];const tot=imgs.length+bgs.length;const tick=()=>{++done;st(`טוענים תמונות... ${done} מתוך ${tot}`,.3*done/Math.max(1,tot));};
   await Promise.all([...imgs.map(async i=>{i.loading='eager';const b=await toBlob(i.getAttribute('src'));tick();if(!b){i.style.display='none';return;}i.src=b;if(!i.complete)await new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,8000);});}),
    ...bgs.map(async e=>{const m=e.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/);const b=m&&await toBlob(m[1]);tick();if(b)e.style.backgroundImage=`url("${b}")`;})]);
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  splitPages(box);const {jsPDF}=window.jspdf;const P=[...box.querySelectorAll('.bp')];const mob=innerWidth<700;const sc=mob?1.5:2;let pdf=null;
-  for(let k=0;k<P.length;k++){st(`עמוד ${k+1} מתוך ${P.length}`);
+  flowChapters(box);splitPages(box);packPages(box);const {jsPDF}=window.jspdf;const P=[...box.querySelectorAll('.bp')];const mob=innerWidth<700;const sc=mob?1.5:2;let pdf=null;
+  for(let k=0;k<P.length;k++){st(`מעמדים עמוד ${k+1} מתוך ${P.length}`,.3+.68*k/P.length);
    const c=await html2canvas(P[k],{scale:sc,useCORS:false,allowTaint:false,backgroundColor:'#fffdf7',logging:false,windowWidth:900});
    const wmm=210,hmm=Math.max(297,c.height/c.width*wmm);const img=c.toDataURL('image/jpeg',.86);
    if(!pdf)pdf=new jsPDF({unit:'mm',format:[wmm,hmm],orientation:'portrait',compress:true});else pdf.addPage([wmm,hmm],'portrait');
    pdf.addImage(img,'JPEG',0,0,wmm,hmm,undefined,'FAST');c.width=c.height=0;await new Promise(r=>setTimeout(r,0));}
-  st('שומרים...');const name='GlobeMaestro - ספר הטיול שלי.pdf';const blob=pdf.output('blob');const file=new File([blob],name,{type:'application/pdf'});
+  st('שומרים...',1);const name=(()=>{let d='';try{const B=bookDays();d=B.days?`-${B.days}-days`:'';}catch(e){}return `GlobeMaestro-Vietnam${d}.pdf`;})();const blob=pdf.output('blob');const file=new File([blob],name,{type:'application/pdf'});
   if(mob&&navigator.canShare&&navigator.canShare({files:[file]})){ov.remove();try{await navigator.share({files:[file],title:'ספר הטיול שלי'});}catch(e){if(e&&e.name!=='AbortError')dlBlob(blob,name);}}
   else{dlBlob(blob,name);toastMsg('הקובץ ירד למכשיר שלכם.');}
  }catch(e){console.warn('pdf',e);toastMsg('לא הצלחנו ליצור קובץ. פותחים חלון הדפסה, ושם בוחרים "שמירה כ-PDF".');ov.remove();box.remove();PDFBUSY=false;printBook(pages);return;}
@@ -2414,8 +2419,19 @@ async function makePdf(pages){if(PDFBUSY)return;PDFBUSY=true;
 // עמוד ארוך מדי מתפצל לעמוד המשך, בגבול של בלוק שלם (יום, אוכל וכו'), כדי שכותרת לא תיחתך בתחתית
 function splitPages(root){const H=1123,PAD=56;let guard=0;
  for(let p of [...root.querySelectorAll('.bp')]){while(p.scrollHeight>H+4&&guard++<60){const kids=[...p.children];const top=p.getBoundingClientRect().top;
-  const cut=kids.findIndex((c,j)=>j>0&&c.getBoundingClientRect().bottom-top>H-PAD);if(cut<1)break;
+  let cut=kids.findIndex((c,j)=>j>0&&c.getBoundingClientRect().bottom-top>H-PAD);if(cut<1)break;
+  // כותרת או תמונת פתיחה של פרק לא נשארות לבד בתחתית העמוד
+  while(cut>1&&kids[cut-1].matches('.chero,h2,h3,header'))cut--;
   const n=document.createElement('section');n.className='bp bcont';kids.slice(cut).forEach(c=>n.appendChild(c));p.after(n);p=n;}}}
+// עמודים קצרים מתאחדים: פרק שנכנס בשארית העמוד הקודם ממשיך שם, ואין עמודים חצי ריקים או עמוד עם זנב בלבד
+// כל הפרקים זורמים ברצף, ופרק חדש מתחיל באמצע עמוד אם יש מקום, כמו בספר טיולים
+function flowChapters(root){const C=[...root.querySelectorAll('.bp.chap')];for(let i=1;i<C.length;i++){const a=C[i-1],b=C[i];if(b.previousElementSibling!==a)continue;
+ const k=[...b.children];if(k[0])k[0].style.marginTop='30px';k.forEach(c=>a.appendChild(c));b.remove();C[i]=a;}}
+function packPages(root){const H=1123,PAD=56;const used=p=>{const k=[...p.children];if(!k.length)return 0;return k[k.length-1].getBoundingClientRect().bottom-p.getBoundingClientRect().top;};
+ let P=[...root.querySelectorAll('.bp')];
+ for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(a.classList.contains('cover')||!(b.classList.contains('chap')||b.classList.contains('bcont')||b.classList.contains('bcred')))continue;
+  const top=b.classList.contains('chap')?0:PAD;const need=used(b)-top;if(used(a)+28+need>H-PAD)continue;
+  const k=[...b.children];if(k[0])k[0].style.marginTop=(b.classList.contains('chap')?'28px':'18px');k.forEach(c=>a.appendChild(c));b.remove();P.splice(i,1);i--;}}
 function dlBlob(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 function printBook(pages){let b=document.getElementById('bprint');if(!b){b=document.createElement('div');b.id='bprint';document.body.appendChild(b);}
  b.innerHTML=`<div class="book">${pages.join('')}</div>`;document.body.classList.add('booking');
@@ -2665,7 +2681,11 @@ function applyHash(){const h=location.hash;if(/^#[rws]=/.test(h))return;navLock=
    if(i!=null){if(typeof openPoi==='function'&&map)setTimeout(()=>openPoi(d,+i),curDest&&curDest.id===id?0:500);else showPoiPanel(id,+i);}else poiShut();}
   else{poiShut();if(curDest&&$('#pback'))$('#pback').click();else{const t=document.querySelector('.tab[data-view=map]');if(!t.classList.contains('on'))t.click();}}
  }finally{setTimeout(()=>{navLock=false;},0);}}
-addEventListener('popstate',applyHash);
+/* שכבות על המסך (מפה מלאה, ספר הטיול): כפתור "חזור" של הדפדפן סוגר אותן ולא עוזב את המסך */
+const OVS=[];let ovSkip=0;
+function ovPush(close){OVS.push(close);try{history.pushState({ov:OVS.length},'',location.href);}catch(e){}}
+function ovDone(){if(!OVS.length)return;OVS.pop();if(history.state&&history.state.ov){ovSkip++;history.back();}}
+addEventListener('popstate',()=>{if(ovSkip){ovSkip--;return;}if(OVS.length){const c=OVS.pop();c();return;}applyHash();});
 
 /* ---------- ניווט ---------- */
 const VN_BB=[[102.3,8.5],[109.6,23.4]];
