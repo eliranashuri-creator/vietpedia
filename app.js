@@ -861,9 +861,9 @@ const AUD={all:'מתאים לכולם',adult:'למבוגרים',young:'קהל צ
 function placeNav(n,where,d){const q=n+', '+(where||'')+', '+d.en;return `<div class="nav"><a href="${esc(gmaps(q))}" class="nv" target="_blank" rel="noopener" aria-label="${esc(n)} בגוגל מפות">${svg('pin')}<span>מפות</span></a><a href="${esc(waze(q))}" class="nv" target="_blank" rel="noopener" aria-label="ניווט לְ${esc(n)} ב-Waze">${svg('nav')}<span>Waze</span></a></div>`;}
 // תמונה לבית קפה: צילום של המקום, או של המשקה שבגללו באים (מסומן "להמחשה")
 function cafePh(n){const L=(window.VP_CAFEIMG||{})[n];if(!L||!L.length)return '';const a=L[0];
- return `<button type="button" class="ncph" data-cph="${esc(n)}" aria-label="תמונות: ${esc(n)}"><img src="${esc(a.s)}" alt="${esc(a.cap)}" loading="lazy" onerror="this.parentNode.remove()">${a.k==='drink'?'<i>המשקה, להמחשה</i>':''}${L.length>1?`<em>+${L.length-1}</em>`:''}</button>`;}
+ return `<button type="button" class="ncph" data-cph="${esc(n)}" aria-label="תמונות: ${esc(n)}"><img src="${esc(a.s)}" alt="${esc(a.cap)}" loading="lazy" onerror="this.parentNode.remove()">${a.k==='drink'?'<i>המשקה, להמחשה</i>':a.k==='ai'?'<i>הדמיית AI</i>':''}${L.length>1?`<em>+${L.length-1}</em>`:''}</button>`;}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cph]');if(!b)return;e.preventDefault();const L=(window.VP_CAFEIMG||{})[b.dataset.cph]||[];
- lightbox(L.map(x=>({u:x.u,cap:x.k==='drink'?x.cap+' (להמחשה, לא מבית הקפה)':x.cap,by:x.by,lic:x.lic,src:x.src})),0);});
+ lightbox(L.map(x=>({u:x.u,cap:x.k==='drink'?x.cap+' (להמחשה, לא מבית הקפה)':x.k==='ai'?x.cap+' (הדמיית AI, לא מבית הקפה)':x.cap,by:x.by,lic:x.lic,src:x.src})),0);});
 function nightCafe(d){const N=(window.VP_NIGHT||{})[d.id]||[],C=(window.VP_CAFE||{})[d.id]||[];if(!N.length&&!C.length)return '';
  const NT=window.VP_NIGHTT||{},CT=window.VP_CAFET||{};const fitTag=f=>f===2?'<span class="fit">✓ מתאים לכם</span>':'';
  const cafes=C.map(x=>({x,f:cafeFit(x)})).sort((a,b)=>b.f-a.f);const night=N.map(x=>({x,f:nightFit(x)})).sort((a,b)=>b.f-a.f);
