@@ -2174,3 +2174,12 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 .nctl .npool{margin-top:8px}.nctl .npool>b{font-size:14px;color:var(--gold)}.nctl .nbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .nctl .balb small{display:block;font-size:11.5px;opacity:.8}
 .nctl .balb.ext{margin-top:6px}
+/* לינו: פוזות נוספות */
+.ralt .lside,.npool .lside{float:left;width:54px;margin:-4px 0 4px 8px;animation:lpop .45s ease-out both}
+.pbx summary .lsum{display:inline-block;width:34px;vertical-align:middle;margin-inline-end:6px}
+#vtoast .ltoast{display:inline-block;width:46px;vertical-align:middle;margin-inline-end:8px;animation:lpop .45s ease-out both}
+#sres .lnone{padding:14px 0}
+#vtoast:has(.ltoast){display:flex;align-items:center;gap:10px;max-width:min(360px,92vw);text-align:start;line-height:1.45}
+#vtoast .ltoast{width:52px;flex:none;margin:0}
+#sres:empty{min-height:150px;background:url(img/lino/searching.webp) center 12px/88px auto no-repeat;position:relative}
+#sres:empty::after{content:"מה מחפשים? יעד, אטרקציה, מנה או טיפ.";position:absolute;top:118px;left:0;right:0;text-align:center;color:var(--mist);font-size:14px}
