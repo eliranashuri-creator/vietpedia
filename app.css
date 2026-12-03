@@ -2144,7 +2144,7 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 @keyframes lhop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes lpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 @keyframes lsway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-.lintro{float:left;width:92px;margin:-4px 2px 4px 8px;animation:lhop 2.6s ease-in-out infinite}
+.lintro{float:left;width:92px;margin:12px 2px 4px 8px;animation:lhop 2.6s ease-in-out infinite}
 .bmeter .lbuild{width:74px;flex:none;animation:lsway 1.6s ease-in-out infinite;transform-origin:50% 90%}
 .bmeter .lbuild.lpop{animation:lpop .5s ease-out both,lhop 2.4s ease-in-out .5s infinite}
 .ldone{width:104px;margin:0 auto;animation:lpop .5s ease-out both}
