@@ -1,4 +1,4 @@
-// GlobeMaestro - השמות בווייטנאמית של היעדים והאטרקציות (באותו סדר כמו באפליקציה), להצגה ולהשמעה
+// Tripalino - השמות בווייטנאמית של היעדים והאטרקציות (באותו סדר כמו באפליקציה), להצגה ולהשמעה
 window.VP_VI={
  dest:{hanoi:'Hà Nội',halong:'Vịnh Hạ Long',ninhbinh:'Ninh Bình',sapa:'Sa Pa',hagiang:'Hà Giang',caobang:'Cao Bằng',phongnha:'Phong Nha',hue:'Huế',danang:'Đà Nẵng',hoian:'Hội An',quynhon:'Quy Nhơn',nhatrang:'Nha Trang',dalat:'Đà Lạt',muine:'Mũi Né',hcmc:'Thành phố Hồ Chí Minh',mekong:'Đồng bằng sông Cửu Long',phuquoc:'Phú Quốc',condao:'Côn Đảo'},
  att:{

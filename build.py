@@ -23,7 +23,7 @@ seo=sp.run(['node','-e',r'''global.window={};for(const f of ['data','content'])r
 console.log(JSON.stringify(W.VP_DEST.map(d=>({id:d.id,he:d.he,en:d.en,blurb:d.blurb,region:d.region,ll:d.ll,do:((W.VP_CONTENT[d.id]||{}).do||[]).map(x=>x[0])}))))'''],capture_output=True,text=True,check=True).stdout
 D=json.loads(seo);U='https://eliranashuri-creator.github.io/vietpedia/'
 esc=lambda t:str(t or '').replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
-ld={'@context':'https://schema.org','@graph':[{'@type':'WebSite','name':'GlobeMaestro','url':U,'inLanguage':'he','description':'המדריך המקיף לווייטנאם למטייל הישראלי'},
+ld={'@context':'https://schema.org','@graph':[{'@type':'WebSite','name':'Tripalino','url':U,'inLanguage':'he','description':'המדריך המקיף לווייטנאם למטייל הישראלי'},
  {'@type':'ItemList','name':'יעדים בווייטנאם','itemListElement':[{'@type':'ListItem','position':i+1,'item':{'@type':'TouristDestination','name':d['he'],'alternateName':d['en'],'description':d['blurb'],'geo':{'@type':'GeoCoordinates','latitude':d['ll'][1],'longitude':d['ll'][0]}}} for i,d in enumerate(D)]}]}
 blk='<!--SEO-->\n<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False)+'</script>\n<noscript><section class="seo"><h2>היעדים בווייטנאם</h2>'+''.join(f'<article><h3><a href="vietnam/{d["id"]}/">{esc(d["he"])} ({esc(d["en"])})</a></h3><p>{esc(d["blurb"])}</p><p>מה עושים: {esc(", ".join(d["do"]))}</p></article>' for d in D)+'</section></noscript>\n<!--/SEO-->'
 if '<!--SEO-->' in h: h=re.sub(r'<!--SEO-->.*?<!--/SEO-->',lambda m:blk,h,flags=re.S)

@@ -2121,7 +2121,7 @@ function showTips(){say('המדריך');
  const kos=kosInt();
  const sec=(id,t,body,open)=>`<details class="tsec"${open?' open':''} id="t-${id}"><summary>${t}</summary><div class="tbody">${body}</div></details>`;
  el.innerHTML=`${RET?retBar():'<button class="back" id="tback">→ חזרה למפה</button>'}<h2>המדריך: טיפים וויזה</h2><p>כל מה שצריך לסגור לפני הנסיעה. המידע נבדק ב${esc(T.checked)}.</p>
- ${sec('visa','ויזה',`<ul class="tl">${T.visa.map(v=>`<li><b>${esc(v[0])}</b>${bd(v[1])}</li>`).join('')}</ul><a class="cta tcta" href="https://evisa.gov.vn" target="_blank" rel="noopener">לפורטל הוויזה הרשמי</a>${AFF.visaLive?`<div class="vserv"><b>לא בא לכם להתעסק עם טופס באנגלית?</b><p>נמלא אותו בשבילכם, נבדוק כל פרט מול הדרכון, והוויזה תגיע אליכם למייל. 149 ש"ח לכניסה אחת, כולל האגרה הממשלתית.</p><a href="${esc(AFF.visaForm)}" target="_blank" rel="noopener">ממלאים בשבילי ←</a><small>שירות פרטי של GlobeMaestro, לא קשור לממשלת וייטנאם. אפשר תמיד להגיש לבד באתר הרשמי ב-25 דולר.</small></div>`:''}<p class="srcs">מקורות: ${T.visaSrc.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`,true)}
+ ${sec('visa','ויזה',`<ul class="tl">${T.visa.map(v=>`<li><b>${esc(v[0])}</b>${bd(v[1])}</li>`).join('')}</ul><a class="cta tcta" href="https://evisa.gov.vn" target="_blank" rel="noopener">לפורטל הוויזה הרשמי</a>${AFF.visaLive?`<div class="vserv"><b>לא בא לכם להתעסק עם טופס באנגלית?</b><p>נמלא אותו בשבילכם, נבדוק כל פרט מול הדרכון, והוויזה תגיע אליכם למייל. 149 ש"ח לכניסה אחת, כולל האגרה הממשלתית.</p><a href="${esc(AFF.visaForm)}" target="_blank" rel="noopener">ממלאים בשבילי ←</a><small>שירות פרטי של Tripalino, לא קשור לממשלת וייטנאם. אפשר תמיד להגיש לבד באתר הרשמי ב-25 דולר.</small></div>`:''}<p class="srcs">מקורות: ${T.visaSrc.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`,true)}
  ${sec('fx','מחשבון מטבע: דונג, דולר ושקל',fxBox())}
  ${sec('fly','טיסות מישראל',`<h4>טיסות ישירות</h4><ul class="tl">${T.flights.direct.map(f=>`<li><b>${esc(f[0])} · ${esc(f[1])}</b>${esc(f[2])}</li>`).join('')}</ul><p class="tnote">${esc(T.flights.directNote)}</p>
   <h4>עם עצירה</h4><ul class="tl">${T.flights.connect.map(f=>`<li><b>דרך ${esc(f[0])}</b><small>${esc(f[1])}</small>${esc(f[2])}</li>`).join('')}</ul>${T.flights.connectNote?`<p class="tnote">${esc(T.flights.connectNote)}</p>`:''}<h4>הדרך הביתה</h4><ul class="tl">${Object.entries(T.flights.home).map(([k,v])=>`<li><b>מ${esc(LAND[k])}: ${esc(v[0])}</b>${esc(v[1])}</li>`).join('')}</ul><ul class="tl">${T.flights.homeTips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>${esc(T.flights.inside)}</p>
@@ -2246,7 +2246,7 @@ function flightHTML(){const n0=R.stops.length;if(!n0)return '';const a=apOf(R.st
   <li>כרטיס אחד לכל המסלול עדיף על כרטיסים נפרדים. בכרטיסים נפרדים, עיכוב בטיסה הראשונה לא מחייב את החברה השנייה, והמזוודה לא עוברת לבד.</li>
   <li>בודקים זמן מעבר, כבודה כלולה, מדיניות שינוי וביטול, ושהשם בכרטיס זהה לשם בדרכון ובוויזה.</li>
   <li>בווייטנאם נכנסים עם e-Visa בלבד, ושדה הכניסה בבקשה צריך להתאים לשדה שבו נוחתים.</li>
-  <li>ההזמנה נעשית מול סקייסקאנר וחברות התעופה או סוכני הנסיעות שהוא מציג, לפי התנאים שלהם. GlobeMaestro לא מוכרת כרטיסים ולא אחראית על הטיסה, על שינויים בה או על התאמתה לצרכים שלכם.</li></ul></details>`;
+  <li>ההזמנה נעשית מול סקייסקאנר וחברות התעופה או סוכני הנסיעות שהוא מציג, לפי התנאים שלהם. Tripalino לא מוכרת כרטיסים ולא אחראית על הטיסה, על שינויים בה או על התאמתה לצרכים שלכם.</li></ul></details>`;
  if(bk&&!FEDIT)return `<section class="pfly ok"><div class="psh"><span class="lic">✈</span><span class="ptx"><b>הטיסה סגורה</b><small>${d1?`נוחתים ב${a[1]} ${fmtD(d1)} · ממריאים הביתה ${fmtD(d2)}`:'עדכנו כאן את תאריכי הטיסה, והמלונות יסתדרו לפיהם'}</small></span><label class="pchk"><input type="checkbox" data-flyb checked> סגרתי</label></div>
   <div class="plegact"><button type="button" class="linkbtn" id="fedit">הטיסה השתנתה? עדכון תאריכים ←</button></div>${fit}${flyForm()}</section>`;
  if(PS.flyLater&&!bk&&!FEDIT)return `<section class="pfly later"><div class="psh"><span class="lic">✈</span><span class="ptx"><b>טיסה: נסגור בהמשך</b><small>${d1?`התאריכים כרגע לפי המסלול: ${fmtD(d1)} - ${fmtD(d2)}`:'בינתיים התאריכים של המלונות הם לדוגמה'}</small></span></div>
@@ -2335,8 +2335,8 @@ function buildBook(){const B=bookDays();const p=party();const m=curMonth();const
  const pic=(d,big)=>{const ph=photos(d)[0];used.push({cap:d.he,...ph});return big?ph.u:(ph.m||ph.s);};
  const first=(()=>{const ids=R.stops.map(x=>x.id);const pref=['halong','ninhbinh','sapa','hagiang','phuquoc','quynhon','nhatrang','condao','dalat','phongnha','hoian'].find(x=>ids.includes(x));return byId(pref||ids[0]||'halong');})();
  const has=!!(prof&&prof.d1);const dates=has?fmtR(B.start,B.end):m?'ב'+MON[m-1]:'';
- const cover=`<section class="bp cover"><div class="cimg" style="background-image:url('${esc(pic(first,true))}')"></div><div class="cin"><img class="clogo" src="img/brand/logo-dark.png" alt="GlobeMaestro"><small>ספר הטיול</small><h1>וייטנאם</h1>${NAMES()?`<p class="cnames">הטיול של ${esc(NAMES())}</p>`:''}<p class="csub">${esc([WHO[prof&&prof.who]||'',B.nights?`${B.days} ימים, ${B.nights} לילות`:''].filter(Boolean).join(' · '))}</p>${dates?`<p class="cdates">${esc(dates)}</p>`:''}
-  <ol class="croute">${R.stops.map((s,k)=>`<li><b>${k+1}</b>${esc(byId(s.id).he)}</li>`).join('')}</ol></div><div class="cfoot">נבנה ב-GlobeMaestro · ${new Date().toLocaleDateString('he-IL')}</div></section>`;
+ const cover=`<section class="bp cover"><div class="cimg" style="background-image:url('${esc(pic(first,true))}')"></div><div class="cin"><img class="clogo" src="img/brand/logo-dark.png" alt="Tripalino"><small>ספר הטיול</small><h1>וייטנאם</h1>${NAMES()?`<p class="cnames">הטיול של ${esc(NAMES())}</p>`:''}<p class="csub">${esc([WHO[prof&&prof.who]||'',B.nights?`${B.days} ימים, ${B.nights} לילות`:''].filter(Boolean).join(' · '))}</p>${dates?`<p class="cdates">${esc(dates)}</p>`:''}
+  <ol class="croute">${R.stops.map((s,k)=>`<li><b>${k+1}</b>${esc(byId(s.id).he)}</li>`).join('')}</ol></div><div class="cfoot">נבנה ב-Tripalino · ${new Date().toLocaleDateString('he-IL')}</div></section>`;
  const bud=budget();
  const FL=PS.fl||{};const passes=flLegs().filter(([k])=>FL[k]&&(FL[k].n||FL[k].t));
  const bpass=passes.length?`<div class="bpass">${passes.map(([k,t,f,to,dd])=>{const v=FL[k];const dt=v.d||dd;return `<div class="bpc"><div class="bpt"><small>${t}</small><b dir="ltr">${esc(v.n||'')}</b></div><div class="bpr" dir="ltr"><div><b>${f[0]}</b><small>${esc(f[1])}</small></div><i>✈</i><div><b>${to[0]}</b><small>${esc(to[1])}</small></div></div><div class="bpd">${dt?`<span>${esc(new Date(dt+'T12:00').toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'long',year:'numeric'}))}</span>`:''}${v.t?`<span>המראה <b dir="ltr">${esc(v.t)}</b></span>`:''}</div></div>`;}).join('')}</div>`:'';
@@ -2414,7 +2414,7 @@ async function makePdf(pages){if(PDFBUSY){toastMsg('הקובץ כבר בהכנה
    const wmm=210,hmm=Math.max(297,c.height/c.width*wmm);const img=c.toDataURL('image/jpeg',.86);
    if(!pdf)pdf=new jsPDF({unit:'mm',format:[wmm,hmm],orientation:'portrait',compress:true});else pdf.addPage([wmm,hmm],'portrait');
    pdf.addImage(img,'JPEG',0,0,wmm,hmm,undefined,'FAST');c.width=c.height=0;await new Promise(r=>setTimeout(r,0));}
-  st('שומרים...',1);const name=(()=>{let d='';try{const B=bookDays();d=B.days?`-${B.days}-days`:'';}catch(e){}return `GlobeMaestro-Vietnam${d}.pdf`;})();const blob=pdf.output('blob');const file=new File([blob],name,{type:'application/pdf'});
+  st('שומרים...',1);const name=(()=>{let d='';try{const B=bookDays();d=B.days?`-${B.days}-days`:'';}catch(e){}return `Tripalino-Vietnam${d}.pdf`;})();const blob=pdf.output('blob');const file=new File([blob],name,{type:'application/pdf'});
   if(mob&&navigator.canShare&&navigator.canShare({files:[file]})){ov.remove();try{await navigator.share({files:[file],title:'ספר הטיול שלי'});}catch(e){if(e&&e.name!=='AbortError')dlBlob(blob,name);}}
   else{dlBlob(blob,name);toastMsg('הקובץ ירד למכשיר שלכם.');}
  }catch(e){console.warn('pdf',e);toastMsg('לא הצלחנו ליצור קובץ. פותחים חלון הדפסה, ושם בוחרים "שמירה כ-PDF".');ov.remove();box.remove();PDFBUSY=false;printBook(pages);return;}
@@ -2453,7 +2453,7 @@ function legalModal(){const L=[
  ['הדמיות AI','חלק מתמונות המקומות והמנות נוצרו בבינה מלאכותית (OpenAI) ומסומנות "הדמיית AI". המקום בפועל עשוי להיראות אחרת.',''],
  ['גופנים','Rubik ו-Assistant מ-Google Fonts (רישיון SIL Open Font License).','https://fonts.google.com'],
  ['הקראה','קולות ההקראה בווייטנאמית הם של המכשיר שלכם, ולא נשלח שום מידע החוצה.',''],
- ['סימני מסחר','שמות כמו Booking, Google, Waze, Grab, Michelin ואחרים שייכים לבעליהם. הם מוזכרים לצורך הפניה בלבד, ואין קשר עסקי ביניהם לבין GlobeMaestro אלא אם נכתב אחרת.',''],
+ ['סימני מסחר','שמות כמו Booking, Google, Waze, Grab, Michelin ואחרים שייכים לבעליהם. הם מוזכרים לצורך הפניה בלבד, ואין קשר עסקי ביניהם לבין Tripalino אלא אם נכתב אחרת.',''],
  ['המידע באתר','נאסף ונבדק ממקורות רשמיים ככל האפשר, ונכון לתאריך הבדיקה. מחירים, שעות ותנאים משתנים, וכדאי לאמת לפני הנסיעה.','']];
  let m=document.getElementById('am');if(!m){m=document.createElement('div');m.id='am';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m);}
  m.innerHTML=`<div class="amc crm"><button class="amx" aria-label="סגירה">✕</button><div class="amb"><h2>קרדיטים ורישיונות</h2><dl class="lgl">${L.map(x=>`<dt>${x[0]}</dt><dd>${bd(x[1])}${x[2]?` <a href="${esc(x[2])}" target="_blank" rel="noopener">מקור ↗</a>`:''}</dd>`).join('')}</dl></div></div>`;
@@ -2640,7 +2640,7 @@ function wBind(el,f){const st={cur:f.cur,py:f.py,s:[...f.s],c:f.c};const a=$('#w
  $('#wlink').onclick=()=>{const u=location.origin+location.pathname+'#w='+btoa(unescape(encodeURIComponent(JSON.stringify(WAL))));const t='הארנק המשותף שלנו לטיול בווייטנאם: '+u;
   if(navigator.share)navigator.share({title:'הארנק המשותף',text:t}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>toastMsg('הקישור הועתק'),()=>toastMsg('לא הצלחנו להעתיק'));};
  $('#wtxt').onclick=()=>{const b=WAL.base;const B=wBal();const T=wSettle(B);const tot=WAL.x.reduce((a,x)=>a+x.u,0);
-  const t=`💰 הארנק המשותף - וייטנאם\nסה"כ: ${wFmt(wTo(tot,b),b)}\n`+(WAL.p.length>1?`\nמי מעביר למי:\n${T.length?T.map(x=>`• ${wName(x.f)} ← ${wName(x.t)}: ${wFmt(wTo(x.u,b),b)}`).join('\n'):'כולם מאוזנים ✓'}\n`:'')+`\nנוצר ב-GlobeMaestro`;
+  const t=`💰 הארנק המשותף - וייטנאם\nסה"כ: ${wFmt(wTo(tot,b),b)}\n`+(WAL.p.length>1?`\nמי מעביר למי:\n${T.length?T.map(x=>`• ${wName(x.f)} ← ${wName(x.t)}: ${wFmt(wTo(x.u,b),b)}`).join('\n'):'כולם מאוזנים ✓'}\n`:'')+`\nנוצר ב-Tripalino`;
   if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>toastMsg('הסיכום הועתק'),()=>{});};
  $('#wcsv').onclick=()=>{const rows=[['תאריך','תיאור','קטגוריה','סכום','מטבע','בדולרים','שילם','מתחלקים']].concat(WAL.x.map(x=>[new Date(x.t).toLocaleDateString('he-IL'),x.d||'',WCAT[x.c||'other'][0],x.a,x.cur,x.u.toFixed(2),wName(x.py),(x.s&&x.s.length?x.s:WAL.p.map(p=>p.id)).map(wName).join(' + ')]));
   const csv='﻿'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));l.download='wallet-vietnam.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2e3);};}
@@ -2793,7 +2793,7 @@ function syncModal(join){const back=document.activeElement;const M=document.crea
   M.innerHTML=`<div class="syc"><button type="button" class="qsx" data-y="x" aria-label="סגירה">✕</button><h2>להמשיך במכשיר אחר</h2>
   ${SY?`<p class="syl">קוד הטיול שלכם:</p><div class="sycode" dir="ltr">${fmtCode(SY.code)}</div><p class="systat" aria-live="polite"></p>
    <div class="syqr" aria-hidden="false"></div>
-   <ol class="syst"><li><b>במכשיר השני</b> פותחים את GlobeMaestro ← "הטיול שלי" ← "להמשיך במכשיר אחר".</li><li>מקלידים את הקוד, <b>או</b> סורקים את הברקוד בטלפון, <b>או</b> פותחים את הקישור ששלחתם לעצמכם.</li></ol>
+   <ol class="syst"><li><b>במכשיר השני</b> פותחים את Tripalino ← "הטיול שלי" ← "להמשיך במכשיר אחר".</li><li>מקלידים את הקוד, <b>או</b> סורקים את הברקוד בטלפון, <b>או</b> פותחים את הקישור ששלחתם לעצמכם.</li></ol>
    <div class="syact"><button type="button" class="cta" data-y="share">שליחת קישור לעצמי</button><button type="button" class="ghost" data-y="copy">העתקת הקוד</button></div>
    <p class="synote">מי שיש לו את הקוד יכול לראות ולשנות את הטיול, וזה מאפשר גם לתכנן יחד. שתפו רק עם מי שמטייל איתכם. לא נשמרים שם, מייל או טלפון.</p>
    <button type="button" class="linkbtn" data-y="stop">הפסקת הסנכרון במכשיר הזה</button>`
@@ -2808,7 +2808,7 @@ function syncModal(join){const back=document.activeElement;const M=document.crea
   on('new',async e=>{e.target.disabled=true;e.target.textContent='יוצרים קוד...';try{await syCreate();draw();}catch(x){draw('לא הצלחנו להתחבר לשרת. בדקו את החיבור ונסו שוב.');}});
   const f=M.querySelector('[data-y="joinf"]');if(f)f.onsubmit=async e=>{e.preventDefault();const v=f.querySelector('input').value;const b=f.querySelector('button');b.disabled=true;b.textContent='מתחברים...';
    try{const ch=await syJoin(v);draw();if(ch){toastMsg('הטיול נטען מהמכשיר השני');setTimeout(()=>location.reload(),1200);}}catch(x){draw(x.message==='notfound'?'לא מצאנו טיול עם הקוד הזה. בדקו שהוא הוקלד נכון.':x.message==='len'?'הקוד בנוי מ-6 תווים, למשל ABC-123.':'לא הצלחנו להתחבר לשרת. נסו שוב.');}};
-  on('share',()=>{const u=syLink();if(navigator.share)navigator.share({title:'הטיול שלי ב-GlobeMaestro',text:'קוד הטיול: '+fmtCode(SY.code),url:u}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(u);toastMsg('הקישור הועתק. שלחו אותו לעצמכם בוואטסאפ או במייל.');}});
+  on('share',()=>{const u=syLink();if(navigator.share)navigator.share({title:'הטיול שלי ב-Tripalino',text:'קוד הטיול: '+fmtCode(SY.code),url:u}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(u);toastMsg('הקישור הועתק. שלחו אותו לעצמכם בוואטסאפ או במייל.');}});
   on('copy',()=>{navigator.clipboard&&navigator.clipboard.writeText(fmtCode(SY.code));toastMsg('הקוד הועתק');});
   on('stop',()=>{SY=null;sySave();draw();syUi();toastMsg('הסנכרון הופסק במכשיר הזה. הטיול נשאר כאן.');});
   const q=M.querySelector('.syqr');if(q)syQr(q);syUi();
