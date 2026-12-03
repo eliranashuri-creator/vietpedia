@@ -2129,3 +2129,4 @@ body.mapfull .mapfs{display:block!important}
 @media(prefers-reduced-motion:reduce){.mapfs.nudge{animation:none}}
 #panel{overflow-anchor:none}
 .pin .nm{background:rgba(4,24,29,.6);padding:2px 7px;border-radius:7px}
+@media(max-width:980px){#qbody{scrollbar-width:none}#qbody::-webkit-scrollbar{display:none}}
