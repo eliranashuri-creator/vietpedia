@@ -420,7 +420,7 @@ function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops
  const chips=[WHO[prof.who]||'מטיילים',...likes.slice(0,3),m?MON[m-1]:null,(R.days+1)+' ימים',lab('pace',prof.pace)].filter(Boolean);
  const PH=[[0,'בודקים 18 יעדים מול מה שסיפרתם'],[.24,m?`בודקים עונה ומזג אוויר ל${MON[m-1]}`:'בודקים עונות ומזג אוויר'],[.42,`בוחנים ${fmt(orders)} סדרים אפשריים בין ${n} יעדים`],[.6,'מחפשים את הדרך עם הכי מעט שעות נסיעה'],[.78,`מחלקים ${R.days} לילות לפי מה שכל יעד צריך`],[.94,'המסלול שלכם מוכן']];
  qb.innerHTML=`<div class="bld"><p class="kick">${svg('spark')} בונים לכם מסלול</p><h2 class="bh">מחשבים מסלול אישי</h2>
- <div class="bmeter">${LINO('thinking','lbuild')}<div class="bring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle class="bra" id="bra" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="bpct">0%</b></div><div class="bphase"><span id="btxt" aria-live="polite"></span><small id="bsub"></small></div></div>
+ <div class="bmeter">${LINO('map','lbuild')}<div class="bring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle class="bra" id="bra" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="bpct">0%</b></div><div class="bphase"><span id="btxt" aria-live="polite"></span><small id="bsub"></small></div></div>
   <ul class="bfeed" id="bfeed" aria-live="polite"></ul>
  <div class="bchips">${chips.map((c,i)=>`<span style="--d:${(.15+i*.12).toFixed(2)}s">${esc(c)}</span>`).join('')}</div><div class="bres" id="bres" hidden></div></div>`;
  vizClear();v.querySelectorAll('.vrg').forEach(x=>{x.style.opacity=0;});
@@ -979,14 +979,56 @@ function decState(d){const id=d.id,A=ATT(d);
  const DS=dishList(d);const tN=DS.filter(x=>TASTE[x.id]!=null).length;
  const E=Object.values(EAT[id]||{}),eM=E.filter(v=>(v.lv||'must')==='must').length,eB=E.length-eM;
  const S=[
-  {k:'stay',t:'איפה ישנים',ok:(!!stay&&stay!=='later')||!hasH,wait:stay==='later',sum:stay==='booked'?'הוזמן ✓':stay==='chosen'?hs.h:stay==='later'?'אחליט אחר כך':'לבחור מלון'},
   {k:'do',t:'מה עושים',ok:!left&&must+maybe>0,sum:left?(left===1?'נשאר מקום אחד למיון':`נשארו ${left} למיון`):must+maybe?`${must} חובה${maybe?` · ${maybe} אם יהיה זמן`:''}`:'הכל "לא מעניין"'},
+  {k:'stay',t:'איפה ישנים',ok:(!!stay&&stay!=='later')||!hasH,wait:stay==='later',sum:stay==='booked'?'הוזמן ✓':stay==='chosen'?hs.h:stay==='later'?'אחליט אחר כך':'לבחור מלון'},
   {k:'taste',t:'מה טועמים',opt:1,ok:tN>0||!DS.length,sum:tN?(tN===1?'מנה אחת ברשימה':`${tN} מנות ברשימה`):!DS.length?(DIET()==='cert'?'אוכל כשר בלבד':'אין מנות שמתאימות'):'אפשר לבחור בהמשך'},
   {k:'eat',t:'איפה אוכלים',opt:1,ok:E.length>0||DIET()==='cert',sum:E.length?`${eM} אסור לפספס${eB?` · ${eB} אם יהיה זמן`:''}`:DIET()==='cert'?'כשר: '+KL[kosLv(d)][0]:(autoEat(d)[0]?'יש המלצה שלנו':'אפשר לבחור בהמשך')}];
  const C=S.filter(x=>!x.opt);return {S,C,done:C.filter(x=>x.ok).length,core:C.length,left,must,maybe,no,stay,hs};}
 // עד שבוחרים איפה אוכלים: המלצה אוטומטית אחת-שתיים לפי ההתאמה והתזונה
 function autoEat(d){if(DIET()==='cert')return [];const F=foodRows(d);const all=['loc','bib','fam','green','star'].flatMap(g=>F[g]||[]);
  return [...all.filter(r=>r.fit>0),...all.filter(r=>!(r.fit>0))].slice(0,2).map(r=>[r[0],String(r[1]||'').split(' · ')[0]]);}
+/* ---------- לילות ביעד, בתוך שלב ההחלטות ----------
+   + / − ליד "מה עושים". סך הלילות נשאר כמו בטיסה: מוסיפים כאן, ומורידים אוטומטית מהיעד שהכי נכון לקצר בו,
+   ומסבירים במקום מאיפה ולמה. מורידים כאן, והלילה נשמר בצד ואפשר לתת אותו ליעד אחר בלחיצה. */
+function needN(d){const m=(SV[d.id]||[]).length,b=(MB[d.id]||[]).length;if(!m&&!b)return null;return Math.max(d.days[0],Math.min(d.days[2]+1,Math.ceil((m+b*.5)/2.5)));}
+function minN(s){return (lateLand()&&R.stops[0]===s&&s.id===R.land)?2:1;}
+const nPool=()=>Math.floor(R.days-total(R.stops)+.001);
+const nWant=s=>{const d=byId(s.id),nd=needN(d);return (nd!=null?nd:d.days[1])-s.n;}; // חיובי = חסר שם
+function donorFor(tid){const V=id=>value(byId(id),R.stops.filter(x=>x.id!==id).map(x=>x.id));
+ const C=R.stops.filter(o=>o.id!==tid&&!PS.booked[o.id]&&o.n>minN(o));if(!C.length)return null;
+ C.sort((a,b)=>nWant(a)-nWant(b)||V(a.id)/a.n-V(b.id)/b.n);
+ const o=C[0],d=byId(o.id),nd=needN(d),x=-nWant(o);
+ const why=x>0?(nd!=null?`לפי מה שסימנתם שם, ${nd===1?'לילה אחד מספיק':nd+' לילות מספיקים'}`:`זה יותר ממה שבדרך כלל צריך שם`):`שם הקיצור פוגע הכי מעט במה שחשוב לכם`;
+ return {s:o,d,why};}
+let NMSG=null;
+function nightsAdj(id,delta){const s=R.stops.find(x=>x.id===id);if(!s)return;const d=byId(id);NMSG=null;
+ if(PS.booked[id]){NMSG={id,t:`המלון ב${d.he} כבר הוזמן ל-${s.n} לילות. כדי לשנות, מבטלים קודם את הסימון "כבר הזמנו".`};return;}
+ if(delta<0){if(s.n<=minN(s)){NMSG={id,t:minN(s)>1?'הנחיתה מאוחרת, אז בעיר הראשונה נשארים לפחות 2 לילות.':'לפחות לילה אחד בכל יעד. כדי לוותר עליו, מסירים אותו מהמסלול.'};return;}
+  s.n--;s.lock=true;NMSG={id,t:'הלילה התפנה ונשמר בצד. אפשר לתת אותו ליעד אחר:'};}
+ else{if(s.n>=9){NMSG={id,t:'זה כבר הרבה לילות ביעד אחד.'};return;}
+  if(nPool()>=1){s.n++;s.lock=true;NMSG={id,t:'השתמשנו בלילה הפנוי שהיה לכם.'};}
+  else{const dn=donorFor(id);if(!dn){NMSG={id,t:'כל שאר היעדים כבר במינימום, אז אין מאיפה לקחת לילה.',ext:1};return;}
+   dn.s.n--;dn.s.lock=true;s.n++;s.lock=true;NMSG={id,t:`לקחנו לילה מ${dn.d.he} (נשארו שם ${dn.s.n}): ${dn.why}.`,undo:dn.s.id};}}
+ R.stops.forEach(x=>{if(!PS.booked[x.id])delete HD[x.id];});try{localStorage.setItem('vp_hd',JSON.stringify(HD))}catch(e){}
+ saveR();}
+function nightsCtl(d,solo){const s=R.stops.find(x=>x.id===d.id);if(!s)return '';const nd=needN(d);const bk=!!PS.booked[d.id];
+ const rec=d.days[0]===d.days[2]?`${d.days[0]}`:`${d.days[0]}-${d.days[2]}`;
+ const hint=bk?`המלון הוזמן ל-${s.n} לילות`:nd==null?`מומלץ ${rec} לילות. אחרי שתסמנו מה עושים, נגיד לכם כמה צריך`:nd>s.n?`לפי מה שסימנתם, כדאי ${nd} לילות`:nd<s.n?`לפי מה שסימנתם, ${nd===1?'לילה אחד מספיק':nd+' לילות מספיקים'}`:'✓ בדיוק לפי מה שסימנתם';
+ const m=NMSG&&NMSG.id===d.id&&Date.now()-(NMSG.at||0)<120000?NMSG:null;const pool=nPool();const fixed=!!(prof&&prof.d1&&prof.d2set);
+ const rcp=pool>=1?R.stops.filter(x=>x.id!==d.id&&!PS.booked[x.id]&&x.n<9).sort((a,b)=>nWant(b)-nWant(a)).slice(0,3):[];
+ const poolBox=pool>=1&&(m&&m.t.startsWith('הלילה התפנה')||(!m&&solo))?`<div class="npool"><b>${pool===1?'יש לילה פנוי':`יש ${pool} לילות פנויים`}</b><div class="nbtns">${rcp.map(x=>`<button type="button" class="balb" data-nadd="${x.id}">+1 לילה ב${esc(byId(x.id).he)}${nWant(x)>0?'<small>חסר שם</small>':''}</button>`).join('')}${fixed?'':`<button type="button" class="balb ext" data-nshr="${pool}">${pool===1?'לקצר את הטיול ביום':'לקצר את הטיול ב-'+pool+' ימים'}</button>`}</div></div>`:'';
+ const ext=m&&m.ext&&!fixed?`<button type="button" class="balb ext" data-next1="${d.id}">להאריך את הטיול ביום, בשביל ${esc(d.he)}</button>`:'';
+ return `<div class="nctl" data-nid="${d.id}"><div class="nrow"><span class="nlab">${svg('moon')}לילות ב${esc(d.he)}</span><div class="pctl"><button type="button" data-nadj="-1" data-nid="${d.id}" aria-label="פחות לילה ב${esc(d.he)}"${bk?' disabled':''}>−</button><span aria-live="polite">${s.n}</span><button type="button" data-nadj="1" data-nid="${d.id}" aria-label="עוד לילה ב${esc(d.he)}"${bk?' disabled':''}>+</button></div></div><small class="nhint${!bk&&nd!=null&&nd!==s.n?' warn':''}">${hint}</small>${m?`<p class="nmsg" role="status">${esc(m.t)}${m.undo?` <button type="button" class="linkbtn" data-nundo="${m.undo}" data-nid="${d.id}">ביטול</button>`:''}</p>`:''}${ext}${poolBox}</div>`;}
+function nightsRefresh(){const P=$('#panel');const y=P?P.scrollTop:0;updPill();
+ if(curView==='dest'&&curDest)showDest(curDest,false);else if(curView==='plan3')showPlan(3,true);else if(curView==='plan2')showRoute();
+ if(P)P.scrollTop=y;}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-nadj],[data-nundo],[data-nadd],[data-nshr],[data-next1]');if(!a)return;
+ if(a.dataset.nadj){nightsAdj(a.dataset.nid,+a.dataset.nadj);}
+ else if(a.dataset.nundo){const t=R.stops.find(x=>x.id===a.dataset.nid),f=R.stops.find(x=>x.id===a.dataset.nundo);if(t&&f){t.n--;f.n++;saveR();}NMSG={id:a.dataset.nid,t:'בוטל. הלילות חזרו כמו קודם.'};}
+ else if(a.dataset.nadd){const t=R.stops.find(x=>x.id===a.dataset.nadd);const from=NMSG&&NMSG.id;if(t&&nPool()>=1){t.n++;t.lock=true;saveR();}NMSG={id:from||a.dataset.nadd,t:`הלילה עבר ל${byId(a.dataset.nadd).he}.`};}
+ else if(a.dataset.nshr){R.days=Math.max(4,R.days-(+a.dataset.nshr));if(prof&&prof.d1&&!prof.d2set)prof.d2=addD(prof.d1,R.days);saveR();save();NMSG=null;toastMsg('הטיול קוצר. התאריכים והמלונות עודכנו.');}
+ else if(a.dataset.next1){const t=R.stops.find(x=>x.id===a.dataset.next1);R.days=Math.min(35,R.days+1);if(prof&&prof.d1&&!prof.d2set)prof.d2=addD(prof.d1,R.days);if(t){t.n++;t.lock=true;}saveR();save();NMSG={id:a.dataset.next1,t:'הטיול הוארך ביום, והלילה נוסף כאן.'};}
+ if(NMSG)NMSG.at=Date.now();nightsRefresh();});
 function decBar(d){const st=decState(d);
  return `<nav class="dbar" id="dbar" aria-label="ההחלטות שלכם ב${esc(d.he)}"><div class="dbh">${RET?`<button type="button" class="dbret" data-step="${RET}" aria-label="${RET===6?'חזרה להטיול שלי':'חזרה לתכנון'}">→ ${RET===6?'הטיול שלי':'לתכנון'}</button>`:''}<b>ההחלטות שלכם ב${esc(d.he)}</b>${R.stops.some(x=>x.id===d.id)?`<span class="dbp"><i style="width:${st.done/st.core*100}%"></i></span><small>${st.done}/${st.core}</small>`:`<span class="dbsp"></span><button type="button" class="dbadd" data-addroute="${d.id}">+ הוספה למסלול</button>`}</div>
  <div class="dbs">${st.S.map((x,k)=>`<button type="button" class="dbi${x.opt?' opt':''}${x.ok?' ok':''}${x.wait?' wait':''}" data-dgo="${x.k}" aria-label="${x.t}${x.opt?' (רשות)':''}: ${esc(x.sum)}"><i aria-hidden="true">${x.ok?'✓':x.wait?'⏳':x.opt?'+':k+1}</i><b>${x.t}</b><small>${esc(x.sum)}</small></button>`).join('')}</div><p class="dbopt">1-2 בונים את המסלול. אוכל וטעימות הם רשות, אפשר גם בהמשך.</p></nav>`;}
@@ -995,8 +1037,8 @@ function attLi(d,x){const im=photos(d).find(e=>e.a===x.i);const lv=lvOf(d.id,x.i
  return `<li data-i="${x.i}" style="counter-set:t ${x.i+1}" class="${im?'wimg':''}${x.ss&&x.ss.off?' off':''}${x.boat?' sub':''}${lv?' lv-'+lv:''}"><b role="button" tabindex="0" aria-label="${esc(x.n)}: פרטים ומיקום במפה">${esc(x.n)}<u aria-hidden="true">⌄</u></b>${viLine(x.vi)}<span>${esc(x.t)}</span>${wn}${meta(x,1)}<div class="lrow">${saveBtn(d.id,x.i)}</div>${more(x,im)}${im?`<button class="tthumb" data-g="${esc(im.u)}" aria-label="הגדלת התמונה: ${esc(x.n)}"><img src="${esc(im.s)}" alt="${esc(x.n)}" loading="lazy">${im.ai?'<i class="aib">AI</i>':''}</button>`:''}</li>`;}
 function attSec(d){const A=ATT(d),C=(window.VP_CONTENT||{})[d.id]||{};const st=decState(d);const vis=A.filter(x=>!isNo(d.id,x.i)),no=A.filter(x=>isNo(d.id,x.i));
  const kids=C.kids&&prof&&prof.who==='family'?`<p class="kids"><b>עם ילדים:</b> ${esc(C.kids)}</p>`:'';
- return `<div class="dsh"><h3><span class="dnum">2</span>מה עושים <small class="gcount">${A.length}</small></h3>${st.left?`<button type="button" class="qsbtn" data-qs="att">⚡ מיון מהיר</button>`:''}</div>
- <p class="dhint">${st.left?`מסמנים כל מקום: <b>★ חובה</b>, <b>⏳ אם יהיה זמן</b> או <b>✕ לא מעניין</b>. נשארו <b>${st.left}</b> למיון.`:'<b>✓ הכל ממוין.</b> אפשר לשנות כל סימון בכל רגע.'} המספרים תואמים למפה.</p>
+ return `<div class="dsh"><h3><span class="dnum">1</span>מה עושים <small class="gcount">${A.length}</small></h3>${st.left?`<button type="button" class="qsbtn" data-qs="att">⚡ מיון מהיר</button>`:''}</div>
+ ${nightsCtl(d,1)}<p class="dhint">${st.left?`מסמנים כל מקום: <b>★ חובה</b>, <b>⏳ אם יהיה זמן</b> או <b>✕ לא מעניין</b>. נשארו <b>${st.left}</b> למיון.`:'<b>✓ הכל ממוין.</b> אפשר לשנות כל סימון בכל רגע.'} המספרים תואמים למפה.</p>
  <ol class="todo">${vis.map(x=>attLi(d,x)).join('')}</ol>
  ${no.length?`<details class="nolist"><summary>לא מעניין (${no.length})</summary><ul>${no.map(x=>`<li><span>${esc(x.n)}</span><button type="button" class="savebtn lv-no on restore" data-sd="${d.id}" data-si="${x.i}" data-lv="no">להחזיר לרשימה</button></li>`).join('')}</ul></details>`:''}
  ${kids}${d.id==='halong'?cruiseBox():''}`;}
@@ -1014,8 +1056,8 @@ function body(d){
   <small>נבדק ב${esc(window.VP_CHECKED||'')}. כדאי לאמת מול הבית לפני ההגעה.</small></section>`;
  const src=[...(C.sources||[])];const eat=food(d)+nightCafe(d);
  return `${decBar(d)}
- <section class="dsec" id="sec-stay">${hotels(d)}</section>
  <section class="dsec" id="sec-do">${attSec(d)}</section>
+ <section class="dsec" id="sec-stay">${hotels(d)}</section>
  <div class="enrich"><b>להעשיר את המסלול</b><small>לא חובה. אפשר עכשיו, בהמשך או בזמן הטיול. עד שתבחרו, נמליץ בעצמנו איפה לאכול בכל יעד.</small></div>
  <section class="dsec" id="sec-taste">${tasteSec(d)}</section>
  <section class="dsec" id="sec-eat"><div class="dsh"><h3><span class="dnum opt">+</span>איפה אוכלים ושותים</h3></div><p class="dhint">${DIET()==='cert'?'האוכל הכשר ביעד מופיע כאן למטה. בתי קפה ומקומות לערב אפשר לשמור כרגיל: <b>★ אסור לפספס</b> או <b>⏳ אם יהיה זמן</b>.':'שומרים מסעדות, בתי קפה ומקומות לערב: <b>★ אסור לפספס</b> או <b>⏳ אם יהיה זמן</b>.'}${DIET()!=='cert'&&Object.values(foodRows(d)).flat().length>3?` <button type="button" class="qsbtn in" data-qs="eat">⚡ מיון מהיר למסעדות</button>`:''}</p>${kpref?kbox:''}<span id="sec-food" class="anc"></span>${eat||'<p class="goempty">עוד אין לנו המלצות אוכל ליעד הזה.</p>'}</section>
@@ -1051,10 +1093,10 @@ function quickSort(d,kind){const items=qsItems(d,kind);if(!items.length){toastMs
  const act=lv=>{const x=items[k];x.set(lv);hist.push(lv);cnt[lv]++;const c=M.querySelector('.qsk');
   if(c&&!matchMedia('(prefers-reduced-motion: reduce)').matches){c.classList.add('out-'+lv);setTimeout(()=>{k++;draw();},230);}else{k++;draw();}};
  const draw=()=>{
-  if(k>=items.length){const nx=kind==='att'?'taste':'stay';const sk=hist.filter(x=>x==='skip').length;
-   M.innerHTML=`<div class="qsc done"><div class="qdone">${LINO(sk?'thinking':'celebrate','ldone')}<h2>${sk?(sk===1?'נשאר מקום אחד שדילגתם עליו':`נשארו ${sk} מקומות שדילגתם עליהם`):'סיימתם למיין!'}</h2><p><b>${cnt.must}</b> ${items[0].L[0]} · <b>${cnt.maybe}</b> אם יהיה זמן · <b>${cnt.no}</b> ${items[0].L[2]}</p><p class="qsn">הכל נשמר ב"הטיול שלי", ואפשר לשנות כל סימון בכל רגע.</p>
-   <div class="qend">${sk?'<button type="button" class="cta" data-q="again">לחזור אליהם ←</button>':''}<button type="button" class="${sk?'ghost':'cta'}" data-q="next">${kind==='att'?'לשלב הבא: מה טועמים ←':'סגירה'}</button>${kind==='att'?'<button type="button" class="ghost" data-q="x">חזרה לרשימה</button>':''}</div></div></div>`;
-   M.querySelector('[data-q=next]').onclick=()=>{close();if(kind==='att')setTimeout(()=>decGo('taste'),60);};const ag=M.querySelector('[data-q=again]');if(ag)ag.onclick=()=>{close();setTimeout(()=>quickSort(d,kind),60);};const xb=M.querySelector('[data-q=x]');if(xb)xb.onclick=close;(ag||M.querySelector('[data-q=next]')).focus();return;}
+  if(k>=items.length){const nx=kind==='att'?'stay':'stay';const sk=hist.filter(x=>x==='skip').length;
+   M.innerHTML=`<div class="qsc done"><div class="qdone">${LINO(sk?'directions':'celebrate','ldone')}<h2>${sk?(sk===1?'נשאר מקום אחד שדילגתם עליו':`נשארו ${sk} מקומות שדילגתם עליהם`):'סיימתם למיין!'}</h2><p><b>${cnt.must}</b> ${items[0].L[0]} · <b>${cnt.maybe}</b> אם יהיה זמן · <b>${cnt.no}</b> ${items[0].L[2]}</p><p class="qsn">הכל נשמר ב"הטיול שלי", ואפשר לשנות כל סימון בכל רגע.</p>
+   <div class="qend">${sk?'<button type="button" class="cta" data-q="again">לחזור אליהם ←</button>':''}<button type="button" class="${sk?'ghost':'cta'}" data-q="next">${kind==='att'?'לשלב הבא: איפה ישנים ←':'סגירה'}</button>${kind==='att'?'<button type="button" class="ghost" data-q="x">חזרה לרשימה</button>':''}</div></div></div>`;
+   M.querySelector('[data-q=next]').onclick=()=>{close();if(kind==='att')setTimeout(()=>decGo('stay'),60);};const ag=M.querySelector('[data-q=again]');if(ag)ag.onclick=()=>{close();setTimeout(()=>quickSort(d,kind),60);};const xb=M.querySelector('[data-q=x]');if(xb)xb.onclick=close;(ag||M.querySelector('[data-q=next]')).focus();return;}
   const x=items[k];
   M.innerHTML=`<div class="qsc"><div class="qst"><button type="button" class="qsx" data-q="x" aria-label="סגירת המיון">✕</button><span aria-live="polite">${k+1} מתוך ${items.length}</span><div class="qsp" aria-hidden="true"><i style="width:${k/items.length*100}%"></i></div></div>
   <article class="qsk">${x.img?`<div class="qsi"><img src="${esc(x.img)}" alt=""></div>`:''}<div class="qsb"><small>${esc(d.he)} · ${esc(x.sub)}</small><h2 dir="auto">${esc(x.t)}</h2>${x.vi?viLine(x.vi):''}<p>${esc(x.txt)}</p>${x.meta||''}${x.more?`<p class="qsmo">${esc(x.more)}</p>`:''}</div></article>
@@ -1211,7 +1253,7 @@ function hotels(d){
   :hs.later?`<div class="hsel wait"><b>⏳ אחליט אחר כך</b><small>זה מחכה לכם ב"הטיול שלי" במרכז ההזמנות, עם התאריכים.</small><button type="button" class="linkbtn" data-hclear>לבחור עכשיו</button></div>`
   :`<div class="hsel"><small>בוחרים מלון ולוחצים <b>"זה המלון שלי"</b>, או משאירים להמשך.</small><button type="button" class="ghost sm" data-hlater>⏳ אחליט אחר כך</button></div>`;
  const fold=bkd||hs.h||hs.later;
- return `<section class="hotels" id="hotels"><div class="dsh"><h3><span class="dnum">1</span>איפה ישנים</h3></div>${R.stops.some(s=>s.id===d.id)?dateNudge('בלי תאריך, המחירים והזמינות בבוקינג הם לדוגמה בלבד.'):''}${top}${fold?`<details class="hmore"><summary>${bkd||hs.h?'כל המלונות והתאריכים':'לראות את המלונות'}</summary>`:''}
+ return `<section class="hotels" id="hotels"><div class="dsh"><h3><span class="dnum">2</span>איפה ישנים</h3></div>${R.stops.some(s=>s.id===d.id)?dateNudge('בלי תאריך, המחירים והזמינות בבוקינג הם לדוגמה בלבד.'):''}${top}${fold?`<details class="hmore"><summary>${bkd||hs.h?'כל המלונות והתאריכים':'לראות את המלונות'}</summary>`:''}
  <div class="hdates"><span class="hdl">${hd.set||!hd.guess?'התאריכים שלכם':'תאריכים לדוגמה, כדי שתראו מחירים מיד'}</span>
   <label>כניסה<input type="date" id="hci" value="${hd.ci}" min="${iso(Date.now())}"></label>
   <div class="hn"><button type="button" data-hn="-1" aria-label="פחות לילות">−</button><b>${hd.n}</b> <span>${hd.n===1?'לילה':'לילות'}</span><button type="button" data-hn="1" aria-label="עוד לילה">+</button></div>
@@ -2209,8 +2251,8 @@ function step1(){if(!prof||prof.skipped)return `<div class="pempty"><p>כמה ש
  return `<dl class="prof">${NAMES()?row('השמות',esc(NAMES())):''}${(prof.move||[]).length?row('תחבורה',(prof.move||[]).map(k=>mv[k]).filter(Boolean).join(' · ')):''}${prof.stype||prof.endbeach||(prof.rooms>1)?row('לינה',[prof.stype?STYPE.find(x=>x[0]===prof.stype)[1]:'',prof.rooms>1?prof.rooms+' חדרים':'',prof.endbeach?'מסיימים בחוף':''].filter(Boolean).join(' · ')):''}${ex.length?row('עוד',ex.join(' · ')):''}${row('מי נוסע',`${esc(WHO[prof.who]||'')} · ${p.ad} מבוגרים${p.ch.length?` ו-${p.ch.length} ילדים`:''}`)}${row('מתי',prof.d1?`${fmtD(prof.d1)} - ${fmtD(tripEnd())}`:m?MON[m-1]:'')}${row('מה מושך אתכם',(prof.likes||[]).map(x=>lab('likes',x)).filter(Boolean).join(', '))}${row('קצב',lab('pace',prof.pace))}${row('תקציב ללילה',lab('budget',prof.budget))}${row('כשרות ואוכל',lab('kosher',prof.kosher))}</dl>
  <button class="ghost" data-quiz type="button">עריכת הפרטים</button>${wxHTML()}`;}
 function step3(){if(!R.stops.length)return needRoute();
- return `<p class="dhint">${decLeft()?leftT(decLeft())+'. ':''}בכל יעד בוחרים מלון ומה עושים, וזה בסיס המסלול. אוכל וטעימות (+) הם רשות: אפשר עכשיו, בהמשך או בזמן הטיול, ועד אז נמליץ בעצמנו.</p>`+R.stops.map((s,k)=>{const d=byId(s.id);const ds=decState(d);
-  return `<section class="tday"><div class="thead"><span class="rn">${k+1}</span><div><h3>${esc(d.he)}</h3><small>${s.n} ${s.n===1?'לילה':'לילות'}</small></div><span class="tdone${ds.done===ds.core?' ok':''}">${ds.done}/${ds.core}</span></div>${decChips(d.id,ds)}${ds.left?`<button type="button" class="qsbtn wide" data-qs="att" data-qsd="${d.id}">⚡ מיון מהיר: ${ds.left} מקומות ב${esc(d.he)}</button>`:''}</section>`;}).join('');}
+ return `${(()=>{const pool=nPool();if(pool<1||(NMSG&&Date.now()-(NMSG.at||0)<120000&&NMSG.t.startsWith('הלילה התפנה')))return '';const rcp=R.stops.filter(x=>!PS.booked[x.id]&&x.n<9).sort((a,b)=>nWant(b)-nWant(a)).slice(0,3);const fixed=!!(prof&&prof.d1&&prof.d2set);return `<div class="nctl npbar"><div class="npool"><b>${pool===1?'יש לילה פנוי במסלול':`יש ${pool} לילות פנויים במסלול`}</b><div class="nbtns">${rcp.map(x=>`<button type="button" class="balb" data-nadd="${x.id}">+1 לילה ב${esc(byId(x.id).he)}${nWant(x)>0?'<small>חסר שם</small>':''}</button>`).join('')}${fixed?'':`<button type="button" class="balb ext" data-nshr="${pool}">${pool===1?'לקצר את הטיול ביום':'לקצר את הטיול ב-'+pool+' ימים'}</button>`}</div></div></div>`;})()}<p class="dhint">${decLeft()?leftT(decLeft())+'. ':''}בכל יעד בוחרים קודם מה עושים, ולפי זה כמה לילות ואיפה ישנים. זה בסיס המסלול. אוכל וטעימות (+) הם רשות: אפשר עכשיו, בהמשך או בזמן הטיול, ועד אז נמליץ בעצמנו.</p>`+R.stops.map((s,k)=>{const d=byId(s.id);const ds=decState(d);
+  return `<section class="tday"><div class="thead"><span class="rn">${k+1}</span><div><h3>${esc(d.he)}</h3></div><span class="tdone${ds.done===ds.core?' ok':''}">${ds.done}/${ds.core}</span></div>${decChips(d.id,ds)}${nightsCtl(d)}${ds.left?`<button type="button" class="qsbtn wide" data-qs="att" data-qsd="${d.id}">⚡ מיון מהיר: ${ds.left} מקומות ב${esc(d.he)}</button>`:''}</section>`;}).join('');}
 /* ---------- טיסה: נגזרת מהמסלול, ואפשר להתאים את המסלול לטיסה ---------- */
 const AIRP={N:['HAN','האנוי'],C:['DAD','דה נאנג'],S:['SGN','הו צ\'י מין'],phuquoc:['PQC','פו קוק']};
 const VNAP=[['SGN','הו צ\'י מין','hcmc','טאן סון נהאת'],['HAN','האנוי','hanoi','נוי באי'],['DAD','דה נאנג','danang',''],['PQC','פו קוק','phuquoc',''],['CXR','נה טראנג','nhatrang','קאם ראן'],['HPH','הייפונג','halong','קאט בי, כשעה וחצי מהאלונג'],['VDO','ואן דון','halong','כשעה מהאלונג'],['HUI','הואה','hue','פו באי'],['DLI','דה לאט','dalat','ליין קואנג'],['UIH','קווי נון','quynhon','פו קאט'],['VCA','קאן טו','mekong','דלתת המקונג'],['VDH','דונג הוי','phongnha','כשעה מפונג נה'],['VCS','קון דאו','condao','']];
@@ -2298,7 +2340,7 @@ function showPlan(n,keep){n=Math.max(0,Math.min(6,+n||0));say(n?'שלב '+n+': '
  if(n===4)bindFlight();
  if(R.stops.length&&(n===0||n>=3))drawRoute();else clearRoute();
  $('#panel').scrollTop=keep?y0:0;updPill();}
-function afterSave(did){if(curView==='plan3'){const c=document.querySelector(`[data-cnt="${did}"]`);const s=R.stops.find(x=>x.id===did);const k=(SV[did]||[]).length,m=(MB[did]||[]).length;if(c&&s)c.textContent=`${s.n} לילות · ${k||m?[k?`${k} חובה`:'',m?`${m} אם יהיה זמן`:''].filter(Boolean).join(' · '):'עוד לא נבחרו'}`;}updPill();}
+function afterSave(did){{const nc=document.querySelector(`.nctl[data-nid="${did}"]`);if(nc&&byId(did))nc.outerHTML=nightsCtl(byId(did));}if(curView==='plan3'){const c=document.querySelector(`[data-cnt="${did}"]`);const s=R.stops.find(x=>x.id===did);const k=(SV[did]||[]).length,m=(MB[did]||[]).length;if(c&&s)c.textContent=`${s.n} לילות · ${k||m?[k?`${k} חובה`:'',m?`${m} אם יהיה זמן`:''].filter(Boolean).join(' · '):'עוד לא נבחרו'}`;}updPill();}
 document.addEventListener('click',e=>{
  const st=e.target.closest('[data-step]');if(st){e.preventDefault();const m=st.dataset.mark;if(m==='3'){PS.done[3]=1;savePS();}showPlan(+st.dataset.step);return;}
  const q=e.target.closest('[data-quiz]');if(q){openQuiz();return;}
