@@ -1664,7 +1664,7 @@ function attLi(d,x){const im=photos(d).find(e=>e.a===x.i);const lv=lvOf(d.id,x.i
  return `<li data-i="${x.i}" style="counter-set:t ${x.i+1}" class="${im?'wimg':''}${x.ss&&x.ss.off?' off':''}${x.boat?' sub':''}${lv?' lv-'+lv:''}"><b role="button" tabindex="0" aria-label="${esc(x.n)}: פרטים ומיקום במפה">${esc(x.n)}<u aria-hidden="true">⌄</u></b>${viLine(x.vi)}<span>${esc(x.t)}</span>${wn}${meta(x,1)}<div class="lrow">${saveBtn(d.id,x.i)}</div>${more(x,im)}${im?`<button class="tthumb" data-g="${esc(im.u)}" aria-label="הגדלת התמונה: ${esc(x.n)}"><img src="${esc(im.s)}" alt="${esc(x.n)}" loading="lazy">${im.ai?'<i class="aib">AI</i>':''}</button>`:''}</li>`;}
 function attSec(d){const A=ATT(d),C=(window.VP_CONTENT||{})[d.id]||{};const st=decState(d);const vis=A.filter(x=>!isNo(d.id,x.i)),no=A.filter(x=>isNo(d.id,x.i));
  const kids=C.kids&&prof&&prof.who==='family'?`<p class="kids"><b>עם ילדים:</b> ${esc(C.kids)}</p>`:'';
- return `<div class="dsh"><h3><span class="dnum">1</span>מה עושים <small class="gcount">${A.length}</small></h3></div>${tourCar(d)}${st.left?`<button type="button" class="qsbig" data-qs="att"><span class="qsi">${svg('bolt')}</span><span><b>מיון מהיר</b><small>${st.left} מקומות, אחד-אחד עם תמונה. ${st.doOk?'כבר סגור, ואפשר להמשיך':'שתי החלטות וזה סגור'}</small></span><i aria-hidden="true">←</i></button>`:''}
+ return `<div class="dsh"><h3><span class="dnum">1</span>מה עושים <small class="gcount">${A.length}</small></h3></div>${tourCar(d)}${st.left+qsFree(d)?`<button type="button" class="qsbig" data-qs="att"><span class="qsi">${svg('bolt')}</span><span><b>מיון מהיר</b><small>${qsCnt(st.left,qsFree(d))}, אחד-אחד עם תמונה. ${st.doOk?'כבר סגור, ואפשר להמשיך':'שתי החלטות וזה סגור'}</small></span><i aria-hidden="true">←</i></button>`:''}
  ${nightsCtl(d,1)}<p class="dhint">${st.left?`מסמנים כל מקום: <b>★ חובה</b>, <b>${IC_HG} אם יהיה זמן</b> או <b>✕ לא מעניין</b>. נשארו <b>${st.left}</b> למיון.`:'<b>✓ הכל ממוין.</b> אפשר לשנות כל סימון בכל רגע.'} המספרים תואמים למפה.</p>
  <ol class="todo">${vis.map(x=>attLi(d,x)).join('')}</ol>
  ${no.length?`<details class="nolist"><summary>לא מעניין (${no.length})</summary><ul>${no.map(x=>`<li><span>${esc(x.n)}</span><button type="button" class="savebtn lv-no on restore" data-sd="${d.id}" data-si="${x.i}" data-lv="no">להחזיר לרשימה</button></li>`).join('')}</ul></details>`:''}
@@ -1708,8 +1708,9 @@ document.addEventListener('click',e=>{const s=e.target.closest('[data-dstep]');i
 /* ---------- מיון מהיר: כרטיס אחד בכל פעם, שלושה כפתורים גדולים ---------- */
 function qsItems(d,kind){
  if(kind==='att')return ATT(d).filter(x=>!lvOf(d.id,x.i)).sort((a,b)=>isLater(d.id,a.i)-isLater(d.id,b.i)).map(x=>{const im=photos(d).find(e=>e.a===x.i);
-  return {t:x.n,vi:x.vi,sub:`מקום ${x.i+1} במפה`,txt:x.t,more:x.mo||'',meta:meta(x),img:im?(im.m||im.s):'',L:['חובה','אם יהיה זמן','לא מעניין'],
-   later:()=>setLater(d.id,x.i,1),set:lv=>{setLater(d.id,x.i,0);setLevel(d.id,x.i,lv);depSave(d.id,x.i);},undo:()=>setLevel(d.id,x.i,'')};});
+  const tt=tourFor(x,d);return {t:x.n,vi:x.vi,sub:`מקום ${x.i+1} במפה`,txt:x.t,more:x.mo||'',meta:meta(x),bn:tt?bookNow(tt,x):'',img:im?(im.m||im.s):'',L:['חובה','אם יהיה זמן','לא מעניין'],
+   later:()=>setLater(d.id,x.i,1),set:lv=>{setLater(d.id,x.i,0);setLevel(d.id,x.i,lv);depSave(d.id,x.i);},undo:()=>setLevel(d.id,x.i,'')};})
+  .concat(freeTours(d).filter(t=>!tlvOf(d.id,t.k)).map(t=>{const im=tourImg(d,t);return {t:t.t,vi:'',sub:'סיור או חוויה',txt:t.s,more:'',meta:'',bn:bookNow(t,null),img:im?(im.m||im.s):'',L:['חובה','אם יהיה זמן','לא מעניין'],set:lv=>setTlv(d.id,t.k,lv),undo:()=>setTlv(d.id,t.k,'')};}));
  const F=foodRows(d),X=window.VP_FOODX||{},G={star:'כוכב מישלן',green:'כוכב ירוק',bib:'ביב גורמן',fam:'מוסד מפורסם',loc:'המלצת המקומיים'};
  const out=[];Object.keys(G).forEach(g=>(F[g]||[]).forEach(r=>{if(eatLv(d.id,r[0]))return;const x=X[r[0]];const im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]+' '+(x?x.d:'')):null;
   const rt=c=>{try{return FX.r[c]}catch(e){return {ILS:3.6,VND:26300}[c]}},sh=v=>Math.max(5,Math.round(v/rt('VND')*rt('ILS')/5)*5);
@@ -1730,7 +1731,7 @@ function quickSort(d,kind){const items=qsItems(d,kind);if(!items.length){toastMs
    M.querySelector('[data-q=next]').onclick=()=>{close();if(kind==='att')setTimeout(()=>decGo('stay'),60);};const ag=M.querySelector('[data-q=again]');if(ag)ag.onclick=()=>{close();setTimeout(()=>quickSort(d,kind),60);};const xb=M.querySelector('[data-q=x]');if(xb)xb.onclick=close;(ag||M.querySelector('[data-q=next]')).focus();return;}
   const x=items[k];
   M.innerHTML=`<div class="qsc"><div class="qst"><button type="button" class="qsx" data-q="x" aria-label="סגירת המיון">✕</button><span aria-live="polite">${k+1} מתוך ${items.length}</span><div class="qsp" aria-hidden="true"><i style="width:${k/items.length*100}%"></i></div></div>
-  <article class="qsk">${x.img?`<div class="qsi"><img src="${esc(x.img)}" alt=""></div>`:''}<div class="qsb"><small>${esc(d.he)} · ${esc(x.sub)}</small><h2 dir="auto">${esc(x.t)}</h2>${x.vi?viLine(x.vi):''}<p>${esc(x.txt)}</p>${x.meta||''}${x.more?`<p class="qsmo">${esc(x.more)}</p>`:''}</div></article>
+  <article class="qsk">${x.img?`<div class="qsi"><img src="${esc(x.img)}" alt=""></div>`:''}<div class="qsb"><small>${esc(d.he)} · ${esc(x.sub)}</small><h2 dir="auto">${esc(x.t)}</h2>${x.vi?viLine(x.vi):''}<p>${esc(x.txt)}</p>${x.meta||''}${x.bn||''}${x.more?`<p class="qsmo">${esc(x.more)}</p>`:''}</div></article>
   <div class="qact"><button type="button" class="q-no" data-q="no"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i><span>${x.L[2]}</span></button><button type="button" class="q-maybe" data-q="maybe"><i aria-hidden="true">${IC_HG}</i><span>${x.L[1]}</span></button><button type="button" class="q-must" data-q="must"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path class="f" d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.3 6.9 19l1.1-5.6-4.2-3.9 5.7-.7z"/></svg></i><span>${x.L[0]}</span></button></div>
   <div class="qnav"><button type="button" data-q="back"${hist.length?'':' disabled'}>→ הקודם</button><button type="button" data-q="skip">אחליט אחר כך ←</button></div></div>`;
   M.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q==='x')close();else if(q==='skip'){if(items[k]&&items[k].later)items[k].later();hist.push('skip');k++;draw();}
@@ -1854,6 +1855,19 @@ const tourImg=(d,t)=>{const L=photos(d);return t.a.map(i=>L.find(e=>e.a===i)).fi
 function fitTours(d){const y=youngest();const lk=(prof&&!prof.skipped&&prof.likes)||[];const fam=prof&&prof.who==='family';
  return TOURS(d).filter(t=>!(y!=null&&t.ma&&y<t.ma)).map(t=>{const m=t.tg.filter(g=>lk.includes(g)).length;return {...t,sc:m*2+(fam&&t.fam?1.5:0)-(t.from?1:0)+t.r/2,fit:m>0};}).sort((a,b)=>b.sc-a.sc);}
 const FAIRP='מזמינים מראש במחיר סגור: בלי להתמקח במקום ובלי מחירי תיירים מנופחים, והאישור מגיע לנייד.';
+/* סיורים וחוויות שאינם מקום על המפה: נבחרים במיון המהיר ונשמרים כאן */
+const TLVK='vp_tlv';let TLV={};try{TLV=JSON.parse(localStorage.getItem(TLVK)||'{}')||{};}catch(e){}
+const tlvOf=(did,k)=>((TLV[did]||{})[k])||'';
+function setTlv(did,k,lv){TLV[did]=TLV[did]||{};if(lv)TLV[did][k]=lv;else delete TLV[did][k];if(!Object.keys(TLV[did]).length)delete TLV[did];try{localStorage.setItem(TLVK,JSON.stringify(TLV));}catch(e){}}
+const freeTours=d=>{const I=new Set(ATT(d).map(x=>x.i));return fitTours(d).filter(t=>!t.a.some(i=>I.has(i)));};
+/* "אפשר לשריין עכשיו": סיבה אמיתית מהנתונים, בלי הבטחות שלא בדקנו */
+function bookNow(t,x){const why=[];const u=x?attBook(x):'';const buy=x&&x.dp&&x.dp.buy?String(x.dp.buy).split('. ')[0]:'';
+ if(u==='urgent'&&buy)why.push(buy+'.');
+ if(/קבוצה קטנה|קבוצות קטנות|small group/i.test(t.t+' '+t.s))why.push('הקבוצות קטנות, ולכן מספר המקומות בכל יום מוגבל.');
+ why.push('מזמינים עכשיו במחיר סגור, בלי להתמקח במקום ובלי מחירי תיירים, והאישור מגיע לנייד.');
+ return `<div class="qbn"><b>אפשר לשריין כבר עכשיו</b><span class="qbt">${esc(t.t)}</span><span class="qbm"><i>★ ${t.r}</i> · ${esc(t.n)} ביקורות · ${esc(t.d)} · מ-$${t.p}</span><p>${esc(why.join(' '))}</p><a class="hbtn sm" href="${esc(tourUrl(t))}" target="_blank" rel="sponsored noopener">לשריון ב-Klook ↗</a></div>`;}
+const qsFree=d=>freeTours(d).filter(t=>!tlvOf(d.id,t.k)).length;
+const qsCnt=(a,b)=>(a?`${a} מקומות`:'')+(b?(a?(b===1?' וחוויה אחת':` ו-${b} חוויות`):(b===1?'חוויה אחת':`${b} חוויות`)):'');
 function tourCar(d){const L=fitTours(d);if(!L.length)return '';
  return `<section class="tcar" aria-label="סיורים להזמנה"><div class="tch"><h4>הכי מוזמנים ב${esc(d.he)}</h4><small>${esc(FAIRP)}</small></div><div class="tcs">${L.map(t=>{const p=tourImg(d,t);return `<a class="tcc" href="${esc(tourUrl(t))}" target="_blank" rel="sponsored noopener">${p?`<img src="${esc(p.m||p.s)}" alt="" loading="lazy">`:''}<div class="tcx">${t.fit&&prof&&!prof.skipped?'<span class="tcf">מתאים לכם</span>':''}<b>${esc(t.t)}</b><p>${esc(t.s)}</p><span class="tcm"><i>★ ${t.r}</i> (${esc(t.n)} ביקורות) · ${esc(t.d)}${t.from?' · '+esc(t.from):''}</span><span class="tcb"><em>מ-$${t.p}</em><u>להזמנה ↗</u></span></div></a>`;}).join('')}</div><p class="tcn">מחיר התחלתי לאדם ב-Klook, נכון לדצמבר 2026. LinoTrip מקבל עמלה קטנה, בלי תוספת למחיר שלכם.</p></section>`;}
 const TIER={low:['משתלם','עד 40 דולר'],mid:['נוח ומעוצב','40-120 דולר'],high:['יוקרה','מעל 120 דולר']};
@@ -2734,7 +2748,7 @@ function decLeft(){const ids=R.stops.length?R.stops.map(s=>s.id):tripIds();retur
 // אפשר להזמין מראש? urgent = נגמר מהר, book = כדאי להזמין לפני, אחרת משלמים במקום
 const TOURRE=/שייט|קיאק|שיעור|סיור|טרק|צלילה|רכבל|זיפליין|קניונינג|ספארי|גבעות באנה|מופע|תיאטרון|לינה אצל משפחה|סירה/;
 function attBook(x){const b=(x.dp&&x.dp.buy)||'';if(/בקופה|בכניסה|במקום|חינם|אין צורך/.test(b)&&!/מראש|נמכר|מקוון/.test(b))return '';if(/נמכר|Oxalis|הרשמה|מבחן כושר|מקומות מוגבל/.test(b))return 'urgent';if(/מראש|באתר|פלטפורמ|מקוון|לפי שם הסירה/.test(b)||TOURRE.test(x.n+' '+(x.t||'')))return 'book';return '';}
-const tourFor=(x,d)=>TOURS(d).find(t=>t.a.includes(x.i));
+const tourFor=(x,d)=>fitTours(d).find(t=>t.a.includes(x.i));
 const actUrl=(x,d)=>tourFor(x,d)?tourUrl(tourFor(x,d)):AFF.gyg?'https://www.getyourguide.com/s/?q='+encodeURIComponent((x.q||x.n)+' '+d.en)+'&partner_id='+encodeURIComponent(AFF.gyg):klookQ((x.q||x.n)+' '+d.en);
 /* 12Go: קישור ישיר למסלול, עם תאריך הנסיעה ומספר הנוסעים */
 const G12={hanoi:'hanoi',halong:'halong-bay',ninhbinh:'ninh-binh',sapa:'sapa',hagiang:'ha-giang',caobang:'cao-bang',phongnha:'phong-nha',hue:'hue',danang:'da-nang',hoian:'hoi-an',quynhon:'quy-nhon',nhatrang:'nha-trang',dalat:'da-lat',muine:'mui-ne',hcmc:'ho-chi-minh-city',mekong:'can-tho',phuquoc:'phu-quoc',condao:'con-dao'};
@@ -2776,6 +2790,8 @@ function bookItems(){const L=[];const B=window.VP_BOOK||{};const X=window.VP_FOO
   Object.entries(EAT[id]||{}).forEach(([n,v])=>{const x=X[n];if(!x||!x.b)return;const ck='r:'+id+':'+n;
    L.push({g:x.b===2?1:3,k:ck,ic:'food',t:n,ltr:1,sub:`${d.he} · ${(v.lv||'must')==='must'?'★ אסור לפספס':'אם יהיה זמן'} · ${x.b===2?'חובה להזמין מראש':'מומלץ להזמין'}${x.n?' · '+esc(x.n):''}`,ok:!!(CONF[ck]&&CONF[ck].ok),href:gmaps(n+' '+d.en),cta:'פרטים והזמנה'});});});
 
+ ids.forEach(id=>{const d=byId(id);if(!d)return;freeTours(d).forEach(t=>{const lv=tlvOf(id,t.k);if(lv!=='must'&&lv!=='maybe')return;const ck='x:'+id+':'+t.k.split('-')[0];
+  L.push({g:2,k:ck,ic:'star',t:t.t,sub:`${esc(d.he)} · ${lv==='must'?'★ חובה':'אם יהיה זמן'} · ★ ${t.r} · מ-$${t.p}`,ok:!!(CONF[ck]&&CONF[ck].ok),href:tourUrl(t),cta:'להזמנה',aff:true});});});
  // טיסות פנימיות: קודם Aviasales (עם עמלה), חברת התעופה כחלופה
  L.forEach(it=>{if(!it.k.startsWith('l:')||it.ic!=='plane')return;const[x,y]=it.k.slice(2).split('>').map(byId);const av=x&&y?avDom(x,y):'';if(!av)return;it.alt=it.href?[it.href,it.cta||'אתר חברת התעופה']:it.alt;it.href=av;it.cta='חיפוש טיסה (Aviasales)';it.aff=true;});
  return L;}
@@ -3122,7 +3138,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rbsel]');i
  if(e.target.closest('[data-rball]')){document.querySelectorAll('section.tday[id^="t3-"]').forEach(sct=>sct.hidden=false);document.querySelectorAll('.rbc').forEach(x=>x.classList.remove('on'));}});
 function step3(){if(!R.stops.length)return needRoute();
  return `${(()=>{const pool=nPool();if(pool<1||(NMSG&&Date.now()-(NMSG.at||0)<120000&&NMSG.t.startsWith('הלילה התפנה')))return '';const rcp=R.stops.filter(x=>!PS.booked[x.id]&&x.n<9).sort((a,b)=>nWant(b)-nWant(a)).slice(0,3);const fixed=!!(prof&&prof.d1&&prof.d2set);return `<div class="nctl npbar"><div class="npool">${LINO('idea','lside')}<b>${pool===1?'יש לילה פנוי במסלול':`יש ${pool} לילות פנויים במסלול`}</b><div class="nbtns">${rcp.map(x=>`<button type="button" class="balb" data-nadd="${x.id}">+1 לילה ב${esc(byId(x.id).he)}${nWant(x)>0?'<small>חסר שם</small>':''}</button>`).join('')}${fixed?'':`<button type="button" class="balb ext" data-nshr="${pool}">${pool===1?'לקצר את הטיול ביום':'לקצר את הטיול ב-'+pool+' ימים'}</button>`}</div></div></div>`;})()}<p class="dhint">${decLeft()?leftT(decLeft())+'. ':''}בכל יעד בוחרים קודם מה עושים, ולפי זה כמה לילות ואיפה ישנים. זה בסיס המסלול. אוכל וטעימות (+) הם רשות: אפשר עכשיו, בהמשך או בזמן הטיול, ועד אז נמליץ בעצמנו.</p>`+routeBoard()+R.stops.map((s,k)=>{const d=byId(s.id);const ds=decState(d);
-  return `<section class="tday" id="t3-${d.id}"${SEL3()!==d.id?' hidden':''}><div class="thead"><span class="rn">${k+1}</span><div><h3>${esc(d.he)}</h3></div><span class="tdone${ds.done===ds.core?' ok':''}">${ds.done}/${ds.core}</span></div>${decChips(d.id,ds)}${nightsCtl(d)}${ds.left?`<button type="button" class="qsbtn wide" data-qs="att" data-qsd="${d.id}">${svg('bolt')} מיון מהיר: ${ds.left} מקומות ב${esc(d.he)}</button>`:''}</section>`;}).join('');}
+  return `<section class="tday" id="t3-${d.id}"${SEL3()!==d.id?' hidden':''}><div class="thead"><span class="rn">${k+1}</span><div><h3>${esc(d.he)}</h3></div><span class="tdone${ds.done===ds.core?' ok':''}">${ds.done}/${ds.core}</span></div>${decChips(d.id,ds)}${nightsCtl(d)}${ds.left+qsFree(d)?`<button type="button" class="qsbtn wide" data-qs="att" data-qsd="${d.id}">${svg('bolt')} מיון מהיר: ${qsCnt(ds.left,qsFree(d))} ב${esc(d.he)}</button>`:''}</section>`;}).join('');}
 /* ---------- טיסה: נגזרת מהמסלול, ואפשר להתאים את המסלול לטיסה ---------- */
 const AIRP={N:['HAN','האנוי'],C:['DAD','דה נאנג'],S:['SGN','הו צ\'י מין'],phuquoc:['PQC','פו קוק']};
 const VNAP=[['SGN','הו צ\'י מין','hcmc','טאן סון נהאת'],['HAN','האנוי','hanoi','נוי באי'],['DAD','דה נאנג','danang',''],['PQC','פו קוק','phuquoc',''],['CXR','נה טראנג','nhatrang','קאם ראן'],['HPH','הייפונג','halong','קאט בי, כשעה וחצי מהאלונג'],['VDO','ואן דון','halong','כשעה מהאלונג'],['HUI','הואה','hue','פו באי'],['DLI','דה לאט','dalat','ליין קואנג'],['UIH','קווי נון','quynhon','פו קאט'],['VCA','קאן טו','mekong','דלתת המקונג'],['VDH','דונג הוי','phongnha','כשעה מפונג נה'],['VCS','קון דאו','condao','']];
