@@ -5,7 +5,7 @@
 // לא נשמרים שם, מייל או טלפון. רק הבחירות בטיול.
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // בלי 0/O ו-1/I/L שמתבלבלים
 const MAX = 200000; // תווים
-const ORIGINS = ['https://eliranashuri-creator.github.io'];
+const ORIGINS = ['https://linotrip.com', 'https://www.linotrip.com', 'https://eliranashuri-creator.github.io'];
 export default {
   async fetch(req, env) {
     const o = req.headers.get('Origin') || '';

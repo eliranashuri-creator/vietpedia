@@ -1,7 +1,7 @@
 // LinoTrip - בונה דפי HTML סטטיים לכל יעד (בשביל גוגל ושיתוף), מתוך אותם נתונים שהאפליקציה משתמשת בהם
 const fs=require('fs');global.window={};
 for(const f of ['data','credits','content','hotels','attr','food','season','night','lure','extra','getto','vi'])try{require('./'+f+'.js')}catch(e){}
-const W=window,U='https://eliranashuri-creator.github.io/vietpedia/';
+const W=window,U='https://linotrip.com/';
 const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const GR={G:['מצוין','g'],O:['סביר','o'],B:['פחות מומלץ','b']};
