@@ -865,6 +865,17 @@ function rvHook(qb){if(qb.dataset.rvh)return;qb.dataset.rvh=1;
   if(f&&!t.closest('[data-rvx]')){const same=RVF&&JSON.stringify(RVF)===JSON.stringify(f),tap=t.closest('[data-rvo]');RVF=same&&tap&&tap.getAttribute('aria-expanded')==='true'?null:f;}
   setTimeout(()=>{if(sk==='review'){rvApply();rvPop();}},0);},true);}
 document.addEventListener('click',e=>{if(!e.target.closest('#qviz')||!RVLIVE()||!RVF)return;RVF=null;rvApply();});
+/* חג הטט: בכל אזכור מוסיפים מתי חל הטט הקרוב */
+const TETD=[['2027-02-06','6 בפברואר 2027'],['2028-01-26','26 בינואר 2028'],['2029-02-13','13 בפברואר 2029'],['2030-02-03','3 בפברואר 2030']];
+function tetNext(){const t=new Date(Date.now()-5*864e5).toISOString().slice(0,10);const x=TETD.find(d=>d[0]>=t);return x?x[1]:'';}
+function tetText(v){if(v.includes('הקרוב:')||!/Tết|טט/.test(v))return v;const nx=tetNext();if(!nx)return v;
+ const re=/(^|[^א-ת])([ובלמה]{0,2}טט)(?![א-ת])|Tết/;const m=re.exec(v);if(!m)return v;let at=m.index+m[0].length;
+ const rest=v.slice(at);const p=rest.match(/^\s*\([^)]*\)/);if(p){const c=at+p[0].length-1;return v.slice(0,c)+` · הקרוב: ${nx}`+v.slice(c);}else{const q=v.lastIndexOf('(',m.index);if(q>=0&&v.indexOf(')',m.index)>m.index&&v.indexOf(')',m.index)<m.index+60&&q>v.lastIndexOf(')',m.index-1))at=v.indexOf(')',m.index)+1;}
+ return v.slice(0,at)+` (הטט הקרוב: ${nx})`+v.slice(at);}
+function tetNode(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(n.parentNode.nodeName))return;const v=tetText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return;}
+ if(n.nodeType!==1)return;const W=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let x;const L=[];while(x=W.nextNode())L.push(x);L.forEach(tetNode);}
+new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')tetNode(m.target);else m.addedNodes.forEach(tetNode);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(()=>tetNode(document.body),0);
 /* מטייל יחיד: כל הטקסט באפליקציה עובר מרבים ליחיד (ניסוח ניטרלי, "/י" רק כשאין ברירה) */
 const SOLO=()=>{const q=document.getElementById('quiz');return (q&&!q.hidden&&draft.who?draft.who:prof&&prof.who)==='solo';};
 const SGP=[['מתי אתם נוסעים','מתי נוסעים'],['שאתם אוהבים','שאת/ה אוהב/ת'],['שאתם שומרים','שאת/ה שומר/ת'],['מי אתם','מי את/ה'],['בואו נבנה','בוא/י נבנה']];
