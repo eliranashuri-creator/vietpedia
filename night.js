@@ -1,4 +1,4 @@
-// Tripalino - חיי לילה ובתי קפה מיוחדים. מקומות שנבדקו מול מקורות (VnExpress, Vietnam Tourism, Asia's 50 Best Bars, Atlas Obscura ועוד).
+// LinoTrip - חיי לילה ובתי קפה מיוחדים. מקומות שנבדקו מול מקורות (VnExpress, Vietnam Tourism, Asia's 50 Best Bars, Atlas Obscura ועוד).
 // חיי לילה: [סוג, שם, תיאור, קהל, איפה]
 //   סוג: roof רופטופ · bar בר קוקטיילים · live מוזיקה חיה · club מסיבות ומועדונים · street רחוב ושוק לילה · show מופע
 //   קהל: all מתאים לכולם, גם לילדים · adult למבוגרים, אווירה רגועה · young קהל צעיר ומסיבות

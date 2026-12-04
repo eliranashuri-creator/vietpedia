@@ -1,4 +1,4 @@
-// Tripalino - בונה דפי HTML סטטיים לכל יעד (בשביל גוגל ושיתוף), מתוך אותם נתונים שהאפליקציה משתמשת בהם
+// LinoTrip - בונה דפי HTML סטטיים לכל יעד (בשביל גוגל ושיתוף), מתוך אותם נתונים שהאפליקציה משתמשת בהם
 const fs=require('fs');global.window={};
 for(const f of ['data','credits','content','hotels','attr','food','season','night','lure','extra','getto','vi'])try{require('./'+f+'.js')}catch(e){}
 const W=window,U='https://eliranashuri-creator.github.io/vietpedia/';
@@ -15,22 +15,22 @@ function att(d){const C=(W.VP_CONTENT||{})[d.id]||{do:[]};const A=(W.VP_ATTR||{}
  const VI=((W.VP_VI||{}).att||{})[d.id]||[];const out=C.do.map((x,i)=>({...(A[i]||{}),n:x[0],t:L[i]||x[1],i}));A.slice(C.do.length).forEach((a,j)=>out.push({...a,t:L[C.do.length+j]||a.t,i:C.do.length+j}));out.forEach(x=>{x.vi=VI[x.i]||'';});return out;}
 const head=(title,desc,path,img,ld)=>`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${U}${path}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${U}${img}"><meta property="og:url" content="${U}${path}"><meta property="og:type" content="article"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="Tripalino"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#04181d">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${U}${img}"><meta property="og:url" content="${U}${path}"><meta property="og:type" content="article"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="LinoTrip"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#04181d">
 <link rel="icon" href="${'../'.repeat(path.split('/').filter(Boolean).length)}img/brand/icon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="${'../'.repeat(path.split('/').filter(Boolean).length)}vietnam/seo.css"><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body>`;
 const bar=up=>`<header class="sbar"><a class="slogo" href="${up}"><img src="${up}img/brand/icon.svg" alt="" width="30" height="30"><span>Globe<b>Maestro</b></span></a><nav><a href="${up}vietnam/">כל היעדים</a><a class="scta" href="${up}#/">לבנות מסלול</a></nav></header>`;
-const foot=up=>`<footer class="sfoot"><p>Tripalino · המדריך החכם לטיול בווייטנאם למטייל הישראלי. המידע נבדק בקפידה, אבל כדאי לאמת פרטים עדכניים לפני הנסיעה.</p><p><a href="${up}disclosure.html">גילוי נאות</a> · <a href="${up}privacy.html">פרטיות</a> · <a href="${up}terms.html">תנאי שימוש</a> · <a href="${up}accessibility.html">הצהרת נגישות</a></p></footer></body></html>`;
+const foot=up=>`<footer class="sfoot"><p>LinoTrip · המדריך החכם לטיול בווייטנאם למטייל הישראלי. המידע נבדק בקפידה, אבל כדאי לאמת פרטים עדכניים לפני הנסיעה.</p><p><a href="${up}disclosure.html">גילוי נאות</a> · <a href="${up}privacy.html">פרטיות</a> · <a href="${up}terms.html">תנאי שימוש</a> · <a href="${up}accessibility.html">הצהרת נגישות</a></p></footer></body></html>`;
 const pages=[];
 for(const d of D){const C=(W.VP_CONTENT||{})[d.id]||{};const A=att(d);const S=(W.VP_SEASON||{})[d.id];const F=(W.VP_FOOD||{})[d.id]||{};const H=(W.VP_HOTELS||{})[d.id];
  const N=(W.VP_NIGHT||{})[d.id]||[],CF=(W.VP_CAFE||{})[d.id]||[];const cr=(W.VP_CREDITS||{})[d.id+'-hero']||{};const up='../../';const path=`vietnam/${d.id}/`;
  const good=S?S.m.split('').map((g,i)=>g==='G'?MON[i]:null).filter(Boolean):[];
  let best='-';if(S){const g=S.m.split('');if(g.every(x=>x==='G'))best='כל השנה';else{let bl=0,bs=0;for(let st=0;st<12;st++){if(g[st]!=='G'||g[(st+11)%12]==='G')continue;let l=0;while(l<12&&g[(st+l)%12]==='G')l++;if(l>bl){bl=l;bs=st;}}if(bl)best=bl===1?MON[bs]:MON[bs]+'-'+MON[(bs+bl-1)%12];}}
  const near=D.filter(x=>x.id!==d.id).map(x=>[x,km(d.ll,x.ll)]).sort((a,b)=>a[1]-b[1]).slice(0,4);
- const title=`${d.he} (${d.en}): מה עושים, איפה ישנים ומתי לטוס | Tripalino`;
+ const title=`${d.he} (${d.en}): מה עושים, איפה ישנים ומתי לטוס | LinoTrip`;
  const desc=`${d.blurb} מדריך מלא בעברית: ${A.length} מקומות, אוכל, מלונות לפי תקציב, עונות ואיך מגיעים.`.slice(0,300);
  const ld={'@context':'https://schema.org','@graph':[{'@type':'TouristDestination','name':d.he,'alternateName':[d.en,((W.VP_VI||{}).dest||{})[d.id]].filter(Boolean),'description':d.blurb,'url':U+path,'image':U+`img/dest/${d.id}-hero.webp`,'geo':{'@type':'GeoCoordinates','latitude':d.ll[1],'longitude':d.ll[0]},'containedInPlace':{'@type':'Country','name':'וייטנאם'},
   'includesAttraction':A.map(x=>({'@type':'TouristAttraction','name':x.n,...(x.vi?{'alternateName':x.vi}:{}),'description':x.t,...(x.ll?{'geo':{'@type':'GeoCoordinates','latitude':x.ll[1],'longitude':x.ll[0]}}:{})}))},
-  {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Tripalino','item':U},{'@type':'ListItem','position':2,'name':'וייטנאם','item':U+'vietnam/'},{'@type':'ListItem','position':3,'name':d.he,'item':U+path}]}]};
+  {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LinoTrip','item':U},{'@type':'ListItem','position':2,'name':'וייטנאם','item':U+'vietnam/'},{'@type':'ListItem','position':3,'name':d.he,'item':U+path}]}]};
  let h=head(title,desc,path,`img/dest/${d.id}-hero.webp`,ld)+bar(up)+`<main class="sp">
 <nav class="crumbs" aria-label="פירורי לחם"><a href="${up}">ראשי</a> › <a href="${up}vietnam/">וייטנאם</a> › <span>${esc(d.he)}</span></nav>
 <figure class="shero"><img src="${up}img/dest/${d.id}-hero.webp" alt="${esc(d.he)}" width="1600" height="1067" fetchpriority="high"><figcaption>${cr.by?`צילום: ${esc(cr.by)} · <a href="${esc(cr.src||'')}" rel="noopener">${esc(cr.lic||'')}</a>`:''}</figcaption></figure>
@@ -52,7 +52,7 @@ ${(C.sources||[]).length?`<section class="ssrc"><h2>מקורות</h2><ul>${C.sou
 // דף מרכזי: כל היעדים לפי אזור
 {const up='../';const path='vietnam/';const R=['צפון','מרכז','דרום'];
  const ld={'@context':'https://schema.org','@type':'ItemList','name':'יעדים בווייטנאם','itemListElement':D.map((d,i)=>({'@type':'ListItem','position':i+1,'url':U+`vietnam/${d.id}/`,'name':d.he}))};
- let h=head('מדריך יעדים בווייטנאם למטייל הישראלי | Tripalino',`כל ${D.length} היעדים בווייטנאם, מהאנוי ומפרץ האלונג ועד הוי אן ופו קוק: מה עושים, מתי לטוס ואיפה ישנים. בעברית.`,path,'img/og-image.jpg',ld)+bar(up)+`<main class="sp">
+ let h=head('מדריך יעדים בווייטנאם למטייל הישראלי | LinoTrip',`כל ${D.length} היעדים בווייטנאם, מהאנוי ומפרץ האלונג ועד הוי אן ופו קוק: מה עושים, מתי לטוס ואיפה ישנים. בעברית.`,path,'img/og-image.jpg',ld)+bar(up)+`<main class="sp">
 <header class="shd hub"><p class="srg">המדריך המלא</p><h1>יעדים בווייטנאם</h1><p class="slead">${D.length} יעדים, מהרי הצפון ועד איי הדרום. בכל יעד: מה עושים, מתי הכי טוב, איפה אוכלים ואיפה ישנים.</p><a class="sbtn" href="${up}#/">לבנות מסלול שמתאים לכם ←</a></header>
 ${R.map(r=>{const L=D.filter(d=>d.region===r);return L.length?`<section><h2>ה${r}</h2><ul class="sgrid">${L.map(d=>`<li><a href="${d.id}/"><img src="${up}img/dest/s/${d.id}-hero.webp" alt="" loading="lazy" width="360" height="240"><b>${esc(d.he)}</b><span>${esc(d.blurb)}</span></a></li>`).join('')}</ul></section>`:'';}).join('')}
 </main>`+foot(up);fs.writeFileSync(path+'index.html',h);pages.unshift(path);}

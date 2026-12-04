@@ -1027,7 +1027,7 @@ html,.book{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #pdfov .spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--gold,#f5a524);animation:pdfspin .9s linear infinite}
 @keyframes pdfspin{to{transform:rotate(360deg)}}
 
-/* מותג Tripalino */
+/* מותג LinoTrip */
 .logo img{height:40px;width:auto;display:block}
 @media(max-width:640px){.logo img{height:32px}}
 @media(max-width:400px){.logo img{height:36px}}
@@ -2156,7 +2156,7 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 @keyframes lhopc{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,calc(-50% - 6px))}}
 .mapcard::before{padding-top:104px;background:url(img/lino/map.webp) center top/96px auto no-repeat;animation:lhopc 2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.lino,.mapcard::before{animation:none!important}}
-/* מותג Tripalino: לינו + שם */
+/* מותג LinoTrip: לינו + שם */
 .logo{gap:8px;color:var(--rice);--wmhole:var(--deep,#04181d)}
 .logo .lhead{height:42px;width:auto;flex:none;transform-origin:50% 90%;transition:transform .3s}
 .logo:hover .lhead{transform:rotate(-8deg) translateY(-2px)}
@@ -2804,3 +2804,4 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 .tetbox p{margin:4px 0 0}.tetbox .tetdo{color:var(--rice);opacity:.9}
 .tetleg{margin:6px 0 2px;padding:7px 10px;border-radius:10px;background:rgba(255,120,90,.1);border:1px dashed rgba(255,120,90,.4);font-size:12.5px;color:#ffd0c2}
 .tetbox,.tetleg{grid-column:1/-1;width:auto}
+.logo .lhead{height:46px}

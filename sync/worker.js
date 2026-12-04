@@ -1,4 +1,4 @@
-// Tripalino - שרת סנכרון "קוד טיול". Cloudflare Worker + D1 (משתנה DB)
+// LinoTrip - שרת סנכרון "קוד טיול". Cloudflare Worker + D1 (משתנה DB)
 // POST /t                 -> יוצר קוד טיול חדש. גוף: {data}
 // GET  /t/CODE            -> {data, ver, t}
 // PUT  /t/CODE            -> גוף: {data, base}. אם הגרסה בשרת שונה מ-base מחזיר 409 עם הנוכחית, והלקוח ממזג ושולח שוב
