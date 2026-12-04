@@ -2074,8 +2074,10 @@ const CTY=[['סין',[107.6,23.25]],['סין',[104.6,23.55],'far2'],['לאוס',
 function initMap(){
  if(!window.maplibregl){$('#map').innerHTML='<p style="padding:24px">המפה לא נטענה. נסו לרענן.</p>';return;}
  const COOP=matchMedia('(pointer:coarse)').matches||innerWidth<980;
- map=window.__vpmap=new maplibregl.Map({container:'map',cooperativeGestures:COOP,locale:{'CooperativeGesturesHandler.WindowsHelpText':'להגדלה: Ctrl + גלגלת','CooperativeGesturesHandler.MacHelpText':'להגדלה: ⌘ + גלגלת','CooperativeGesturesHandler.MobileHelpText':'להזזה: שתי אצבעות, או "הגדלה" למסך מלא'},style:STYLE,pixelRatio:Math.min(devicePixelRatio||1,innerWidth<980?1.5:2),renderWorldCopies:false,fadeDuration:200,center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,maxPitch:75,minZoom:3.5,maxZoom:14,
+ map=window.__vpmap=new maplibregl.Map({container:'map',cooperativeGestures:COOP,locale:{'CooperativeGesturesHandler.WindowsHelpText':'להגדלה: Ctrl + גלגלת','CooperativeGesturesHandler.MacHelpText':'להגדלה: ⌘ + גלגלת','CooperativeGesturesHandler.MobileHelpText':'להזזה: שתי אצבעות, או "הגדלה" למסך מלא'},style:STYLE,pixelRatio:Math.min(devicePixelRatio||1,innerWidth<980?1.5:2),renderWorldCopies:false,fadeDuration:200,trackResize:false,center:[106.1,16.1],zoom:startZoom(),pitch:42,bearing:-6,maxPitch:75,minZoom:3.5,maxZoom:14,
   maxBounds:[[96,4],[116,27]],attributionControl:{compact:true,customAttribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap'}});
+ /* באנדרואיד שורת הכתובת משנה את גובה החלון בכל גלילה. המפה מתעדכנת רק כשהמסגרת שלה באמת משתנה, אחרת היא מהבהבת */
+ {const box=$('#map');let lw=0,lh=0,rq=0;const fit=()=>{rq=0;const w=box.clientWidth,h=box.clientHeight;if(!w||!h||(w===lw&&Math.abs(h-lh)<2))return;lw=w;lh=h;map.resize();};if('ResizeObserver' in window)new ResizeObserver(()=>{if(!rq)rq=requestAnimationFrame(fit);}).observe(box);else addEventListener('resize',()=>{if(!rq)rq=requestAnimationFrame(fit);});}
  map.on('load',()=>setTimeout(()=>document.querySelectorAll('.maplibregl-ctrl-attrib').forEach(a=>a.classList.remove('maplibregl-compact-show')),50));
  if(!COOP&&maplibregl.NavigationControl)try{map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');}catch(e){}
  const far=()=>$('#map').classList.toggle('far',map.getZoom()<6.3);
