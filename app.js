@@ -1746,7 +1746,13 @@ function decRefresh(did,list){if(curView==='plan6'){showTrip(true);return;}if(cu
 
 /* ---------- תמונות והגדלה ---------- */
 const EX=d=>(window.VP_EXTRA||{})[d.id]||[];
-function photos(d){const C=(window.VP_CONTENT||{})[d.id];const ln=(window.VP_LOCAL||{})[d.id]||[];
+/* תמונות שלא מייצגות את המקום (נבדקו אחת-אחת): לא מוצגות עד שתהיה תמונה טובה יותר */
+const BADPH=['Thang-Long-Water-Puppet-Theatre-01','Tạ_Hiện_Street,_Hanoi,_Vietnam_15','Ao_Ech,_Cat_Ba_National_Park','TamCoc.jpg','Fansipan_Summit_Mark','Village_between_Sa_Pa_and_Tả_Phìn','Karst@SinhLung_DongVan','Lung_Cu_flag_tower_of_Ha_Giang_in_2014_04','Lăng_Cô,_Hải_Vân_Pass,_2020-01_CN-01','Ants_Silk_Tailoring_shop','Tra_Que_Village,_Hoi_An_(46404326471)','Hoi_An_cooking_classes_and_restaurants','Cu_Lao_Cham_Marine_Park','Vinpearl_Cable_Car_to_Hon_Tre','Da_Lat_-_Xuan_Huong_Lake','Interiors_of_Independence_Palace,_Saigon_06','Bùi_viện_street-Phạm_Ngũ_Lão','Landmark_81_and_Saigon_Waterbus','Ben_Tre-Radler_geht_von_der_Fähre','Ninh_Kieu_Quay','An_Thoi_fishing_harbour','Nghĩa_Trang_Hàng_Dương','condao-2.webp'];
+const badPh=p=>{const k=decodeURIComponent((p.src||'')+' '+(p.u||''));return BADPH.some(b=>k.includes(b));};
+/* תמונה ראשית חזקה יותר מזו ששמורה כרגע כ"גיבור" של היעד */
+const HEROPH={hanoi:'Hoan_kiem_lake_huc_bridge',hue:'(2024)_-_Meridian_Gate',hoian:'Chùa_Cầu,_2020-01_CN-02',dalat:'Datanla_Waterfall_1',quynhon:'Ky-Co-Beach',mekong:'Cai_Rang_Floating_Market_1'};
+function photos(d){const L=photos0(d).filter(p=>!badPh(p));const h=HEROPH[d.id];if(h){const i=L.findIndex(p=>decodeURIComponent((p.src||'')+' '+(p.u||'')).includes(h));if(i>0){const [x]=L.splice(i,1);L.unshift({...x,hero:1});}}return L;}
+function photos0(d){const C=(window.VP_CONTENT||{})[d.id];const ln=(window.VP_LOCAL||{})[d.id]||[];
  const loc=k=>{const c=CR[k]||{};return{u:'img/dest/'+k+'.webp',s:'img/dest/s/'+k+'.webp',m:'img/dest/s/'+k+'-m.webp',by:c.by,lic:c.lic,src:c.src};};
  const AT=ATT(d);const cap=a=>{if(a==null)return d.he;const x=AT.find(t=>t.i===a);return x?x.n:d.he;};
  return [{...loc(d.id+'-hero'),cap:d.he,a:null,did:d.id},...ln.map(([n,a])=>({...loc(d.id+'-'+n),cap:cap(a),a,did:d.id})),...EX(d).map(e=>({u:e.u,s:e.s,m:e.s,cap:cap(e.a),a:e.a,by:e.by,lic:e.lic,src:e.src,did:d.id})),...((window.VP_AIPLACES||{})[d.id]||[]).map(a=>({...window.VP_AIPIMG(d.id,a),cap:cap(a),a,did:d.id}))];}
