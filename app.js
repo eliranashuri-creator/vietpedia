@@ -351,7 +351,7 @@ function tourDesc(d,last){let b=d.blurb||'';const w=prof&&!prof.skipped?prof.who
  if(w!=='family')b=b.replace(/\s*נוחה? למשפחות\.?/,'');if(!last)b=b.replace(/\s*סיום מושלם למסלול\.?/,'');
  let m=null;try{m=prof&&!prof.skipped?match(d):null;}catch(e){}const p=m&&m.plus?m.plus.filter(x=>!/^עונה מצוינת|^פחות/.test(x)):[];
  return p.length?`${b.trim()} ${p[0].replace(', מה שהכי חשוב לכם','')}.`.replace(/\.\./g,'.'):b.trim();}
-function vizTourStop(){if(!TOUR)return;cancelAnimationFrame(TOUR.raf);cancelAnimationFrame(TOUR.vr);clearTimeout(TOUR.t);clearTimeout(TOUR.t2);TOUR=null;{const sv=$('#qviz svg');const M=window.VP_VNMAP;if(sv&&M)sv.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);}tourMusic(false);const q=$('#quiz');q.classList.remove('tour');{const v=$('#qviz');if(v)v.classList.remove('tnight');}const g=$('#qviz .vtour');if(g)g.innerHTML='';const c=$('#qviz .tcap');if(c)c.remove();}
+function vizTourStop(){if(!TOUR)return;cancelAnimationFrame(TOUR.raf);cancelAnimationFrame(TOUR.vr);clearTimeout(TOUR.t);clearTimeout(TOUR.t2);TOUR=null;VBA=null;{const sv=$('#qviz svg');const M=window.VP_VNMAP;if(sv&&M)sv.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);}{const t=$('#qviz .tph');if(t)t.remove();}tourMusic(false);const q=$('#quiz');q.classList.remove('tour');{const v=$('#qviz');if(v)v.classList.remove('tnight');}const g=$('#qviz .vtour');if(g)g.innerHTML='';const c=$('#qviz .tcap');if(c)c.remove();}
 const TSPD=[['רגוע',2.1],['רגיל',1],['מהיר',.55]];let TSP=(()=>{try{let v=+localStorage.getItem('vp_tsp');if(v===1.6)v=2.1;return TSPD.some(x=>x[1]===v)?v:1;}catch(e){return 1;}})();
 const APID={HAN:'hanoi',DAD:'danang',SGN:'hcmc',PQC:'phuquoc',HUI:'hue',CXR:'nhatrang',DLI:'dalat',VDO:'halong',VCL:'hoian',UIH:'quynhon',VDH:'phongnha'};
 const apPt=(id)=>{const ap=apOf(id)||[];const d=byId(APID[ap[0]])||D.find(x=>x.he===ap[1])||byId(id);return{ap,d,p:vpx(d.ll)};};
@@ -376,9 +376,10 @@ const VART={plane:[54,184/360],bus:[50,263/360],train:[62,160/360],car:[46,250/3
 const tourPre=()=>{Object.keys(VGL).forEach(k=>tImg('v-'+k));(R.stops||[]).forEach(s=>tImg('lm-'+s.id));};
 const VKIND=(lg,a,b)=>lg.k==='fly'?'plane':lg.k==='bus'?'bus':lg.k==='train'?'train':lg.k==='boat'?((a.id==='halong'||b.id==='halong')?'junk':'boat'):((a.id==='hagiang'||b.id==='hagiang'||a.id==='caobang'||b.id==='caobang')?'moto':'car');
 // יחידות מפה לפיקסל מסך, לפי רוחב תיבת התצוגה
-function upxOf(svg,vbw){const r=svg.getBoundingClientRect(),M=window.VP_VNMAP,ar=M.H/M.W;const sc=Math.min(r.width/vbw,r.height/(vbw*ar))||1;return 1/sc;}
+var VBA=null;// בזמן הסיור: יחס הגובה/רוחב של המסגרת, כדי שהמפה תמלא אותה בלי שוליים ריקים
+function upxOf(svg,vbw){const r=svg.getBoundingClientRect(),M=window.VP_VNMAP,ar=VBA||M.H/M.W;const sc=Math.min(r.width/vbw,r.height/(vbw*ar))||1;return 1/sc;}
 const vbGet=svg=>(svg.getAttribute('viewBox')||'0 0 420 760').split(/\s+/).map(Number);
-function vbClamp(x,y,w){const M=window.VP_VNMAP,ar=M.H/M.W;w=Math.max(40,Math.min(M.W,w));const h=w*ar;return [Math.min(Math.max(0,x),M.W-w),Math.min(Math.max(0,y),M.H-h),w,h];}
+function vbClamp(x,y,w){const M=window.VP_VNMAP,ar=VBA||M.H/M.W;w=Math.max(40,Math.min(Math.max(M.W,M.H/ar),w));const h=w*ar;return [w>M.W?(M.W-w)/2:Math.min(Math.max(0,x),M.W-w),h>M.H?(M.H-h)/2:Math.min(Math.max(0,y),M.H-h),w,h];}
 /* ----- המפה המאוירת: נבנית פעם אחת מתוך קו החוף האמיתי, ומופיעה רק בסיור ----- */
 function pathPolys(d){const L=[];let c=null;String(d||'').replace(/([MLZmlz])([^MLZmlz]*)/g,(_,k,a)=>{const n=a.trim().split(/[\s,]+/).filter(Boolean).map(Number);if(k==='M'||k==='m'){c=[];L.push(c);}for(let i=0;i+1<n.length;i+=2)c.push([n[i],n[i+1]]);});return L;}
 function inPolys(L,[x,y]){let r=false;for(const P of L)for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)r=!r;}return r;}
@@ -429,9 +430,16 @@ function lmSticker(g,d,x,y,px){const id='lmc'+(++LMN);const art=tImg('lm-'+d.id)
 function lmStamp(g,d,x,y,i){const id='lms'+(++LMN);const art=tImg('lm-'+d.id);const el=document.createElementNS(NSV,'g');el.setAttribute('class','lmst');el.style.transformOrigin=`${x}px ${y}px`;
  el.innerHTML=art?`<image href="${art}" x="${x-11}" y="${y-30}" width="22" height="22"/>`:`<circle cx="${x}" cy="${y-19}" r="10.5" fill="#fff"/><clipPath id="${id}"><circle cx="${x}" cy="${y-19}" r="9"/></clipPath><image href="img/dest/s/${d.id}-hero-m.webp" x="${x-9}" y="${y-28}" width="18" height="18" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><path d="M${x-3} ${y-9.5}L${x} ${y-4}L${x+3} ${y-9.5}z" fill="#fff"/>`;
  g.appendChild(el);return el;}
+/* בכל עצירה בסיור: 3-5 תמונות אמיתיות (ברישיון) של המקומות הכי מוכרים ביעד, בסגנון פיד */
+function tourPics(d){const seen=new Set(),L=[];for(const p of photos(d)){if(p.ai||!p.s)continue;const k=p.cap||'';if(p.a!=null&&seen.has(k))continue;seen.add(k);L.push(p);}
+ const att=L.filter(p=>p.a!=null),hero=L.filter(p=>p.a==null);return [...att,...hero].slice(0,5);}
+function tphShow(v,svg,L){if(!L.length)return;tphHide(v,true);const r=svg.getBoundingClientRect(),vr=v.getBoundingClientRect();const el=document.createElement('div');el.className='tph';el.setAttribute('aria-hidden','true');
+ el.style.top=(r.bottom-vr.top+v.scrollTop)+'px';el.style.left=(r.left-vr.left)+'px';el.style.width=r.width+'px';
+ el.innerHTML=L.map((p,i)=>`<figure style="--i:${i};--r:${[-5,3,-2,4,-3][i]}deg"><img src="${esc(p.m||p.s)}" alt="" decoding="async"><figcaption>${P.pin?`<svg viewBox="0 0 24 24">${P.pin}</svg>`:''}${esc(p.cap)}</figcaption></figure>`).join('');v.appendChild(el);}
+function tphHide(v,now){const t=v&&v.querySelector('.tph');if(!t)return;if(now){t.remove();return;}t.classList.add('out');setTimeout(()=>t.remove(),400);}
 function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return;if(TOUR){vizTourStop();return;}v.style.removeProperty('height');QVH=0;{const qb=$('#qbody');if(qb)qb.scrollTop=0;}
- const svg=v.querySelector('svg');vDeco(svg);Object.keys(VGL).forEach(k=>tImg('v-'+k));R.stops.forEach(s=>tImg('lm-'+s.id));
- tourMusic(true);q.classList.add('tour');const g=v.querySelector('.vtour')||svg.appendChild(document.createElementNS(NSV,'g'));g.setAttribute('class','vtour');g.innerHTML='';
+ const svg=v.querySelector('svg');vDeco(svg);Object.keys(VGL).forEach(k=>tImg('v-'+k));R.stops.forEach(s=>{tImg('lm-'+s.id);const d=byId(s.id);if(d)tourPics(d).forEach(p=>{const i=new Image();i.src=p.m||p.s;});});
+ tourMusic(true);q.classList.add('tour');{const rr=svg.getBoundingClientRect();VBA=rr.width>40&&rr.height>40?rr.height/rr.width:null;}const g=v.querySelector('.vtour')||svg.appendChild(document.createElementNS(NSV,'g'));g.setAttribute('class','vtour');g.innerHTML='';
  let cap=v.querySelector('.tcap');if(!cap){cap=document.createElement('div');cap.className='tcap';v.appendChild(cap);}
  cap.innerHTML=`<div class="tch"><span class="tcn"></span><div class="tsp" role="group" aria-label="מהירות הסיור">${TSPD.map(([t,f])=>`<button type="button" data-tsp="${f}" aria-pressed="${f===TSP}"${f===TSP?' class="on"':''}>${t}</button>`).join('')}</div><button type="button" class="tcx2" data-tstop aria-label="לסגור את הסיור">✕</button></div>
  <div class="tcb" aria-live="polite"><span class="tci"></span><div class="tcx"><b class="tct"></b><span class="tcs"></span><p class="tcd"></p><p class="tca"></p><button type="button" class="tcr" hidden>לצפות שוב ▸</button></div></div><div class="tbar"><i></i></div>`;
@@ -447,7 +455,7 @@ function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return
  const exL=legs.find(l=>l[3]&&l[2]>0);if(exL)steps.push({t:'leg',L:exL});steps.push({t:'dep'});{const inL=legs.find(l=>l[4]==='in');if(inL)steps.splice(1,0,{t:'leg',L:inL});}const N=steps.length;
  const nights=S.reduce((x,s)=>x+s.n,0),days=R.days||nights+1;
  // מצלמה: כל פריים מתקרבת בעדינות למטרה
- let cam=vbGet(svg),camT=cam.slice(),lastT=0;const camSet=(cx,cy,w)=>{const c=vbClamp(cx-w/2,cy-w*M.H/M.W/2,w);camT=c;};
+ let cam=vbGet(svg),camT=cam.slice(),lastT=0;const ZF=Math.max(1,Math.min(2.4,(svg.getBoundingClientRect().width||250)/250));const camSet=(cx,cy,w)=>{w*=ZF;const c=vbClamp(cx-w/2,cy-w*(VBA||M.H/M.W)/2,w);camT=c;};
  const camStep=now=>{const dt=lastT?Math.min(64,now-lastT):16;lastT=now;const a=1-Math.exp(-dt/260);cam=cam.map((v0,i)=>v0+(camT[i]-v0)*a);svg.setAttribute('viewBox',cam.map(z=>z.toFixed(2)).join(' '));};
  const loop=(fn)=>{const st=now=>{if(!TOUR)return;camStep(now);if(fn(now)!==false)TOUR.raf=requestAnimationFrame(st);};cancelAnimationFrame(TOUR.raf);TOUR.raf=requestAnimationFrame(st);};
  const hold=(ms,then)=>{const t0=performance.now();loop(now=>{if(now-t0>=ms){then();return false;}});};
@@ -458,7 +466,7 @@ function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return
  const fxStep=now=>{for(let i=FX.length-1;i>=0;i--){const f=FX[i],k=(now-f.t0)/f.life;if(k>=1){f.e.remove();FX.splice(i,1);continue;}if(f.kind!=='wake')f.e.setAttribute('r',((f.kind==='dust'?2.2:1.8)+k*(f.kind==='dust'?5:3))*f.px);f.e.style.opacity=(1-k)*(f.kind==='trail'?.75:.55);}};
  // נסיעה לאורך נקודות: כלי התחבורה זז על הדרך, מסתובב לכיוון, מטוס מטפס ונוחת, והמצלמה עוקבת
  const travel=(pts,kind,dur,o,done)=>{const pth=document.createElementNS(NSV,'path');pth.setAttribute('d','M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L'));pth.setAttribute('class','tp'+(kind==='plane'?' fly':''));if(o.hideTrail)pth.style.display='none';Ltrail.appendChild(pth);
-  const len=pth.getTotalLength()||1;const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const ext=Math.max(Math.max(...xs)-Math.min(...xs),(Math.max(...ys)-Math.min(...ys))*M.W/M.H);
+  const len=pth.getTotalLength()||1;const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const ext=Math.max(Math.max(...xs)-Math.min(...xs),(Math.max(...ys)-Math.min(...ys))/(VBA||M.H/M.W));
   setVeh(kind);veh.style.opacity=1;const t0=performance.now()+(o.delay||0);const plane=kind==='plane';
   loop(now=>{const f=Math.max(0,Math.min(1,(now-t0)/dur));const e=o.lin?f:f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;const px=upxOf(svg,cam[2]);
    const p=pth.getPointAtLength(len*e),p2=pth.getPointAtLength(Math.min(len,len*e+Math.max(1.5,len*.015))),pb=pth.getPointAtLength(Math.max(0,len*e-Math.max(1.5,len*.015)));
@@ -478,13 +486,13 @@ function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return
    camSet((p.x*.6+ah.x*.4),(p.y*.6+ah.y*.4)-alt*.5,w);
    if(f>=1){pth.style.strokeDasharray='';pth.style.strokeDashoffset='';done&&done(pth);return false;}});};
  const stamp=(i)=>{const d=byId(S[i].id),[x,y]=vpx(d.ll);lmStamp(Lstamp,d,x,y,i);};
- const fin=()=>{veh.style.opacity=0;sh.style.opacity=0;v.classList.remove('tnight');if(lmCur){lmCur.classList.add('out');}camSet(M.W/2,M.H/2,M.W);cap.querySelector('.tbar i').style.width='100%';
+ const fin=()=>{veh.style.opacity=0;sh.style.opacity=0;v.classList.remove('tnight');if(lmCur){lmCur.classList.add('out');}camSet(M.W/2,M.H/2,Math.max(M.W,M.H/(VBA||M.H/M.W)));cap.querySelector('.tbar i').style.width='100%';
   hold(1200,()=>{});tcapSet({n:'',ico:pin,t:'זה המסלול שלכם',s:`${days} ימים · ${S.length} יעדים · ${nights} לילות`,d:'המפה חוזרת לגודלה. אפשר לצפות שוב בכל רגע',fin:1});snd('done');const me=TOUR;setTimeout(()=>{if(TOUR&&TOUR===me)vizTourStop();},3200);};
  if(red){S.forEach((s,i)=>stamp(i));legs.forEach(([a,b])=>{const pts=[];legGeom(a,b).seg.forEach(sg=>pts.push(...segPx(sg)));const p=document.createElementNS(NSV,'path');p.setAttribute('d','M'+pts.map(z=>z.join(',')).join('L'));p.setAttribute('class','tp');Ltrail.appendChild(p);});
   tcapSet({n:'',ico:pin,t:'זה המסלול שלכם',s:`${days} ימים · ${S.length} יעדים`,d:S.map((s,i)=>`${i+1}. ${byId(s.id).he} (${s.n})`).join(' · '),fin:1});cap.querySelector('.tcr').hidden=true;return;}
  let k=0;const next=()=>{if(!TOUR)return;if(k>=N){fin();return;}
   const st=steps[k++];const n=`${k}/${N}`;cap.querySelector('.tbar i').style.width=(k/N*100)+'%';
-  if(st.t==='arr'){const A=apPt(entryOf()||S[0].id),[x,y]=A.p,f0=byId(S[0].id);const p0=[Math.min(M.W-10,x+120),Math.max(10,y-100)];cam=vbClamp(x-110,y-200,300);camT=cam.slice();
+  if(st.t==='arr'){const A=apPt(entryOf()||S[0].id),[x,y]=A.p,f0=byId(S[0].id);const p0=[Math.min(M.W-10,x+120),Math.max(10,y-100)];cam=vbClamp(x-110*ZF,y-200*ZF,300*ZF);camT=cam.slice();
    tcapSet({n,ico:ic('fly'),t:`נחיתה ב${A.ap[1]||f0.he}`,s:A.ap[0]?`נמל התעופה ${A.ap[0]}`:'',d:A.d.id===f0.id?'כאן מתחיל הטיול':`ומשם ממשיכים ל${f0.he}`,lg:1});snd('land');
    travel([p0,[x,y]],'plane',W(2400),{land:1,hideTrail:1,w:170,delay:W(300)},()=>hold(W(700),next));return;}
   if(st.t==='dep'){const ex=exitOf()||S[S.length-1].id;const A=apPt(ex),[x,y]=A.p,p1=[Math.min(M.W-10,x+170),Math.max(10,y-130)];if(lmCur){lmCur.classList.add('out');lmCur=null;}v.classList.remove('tnight');
@@ -494,8 +502,8 @@ function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return
    const w=Math.max(120,Math.min(200,130));camSet(x,y-28,w);const pxT=upxOf(svg,w);
    if(lmCur){lmCur.classList.add('out');const o=lmCur;setTimeout(()=>o.remove(),500);}
    setTimeout(()=>{if(!TOUR)return;lmCur=lmSticker(Llm,d,x,y,pxT);stamp(st.i);snd('stop');},W(350));
-   tcapSet({n,ico:pin,t:`${st.i+1}. ${d.he}`,s:`${s.n} ${s.n===1?'לילה':'לילות'}`,d:tourDesc(d,st.i===R.stops.length-1)});hold(W(3300),next);return;}
-  const [a,b,,ret0,inl]=st.L;const ret=ret0&&inl!=='in';const lg=leg(a,b);const pts=[];legGeom(a,b).seg.forEach(sg=>pts.push(...segPx(sg)));const kind=VKIND(lg,a,b);
+   tcapSet({n,ico:pin,t:`${st.i+1}. ${d.he}`,s:`${s.n} ${s.n===1?'לילה':'לילות'}`,d:tourDesc(d,st.i===R.stops.length-1)});const ph=tourPics(d);TOUR.t2=setTimeout(()=>{if(TOUR)tphShow(v,svg,ph);},W(700));hold(W(ph.length?5200:3300),()=>{tphHide(v);next();});return;}
+  tphHide(v);const [a,b,,ret0,inl]=st.L;const ret=ret0&&inl!=='in';const lg=leg(a,b);const pts=[];legGeom(a,b).seg.forEach(sg=>pts.push(...segPx(sg)));const kind=VKIND(lg,a,b);
   if(lmCur){lmCur.classList.add('out');const o=lmCur;lmCur=null;setTimeout(()=>o.remove(),500);}
   v.classList.toggle('tnight',!!(lg.o&&lg.o.night));
   const alt=(legOptions(a,b)||[]).filter(o=>o.k!==lg.k).slice(0,2).map(o=>`${o.name} (${hrsT(o.h)})`);const kk=lg.k==='fly'?'fly':lg.k;
