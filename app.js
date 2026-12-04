@@ -501,8 +501,8 @@ function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return
   if(st.t==='stop'){const s=S[st.i],d=byId(s.id),[x,y]=vpx(d.ll);v.classList.remove('tnight');veh.style.opacity=0;sh.style.opacity=0;
    const w=Math.max(120,Math.min(200,130));camSet(x,y-28,w);const pxT=upxOf(svg,w);
    if(lmCur){lmCur.classList.add('out');const o=lmCur;setTimeout(()=>o.remove(),500);}
-   setTimeout(()=>{if(!TOUR)return;lmCur=lmSticker(Llm,d,x,y,pxT);stamp(st.i);snd('stop');},W(350));
-   tcapSet({n,ico:pin,t:`${st.i+1}. ${d.he}`,s:`${s.n} ${s.n===1?'לילה':'לילות'}`,d:tourDesc(d,st.i===R.stops.length-1)});const ph=tourPics(d);TOUR.t2=setTimeout(()=>{if(TOUR)tphShow(v,svg,ph);},W(700));hold(W(ph.length?5200:3300),()=>{tphHide(v);next();});return;}
+   setTimeout(()=>{if(!TOUR)return;lmCur=lmSticker(Llm,d,x,y,pxT);snd('stop');},W(350));
+   tcapSet({n,ico:pin,t:`${st.i+1}. ${d.he}`,s:`${s.n} ${s.n===1?'לילה':'לילות'}`,d:tourDesc(d,st.i===R.stops.length-1)});const ph=tourPics(d);TOUR.t2=setTimeout(()=>{if(TOUR)tphShow(v,svg,ph);},W(700));hold(W(ph.length?5200:3300),()=>{tphHide(v);if(lmCur){lmCur.classList.add('out');const o=lmCur;setTimeout(()=>o.remove(),500);lmCur=null;}stamp(st.i);next();});return;}
   tphHide(v);const [a,b,,ret0,inl]=st.L;const ret=ret0&&inl!=='in';const lg=leg(a,b);const pts=[];legGeom(a,b).seg.forEach(sg=>pts.push(...segPx(sg)));const kind=VKIND(lg,a,b);
   if(lmCur){lmCur.classList.add('out');const o=lmCur;lmCur=null;setTimeout(()=>o.remove(),500);}
   v.classList.toggle('tnight',!!(lg.o&&lg.o.night));
