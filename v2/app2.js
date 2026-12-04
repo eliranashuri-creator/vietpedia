@@ -281,7 +281,7 @@ function mountMap(){const slot=$$('.mapslot').find(e=>e.offsetParent);if(!slot)r
    customAttribution:'',locale:{'CooperativeGesturesHandler.WindowsHelpText':'כדי להגדיל, מחזיקים Ctrl וגוללים','CooperativeGesturesHandler.MacHelpText':'כדי להגדיל, מחזיקים ⌘ וגוללים','CooperativeGesturesHandler.MobileHelpText':'מזיזים את המפה בשתי אצבעות'}});
    MAP.addControl(new ml.AttributionControl({compact:true,customAttribution:'© <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}),'bottom-left');
    MAP.addControl(new ml.NavigationControl({showCompass:false}),'top-left');MAPKEY='';updMap();
-   MAP.on('load',()=>{MAP.addSource('route',{type:'geojson',data:routeGeo()});
+   MAP.on('load',()=>{const at=MAPEL.querySelector('.maplibregl-ctrl-attrib');if(at)at.classList.remove('maplibregl-compact-show');MAP.addSource('route',{type:'geojson',data:routeGeo()});
     MAP.addLayer({id:'rcase',type:'line',source:'route',filter:['==','k','road'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':7,'line-opacity':.85}});
     MAP.addLayer({id:'rroad',type:'line',source:'route',filter:['==','k','road'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#C23B1F','line-width':3.6}});
     MAP.addLayer({id:'rair',type:'line',source:'route',filter:['==','k','air'],layout:{'line-cap':'round'},paint:{'line-color':'#0F6B57','line-width':2.6,'line-dasharray':[2,2]}});
@@ -291,7 +291,7 @@ function updMap(){if(!MAP)return;const src=MAP.getSource('route');if(src)src.set
  if(key===MAPKEY){MAP.resize();return;}MAPKEY=key;MKS.forEach(m=>m.remove());MKS=[];
  const S=T.stops.map(s=>byId(s.id));const ml=W.maplibregl;
  S.forEach((d,i)=>{const el=document.createElement('button');el.type='button';el.className='mk';el.setAttribute('aria-label',`${i+1}. ${d.he}`);el.innerHTML=`<i>${i+1}</i><span>${esc(d.he.replace('לולאת ',''))}</span>`;
-  el.addEventListener('click',e=>{e.stopPropagation();go(d.id);});MKS.push(new ml.Marker({element:el,anchor:'left'}).setLngLat(d.ll).addTo(MAP));});
+  el.addEventListener('click',e=>{e.stopPropagation();go(d.id);});MKS.push(new ml.Marker({element:el,anchor:'right'}).setLngLat(d.ll).addTo(MAP));});
  const b=new ml.LngLatBounds();S.forEach(d=>b.extend(d.ll));MAP.fitBounds(b,{padding:{top:40,bottom:40,left:30,right:110},maxZoom:7.2,duration:0});}
 function go(id){if(VIEW!=='plan'){VIEW='plan';render();}const s=$('#s-'+id);if(s){s.scrollIntoView({behavior:'smooth',block:'start'});const h=$('h2',s);if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}}}
 /* ---------- הסבר: למה המסלול הזה ---------- */
