@@ -2653,3 +2653,19 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 .rgc img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.rgc img.ill{object-fit:contain;background:linear-gradient(180deg,#0e5560,#0b3b42);padding:10px}
 .rgc b{padding:0 10px;font:700 15px Rubik,sans-serif}.rgc small{padding:0 10px;font-size:12.5px;color:var(--mist);line-height:1.4}
 @media(max-width:640px){.rgrid{grid-template-columns:1fr 1fr}}
+
+/* לינו המסביר */
+#coach{position:fixed;z-index:120;inset-inline-start:12px;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:2px;max-width:min(380px,calc(100vw - 24px));pointer-events:none;opacity:0;transform:translateY(18px);transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
+#coach.inq{bottom:calc(96px + env(safe-area-inset-bottom))}
+#coach.in{opacity:1;transform:none}
+#coach img{width:70px;height:auto;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));transform-origin:50% 100%}
+#coach.in img{animation:chop .6s cubic-bezier(.3,1.7,.5,1) .05s both}
+@keyframes chop{0%{transform:translateY(30px) scale(.6)}60%{transform:translateY(-8px) scale(1.04)}100%{transform:none}}
+#coach .cb{pointer-events:auto;position:relative;margin-bottom:26px;padding:11px 14px 8px;border-radius:16px 16px 16px 4px;background:#f3efe4;color:#0b3b42;box-shadow:0 12px 30px rgba(0,0,0,.4);animation:cbin .35s ease-out .18s both}
+html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
+@keyframes cbin{from{opacity:0;transform:scale(.85)}}
+#coach p{margin:0;font-size:14.5px;line-height:1.5;font-weight:500}
+#coach .linkbtn{color:#b8730a;font:700 13.5px Rubik,sans-serif;padding:6px 0 2px;min-height:auto}
+.qlogo{cursor:pointer}
+@media(min-width:981px){#coach{bottom:24px}#coach.inq{bottom:110px}}
+@media(prefers-reduced-motion:reduce){#coach,#coach img,#coach .cb{transition:none;animation:none}}
