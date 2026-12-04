@@ -3623,6 +3623,24 @@ setMode(MODE,false);if(MODE==='go'&&(!location.hash||location.hash==='#'||locati
 /* ---------- סנכרון "קוד טיול": אותו טיול בנייד ובמחשב, ואפשר לשתף עם מי שמטייל איתכם ---------- */
 // כל מפתח נשמר עם זמן השינוי האחרון שלו. במיזוג, הגרסה החדשה יותר של כל מפתח מנצחת
 const SYNC_URL='https://gm-sync.eliranashuri.workers.dev';
+/* ---------- סטטיסטיקה אנונימית: על מה לוחצים ואילו מסכים נצפים. בלי שם, מייל, IP או מה שמקלידים (ראו מדיניות הפרטיות) ---------- */
+{const Q=[];let sid='',off=false;
+ try{off=location.hostname==='localhost'||location.hostname==='127.0.0.1';if(/[?&]notrack\b/.test(location.search))localStorage.setItem('lt_notrack','1');if(/[?&]track\b/.test(location.search))localStorage.removeItem('lt_notrack');off=off||!!localStorage.getItem('lt_notrack');}catch(e){}
+ try{sid=sessionStorage.getItem('lt_sid')||'';if(!sid){sid=Math.random().toString(36).slice(2,12);sessionStorage.setItem('lt_sid',sid);}}catch(e){sid=Math.random().toString(36).slice(2,12);}
+ const dev=matchMedia('(pointer:coarse)').matches?'m':'d';
+ const route=()=>{const h=(location.hash||'#/').replace(/^#\/?/,'');const m=h.match(/^d\/(\w+)/);if(m){const d=byId(m[1]);return 'יעד: '+(d?d.he:m[1]);}
+  const n={'':'מפה','plan':'שלבי התכנון','plan/1':'שלב 1','plan/2':'המסלול','plan/3':'שלב 3','plan/4':'טיסות','plan/5':'הכנות','plan/6':'הטיול שלי','tips':'מדריך','now':'בטיול'};const b=h.split('/').slice(0,2).join('/');return n[b]||n[h.split('/')[0]]||('#'+h.slice(0,30));};
+ const flush=()=>{if(off||!Q.length)return;const b=JSON.stringify({sid,dev,e:Q.splice(0,60)});try{if(!(navigator.sendBeacon&&navigator.sendBeacon(SYNC_URL+'/e',new Blob([b],{type:'text/plain'}))))fetch(SYNC_URL+'/e',{method:'POST',body:b,keepalive:true,headers:{'content-type':'text/plain'}}).catch(()=>{});}catch(e){}};
+ const push=(k,l,v)=>{if(off)return;Q.push({k,l:String(l||'').replace(/\s+/g,' ').trim().slice(0,80),v:v||'',p:route()});if(Q.length>=40)flush();};
+ window.ltTrack=push;
+ let lastV='';const view=()=>{const r=route();if(r!==lastV){lastV=r;push('view',r);}};
+ addEventListener('hashchange',()=>setTimeout(view,50));setTimeout(view,1500);
+ document.addEventListener('click',e=>{const el=e.target.closest('a,button,summary,[role=tab],[role=button],.opt,label,[data-hpick],[data-dopen]');if(!el||el.closest('#undot'))return;
+  if(el.tagName==='LABEL'&&el.querySelector('input:not([type=checkbox]):not([type=radio])'))return;
+  const txt=el.getAttribute('aria-label')||el.title||el.textContent||(el.querySelector('img')&&el.querySelector('img').alt)||el.id||el.className;
+  if(el.tagName==='A'&&el.href&&!el.href.startsWith(location.origin)&&/^https?:/.test(el.href)){let v=el.href;try{const U=new URL(v);v=U.hostname==='tp.media'?(U.searchParams.get('u')||v):v;v=v.split('?')[0];}catch(x){}push('out',txt,v.slice(0,120));flush();return;}
+  push('click',txt);},true);
+ setInterval(flush,15000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});addEventListener('pagehide',flush);}
 const SYNK=['vp_saved','vp_maybe','vp_no','vp_eat','vp_taste','vp_hsel','vp_conf','vp_hd','vp_steps','vp_route','vp_profile','vp_wallet','vp_go'];
 
 const sySave=()=>{try{if(SY)localStorage.setItem('vp_sync',JSON.stringify(SY));else localStorage.removeItem('vp_sync');}catch(e){}};
