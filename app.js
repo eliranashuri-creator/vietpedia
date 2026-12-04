@@ -2,7 +2,7 @@
 {
 const $=s=>document.querySelector(s);
 let curView='map',RET=null;
-function setView(v){const was=/^plan/.test(curView);curView=v;if(v!=='plan2')document.body.classList.remove('rview');const now=/^plan/.test(v);document.body.classList.toggle('planning',now);if(was!==now&&typeof map!=='undefined'&&map&&map.resize)setTimeout(()=>{try{map.resize();if(now&&R.stops.length&&map.fitBounds){const b=new maplibregl.LngLatBounds();R.stops.forEach(x=>b.extend(byId(x.id).ll));map.fitBounds(b,{padding:innerWidth<980?{top:60,bottom:Math.round(innerHeight*.5),left:30,right:30}:{top:70,bottom:50,left:50,right:50},maxZoom:8,duration:600});}else if(!now&&curView==='map'&&map.easeTo){map.easeTo({...homeCam(),duration:600});}}catch(e){}},450);}
+function setView(v){if(v!==curView&&typeof coachHide==='function')coachHide();if(v!=='now'&&typeof GOIMP!=='undefined'&&GOIMP&&MODE==='go'&&R.stops.length){GOIMP=0;setMode('plan',false);}const was=/^plan/.test(curView);curView=v;if(v!=='plan2')document.body.classList.remove('rview');const now=/^plan/.test(v);document.body.classList.toggle('planning',now);if(was!==now&&typeof map!=='undefined'&&map&&map.resize)setTimeout(()=>{try{map.resize();if(now&&R.stops.length&&map.fitBounds){const b=new maplibregl.LngLatBounds();R.stops.forEach(x=>b.extend(byId(x.id).ll));map.fitBounds(b,{padding:innerWidth<980?{top:60,bottom:Math.round(innerHeight*.5),left:30,right:30}:{top:70,bottom:50,left:50,right:50},maxZoom:8,duration:600});}else if(!now&&curView==='map'&&map.easeTo){map.easeTo({...homeCam(),duration:600});}}catch(e){}},450);}
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const ld=(k,def,ok)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');if(v!==null&&(!ok||ok(v)))return v;if(v!==null)localStorage.removeItem(k);}catch(e){try{localStorage.removeItem(k)}catch(x){}}return def;};
 let PS=ld('vp_steps',{},isObj);
@@ -3209,6 +3209,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-legal]')){e.pre
 /* ---------- מצב "יעד אחד": לחקור יעד בלי מסלול מלא, לפני הטיול או כשכבר שם ---------- */
 let MODE=ld('vp_mode','plan',v=>v==='plan'||v==='go');
 const NOWK='vp_now';
+var GOIMP=0;// מצב "יעד אחד" שנכנס רק כי לחצו על הלשונית "יעד" - חוזרים ממנו כשעוברים ללשונית אחרת
 function setMode(m,nav=true){MODE=m;try{localStorage.setItem('vp_mode',JSON.stringify(m))}catch(e){}document.body.classList.toggle('mode-go',m==='go');
  document.querySelectorAll('[data-mode]').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
  if(nav){if(m==='go')showNow();else if(curView==='now')showPlan(0);}say(m==='go'?'מצב יעד אחד':'מצב מסלול מלא');}
@@ -3262,7 +3263,7 @@ function bindShelf(el){el.querySelectorAll('[data-now]').forEach(b=>b.onclick=()
     GO.l=GO.l.filter(x=>x!==id);saveGO();try{if(JSON.parse(localStorage.getItem(NOWK)||'null')===id)localStorage.removeItem(NOWK)}catch(e){}showNow(null);toastMsg(byId(id).he+' הוסר מהרשימה. המקומות ששמרתם נשארים בטיול שלכם');});
  el.querySelectorAll('.nowplan[data-mode]').forEach(b=>b.onclick=()=>setMode('plan'));}
 function showNow(id){const el=openPanel();setView('now');curDest=null;markTab('now');clearRoute();
- if(MODE!=='go')setMode('go',false);
+ if(MODE!=='go'){setMode('go',false);GOIMP=1;}
  if(id==='new'){el.innerHTML=nowPick();bindNowPick(el);setHash('#/now/new');$('#panel').scrollTop=0;return;}
  const d=id&&byId(id);
  if(!d){setHash('#/now');if(!GO.l.length){const ts=todayStop();if(ts&&id!==null)return showNow(ts.id);el.innerHTML=nowPick();bindNowPick(el);}else{el.innerHTML=nowShelf();bindShelf(el);}$('#panel').scrollTop=0;return;}
@@ -3317,7 +3318,7 @@ function bindNow(el,d){el.querySelectorAll('[data-goshelf]').forEach(b=>b.onclic
  el.querySelectorAll('.gotabs [data-np]').forEach((b,i,all)=>{b.onclick=()=>nowPane(d,b.dataset.np);b.onkeydown=e=>{const dir=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;if(!dir)return;const n=all[(i+dir+all.length)%all.length];n.focus();n.click();};});
  el.querySelectorAll('[data-here]').forEach(b=>b.onclick=()=>{try{localStorage.setItem(HEREK,JSON.stringify(b.dataset.here==='1'?d.id:null))}catch(e){}showNow(d.id);});
  const sv=$('#gosv');if(sv)sv.onclick=()=>{nowPane(d,'ov');const t=document.querySelector('.gosaved');if(t)t.scrollIntoView({block:'start',behavior:'smooth'});};}
-document.addEventListener('click',e=>{const b=e.target.closest('.mode [data-mode]');if(!b)return;setMode(b.dataset.mode);});
+document.addEventListener('click',e=>{const b=e.target.closest('.mode [data-mode]');if(!b)return;(GOIMP=0,setMode(b.dataset.mode));});
 /* ---------- הארנק המשותף: מי שילם מה, בכל מטבע, ומי מעביר למי בסוף ---------- */
 const WK='vp_wallet';const WCUR={ILS:['₪','שקל'],USD:['$','דולר'],EUR:['€','יורו'],VND:['₫','דונג']};
 const WCAT={food:['אוכל','food'],sleep:['לינה','house'],ride:['תחבורה','bus'],fun:['אטרקציות','star'],shop:['קניות','gem'],other:['אחר','spark']};
@@ -3435,6 +3436,21 @@ const OVS=[];let ovSkip=0;
 function ovPush(close){OVS.push(close);try{history.pushState({ov:OVS.length},'',location.href);}catch(e){}}
 function ovDone(){if(!OVS.length)return;OVS.pop();if(history.state&&history.state.ov){ovSkip++;history.back();}}
 addEventListener('popstate',()=>{if(ovSkip){ovSkip--;return;}if(OVS.length){const c=OVS.pop();c();return;}applyHash();});
+/* כל חלון שנפתח נרשם בהיסטוריה: כפתור "חזור" (וגם החלקה אחורה באייפון) סוגר את החלון ולא עוזב את המסך.
+   בסטודיו "חזור" חוזר שלב אחד, ובשלב הראשון סוגר את הסטודיו - אף פעם לא יוצא מהאתר */
+{const clk=(e,q)=>{const x=e.querySelector(q);if(x){x.click();return true;}return false;};
+ const DW=[
+  {s:'#quiz',on:e=>!e.hidden,close:e=>{if(TOUR){vizTourStop();return;}const i=SQ.indexOf(sk);if(i>0&&sk!=='done'&&!$('#quiz').classList.contains('building')){$('#qback').click();}else{$('#qskip').click();}}},
+  {s:'#lb',on:e=>!e.hidden,close:e=>{if(!clk(e,'.lbx')){e.hidden=true;document.body.classList.remove('lb-open');}}},
+  {s:'#am',on:e=>!e.hidden,close:e=>{if(!clk(e,'.amx')){e.hidden=true;document.body.classList.remove('lb-open');}}},
+  {s:'.qsm',on:e=>!!e.isConnected,close:e=>{if(!clk(e,'[data-q=x]')&&!clk(e,'.qsx')&&!clk(e,'[aria-label="סגירה"]'))e.remove();}},
+  {s:'#poid',on:e=>!e.hidden,close:e=>{if(e._close)e._close(true);else e.hidden=true;}},
+  {s:'#sbox',on:e=>!e.hidden&&getComputedStyle(e).display!=='none',close:e=>{if(!clk(e,'.sx,[aria-label="סגירה"]'))e.hidden=true;}}];
+ const ST=new Map();
+ const tick=()=>{DW.forEach(d=>{const e=document.querySelector(d.s);const on=!!e&&d.on(e);const f=ST.get(d.s);
+  if(on&&!f){const g=()=>{ST.delete(d.s);const e2=document.querySelector(d.s);if(e2&&d.on(e2))d.close(e2);};ST.set(d.s,g);ovPush(g);}
+  else if(!on&&f){ST.delete(d.s);if(OVS[OVS.length-1]===f)ovDone();else{const i=OVS.indexOf(f);if(i>=0)OVS.splice(i,1);}}});};
+ setInterval(tick,200);}
 
 /* ---------- ניווט ---------- */
 const VN_BB=[[102.3,8.5],[109.6,23.4]];
@@ -3446,6 +3462,7 @@ function homeCam(){if(!map||typeof map.cameraForBounds!=='function')return {cent
 function homeView(){if(map){const c=homeCam();map.flyTo({...c,pitch:36,bearing:-6,duration:1200,essential:true});}}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=e=>{TABNAV=true;setTimeout(()=>TABNAV=false,0);if(e&&e.isTrusted){RET=null;document.querySelectorAll('.retbar,.dbret').forEach(x=>x.remove());}clearPois();const pd=document.getElementById('poid');if(pd&&!pd.hidden&&pd._close)pd._close();
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));const v=t.dataset.view;
+ if(v!=='now'&&GOIMP&&MODE==='go'&&R.stops.length){setMode('plan',false);}if(v!=='now')GOIMP=0;
  if(v==='map'||v==='tips')setHash(v==='map'?'#/':'#/tips');
  if(v==='tips'||v==='trip')homeView();
  if(v==='plan'){if(MODE==='go')setMode('plan',false);showPlan(0);}
@@ -3463,15 +3480,16 @@ function sIndex(){if(SIDX)return SIDX;SIDX=[];
   ATT(d).forEach(x=>SIDX.push({t:x.n,s:d.he+' '+(x.q||''),k:'אטרקציה · '+d.he,d,i:x.i}));
   const F=(window.VP_FOOD||{})[d.id]||{};['loc','star','green','bib','fam'].forEach(g=>(F[g]||[]).forEach(r=>SIDX.push({t:r[0],s:r[1]+' '+d.he,k:'אוכל · '+d.he,d,sec:'.eat'})));
   ((window.VP_SPA||{})[d.id]||[]).forEach(r=>SIDX.push({t:r[0],s:'ספא עיסוי '+d.he,k:'עיסוי · '+d.he,d,sec:'.shop'}));}
+ (window.VP_DISHES||[]).forEach(x=>{const d=byId(x.reg[0]);if(d)SIDX.push({t:x.n,e:x.vi,s:x.vi+' מנה אוכל '+x.reg.map(r=>(byId(r)||{}).he||'').join(' '),k:'מנה · '+x.reg.map(r=>(byId(r)||{}).he).filter(Boolean).join(', '),d,sec:'.dishes'});});
  [['מחשבון מטבע: דונג, דולר, שקל','fx'],['שיחון והקראה בווייטנאמית','phrases'],['טיפ תשר','tipping'],['כסף','money'],['עוקצים','scams'],['ויזה','visa'],['טיסות','fly'],['אופנוע קטנוע','moto'],['בריאות חיסונים','health'],['מילים שימושיות','phrases'],['חגים','events'],['הישראלי היפה נימוסים','nice'],['צ\'ק ליסט','check'],['ציוד לארוז','pack'],['נחיתה שדה תעופה','arrival'],['אפליקציות','apps'],['eSIM סים וגלישה','apps'],['Grab מוניות והסעות','apps'],['ביטוח נסיעות','check'],['תחבורה בתוך וייטנאם אוטובוס רכבת','move']].forEach(([t,id])=>SIDX.push({t,s:'טיפים',k:'טיפים',tip:id}));
  return SIDX;}
 const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/["'׳״`\-]/g,'').replace(/\s+/g,' ').trim();
 const nsp=s=>nrm(s).replace(/ /g,'');
 function sRun(q){const r=$('#sres');q=nrm(q);if(!q){r.innerHTML='<div class="lnone">'+LINO('searching')+'<p>מה מחפשים? יעד, אטרקציה, מנה או טיפ.</p></div>';return;}const qs=q.replace(/ /g,'');
- const sc=x=>{const t=nrm(x.t),ts=t.replace(/ /g,''),s=nsp(x.s);const e=x.e?nsp(x.e):'';const v=t.startsWith(q)||ts.startsWith(qs)||(e&&e.startsWith(qs))?3:t.includes(q)||ts.includes(qs)||(e&&e.includes(qs))?2:s.includes(qs)?1:0;return v?v+(x.k==='יעד'?.5:0):0;};
+ const sc=x=>{const t=nrm(x.t),ts=t.replace(/ /g,''),s=nsp(x.s);const e=x.e?nsp(x.e):'';const v=t.startsWith(q)||ts.startsWith(qs)||(e&&e.startsWith(qs))?3:t.includes(q)||ts.includes(qs)||(e&&e.includes(qs))?2:(' '+nrm(x.s)).includes(' '+q)?1:0;return v?v+(x.k==='יעד'?.5:0):0;};
  const all=sIndex().map(x=>({x,sc:sc(x)})).filter(o=>o.sc).sort((a,b)=>b.sc-a.sc);const L=all.slice(0,24);
  r.innerHTML=L.length?L.map((o,i)=>`<button data-si="${SIDX.indexOf(o.x)}"><b>${esc(o.x.t)}</b><small>${esc(o.x.k)}</small></button>`).join('')+(all.length>24?`<p class="smore">ועוד ${all.length-24} תוצאות. נסו לחדד את החיפוש.</p>`:''):'<div class="lnone">'+LINO('shrug')+'<p>לא מצאנו. נסו מילה אחרת, או חפשו באנגלית.</p></div>';{const sc=$('#scount');if(sc)sc.textContent=all.length?`נמצאו ${all.length} תוצאות`:'אין תוצאות';}
- r.querySelectorAll('[data-si]').forEach(b=>b.onclick=()=>{const x=SIDX[+b.dataset.si];$('#sbox').hidden=true;
+ r.querySelectorAll('[data-si]').forEach(b=>b.onclick=()=>{const x=SIDX[+b.dataset.si];$('#sbox').hidden=true;if(x.sec&&/eat|dishes/.test(x.sec)&&x.d&&typeof PEEK!=='undefined')PEEK.add(x.d.id);
   if(x.tip){document.querySelector('.tab[data-view=tips]').click();setTimeout(()=>{const t=document.getElementById('t-'+x.tip);if(t){t.open=true;t.scrollIntoView({behavior:'smooth'});}},80);return;}
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view==='map'));showDest(x.d);
   setTimeout(()=>{if(x.i!=null){const li=document.querySelector(`#pdest .todo li[data-i="${x.i}"]`);if(li){li.click();li.scrollIntoView({behavior:'smooth',block:'center'});}}else if(x.sec){document.querySelector('#pdest '+x.sec)?.scrollIntoView({behavior:'smooth'});}},350);});}

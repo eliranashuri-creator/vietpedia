@@ -2808,3 +2808,11 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 #qnext.unbal{filter:saturate(.35) brightness(.8);box-shadow:none}
 .bal.balfl{animation:balfl 1.2s ease}
 @keyframes balfl{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px rgba(245,165,36,.75)}60%{box-shadow:0 0 0 1px rgba(245,165,36,.3)}}
+/* QA: מיון מהיר - שורת הניווט בלי גלישה לצדדים */
+.qsm .qnav{margin:0;padding:6px 0 calc(6px + env(safe-area-inset-bottom));position:static;background:none;border:0}
+/* QA: "הבנתי" של לינו - אזור לחיצה נוח */
+#coach .linkbtn{padding:10px 14px 8px;margin:0 -14px -6px}
+/* QA: במחשב, בתוך הסטודיו, לינו יושב מעל המפה ולא מעל הרשימה */
+@media(min-width:981px){#coach.inq{inset-inline-start:auto;inset-inline-end:24px}}
+/* QA: קישורי טקסט בטלפון - אזור לחיצה גבוה יותר בלי לשנות את המראה */
+@media(pointer:coarse){#tback,.hall,.crlink{padding-block:10px;display:inline-block}}
