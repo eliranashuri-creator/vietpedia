@@ -156,9 +156,18 @@ function haptic(kind,sk2){snd(sk2||kind);try{if(matchMedia('(prefers-reduced-mot
 document.addEventListener('click',e=>{const t=e.target.closest('.opt,.chip,.mo,.mwr,.pctl button,.aty button,.tsp button,.rvopt,.balb,.savebtn,[data-nadj],[data-rv],[data-lk],[data-qs],[data-taste],.srb,li.rv,li.rvleg,li.rvfly,.vtourbtn,[data-tsp]');if(!t)return;
  const d=t.dataset.d||t.dataset.nadj||t.dataset.bal;haptic('tap',d==='1'||d==='+1'?'up':d==='-1'?'down':'tap');},true);
 /* לינו מונפש: רצף תנוחות (img/lino/anim-N.webp) עם תזמון לכל תנוחה, בלולאה. תנוחה מתחלפת עם "קפיצה" קטנה */
-const LSEQ=[[1,900],[2,650],[1,260],[3,520],[4,240],[1,700],[5,950],[1,300],[6,1100],[1,600],[2,500],[1,1200]];
+// [תנוחה, משך במ"ש, תנועה]: המעבר בין תנוחות בהצלבה רכה, ולכל תנוחה תנועה משלה כדי שירגיש רציף
+const LSEQ=[[1,1100,'idle'],[2,1300,'wave'],[1,500,'idle'],[3,650,'jump'],[4,380,'land'],[1,900,'idle'],[5,1300,'wink'],[1,500,'idle'],[6,1500,'tilt'],[1,900,'idle']];
+// קופסת הצלבה: שתי תמונות מתחלפות ברכות, ותנועה לפי data-mv
+function lxBox(img,cls){if(!img)return null;const box=document.createElement('span');box.className='lbox '+(cls||'');img.replaceWith(box);const A=document.createElement('img'),B=document.createElement('img');[A,B].forEach(x=>{x.alt='';x.setAttribute('aria-hidden','true');box.appendChild(x);});A.src=img.src;A.className='on';let cur=A,nx=B;
+ box.set=(src,mv)=>{if(!cur.src.endsWith(src)){nx.src=src;nx.className='on';cur.className='';const t=cur;cur=nx;nx=t;}box.dataset.mv='';void box.offsetWidth;box.dataset.mv=mv||'idle';};return box;}
 function linoAnim(img,seq,pre){if(!img)return;seq=seq||LSEQ;pre=pre||'anim-';[...new Set(seq.map(x=>x[0]))].forEach(n=>{const i=new Image();i.src=`img/lino/${pre}${n}.webp`;});
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let k=0;const step=()=>{if(!img.isConnected)return;const [n,ms]=seq[k%seq.length];k++;const src=`img/lino/${pre}${n}.webp`;if(!img.src.endsWith(src)){img.src=src;img.classList.remove('lsw2');void img.offsetWidth;img.classList.add('lsw2');}setTimeout(step,ms);};step();}
+ const box=document.createElement('span');box.className='lbox '+[...img.classList].filter(c=>c!=='lanim'&&c!=='lino').join(' ');img.replaceWith(box);
+ const A=document.createElement('img'),B=document.createElement('img');[A,B].forEach(x=>{x.alt='';x.setAttribute('aria-hidden','true');box.appendChild(x);});A.src=`img/lino/${pre}${seq[0][0]}.webp`;A.className='on';
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let k=0,cur=A,nx=B;
+ const step=()=>{if(!box.isConnected)return;const [n,ms,mv]=seq[k%seq.length];k++;const src=`img/lino/${pre}${n}.webp`;
+  if(!cur.src.endsWith(src)){nx.src=src;nx.className='on';cur.className='';const t=cur;cur=nx;nx=t;}
+  box.dataset.mv=mv||'idle';setTimeout(step,ms);};step();}
 /* לינו, הדמות של האפליקציה: מופיע ברגעים שבהם הוא עוזר - ברכה, חישוב, הצלחה, המתנה, ריק, תזכורת */
 function LINO(p,c=''){return `<img class="lino ${c}" src="img/lino/${p}.webp" alt="" aria-hidden="true" decoding="async">`;}
 /* ---------- סטודיו הטיול: מהיכרות עם המדינה ועד מסלול מוכן ---------- */
@@ -720,17 +729,17 @@ function decisions(){const S=R.stops;if(!S.length)return{feed:[],key:[]};const f
  const wn=whyNot()[0];if(wn)key.push(`את ${wn.d.he} השארנו בחוץ: ${wn.f}.`);
  return{feed,key:key.slice(0,5)};}
 function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops.length&&draft.keepRoute;if(!keep){R.must=R.must||[];autoRoute();}
- const m=curMonth(),p=party(),S=R.stops,n=S.length;const q=$('#quiz'),v=$('#qviz');q.classList.add('building');D.forEach(d=>tImg('lm-'+d.id));
+ const m=curMonth(),p=party(),S=R.stops,n=S.length;const q=$('#quiz'),v=$('#qviz');q.classList.add('building');[1,2,3,4,5,6].forEach(n=>{const i=new Image();i.src='img/lino/plan-'+n+'.webp';});D.forEach(d=>tImg('lm-'+d.id));
  const likes=(prof.likes||[]).map(t=>TAGS[t]).filter(Boolean);const fact=k=>k<=1?1:k*fact(k-1);const orders=fact(n);
  const fmt=x=>x>=1e6?Math.round(x/1e5)/10+' מיליון':x.toLocaleString('he-IL');
  const chips=[WHO[prof.who]||'מטיילים',...likes.slice(0,3),m?MON[m-1]:null,(R.days+1)+' ימים',lab('pace',prof.pace)].filter(Boolean);
  const PH=[[0,'בודקים 18 יעדים מול מה שסיפרתם'],[.24,m?`בודקים עונה ומזג אוויר ל${MON[m-1]}`:'בודקים עונות ומזג אוויר'],[.42,`בוחנים ${fmt(orders)} סדרים אפשריים בין ${n} יעדים`],[.6,'מחפשים את הדרך עם הכי מעט שעות נסיעה'],[.78,`מחלקים ${R.days} לילות לפי מה שכל יעד צריך`],[.94,'המסלול שלכם מוכן']];
  qb.innerHTML=`<div class="bld"><p class="kick">${svg('spark')} בונים לכם מסלול</p><h2 class="bh">מחשבים מסלול אישי</h2>
- <div class="bmeter">${LINO('planning','lbuild')}<div class="bring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle class="bra" id="bra" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="bpct">0%</b></div><div class="bphase"><span id="btxt" aria-live="polite"></span><small id="bsub"></small></div></div>
+ <div class="bmeter"><img class="lbuild" src="img/lino/plan-1.webp" alt="" aria-hidden="true"><div class="bring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle class="bra" id="bra" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="bpct">0%</b></div><div class="bphase"><span id="btxt" aria-live="polite"></span><small id="bsub"></small></div></div>
   <div class="bslot" aria-hidden="true"><span class="bverb" id="bverb">חושב</span><span class="bsc"><img id="bsimg" alt=""><i id="bsmk"></i></span><span class="bsnm" id="bsnm"></span></div><div class="bpk" id="bpk" aria-hidden="true"></div>
   <ul class="bfeed" id="bfeed" aria-live="polite"></ul>
  <div class="bchips">${chips.map((c,i)=>`<span style="--d:${(.15+i*.12).toFixed(2)}s">${esc(c)}</span>`).join('')}</div><div class="bres" id="bres" hidden></div></div>`;
- vizClear();v.querySelectorAll('.vrg').forEach(x=>{x.style.opacity=0;});
+ lxBox($('.lbuild'),'lbx'); vizClear();v.querySelectorAll('.vrg').forEach(x=>{x.style.opacity=0;});
  const DEC=decisions();
  const M=window.VP_VNMAP,chosen=new Set(S.map(s=>s.id));const ex=exitOf();
  v.querySelectorAll('.vd').forEach(g=>{const d=byId(g.dataset.id);const mt=match(d);const sc=mt?mt.p:Math.round(value(d,[])*10);const y=vpx(d.ll)[1];
@@ -750,7 +759,7 @@ function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops
   $('#bpct').textContent=pc+'%';$('#bra').style.strokeDashoffset=100-pc;let k=PH.length-1;while(k>0&&PH[k][0]>f)k--;
   if(k!==ph){ph=k;$('#btxt').textContent=PH[k][1];$('#btxt').classList.remove('in');void $('#btxt').offsetWidth;$('#btxt').classList.add('in');
    const vb=$('#bverb');if(vb){vb.textContent=['חושב','בודק','משווה','מתכנן','מחלק','מוכן!'][k]||'';vb.classList.remove('in');void vb.offsetWidth;vb.classList.add('in');}
-   const lb=$('.lbuild');if(lb&&k<5){lb.src='img/lino/'+['searching','calendar','idea','directions','planning'][k]+'.webp';lb.classList.remove('lsw');void lb.offsetWidth;lb.classList.add('lsw');}}
+   const lb=$('.lbx');if(lb&&lb.set&&k<5)lb.set('img/lino/plan-'+(k+1)+'.webp',['idle','wave','wink','wave','wink'][k]);}
   // המכונה בוחרת: יעדים מתחלפים מהר, הנבחרים מסומנים ונאספים לשורה
   {const im=$('#bsimg');if(im){const pool=D;if(f<.6){const d=pool[Math.floor(ts/115)%pool.length];if(im.dataset.id!==d.id){im.dataset.id=d.id;im.src=(TIMG['lm-'+d.id]||`img/dest/s/${d.id}-hero-m.webp`);$('#bsnm').textContent=d.he;const ok=chosen.has(d.id);$('#bsmk').className=ok?'ok':'no';$('.bsc').classList.toggle('ok',ok);if(ok&&f>.05&&!reduce)snd('tick');}}
     const want=f<.42?0:Math.min(n,Math.ceil((f-.42)/.48*n));const pk=$('#bpk');while(pk&&pk.children.length<want){const d=byId(S[pk.children.length].id);const e=document.createElement('span');e.innerHTML=`<img src="${TIMG['lm-'+d.id]||`img/dest/s/${d.id}-hero-m.webp`}" alt=""><b>${esc(d.he)}</b>`;pk.appendChild(e);snd('tap');}
@@ -758,7 +767,7 @@ function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops
   $('#bsub').textContent=f<.42?`${Math.min(18,Math.round(f/.42*18))} מתוך 18 יעדים נבדקו`:f<.78?`${fmt(Math.round(Math.min(1,(f-.42)/.36)*orders))} סדרים נבדקו`:`${n} יעדים · ${R.days} לילות`;
   if(f<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);
  sTimer=setTimeout(()=>{if(sk!=='build')return;v.classList.add('routed');vizRoute(reduce?0:legT);
-  sTimer=setTimeout(()=>{if(sk!=='build')return;const b=$('#bres');b.hidden=false;$('.bld').classList.add('done');q.classList.add('built');haptic('done');tourPre();{const vv=$('#qviz');if(vv&&!vv.querySelector('.vtourbtn')){const bt=document.createElement('button');bt.type='button';bt.className='vtourbtn';bt.textContent='סיור במסלול ▸';vv.appendChild(bt);}}{const h=$('.bld .bh');if(h)h.textContent='המסלול שלכם מוכן';}{const lb=$('.lbuild');if(lb){lb.src='img/lino/celebrate.webp';lb.classList.add('lpop');}}
+  sTimer=setTimeout(()=>{if(sk!=='build')return;const b=$('#bres');b.hidden=false;$('.bld').classList.add('done');q.classList.add('built');haptic('done');tourPre();{const vv=$('#qviz');if(vv&&!vv.querySelector('.vtourbtn')){const bt=document.createElement('button');bt.type='button';bt.className='vtourbtn';bt.textContent='סיור במסלול ▸';vv.appendChild(bt);}}{const h=$('.bld .bh');if(h)h.textContent='המסלול שלכם מוכן';}{const lb=$('.lbx');if(lb&&lb.set)lb.set('img/lino/plan-6.webp','jump');}
    b.innerHTML=`<b>${n} יעדים · ${R.days+1} ימים · ${R.days} לילות</b><span>${S.map(s=>byId(s.id).he).join(' ← ')}${ex&&ex!==S[n-1].id?` ← ✈ ${byId(ex).he}`:''}</span>${DEC.key.length?`<h4>למה דווקא כך</h4><ul class="bkey">${DEC.key.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:''}`;
    b.scrollIntoView({block:'nearest',behavior:'smooth'});$('#qnav').hidden=false;$('#qnext').textContent='לראות את המסלול ←';$('#qnext').focus({preventScroll:true});say('המסלול מוכן: '+S.map(s=>byId(s.id).he).join(', '));},(reduce?.1:n*legT+.9)*1000);},tRoute*1000);}
 const WHO_IC={solo:'solo',backpackers:'backpack',romantic:'heart',couple:'couple',family:'family',friends:'friends',seniors:'senior'};
