@@ -2358,3 +2358,4 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 #bview.rd .book a.bnav{font-size:14.5px;padding:5px 14px}
 .book a.btel{color:#0b6b5e;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .bkos{display:flex;flex-direction:column;gap:2px;background:#fff6e2;border:1px solid #f2d79a;border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:14px}.bkos b{color:#0b3b42}
+#qnext[hidden]{display:none!important}

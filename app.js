@@ -290,10 +290,12 @@ function renderTrack(){const i=sIdx();const ci=SCH.findIndex(c=>c[1].includes(sk
  const p=$('#qprog');if(p)p.style.width=Math.round(i/(SQ.length-1)*100)+'%';}
 const iconOpts=(list,cur,multi)=>`<div class="opts ico">${list.map((o,i)=>{const on=multi?(cur||[]).includes(o[0]):cur===o[0];return `<button class="opt${on?' on':''}" data-v="${o[0]}" aria-pressed="${on}" style="animation-delay:${i*45}ms">${svg(o[2])}<span>${o[1]}</span><small>${o[3]}</small></button>`;}).join('')}</div>`;
 function setViz(on){const q=$('#quiz');q.classList.toggle('withviz',!!on);const v=$('#qviz');if(on&&!v.firstChild)v.innerHTML=vnSvg();}
+// בחירה בודדת עוברת לבד לשלב הבא, אז אין צורך בכפתור "המשך"
+const QSINGLE=k=>['who','kosher','kroute','pace','budget'].includes(k)||(k==='booked'&&draft.fbook!=='yes');
 function renderStep(){clearTimeout(sTimer);if(typeof vizTourStop==='function')vizTourStop();RVF=null;{const sv=$('#qviz svg'),M=window.VP_VNMAP;if(sv&&M&&!RZ)sv.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);const v=$('#qviz');if(v)v.classList.remove('rvfoc');}const qb=$('#qbody');$('#quiz').classList.remove('building','built');const vz=$('#qviz');if(vz)vz.classList.remove('scan','routed');renderTrack();const i=sIdx();
  $('#qback').style.visibility=i?'visible':'hidden';$('#qnav').hidden=false;$('#qnext').disabled=false;
  {const qe=$('#qerr');if(qe)qe.hidden=true;}{const qs=$('#qskip');if(qs)qs.textContent=draft.who||(prof&&!prof.skipped)?'שמירה ויציאה':'יציאה';}
- $('#qnext').textContent={intro:'מתחילים ←',days:'✦ לבנות לי מסלול',review:'המסלול מתאים לי ←',fly:'סיום ←'}[sk]||'המשך ←';
+ $('#qnext').textContent={intro:'מתחילים ←',days:'✦ לבנות לי מסלול',review:'המסלול מתאים לי ←',fly:'סיום ←'}[sk]||'המשך ←';$('#qnext').hidden=QSINGLE(sk);
  const viz=['intro','when','days','build','review'].includes(sk);setViz(viz);$('#quiz').dataset.s=sk;
  qb.scrollTop=0;
  if(sk==='intro'){vizClear();
@@ -443,7 +445,7 @@ function specialStep(qb){const X=draft.sp||(draft.sp={});const kos=KOSP(draft.ko
  const e=$('#evd');if(e)e.onchange=()=>{const v=e.value;if(v&&e.max&&(v<e.min||v>e.max)){e.value=X.evD||'';toastMsg('בוחרים תאריך בתוך ימי הטיול.');return;}X.evD=v;delete X.evDay;};
  const es=$('#evds');if(es)es.onchange=()=>{X.evD=es.value||null;if(!X.evD)delete X.evD;delete X.evDay;};
  const ed=$('#evday');if(ed)ed.onchange=()=>{X.evDay=+ed.value||null;delete X.evD;};}
-function bookedStep(qb){const yes=draft.fbook==='yes';const today=iso(new Date());
+function bookedStep(qb){const yes=draft.fbook==='yes';$('#qnext').hidden=QSINGLE('booked');const today=iso(new Date());
  const ap=(k,cur)=>`<select class="fbsel" id="${k}" aria-label="${k==='fbl'?'שדה ההגעה לווייטנאם':'שדה העזיבה מווייטנאם'}"><option value="">בוחרים שדה תעופה</option>${VNAP.map(a=>`<option value="${a[0]}"${cur===a[0]?' selected':''}>${esc(a[1])} (${a[0]})${a[3]?' · '+esc(a[3]):''}</option>`).join('')}</select>`;
  qb.innerHTML=`<h2>כבר הזמנתם טיסה?</h2><p class="sub">אם כן, נבנה את המסלול סביב התאריכים שלכם: מתחילים איפה שמגיעים לווייטנאם, ומסיימים איפה שעוזבים אותה. מתאים גם אם וייטנאם היא חלק מטיול ארוך יותר.</p>
  ${iconOpts([['no','עוד לא','spark','נמליץ לכם מאיפה הכי נוח לטוס'],['yes','כן, יש לנו טיסה','plane','נתאים את המסלול לתאריכים שלכם']],draft.fbook||'',false)}
