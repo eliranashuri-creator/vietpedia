@@ -237,7 +237,7 @@ function vbAnim(svg,to,ms){const fr=(svg.getAttribute('viewBox')||'0 0 420 760')
 function vbFit(pts,minW){const M=window.VP_VNMAP,W=M.W,H=M.H,ar=H/W;let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
  let w=Math.max(minW,(x1-x0)*1.7,(y1-y0)*1.5/ar);w=Math.min(W,w);const h=w*ar;let cx=(x0+x1)/2,cy=(y0+y1)/2;let x=Math.min(Math.max(0,cx-w/2),W-w),y=Math.min(Math.max(0,cy-h/2),H-h);return [x,y,w,h];}
 function vizTourStop(){if(!TOUR)return;cancelAnimationFrame(TOUR.raf);cancelAnimationFrame(TOUR.vr);clearTimeout(TOUR.t);TOUR=null;{const sv=$('#qviz svg');const M=window.VP_VNMAP;if(sv&&M)sv.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);}const q=$('#quiz');q.classList.remove('tour');const g=$('#qviz .vtour');if(g)g.innerHTML='';const c=$('#qviz .tcap');if(c)c.remove();}
-const TSPD=[['רגוע',2.1],['רגיל',1],['מהיר',.55]];let TSP=(()=>{try{const v=+localStorage.getItem('vp_tsp');return TSPD.some(x=>x[1]===v)?v:1;}catch(e){return 1;}})();
+const TSPD=[['רגוע',2.1],['רגיל',1],['מהיר',.55]];let TSP=(()=>{try{let v=+localStorage.getItem('vp_tsp');if(v===1.6)v=2.1;return TSPD.some(x=>x[1]===v)?v:1;}catch(e){return 1;}})();
 const APID={HAN:'hanoi',DAD:'danang',SGN:'hcmc',PQC:'phuquoc',HUI:'hue',CXR:'nhatrang',DLI:'dalat',VDO:'halong',VCL:'hoian',UIH:'quynhon',VDH:'phongnha'};
 const apPt=(id)=>{const ap=apOf(id)||[];const d=byId(APID[ap[0]])||D.find(x=>x.he===ap[1])||byId(id);return{ap,d,p:vpx(d.ll)};};
 function tcapSet(o){const c=$('#qviz .tcap');if(!c)return;c.querySelector('.tcn').textContent=o.n||'';c.querySelector('.tci').innerHTML=o.ico||'';c.classList.toggle('lg',!!o.lg);
