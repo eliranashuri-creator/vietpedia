@@ -2592,3 +2592,8 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
  88%{transform:translateY(-6px) rotate(2deg)}
  100%{transform:translateY(0) rotate(0) scale(1,1)}}
 @media(prefers-reduced-motion:reduce){.lintro{animation:none}}
+
+.lintro.lanim{width:104px;animation:lbreathe 2.4s ease-in-out infinite;transform-origin:50% 95%}
+@keyframes lbreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.985)}}
+.lanim.lsw2{animation:lswap .28s ease-out,lbreathe 2.4s ease-in-out .28s infinite}
+@keyframes lswap{0%{transform:scale(.94,1.05)}60%{transform:scale(1.03,.97)}100%{transform:none}}
