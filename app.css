@@ -1172,7 +1172,7 @@ html,.book{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .qviz.anim.go .vnum{animation:vpop .45s cubic-bezier(.3,1.6,.5,1) var(--d) forwards}
 @keyframes vdraw{to{stroke-dashoffset:0}}
 @keyframes vfade{to{opacity:1}}
-@keyframes vpop{to{opacity:1;transform:none}}
+@keyframes vpop{to{opacity:1;transform:scale(var(--vc,1))}}
 .kick{display:inline-flex;align-items:center;gap:6px;color:var(--gold)!important;font:700 14px Rubik,sans-serif;letter-spacing:.02em;margin:0 0 10px!important}
 .kick svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 .rgns{display:grid;gap:10px;margin:6px 0 18px}
@@ -2295,12 +2295,12 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 .vleg.hl{stroke-width:5.5;filter:drop-shadow(0 0 5px var(--c))}
 .vleg.m-fly.hl{stroke-width:4}
 .vnum.hl circle{fill:#F5A524;stroke-width:2.6}
-.vnum.hl{transform:scale(1.25)}
+.vnum.hl{transform:scale(calc(var(--vc,1)*1.25))}
 .vnts rect{fill:rgba(4,24,29,.9);stroke:rgba(245,165,36,.6);stroke-width:1}
 .vnts text{font:700 9px Rubik,sans-serif;fill:#F5A524}
 
-.vnum.pop{animation:vpop .6s cubic-bezier(.3,1.6,.5,1)}
-@keyframes vpop{0%{transform:scale(1)}40%{transform:scale(1.7)}100%{transform:scale(1.25)}}
+.vnum.pop{animation:vpop2 .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes vpop2{0%{transform:scale(calc(var(--vc,1)*1))}40%{transform:scale(calc(var(--vc,1)*1.7))}100%{transform:scale(calc(var(--vc,1)*1.25))}}
 .vleg.pop{animation:vdraw .8s ease-out}
 @keyframes vdraw{from{stroke-dasharray:1 1;stroke-dashoffset:1}to{stroke-dasharray:1 1;stroke-dashoffset:0}}
 .vleg.m-fly.pop,.vleg.m-sea.pop{animation:vfade .6s ease-out}
@@ -2412,3 +2412,15 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 .trh{display:flex;justify-content:flex-end;margin-bottom:-6px}.trh span{width:78px;text-align:center;font-size:12.5px;color:var(--mist)}
 
 #vupd{position:fixed;z-index:200;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));padding:11px 20px;border-radius:99px;border:0;background:var(--gold);color:#2a1600;font:700 15px Rubik,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;animation:lpop .4s ease-out both}
+
+/* זום עמוק: האלמנטים נשארים בגודל קריא */
+.vnmap .vnum{transform:scale(var(--vc,1))}
+.vnmap .vnum.hl{transform:scale(calc(var(--vc,1)*1.25))}
+.vnmap .vd .vlb{font-size:calc(12.5px*var(--vc,1));stroke-width:calc(3.2px*var(--vc,1))}
+.vnmap .vd .vc{transform:scale(var(--vc,1));transform-box:fill-box;transform-origin:center}
+.vnmap .vleg{stroke-width:calc(3.4px*var(--vc,1))}
+.vnmap .vleg.m-fly{stroke-width:calc(2.4px*var(--vc,1))}
+.vnmap .vleg.m-sea{stroke-width:calc(3.6px*var(--vc,1))}
+.vnmap .vleg.m-rail{stroke-width:calc(3px*var(--vc,1))}
+.vnmap .vleg.hl{stroke-width:calc(5.5px*var(--vc,1))}
+.vnmap .vleg.m-fly.hl{stroke-width:calc(4px*var(--vc,1))}

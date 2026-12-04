@@ -268,12 +268,12 @@ function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return
   if(st.t==='dep'){const ex=exitOf()||S[S.length-1].id;const A=apPt(ex),[x,y]=A.p,p1=[x+150,y-110];const tv=vbFit([[x,y],p1],230);Z=tv[2]/420*1.45;vbAnim(svg,tv,600);ring.classList.add('gone');
    tcapSet({n,ico:ic('fly'),t:`המראה מ${A.ap[1]||byId(ex).he}`,s:A.ap[0]?`נמל התעופה ${A.ap[0]}`:'',d:'עוזבים את וייטנאם',lg:1});
    TOUR.t=setTimeout(()=>fly([x,y],p1,W(1500),()=>{mk.classList.add('gone');TOUR.t=setTimeout(next,W(700));}),W(700));return;}
-  if(st.t==='stop'){const s=S[st.i],d=byId(s.id),[x,y]=vpx(d.ll);const tv=vbFit([[x,y]],210);Z=tv[2]/420*1.45;vbAnim(svg,tv,650);place(x,y,'car');mk.classList.add('gone');
-   ring.setAttribute('cx',x.toFixed(1));ring.setAttribute('cy',y.toFixed(1));ring.classList.remove('gone');ring.style.transform='';
+  if(st.t==='stop'){const s=S[st.i],d=byId(s.id),[x,y]=vpx(d.ll);const tv=vbFit([[x,y]],130);Z=tv[2]/420*1.45;vbAnim(svg,tv,650);place(x,y,'car');mk.classList.add('gone');
+   ring.setAttribute('cx',x.toFixed(1));ring.setAttribute('cy',y.toFixed(1));ring.setAttribute('r',(14*Math.min(1,1.6*tv[2]/420)).toFixed(1));ring.classList.remove('gone');ring.style.transform='';
    tcapSet({n,ico:pin,t:`${st.i+1}. ${d.he}`,s:`${s.n} ${s.n===1?'לילה':'לילות'}`,d:d.blurb||''});TOUR.t=setTimeout(next,W(2900));return;}
   const [a,b,,ret]=st.L;const lg=leg(a,b);const geo=legGeom(a,b);const pts=[];geo.seg.forEach(sg=>pts.push(...segPx(sg)));ring.classList.add('gone');mk.classList.remove('gone');
   const pth=document.createElementNS(NS,'path');pth.setAttribute('d','M'+pts.map(p=>p.map(z=>z.toFixed(1)).join(',')).join('L'));pth.setAttribute('class','tp');g.insertBefore(pth,ring);
-  const tv=vbFit(pts,230);Z=tv[2]/420*1.45;vbAnim(svg,tv,600);const len=pth.getTotalLength();const kk=lg.k==='fly'?'fly':lg.k;place(pts[0][0],pts[0][1],kk);
+  const tv=vbFit(pts,80);Z=tv[2]/420*1.45;vbAnim(svg,tv,600);const len=pth.getTotalLength();const kk=lg.k==='fly'?'fly':lg.k;place(pts[0][0],pts[0][1],kk);
   const alt=(legOptions(a,b)||[]).filter(o=>o.k!==lg.k).slice(0,2).map(o=>`${o.name} (${hrsT(o.h)})`);
   tcapSet({n,ico:ic(kk),lg:1,t:`${TKIND[lg.k]||lg.mode||'נסיעה'} · ${hrsT(lg.hours||1)}`,s:`מ${a.he} ל${b.he}${ret?', ומשם עוזבים':''}`,d:lg.det||'',a:(alt.length?`אפשר גם: ${alt.join(' · ')}. `:'')+'אפשר לשנות בהמשך'});
   const dur=W(Math.min(3400,1300+(lg.hours||1)*200));const t0=performance.now()+W(700);
@@ -289,7 +289,9 @@ function renderTrack(){const i=sIdx();const ci=SCH.findIndex(c=>c[1].includes(sk
  $('#qtrack').innerHTML=SCH.map((c,k)=>`<li class="${k<ci?'done':k===ci?'cur':''}"${k===ci?' aria-current="step"':''}><i></i><span>${c[0]}</span></li>`).join('');
  const p=$('#qprog');if(p)p.style.width=Math.round(i/(SQ.length-1)*100)+'%';}
 const iconOpts=(list,cur,multi)=>`<div class="opts ico">${list.map((o,i)=>{const on=multi?(cur||[]).includes(o[0]):cur===o[0];return `<button class="opt${on?' on':''}" data-v="${o[0]}" aria-pressed="${on}" style="animation-delay:${i*45}ms">${svg(o[2])}<span>${o[1]}</span><small>${o[3]}</small></button>`;}).join('')}</div>`;
-function setViz(on){const q=$('#quiz');q.classList.toggle('withviz',!!on);const v=$('#qviz');if(on&&!v.firstChild)v.innerHTML=vnSvg();}
+function setViz(on){const q=$('#quiz');q.classList.toggle('withviz',!!on);const v=$('#qviz');if(on&&!v.firstChild){v.innerHTML=vnSvg();const sv=v.querySelector('svg');if(sv)vkWatch(sv);}}
+// בזום, נקודות, תוויות וקווים לא מתנפחים: גדלים עד פי 1.6 לכל היותר
+function vkWatch(sv){const M=window.VP_VNMAP;const up=()=>{const w=+(sv.getAttribute('viewBox')||'').split(/\s+/)[2]||M.W;const vk=w/M.W;sv.style.setProperty('--vc',Math.min(1,1.6*vk).toFixed(3));};new MutationObserver(up).observe(sv,{attributes:true,attributeFilter:['viewBox']});up();}
 // בחירה בודדת עוברת לבד לשלב הבא, אז אין צורך בכפתור "המשך"
 const QSINGLE=k=>['who','kosher','kroute','pace','budget'].includes(k)||(k==='booked'&&draft.fbook!=='yes');
 function renderStep(){clearTimeout(sTimer);if(typeof vizTourStop==='function')vizTourStop();RVF=null;{const sv=$('#qviz svg'),M=window.VP_VNMAP;if(sv&&M&&!RZ)sv.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);const v=$('#qviz');if(v)v.classList.remove('rvfoc');}const qb=$('#qbody');$('#quiz').classList.remove('building','built');const vz=$('#qviz');if(vz)vz.classList.remove('scan','routed');renderTrack();const i=sIdx();
@@ -624,7 +626,7 @@ function rvApply(anim){const v=$('#qviz'),sv=v&&v.querySelector('svg'),M=window.
  v.classList.toggle('rvfoc',!!RVF);
  sv.querySelectorAll('.vleg').forEach(e=>e.classList.toggle('hl',!!RVF&&RVF.t==='l'&&+e.dataset.i===RVF.i&&e.classList.contains('ret')===!!RVF.ret));
  sv.querySelectorAll('.vnum').forEach(e=>{const i=+e.dataset.i;e.classList.toggle('hl',!!RVF&&(RVF.t==='s'&&i===RVF.i||RVF.t==='l'&&(i===RVF.i-1||i===RVF.i&&!RVF.ret)||RVF.t==='a'&&i===(RVF.o==='in'?0:R.stops.length-1)));});
- const to=RVF?vbFit(P,RVF.t==='l'?200:170):[0,0,M.W,M.H];
+ const to=RVF?vbFit(P,RVF.t==='l'?90:RVF.t==='s'?120:170):[0,0,M.W,M.H];
  if(anim===false)sv.setAttribute('viewBox',to.map(z=>z.toFixed(1)).join(' '));else vbTo(sv,to,600);
  document.querySelectorAll('#qbody .rvfoc').forEach(e=>e.classList.remove('rvfoc'));
  if(RVF){const sel=RVF.t==='s'?`[data-rvo="${RVF.i}"]`:RVF.t==='l'?`[data-fl="${RVF.i}"]${RVF.ret?'.ret':':not(.ret)'}`:`[data-fap="${RVF.o}"]`;const el=$('#qbody '+sel);if(el)(el.closest('li')||el).classList.add('rvfoc');}}
