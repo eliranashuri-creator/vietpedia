@@ -431,8 +431,8 @@ function lmStamp(g,d,x,y,i){const id='lms'+(++LMN);const art=tImg('lm-'+d.id);co
  el.innerHTML=art?`<image href="${art}" x="${x-11}" y="${y-30}" width="22" height="22"/>`:`<circle cx="${x}" cy="${y-19}" r="10.5" fill="#fff"/><clipPath id="${id}"><circle cx="${x}" cy="${y-19}" r="9"/></clipPath><image href="img/dest/s/${d.id}-hero-m.webp" x="${x-9}" y="${y-28}" width="18" height="18" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><path d="M${x-3} ${y-9.5}L${x} ${y-4}L${x+3} ${y-9.5}z" fill="#fff"/>`;
  g.appendChild(el);return el;}
 /* בכל עצירה בסיור: 3-5 תמונות אמיתיות (ברישיון) של המקומות הכי מוכרים ביעד, בסגנון פיד */
-function tourPics(d){const seen=new Set(),L=[];for(const p of photos(d)){if(p.ai||!p.s)continue;const k=p.cap||'';if(p.a!=null&&seen.has(k))continue;seen.add(k);L.push(p);}
- const att=L.filter(p=>p.a!=null),hero=L.filter(p=>p.a==null);return [...att,...hero].slice(0,5);}
+function tourPics(d){const seen=new Set(),L=[];for(const p of photos(d)){if(!p.s)continue;const k=p.cap||'';if(p.a!=null&&seen.has(k))continue;seen.add(k);L.push(p);}
+ const att=L.filter(p=>p.a!=null),hero=L.filter(p=>p.a==null);return [...att.filter(p=>!p.ai),...att.filter(p=>p.ai),...hero].slice(0,5);}
 function tphShow(v,svg,L){if(!L.length)return;tphHide(v,true);const r=svg.getBoundingClientRect(),vr=v.getBoundingClientRect();const el=document.createElement('div');el.className='tph';el.setAttribute('aria-hidden','true');
  el.style.top=(r.bottom-vr.top+v.scrollTop)+'px';el.style.left=(r.left-vr.left)+'px';el.style.width=r.width+'px';
  el.innerHTML=L.map((p,i)=>`<figure style="--i:${i};--r:${[-5,3,-2,4,-3][i]}deg"><img src="${esc(p.m||p.s)}" alt="" decoding="async"><figcaption>${P.pin?`<svg viewBox="0 0 24 24">${P.pin}</svg>`:''}${esc(p.cap)}</figcaption></figure>`).join('');v.appendChild(el);}
