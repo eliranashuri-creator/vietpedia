@@ -2694,3 +2694,25 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 .hpp small{color:var(--mist);font-size:12px}
 @media(max-width:640px){.hpp{order:2;padding:7px 11px;font-size:13.5px;margin-inline-start:auto}}
 @media (prefers-reduced-motion:reduce){.ppfl b{animation:none}}
+.ppreg{display:inline-flex;width:17px;height:17px;align-self:center;color:var(--gold)}
+.ppreg svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.hpp{align-items:center}.hpp .ppreg{width:15px;height:15px}
+.qpp{align-items:center}
+.ppfly{position:fixed;left:0;top:0;z-index:400;pointer-events:none;padding:5px 11px;border-radius:999px;font:800 16px Rubik,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);will-change:transform,opacity}
+.ppfly.up{background:linear-gradient(135deg,#ff7a3d,#f5a524);color:#2a1200}
+.ppfly.dn{background:linear-gradient(135deg,#2fbf9b,#7be0c3);color:#032019}
+.ppbump{animation:ppbump .45s cubic-bezier(.3,1.6,.5,1)}
+.ppbump .ppreg{animation:ppreg .5s ease}
+@keyframes ppbump{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes ppreg{0%{transform:translateY(0)}30%{transform:translateY(-4px) rotate(-8deg)}60%{transform:translateY(1px) rotate(4deg)}100%{transform:none}}
+.qpp.ppbump{animation:none}.qpp.ppbump b{animation:ppfl .6s ease}
+.odl{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;line-height:1.5}
+.odl.up{background:rgba(255,122,61,.14);color:#ffa67a}
+.odl.dn{background:rgba(47,191,155,.15);color:#6fe0c0}
+.odl.eq{background:rgba(156,184,180,.12);color:var(--mist);font-weight:600}
+.odl.cur{background:rgba(245,165,36,.16);color:var(--gold)}
+.opt .odl{display:block;margin-top:6px;width:max-content;max-width:100%;margin-inline:auto}
+.ftip{margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:rgba(127,178,255,.08);border:1px solid rgba(127,178,255,.22);font-size:12.5px;line-height:1.55;color:var(--rice)}
+.ftip b{display:flex;align-items:center;gap:6px;color:#a9cbff;font-size:13px;margin-bottom:2px}
+.ftip b svg{width:14px;height:14px}
+.rvopt .odl{display:inline-block;margin-top:3px}

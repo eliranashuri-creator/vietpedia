@@ -851,8 +851,8 @@ function stopOf(a,b,o){if(!o||!o.heavy)return null;const ids=R.stops.map(s=>s.id
 function heavyHTML(a,b,o,i){if(!o||!o.heavy)return '';const st=stopOf(a,b,o);
  return `<div class="lheavy" role="note"><b>יום מעבר ארוך, כ-${Math.round(o.h)} שעות</b><span>${o.k==='fly'?'שילוב של נסיעה וטיסה. אם יש עיכוב, מגיעים מאוחר בלילה.':'הרבה שעות בדרך ביום אחד.'}</span>${st?`<button type="button" class="linkbtn" data-stopat="${st.id}" data-stopi="${i}">לעצור לילה ב${esc(byId(st.id).he)} באמצע ←</button>`:''}</div>`;}
 function rvLeg(a,b,i,ret){const O=legOptions(a,b);const cur=leg(a,b);const best=O[0];const c=ret?'#cfd9d6':LEGC[(i-1)%LEGC.length];
- return `<li class="rvleg${ret?' ret':''}" data-fl="${i}" style="--lc:${c}"><div class="rvlh">${svg(KIC[cur.k]||'car')}<span><b>${esc(cur.mode)}</b> · ${esc(cur.h)}${cur.o&&cur.o.c?` · <bdi>${esc(cur.o.c)}</bdi>`:''}</span>${O.length>1?`<button type="button" class="linkbtn rvlc" data-rvl="${i}" aria-expanded="false">שינוי</button>`:''}</div>${segHTML(cur.o)}${ret?'':heavyHTML(a,b,cur.o,i)}
-  ${O.length>1?`<div class="rvlo" id="rvl${i}" hidden>${O.map(o=>`<button type="button" class="rvopt${o.k===cur.k?' on':''}" data-from="${a.id}" data-to="${b.id}" data-lk="${o.k}" aria-pressed="${o.k===cur.k}">${svg(KIC[o.k]||'car')}<span><b>${esc(o.name)}</b><small>כ-${Math.round(o.h)} ש׳${o.night?' בלילה':''}${o.c?` · <bdi>${esc(o.c)}</bdi>`:''}</small></span>${o===best?'<em>מומלץ לכם</em>':''}</button>`).join('')}</div>`:''}</li>`;}
+ return `<li class="rvleg${ret?' ret':''}" data-fl="${i}" style="--lc:${c}"><div class="rvlh">${svg(KIC[cur.k]||'car')}<span><b>${esc(cur.mode)}</b> · ${esc(cur.h)}${cur.o&&cur.o.c?` · <bdi>${esc(cur.o.c)}</bdi>`:''}</span>${O.length>1?`<button type="button" class="linkbtn rvlc" data-rvl="${i}" aria-expanded="false">שינוי</button>`:''}</div>${segHTML(cur.o)}${ret?'':heavyHTML(a,b,cur.o,i)}${flyTip(cur,a,b)}
+  ${O.length>1?`<div class="rvlo" id="rvl${i}" hidden>${O.map(o=>`<button type="button" class="rvopt${o.k===cur.k?' on':''}" data-from="${a.id}" data-to="${b.id}" data-lk="${o.k}" aria-pressed="${o.k===cur.k}">${svg(KIC[o.k]||'car')}<span><b>${esc(o.name)}</b><small>כ-${Math.round(o.h)} ש׳${o.night?' בלילה':''}${o.c?` · <bdi>${esc(o.c)}</bdi>`:''}</small>${o.k===cur.k?'':odl(legPP(o),legPP(cur.o))}</span>${o===best?'<em>מומלץ לכם</em>':''}</button>`).join('')}</div>`:''}</li>`;}
 /* "המסלול שלכם": המפה חיה. כל רכיב שנוגעים בו מתקרב ומודגש במפה, וכל שינוי במסלול מצויר מחדש עליה */
 const RVLIVE=()=>sk==='review'&&!$('#quiz').hidden;let RVF=null,RVP=null;
 function rvPts(f){const S=R.stops;if(!f)return null;
@@ -927,14 +927,37 @@ function ppEst(){const B=window.VP_BUDGET;if(!B)return null;const q=$('#quiz'),i
 let PPL='';
 function ppUpd(){const e=ppEst();const n=v=>Math.round(v).toLocaleString('he-IL');const ils=v=>FX&&FX.r&&FX.r.ILS?n(Math.round(v*FX.r.ILS/50)*50):'';
  const key=e?e.lo+'-'+e.hi:'';
+ const dlt=PPL&&e&&PPL!==key&&PPM!=null?Math.round(((e.lo+e.hi)/2-PPM)/10)*10:0;
  [['#qpp',1],['#hpp',0]].forEach(([sel,full])=>{const el=$(sel);if(!el)return;
   const show=e&&(full?!$('#quiz').hidden:$('#quiz').hidden);el.hidden=!show;if(!show)return;
-  const num=`<b dir="ltr">$${n(e.lo)}-${n(e.hi)}</b>`;
+  const num=`<i class="ppreg" aria-hidden="true">${REGSVG}</i><b dir="ltr">$${n(e.lo)}-${n(e.hi)}</b>`;
   el.innerHTML=full?`<span class="pplab">הערכה לאדם</span>${num}${ils(e.lo)?`<span class="ppils">כ-${ils(e.lo)}-${ils(e.hi)} ש"ח</span>`:''}<small>${e.pre?(e.d?'לפני מסלול · נוח ומעוצב':'לפני מסלול'):'לפי המסלול'} · בלי טיסות לווייטנאם</small>`
    :`${num}<small>לאדם</small>`;
   el.setAttribute('aria-label',`הערכה לאדם: ${n(e.lo)} עד ${n(e.hi)} דולר, לא כולל טיסות לווייטנאם וממנה`);
-  if(PPL&&PPL!==key){el.classList.remove('ppfl');void el.offsetWidth;el.classList.add('ppfl');}});
- PPL=key;}
+  if(PPL&&PPL!==key&&Math.abs(dlt)<10){el.classList.remove('ppfl');void el.offsetWidth;el.classList.add('ppfl');}});
+ if(Math.abs(dlt)>=10)ppFly(dlt);
+ PPL=key;PPM=e?(e.lo+e.hi)/2:null;
+ {const q=$('#quiz');if(q&&!q.hidden&&sk==='budget'){const qb=$('#qbody'),cur=draft.budget;const mid=t=>{const o=draft.budget;draft.budget=t;const r=ppEst();draft.budget=o;return r?(r.lo+r.hi)/2:0;};
+  qb.querySelectorAll('.opt[data-v]').forEach(o=>{if(o.querySelector('.odl'))return;const t=o.dataset.v;const v=mid(t);if(!v)return;
+   o.insertAdjacentHTML('beforeend',cur?(t===cur?'<em class="odl cur">הבחירה שלך</em>':odlTxt(v-mid(cur))):`<em class="odl eq"><bdi dir="ltr">~$${(Math.round(v/50)*50).toLocaleString('he-IL')}</bdi> לאדם לכל הטיול</em>`);});}}}
+const REGSVG='<svg viewBox="0 0 24 24"><path d="M3.5 20.5h17v-6h-17zM5.5 14.5l1-5h11l1 5M8.5 9.5V4.5h5v5M10 17.5h4"/></svg>';
+let PPM=null,PPPT=null,KCH=null,KCHL=0;
+document.addEventListener('pointerdown',e=>{PPPT={x:e.clientX,y:e.clientY,t:Date.now()};},true);
+// צליל קופה אמיתי (Pixabay), דרך Web Audio כדי שיתנגן מיד וישמע לכפתור ההשתקה
+function kaching(){if(!SND)return;const c=acx();if(!c)return;
+ const play=()=>{const s=c.createBufferSource(),g=c.createGain();g.gain.value=.55;s.buffer=KCH;s.connect(g).connect(c.destination);s.start();};
+ if(KCH)return play();if(KCHL)return;KCHL=1;fetch('audio/kaching.m4a').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(buf=>{KCH=buf;play();}).catch(()=>{KCHL=0;});}
+function ppFly(d){const q=$('#quiz'),el=$(q&&!q.hidden?'#qpp':'#hpp');if(!el||el.hidden)return;const reg=el.querySelector('.ppreg')||el;
+ const T=reg.getBoundingClientRect(),tx=T.left+T.width/2,ty=T.top+T.height/2;
+ const fresh=PPPT&&Date.now()-PPPT.t<2500;const x0=fresh?PPPT.x:innerWidth/2,y0=fresh?PPPT.y:innerHeight*.45;
+ const f=document.createElement('div');f.className='ppfly '+(d>0?'up':'dn');f.setAttribute('aria-hidden','true');
+ f.innerHTML=`<b dir="ltr">${d>0?'+':'−'}$${Math.abs(d).toLocaleString('he-IL')}</b>`;document.body.appendChild(f);
+ const land=()=>{f.remove();el.classList.remove('ppbump');void el.offsetWidth;el.classList.add('ppbump');kaching();try{haptic('ok')}catch(x){}};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!f.animate){setTimeout(land,300);return;}
+ const w=f.offsetWidth,h=f.offsetHeight,P=(x,y,sc,o)=>({transform:`translate(${x-w/2}px,${y-h/2}px) scale(${sc})`,opacity:o});
+ const mx=(x0+tx)/2,my=Math.min(y0,ty)-60;
+ const a=f.animate([{...P(x0,y0,.5,0),offset:0},{...P(x0,y0-34,1.15,1),offset:.22},{...P(x0,y0-40,1,1),offset:.42},{...P(mx,my,.8,1),offset:.72},{...P(tx,ty,.3,.3),offset:1}],{duration:1100,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});
+ a.onfinish=land;}
 {let tm=0;const sch=()=>{clearTimeout(tm);tm=setTimeout(ppUpd,90);};['click','input','change'].forEach(t=>document.addEventListener(t,sch,true));
  const go=()=>{const qb=$('#qbody');if(qb)new MutationObserver(sch).observe(qb,{childList:true});const pl=document.querySelector('.stage');if(pl)new MutationObserver(sch).observe(pl,{childList:true,subtree:true});sch();};
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):setTimeout(go,0);
@@ -2227,7 +2250,9 @@ function easyAlt(i){const S=R.stops,s=S[i];if(!prof||prof.skipped||!s||S.length<
   const pa=match(d),ps=match(byId(s.id));if(pa&&ps&&pa.p<ps.p-30)continue;if(!best||sc>best.sc)best={a,save,pa,ps,sc};}
  if(!best)return null;const likes=(prof&&prof.likes||[]).filter(t=>STR_K.includes(t));const lost=likes.filter(t=>strOf(byId(s.id),t)>strOf(byId(best.a),t)).map(t=>TAGS[t]);
  return {...best,detour,lost};}
-function altHTML(i){const x=easyAlt(i);if(!x)return '';const d=byId(R.stops[i].id),a=byId(x.a);const H=n=>`כ-${Math.round(n)} שעות`;
+function altHTML(i){const st=R.stops[i],sb=st&&R.swb&&R.swb[st.id];
+ if(sb&&byId(sb.id)&&!R.stops.some(z=>z.id===sb.id))return `<div class="ralt swb">${LINO('idea','lside')}<p><b>החלפתם את ${esc(byId(sb.id).he)} ב${esc(byId(st.id).he)}.</b> רוצים לחזור למה שהיה?</p><button type="button" class="ghost sm" data-sw="${sb.id}" data-i="${i}" data-back="1" data-n="${sb.n}" data-must="${sb.must?1:0}">להחזיר את ${esc(byId(sb.id).he)}</button></div>`;
+ const x=easyAlt(i);if(!x)return '';const d=byId(R.stops[i].id),a=byId(x.a);const H=n=>`כ-${Math.round(n)} שעות`;
  const cost=x.pa&&x.ps?(x.pa.p>=x.ps.p?'ומתאים לכם לא פחות.':`אבל ההתאמה להעדפות שלכם יורדת (${x.ps.p}% ← ${x.pa.p}%)${x.lost.length?`: פחות ${x.lost.join(', ')}`:''}.`):'';
  return `<div class="ralt">${LINO('idea','lside')}<p><b>${esc(d.he)} נשאר במסלול כי הוא מתאים לכם.</b> ההגעה אליו מוסיפה ${H(x.detour)} דרך. חלופה נוחה יותר: <b>${esc(a.he)}</b>, שחוסכת ${H(x.save)}, ${esc(cost)}</p><button type="button" class="ghost sm" data-sw="${a.id}" data-i="${i}">להחליף ל${esc(a.he)}</button></div>`;}
 // מה התאמנו בשבילכם: תיבה אחת מקופלת, בלי להעמיס על המסלול
@@ -2351,7 +2376,7 @@ function showRoute(){
   if(a==='up'&&i)[R.stops[i-1],R.stops[i]]=[R.stops[i],R.stops[i-1]];if(a==='dn'&&i<R.stops.length-1)[R.stops[i+1],R.stops[i]]=[R.stops[i],R.stops[i+1]];
   if(a==='sw'){ui.swap=ui.swap===i?-1:i;showRoute();return;}
   saveR();showRoute();});
- el.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,id=b.dataset.sw;R.must=R.must.filter(x=>x!==R.stops[i].id);R.stops[i]={id,n:planDays(byId(id))};R.stops=orderStops(R.stops.map(s=>s.id)).map(x=>R.stops.find(s=>s.id===x));fit();ui.swap=-1;saveR();showRoute();});
+ el.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,id=b.dataset.sw;const old=R.stops[i];const back=b.dataset.back;R.swb=R.swb||{};if(back){delete R.swb[old.id];}else R.swb[id]={id:old.id,n:old.n,must:R.must.includes(old.id)};R.must=R.must.filter(x=>x!==R.stops[i].id);R.stops[i]={id,n:back?+b.dataset.n||planDays(byId(id)):planDays(byId(id))};if(back&&b.dataset.must==='1'&&!R.must.includes(id))R.must.push(id);R.stops=orderStops(R.stops.map(s=>s.id)).map(x=>R.stops.find(s=>s.id===x));fit();ui.swap=-1;saveR();showRoute();});
  bindBal(el,()=>{showRoute();drawRoute();});
  if($('#radd'))$('#radd').onclick=()=>{ui.add=!ui.add;showRoute();};
  el.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{insertStop(b.dataset.add);ui.add=false;showRoute();});
@@ -2463,10 +2488,16 @@ function clearRoute(){routeOn=false;document.body.classList.remove('rview','rsof
 
 /* ---------- הערכת תקציב ---------- */
 let openLeg=-1;
+// כמה הבחירה הזו מייקרת או מוזילה ביחס למה שנבחר עכשיו, לאדם
+function odlTxt(d){d=Math.round(d/5)*5;if(Math.abs(d)<5)return '<em class="odl eq">אותו מחיר</em>';return `<em class="odl ${d>0?'up':'dn'}"><bdi dir="ltr">${d>0?'+':'−'}$${Math.abs(d).toLocaleString('he-IL')}</bdi> לאדם</em>`;}
+function odl(x,y){return odlTxt((x[0]+x[1])/2-(y[0]+y[1])/2);}
+// טיפ להזמנת טיסת פנים, רק בטיסה הראשונה במסלול (לפי המלצות VietJet)
+function flyTip(l,a,b){if(!l||!l.fly)return '';const f=legPairs().find(x=>leg(x[0],x[1]).fly);if(!f||f[0].id!==a.id||f[1].id!==b.id)return '';
+ return `<p class="ftip"><b>${svg('spark')} מתי הכי זול להזמין טיסה פנימית</b>בדרך כלל 1-3 חודשים מראש. טיסות בתחילת השבוע ובשעות מוקדמות מאוד או מאוחרות זולות יותר. סביב טט (Tết, ראש השנה הירחי הווייטנאמי) המחירים קופצים והטיסות מתמלאות, אז מזמינים מוקדם ככל האפשר. בכרטיס הבסיסי של VietJet יש רק תיק יד עד 7 ק"ג, ומזוודה עולה בנפרד. בדרך כלל זול יותר להוסיף אותה כבר בהזמנה.</p>`;}
 function legUI(a,b,i){const O=legOptions(a,b);const lg=leg(a,b);const mx=Math.max(...O.map(o=>o.h),1);
- return `<li class="rleg" style="--lc:${LEGC[(i-1)%LEGC.length]}"><button class="lsel" data-lo="${i}"><span class="lic">${svg(KIC[lg.k])}</span><span><b>${esc(lg.mode)}</b> · ${esc(lg.h)}${lg.cost>=1?'<em>יום נסיעה</em>':lg.cost>=.5?'<em>חצי יום</em>':''}<small>${lg.o&&lg.o.seg&&lg.o.seg.length>1?'':esc(lg.det||'')}</small></span><u>${O.length>1?O.length+' אפשרויות':''}</u></button>${segHTML(lg.o)}${heavyHTML(a,b,lg.o,i)}
+ return `<li class="rleg" style="--lc:${LEGC[(i-1)%LEGC.length]}"><button class="lsel" data-lo="${i}"><span class="lic">${svg(KIC[lg.k])}</span><span><b>${esc(lg.mode)}</b> · ${esc(lg.h)}${lg.cost>=1?'<em>יום נסיעה</em>':lg.cost>=.5?'<em>חצי יום</em>':''}<small>${lg.o&&lg.o.seg&&lg.o.seg.length>1?'':esc(lg.det||'')}</small></span><u>${O.length>1?O.length+' אפשרויות':''}</u></button>${segHTML(lg.o)}${heavyHTML(a,b,lg.o,i)}${flyTip(lg,a,b)}
  <button class="rideinfo" type="button" data-ride="${rideKey(lg.o||{k:lg.k})}">איך זה לנסוע ב${esc(lg.mode)}? ←</button>
- ${openLeg===i?`<div class="lopts">${O.map(o=>`<button class="lopt${o.k===lg.k?' on':''}" data-lk="${o.k}" data-from="${a.id}" data-to="${b.id}"><span class="lic">${svg(KIC[o.k])}</span><span class="lt"><b>${esc(o.name)}${o.rec?'<em class="rec">מומלץ</em>':''}${o.combo?'<em>שילוב</em>':''}</b><span class="lbar"><i style="width:${Math.round(o.h/mx*100)}%"></i></span><small>כ-${Math.round(o.h)} שעות · ${esc(o.c)}</small><small>${esc(o.det)}</small></span></button>`).join('')}</div>`:''}</li>`;}
+ ${openLeg===i?`<div class="lopts">${O.map(o=>`<button class="lopt${o.k===lg.k?' on':''}" data-lk="${o.k}" data-from="${a.id}" data-to="${b.id}"><span class="lic">${svg(KIC[o.k])}</span><span class="lt"><b>${esc(o.name)}${o.rec?'<em class="rec">מומלץ</em>':''}${o.combo?'<em>שילוב</em>':''}${o.k===lg.k?'<em class="odl cur">הבחירה שלך</em>':odl(legPP(o),legPP(lg.o))}</b><span class="lbar"><i style="width:${Math.round(o.h/mx*100)}%"></i></span><small>כ-${Math.round(o.h)} שעות · ${esc(o.c)}</small><small>${esc(o.det)}</small></span></button>`).join('')}</div>`:''}</li>`;}
 const rideKey=o=>o.k==='bus'?(o.night?'sleeper':'limo'):o.k==='train'?(o.night?'nighttrain':'daytrain'):o.k;
 function rideHTML(key){const r=(window.VP_RIDE||{})[key];if(!r)return '';const B=window.VP_BOOK||{};const im=r.img||[];
  return `${im.length?`<div class="amhero"><img src="${esc(im[0].u)}" data-g="${esc(im[0].u)}" alt="${esc(im[0].cap)}"><div class="amt"><span>איך זה לנסוע</span><h2>${esc(r.n)}</h2></div></div>`:`<div class="amb" style="padding-bottom:0"><small class="rk">איך זה לנסוע</small><h2>${esc(r.n)}</h2></div>`}
@@ -3075,6 +3106,7 @@ function legalModal(){const L=[
  ['מזג אוויר','תחזית: MET Norway (CC BY 4.0). ממוצעי אקלים: ERA5 של Copernicus דרך Open-Meteo (CC BY 4.0).','https://open-meteo.com/'],
  ['עונות מומלצות','הדירוג לפי חודש מוצלב מול Lonely Planet, Rough Guides, Vietnam Airlines ורשות התיירות של וייטנאם, ומול ממוצעי הגשם של ERA5.','https://www.lonelyplanet.com/articles/best-time-to-visit-vietnam'],
  ['שערי מטבע','ExchangeRate-API, שירות חינמי עם קרדיט.','https://www.exchangerate-api.com'],
+ ['צליל הקופה','"Cash Register (Kaching)" מאת Modestas123123, ברישיון Pixabay Content License. קוצר.','https://pixabay.com/sound-effects/film-special-effects-cash-register-kaching-sound-effect-125042/'],
  ['מוזיקה בסיור','"Vietnam Bamboo Flute" מאת VPRODMUSIC_Asia_BGM, ברישיון Pixabay Content License. קוצר ונדחס.','https://pixabay.com/music/world-vietnam-bamboo-flute-143601/'],
  ['תמונות','תצלומים מ-Wikimedia Commons, כל אחד לפי הרישיון שלו (CC0, CC BY, CC BY-SA או נחלת הכלל), עם קרדיט לצלם וקישור למקור. הם הוקטנו ונחתכו. פירוט מלא בכל יעד, בקישור "קרדיטים ורישיונות לתמונות".','https://commons.wikimedia.org'],
  ['הדמיות AI','חלק מתמונות המקומות והמנות נוצרו בבינה מלאכותית (OpenAI) ומסומנות "הדמיית AI". המקום בפועל עשוי להיראות אחרת.',''],
