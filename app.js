@@ -2540,8 +2540,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ride]');if
 const BLOC={halong:2.2,phuquoc:1.25,condao:1.3,hanoi:1.1,hcmc:1.1,danang:1.05,hoian:1.05,hagiang:.75,caobang:.7,phongnha:.85,mekong:.8,ninhbinh:.9,muine:.95};
 function legPP(o){if(!o)return[0,0];if(o.lo!=null)return[o.lo,o.hi];const m=(o.c||'').match(/(\d[\d,]*)\D+(\d[\d,]*)/);if(!m)return[0,0];const a=+m[1].replace(/,/g,''),b=+m[2].replace(/,/g,'');
  if(/לרכב/.test(o.c)){const p=party();const pax=Math.max(1,p.ad+p.ch.length);const cars=Math.ceil(pax/4);return[a*cars/pax,b*cars/pax];}return[a,b];}
-// לינה: המחיר בטבלה הוא חצי חדר זוגי. חדר לבד עולה כמו חדר שלם, וילדים ישנים עם ההורים, אז מחשבים לפי מספר החדרים
-function lodgeF(){const p=party();const kids=p.ch.filter(a=>a>=2).length;const ppl=Math.max(1,p.ad+kids);const rooms=Math.max(1,Math.ceil((p.ad+kids*.5)/2.5));return rooms*2/ppl;}
+// לינה: המחיר בטבלה הוא חצי חדר זוגי. מחשבים לפי סוג החדרים שההרכב צריך ומחלקים בין המטיילים
+function lodgeF(){const p=party();const kids=p.ch.filter(a=>a>=2).length;const ad=Math.max(1,p.ad);const ppl=ad+kids;
+ // ביחידות של חדר זוגי: לבד - חדר יחיד (כ-85% מזוגי), מספר אי-זוגי - חדר אחד לשלושה (כ-130%), ילד - מיטה נוספת (כ-25%)
+ let u;if(ad===1)u=.85;else{const pr=Math.floor(ad/2),odd=ad%2;u=(pr-odd)+odd*1.3;}u+=kids*.25;return u*2/ppl;}
 function budget(){const B=window.VP_BUDGET;const t=(prof&&prof.budget)||'mid';const c=B[t];const p=party();const ppl=p.ad+p.ch.filter(a=>a>=2).length;
  const nights=R.stops.reduce((a,s)=>a+s.n,0);const lf=lodgeF();const lodge=R.stops.reduce((a,s)=>a+s.n*c[0]*lf*(BLOC[s.id]||1),0);
  const food=nights*c[1],local=nights*c[2],act=nights*c[3];let tl=0,th=0,fl=0,rides=0;
