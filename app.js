@@ -703,7 +703,7 @@ function bookedStep(qb){const yes=draft.fbook==='yes';$('#qnext').hidden=QSINGLE
 function monRanges(ms){if(!ms.length)return '';if(ms.length>=12)return 'כל השנה';const S=new Set(ms),nx=m=>m===12?1:m+1,pv=m=>m===1?12:m-1;
  return ms.filter(m=>!S.has(pv(m))).map(m0=>{let e=m0;while(S.has(nx(e)))e=nx(e);return e===m0?MON[m0-1]:`${MON[m0-1]}-${MON[e-1]}`;}).join(', ');}
 function bestTimeHTML(){const all=[],R3={N:[],C:[],S:[]};for(let m=1;m<=12;m++){const g=['N','C','S'].map(r=>regScore(r,m));['N','C','S'].forEach((r,i)=>{if(g[i]==='G')R3[r].push(m);});if(!g.includes('B')&&g.filter(x=>x==='G').length>=2)all.push(m);}
- return `<div class="besttime"><b>${svg('spark')} הזמן הכי טוב לכל וייטנאם: ${esc(monRanges(all)||'אין חודש מושלם לכל האזורים')}</b><span>צפון: ${esc(monRanges(R3.N))} · מרכז: ${esc(monRanges(R3.C))} · דרום: ${esc(monRanges(R3.S))}</span><small>אפשר לבחור כל חודש ולראות על המפה מה קורה בו</small></div>`;}
+ return `<div class="besttime"><b>${svg('spark')} הזמן הכי טוב לכל וייטנאם: ${esc(monRanges(all)||'אין חודש מושלם לכל האזורים')}</b><span>צפון: ${esc(monRanges(R3.N))} · מרכז: ${esc(monRanges(R3.C))} · דרום: ${esc(monRanges(R3.S))}</span><small>אפשר לבחור כל חודש ולראות על המפה מה קורה בו</small><small class="bsrc">לפי Lonely Planet, Rough Guides, Vietnam Airlines ורשות התיירות של וייטנאם, ונתוני גשם ERA5 בשנים 2019-2024</small></div>`;}
 function whenStep(qb){vizClear();const m=+draft.month||0;const Z=window.VP_WXMON||[];
  const cell=i=>['N','C','S'].map(r=>`<i style="background:${SVV[regScore(r,i)][0]}" title="${RGN[r].t}: ${SVV[regScore(r,i)][1]}"></i>`).join('');
  qb.innerHTML=`<h2>מתי אתם נוסעים?</h2><p class="sub">בווייטנאם אותו חודש יכול להיות מושלם בצפון וגשום במרכז. הפסים מראים את העונה בכל אזור.</p>${bestTimeHTML()}
@@ -3047,6 +3047,7 @@ function legalModal(){const L=[
  ['המפה המאוירת','קווי המתאר בסטודיו הטיול: Natural Earth (נחלת הכלל) דרך world-atlas.','https://www.naturalearthdata.com'],
  ['מיקום מסעדות וספא','OpenStreetMap דרך Nominatim (ODbL), עם בדיקה מול הכתובות.','https://www.openstreetmap.org/copyright'],
  ['מזג אוויר','תחזית: MET Norway (CC BY 4.0). ממוצעי אקלים: ERA5 של Copernicus דרך Open-Meteo (CC BY 4.0).','https://open-meteo.com/'],
+ ['עונות מומלצות','הדירוג לפי חודש מוצלב מול Lonely Planet, Rough Guides, Vietnam Airlines ורשות התיירות של וייטנאם, ומול ממוצעי הגשם של ERA5.','https://www.lonelyplanet.com/articles/best-time-to-visit-vietnam'],
  ['שערי מטבע','ExchangeRate-API, שירות חינמי עם קרדיט.','https://www.exchangerate-api.com'],
  ['מוזיקה בסיור','"Vietnam Bamboo Flute" מאת VPRODMUSIC_Asia_BGM, ברישיון Pixabay Content License. קוצר ונדחס.','https://pixabay.com/music/world-vietnam-bamboo-flute-143601/'],
  ['תמונות','תצלומים מ-Wikimedia Commons, כל אחד לפי הרישיון שלו (CC0, CC BY, CC BY-SA או נחלת הכלל), עם קרדיט לצלם וקישור למקור. הם הוקטנו ונחתכו. פירוט מלא בכל יעד, בקישור "קרדיטים ורישיונות לתמונות".','https://commons.wikimedia.org'],
