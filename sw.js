@@ -1,6 +1,6 @@
 // ויאטפדיה - עבודה גם בלי אינטרנט: שומר את האתר ואת התמונות שנצפו
-const V='vp-acb9ad8d';
-const CORE=['./','index.html','manifest.json','bundle.js?v=acb9ad8d','app.min.css?v=acb9ad8d','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];
+const V='vp-af415223';
+const CORE=['./','index.html','manifest.json','bundle.js?v=af415223','app.min.css?v=af415223','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='vp-img').map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
@@ -9,6 +9,6 @@ self.addEventListener('fetch',e=>{
  if(/openfreemap|amazonaws|gibs|met\.no|aviasales|booking|google/.test(u.host))return;
  const isImg=/\.(webp|jpe?g|png)$/i.test(u.pathname);
  if(isImg){e.respondWith(caches.open('vp-img').then(async c=>{const hit=await c.match(e.request);if(hit)return hit;try{const r=await fetch(e.request);if(r.ok||r.type==='opaque')c.put(e.request,r.clone());return r;}catch(x){return hit||Response.error();}}));return;}
- // קוד ודפים: רשת קודם, ובלי רשת - מהמטמון
- e.respondWith(fetch(e.request).then(r=>{if(r.ok){const cl=r.clone();caches.open(V).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));
+ // קוד ודפים: רשת קודם, תמיד בבדיקה מול השרת (לא ממטמון הדפדפן), ובלי רשת - מהמטמון
+ const same=u.origin===location.origin;e.respondWith((same?fetch(u.href,{cache:'no-cache',credentials:'same-origin'}):fetch(e.request)).then(r=>{if(r.ok){const cl=r.clone();caches.open(V).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));
 });

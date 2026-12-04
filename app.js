@@ -2994,7 +2994,7 @@ $('#sq').oninput=e=>sRun(e.target.value);$('#sq').onkeydown=e=>{if(e.key==='Esca
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.err){t.dataset.err=1;if(t.classList.contains('dimg')||t.closest('.dish')||t.closest('.tthumb')||t.classList.contains('mbig'))t.style.display='none';}},true);
 renderFilters();initMap();applyProfile();tcount();if(AFF.bookingAid&&$('#affnote'))$('#affnote').hidden=false;
 if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;
- addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});setInterval(()=>reg.update().catch(()=>{}),15*60*1000);}).catch(()=>{}));
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});setInterval(()=>reg.update().catch(()=>{}),15*60*1000);}).catch(()=>{}));
  // גרסה חדשה עלתה בזמן שהאפליקציה פתוחה: מציעים לרענן, כדי שלא יישארו על קוד ישן
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||document.getElementById('vupd'))return;const b=document.createElement('button');b.id='vupd';b.type='button';b.textContent='יש גרסה חדשה · לרענן';b.onclick=()=>location.reload();document.body.appendChild(b);});}$('#wxBtn').onclick=wxMap;
 if(/^#w=/.test(location.hash)){const ok=wImport(location.hash.slice(3));try{history.replaceState(null,'','#/wallet')}catch(e){}if(ok)setTimeout(showWallet,300);}
