@@ -2752,3 +2752,49 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 .qsbtn svg{width:15px;height:15px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .pn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
 .bf>i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* אוכל נעול עד שממיינים מה עושים */
+.dsec.dlock{position:relative;max-height:330px;overflow:hidden}
+.dsec.dlock>:not(.lkban):not(.dsh){opacity:.22;filter:blur(2px) saturate(.5);pointer-events:none;user-select:none}
+.dsec.dlock::after{content:"";position:absolute;inset:auto 0 0 0;height:110px;background:linear-gradient(180deg,transparent,var(--deep));pointer-events:none}
+.lkban{position:relative;z-index:2;display:flex;gap:12px;align-items:flex-start;margin:4px 0 12px;padding:13px 14px;border-radius:16px;background:rgba(6,42,49,.92);border:1px solid rgba(245,165,36,.3);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.lkic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(245,165,36,.14);color:var(--gold)}
+.lkic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.lkban b{display:block;font-size:14.5px;line-height:1.35}
+.lkban small{display:block;color:var(--mist);font-size:12.5px;margin-top:3px;line-height:1.45}
+.lkact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.dbi.lock,.tdc.lock{opacity:.55}
+.dbi.lock i,.tdc.lock i{background:rgba(255,255,255,.06)!important;color:var(--mist)!important}
+.dbi.lock i .lvi,.tdc.lock i .lvi{width:13px;height:13px}
+.unl{display:flex;gap:10px;align-items:center;margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(47,191,155,.16),rgba(245,165,36,.1));border:1px solid rgba(47,191,155,.4);animation:unlin .6s cubic-bezier(.3,1.5,.5,1)}
+.unl .lino{width:58px;height:auto;flex:none}
+.unl b{display:block;font-size:15px;color:#7be0c3}
+.unl small{display:block;color:var(--rice);opacity:.85;font-size:12.5px;margin:3px 0 7px;line-height:1.45}
+@keyframes unlin{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+/* מנה ומסעדה */
+.dwhere{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}
+.dwhere b{width:100%;font-size:12.5px;color:var(--gold)}
+.dwhere small{color:var(--mist)}
+.dwgo{border:1px solid rgba(245,165,36,.4);background:rgba(245,165,36,.08);color:var(--rice);border-radius:999px;padding:4px 10px;font:600 12.5px Assistant,sans-serif;cursor:pointer}
+.dishm{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:12px;font-weight:700;color:#2a1600;background:var(--gold);border-radius:999px;padding:2px 9px}
+.dishm svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+.fcard.dmatch{box-shadow:inset -3px 0 0 var(--gold)}
+.fflash{animation:fflash 1.4s ease}
+@keyframes fflash{0%,100%{background:transparent}25%{background:rgba(245,165,36,.18)}}
+/* מיון מהיר בולט */
+.qsbig{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0 12px;padding:13px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#ffbe4d,#f5a524 55%,#ea9518);color:#2a1600;text-align:right;cursor:pointer;font-family:Assistant,sans-serif;box-shadow:0 10px 26px -10px rgba(245,165,36,.75),inset 0 1px 0 rgba(255,255,255,.35);position:relative;overflow:hidden;transition:transform .12s}
+.qsbig:active{transform:scale(.98)}
+.qsbig::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(120%);animation:qsshine 3.6s ease-in-out infinite 1s}
+@keyframes qsshine{0%,60%{transform:translateX(120%)}85%,100%{transform:translateX(-120%)}}
+.qsbig .qsi{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(42,22,0,.13)}
+.qsbig .qsi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+.qsbig b{display:block;font-size:17px;font-weight:800}
+.qsbig small{display:block;font-size:12.5px;opacity:.8;margin-top:1px}
+.qsbig>span:nth-child(2){flex:1}
+.qsbig>i{font-style:normal;font-size:20px;font-weight:800}
+@media (prefers-reduced-motion:reduce){.qsbig::after{animation:none}}
+.qsbtn.wide{min-height:52px;font-size:15.5px;border-radius:16px}
+/* אחליט אחר כך */
+.laterbtn{border:1px dashed rgba(156,184,180,.45);background:transparent;color:var(--mist);border-radius:999px;padding:6px 11px;font:600 12.5px Assistant,sans-serif;cursor:pointer}
+.laterbtn.on{border-style:solid;border-color:rgba(94,200,255,.5);color:#bfe9ff;background:rgba(94,200,255,.08)}
+.qsm .qnav [data-q=skip]{border:1px solid rgba(156,184,180,.35);border-radius:999px;padding:9px 16px;background:rgba(255,255,255,.05);color:var(--rice);font-weight:700}
+.pendb{display:inline-block;margin-inline-start:6px;font-style:normal;font-size:10.5px;font-weight:800;line-height:1;padding:3px 6px;border-radius:999px;background:rgba(94,200,255,.18);color:#bfe9ff;vertical-align:2px}
