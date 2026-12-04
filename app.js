@@ -926,6 +926,7 @@ function reviewStep(qb){rvHook(qb);vizRoute(false);setTimeout(()=>{if(sk==='revi
 function flyStep(qb){const a=apOf(entryOf()),b=apOf(exitOf());const has=prof.d1;
  const end=d=>{const z=new Date(d+'T12:00');z.setDate(z.getDate()+R.days);return iso(z);};
  qb.innerHTML=`<h2>${has?'הטיסות שלכם':'מתי נוחתים בווייטנאם?'}</h2><p class="sub">${has?'לפי התאריכים שהזנתם.':'ניתן תאריך, ונחשב ממנו את הטיסה הביתה ואת תאריכי המלונות. אפשר לשנות בכל רגע.'}</p>
+ ${prof.month?`<p class="fpm">${svg('spark')} בחרתם לנסוע ב<b>${MON[prof.month-1]}</b>, ${R.days+1} ימים. המסלול ומזג האוויר מותאמים לחודש הזה.</p>`:''}
  <div class="fpass">
   <div class="fprow"><span class="fpico">${svg('plane')}</span><div class="fpt"><small>נחיתה בווייטנאם</small><b>${esc(a[1])}</b></div><span class="fpcode">${a[0]}</span></div>
   <label class="fpdate" for="fd1"><span class="fpdv" id="fd1v">${prof.d1?fmtD(prof.d1):'בחירת תאריך נחיתה'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="fd1" value="${prof.d1||''}" min="${iso(new Date())}" aria-label="תאריך נחיתה"></label>
@@ -935,6 +936,10 @@ function flyStep(qb){const a=apOf(entryOf()),b=apOf(exitOf());const has=prof.d1;
  </div>
  ${a[0]!==b[0]?'<p class="agehint">נוחתים בעיר אחת וחוזרים מאחרת, כדי לא לחזור על אותה דרך. בחיפוש בוחרים "יעדים מרובים".</p>':''}
  <button type="button" class="linkbtn" id="flater">${PS.flyLater?'✓ ':''}עוד לא יודעים, נחליט אחר כך</button>`;
+ // בפתיחת לוח התאריכים: מתחילים מה-1 בחודש שבחרו (אפשר לשנות), ואם רק אישרו בלי לשנות - נקלט גם כן
+ {const i=$('#fd1');const m=+prof.month||0;const first=()=>{const now=new Date();let y=now.getFullYear();if(m<now.getMonth()+1||(m===now.getMonth()+1&&now.getDate()>1))y++;return `${y}-${String(m).padStart(2,'0')}-01`;};
+  const pre=()=>{if(!i.value&&m){i.value=first();}};i.addEventListener('pointerdown',pre);i.addEventListener('focus',pre);
+  i.addEventListener('blur',()=>{if(i.value&&i.value!==prof.d1)i.dispatchEvent(new Event('change'));});}
  $('#fd1').onchange=e=>{const v=e.target.value;if(!v)return;const pa=prof.d1,pb=prof.d2,ps=prof.d2set;prof.d1=v;prof.d2=end(v);prof.d2set=false;delete PS.flyLater;
   const ui=()=>{const i=$('#fd1');if(!i)return;i.value=prof.d1||'';$('#fd2').textContent=prof.d1?fmtD(prof.d2):'יחושב לפי תאריך הנחיתה';$('#fd1v').textContent=prof.d1?fmtD(prof.d1):'בחירת תאריך נחיתה';$('.fpdate').classList.toggle('set',!!prof.d1);};
   monthGate(prof,v,prof.d2,{prevD1:pa,built:true,after:()=>{save();ui();},revert:()=>{prof.d1=pa;prof.d2=pb;prof.d2set=ps;},focus:()=>{const i=$('#fd1');if(i){try{i.showPicker()}catch(x){i.focus()}}}});save();savePS();ui();};
