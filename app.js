@@ -2,7 +2,7 @@
 {
 const $=s=>document.querySelector(s);
 let curView='map',RET=null;
-function setView(v){if(v!==curView&&typeof coachHide==='function')coachHide();if(v!=='now'&&typeof GOIMP!=='undefined'&&GOIMP&&MODE==='go'&&R.stops.length){GOIMP=0;setMode('plan',false);}const was=/^plan/.test(curView);curView=v;if(v!=='plan2')document.body.classList.remove('rview');const now=/^plan/.test(v);document.body.classList.toggle('planning',now);if(was!==now&&typeof map!=='undefined'&&map&&map.resize)setTimeout(()=>{try{map.resize();if(now&&R.stops.length&&map.fitBounds){const b=new maplibregl.LngLatBounds();R.stops.forEach(x=>b.extend(byId(x.id).ll));map.fitBounds(b,{padding:innerWidth<980?{top:60,bottom:Math.round(innerHeight*.5),left:30,right:30}:{top:70,bottom:50,left:50,right:50},maxZoom:8,duration:600});}else if(!now&&curView==='map'&&map.easeTo){map.easeTo({...homeCam(),duration:600});}}catch(e){}},450);}
+function setView(v){if(v!==curView&&typeof coachHide==='function'){coachHide();coachPeek(null);}if(v!=='now'&&typeof GOIMP!=='undefined'&&GOIMP&&MODE==='go'&&R.stops.length){GOIMP=0;setMode('plan',false);}const was=/^plan/.test(curView);curView=v;if(v!=='plan2')document.body.classList.remove('rview');const now=/^plan/.test(v);document.body.classList.toggle('planning',now);if(was!==now&&typeof map!=='undefined'&&map&&map.resize)setTimeout(()=>{try{map.resize();if(now&&R.stops.length&&map.fitBounds){const b=new maplibregl.LngLatBounds();R.stops.forEach(x=>b.extend(byId(x.id).ll));map.fitBounds(b,{padding:innerWidth<980?{top:60,bottom:Math.round(innerHeight*.5),left:30,right:30}:{top:70,bottom:50,left:50,right:50},maxZoom:8,duration:600});}else if(!now&&curView==='map'&&map.easeTo){map.easeTo({...homeCam(),duration:600});}}catch(e){}},450);}
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const ld=(k,def,ok)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');if(v!==null&&(!ok||ok(v)))return v;if(v!==null)localStorage.removeItem(k);}catch(e){try{localStorage.removeItem(k)}catch(x){}}return def;};
 let PS=ld('vp_steps',{},isObj);
@@ -212,7 +212,13 @@ let COACHK=null,COACHT=0;
 const coachSeen=k=>{try{return (JSON.parse(localStorage.getItem('vp_coach')||'{}'))[k];}catch(e){return 0;}};
 const coachMark=k=>{try{const o=JSON.parse(localStorage.getItem('vp_coach')||'{}');o[k]=1;localStorage.setItem('vp_coach',JSON.stringify(o));}catch(e){}};
 function coachHide(){const el=document.getElementById('coach');if(!el)return;el.classList.remove('in');clearTimeout(COACHT);setTimeout(()=>{if(!el.classList.contains('in'))el.hidden=true;},300);}
-function coach(k,force){COACHK=k;if(!COACH[k]){coachHide();return;}if(!force&&coachSeen(k))return;
+// לינו קופץ לבד רק בשלושה רגעים: פתיחת הסטודיו, המסלול מוכן, וההחלטות ביעד. בשאר המסכים - ראש קטן שנפתח בהקשה
+const COAUTO=new Set(['q-intro','q-review','dest']);
+function coachPeek(k){let b=document.getElementById('coachpk');if(!k){if(b)b.hidden=true;return;}
+ if(!b){b=document.createElement('button');b.id='coachpk';b.type='button';b.setAttribute('aria-label','לינו מסביר מה עושים כאן');b.innerHTML='<img src="img/lino/coach-2.webp" alt="" aria-hidden="true">';document.body.appendChild(b);b.onclick=()=>{b.hidden=true;if(COACHK)coach(COACHK,true);};}
+ b.hidden=false;b.classList.toggle('inq',!$('#quiz').hidden);b.classList.remove('pk');void b.offsetWidth;b.classList.add('pk');}
+function coach(k,force){COACHK=k;if(!COACH[k]){coachHide();coachPeek(null);return;}if(!force&&coachSeen(k)){coachPeek(null);return;}
+ if(!force&&!COAUTO.has(k)){coachHide();setTimeout(()=>{if(COACHK===k)coachPeek(k);},500);return;}coachPeek(null);
  setTimeout(()=>{if(COACHK!==k)return;let el=document.getElementById('coach');if(!el){el=document.createElement('div');el.id='coach';el.setAttribute('role','status');document.body.appendChild(el);}
   const [pose,t]=COACH[k];el.innerHTML=`<img src="img/lino/${pose}.webp" alt="" aria-hidden="true"><div class="cb"><p>${esc(t)}</p><button type="button" class="linkbtn" data-coachok>הבנתי</button></div>`;
   el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');el.classList.toggle('inq',!$('#quiz').hidden);coachMark(k);snd('tap');
@@ -505,7 +511,7 @@ document.addEventListener('scroll',e=>{if(TOUR&&e.target&&e.target.id==='qbody'&
 document.addEventListener('click',e=>{const v=e.target.closest('#qviz');if(!v||e.target.closest('.tcap'))return;if(RZ&&(sk==='when'||sk==='intro')){regZoom(null);if(sk==='intro'){document.querySelectorAll('.rgn').forEach(x=>x.classList.remove('on'));vizRegions('all');}return;}const q=$('#quiz');if(!q||!q.classList.contains('built'))return;vizTour();});
 function vizClear(){const v=$('#qviz');if(!v)return;rzReset();v.classList.remove('rgdiv');v.querySelectorAll('.vrt,.vnums,.vwx').forEach(g=>g.innerHTML='');v.querySelectorAll('.vd').forEach(x=>x.classList.remove('on','off'));v.classList.remove('anim','go');}
 function renderTrack(){const i=sIdx();const ci=SCH.findIndex(c=>c[1].includes(sk));
- $('#qtrack').innerHTML=SCH.map((c,k)=>`<li class="${k<ci?'done':k===ci?'cur':''}"${k===ci?' aria-current="step"':''}><i></i><span>${c[0]}</span></li>`).join('');
+ $('#qtrack').innerHTML=SCH.map((c,k)=>c[1].every(x=>x!==sk&&skipStep(x))?'':`<li class="${k<ci?'done':k===ci?'cur':''}"${k===ci?' aria-current="step"':''}><i></i><span>${c[0]}</span></li>`).join('');
  const p=$('#qprog');if(p)p.style.width=Math.round(i/(SQ.length-1)*100)+'%';}
 const iconOpts=(list,cur,multi)=>`<div class="opts ico">${list.map((o,i)=>{const on=multi?(cur||[]).includes(o[0]):cur===o[0];return `<button class="opt${on?' on':''}" data-v="${o[0]}" aria-pressed="${on}" style="animation-delay:${i*45}ms">${svg(o[2])}<span>${o[1]}</span><small>${o[3]}</small></button>`;}).join('')}</div>`;
 function setViz(on){const q=$('#quiz');q.classList.toggle('withviz',!!on);const v=$('#qviz');if(on&&!v.firstChild){v.innerHTML=vnSvg();const sv=v.querySelector('svg');if(sv)vkWatch(sv);}}
@@ -529,10 +535,11 @@ function renderStep(){clearTimeout(sTimer);setTimeout(()=>coach('q-'+sk),0);QVH=
  const viz=['intro','when','days','build','review'].includes(sk);setViz(viz);$('#quiz').dataset.s=sk;
  qb.scrollTop=0;
  if(sk==='intro'){vizClear();
-  qb.innerHTML=`<img class="lino lintro lwv" src="img/lino/wv-01.webp" alt="" aria-hidden="true"><p class="kick">${svg('spark')} סטודיו הטיול</p><h2>בואו נבנה לכם את וייטנאם</h2><p class="sub">כמה שאלות קצרות, ונבנה לכם מסלול שמתאים בדיוק לכם. קודם, היכרות קצרה עם המדינה:</p><button type="button" class="qbrowse" id="qbrowse">רק להסתכל קודם על המפה והיעדים</button>
+  qb.innerHTML=`<img class="lino lintro lwv" src="img/lino/wv-01.webp" alt="" aria-hidden="true"><p class="kick">${svg('spark')} סטודיו הטיול</p><h2>בואו נבנה לכם את וייטנאם</h2><p class="sub">כמה שאלות קצרות, ונבנה לכם מסלול שמתאים בדיוק לכם. קודם, היכרות קצרה עם המדינה:</p><button type="button" class="qquick" id="qquick"><span class="qsi">${svg('bolt')}</span><span><b>מסלול מהיר: 3 שאלות</b><small>מי נוסע, מתי וכמה זמן. את השאר אפשר לדייק אחר כך</small></span><i aria-hidden="true">←</i></button><button type="button" class="qbrowse" id="qbrowse">רק להסתכל קודם על המפה והיעדים</button>
   <div class="rgns">${Object.entries(RGN).map(([k,r])=>`<button type="button" class="rgn" data-r="${k}" style="--rc:${r.c}"><b>${r.t}<small>${r.s}</small></b><span>${r.d}</span></button>`).join('')}</div>
   <ul class="facts"><li><b>1,650</b><span>ק"מ מצפון לדרום</span></li><li><b>2</b><span>שעות טיסה מהאנוי להו צ'י מין</span></li><li><b>3</b><span>אזורי אקלים שונים</span></li></ul>`;
-  $('#qbrowse').onclick=()=>$('#qskip').click();linoFlip($('.lwv'));
+  $('#qbrowse').onclick=()=>$('#qskip').click();
+  $('#qquick').onclick=()=>{draft.quick=true;const D0={likes:['nature','culture','food'],pace:'mid',budget:'mid',kosher:'none',fbook:'no',foodp:[]};Object.keys(D0).forEach(k=>{if(draft[k]==null||(Array.isArray(draft[k])&&!draft[k].length))draft[k]=D0[k];});next();};linoFlip($('.lwv'));
   const B=[...qb.querySelectorAll('.rgn')];let k=0;const on=r=>{B.forEach(b=>b.classList.toggle('on',b.dataset.r===r));vizRegions(r);};
   const cyc=()=>{on(['N','C','S'][k%3]);k++;sTimer=setTimeout(k<3?cyc:()=>{on(null);vizRegions('all');},k<3?2300:2300);};
   B.forEach(b=>{b.onmouseenter=b.onfocus=()=>{clearTimeout(sTimer);on(b.dataset.r);};b.onclick=()=>{clearTimeout(sTimer);const r=b.dataset.r;if(RZ===r){regZoom(null);on(null);vizRegions('all');}else{on(r);regZoom(r);}};});
@@ -929,7 +936,7 @@ function ppEst(){const B=window.VP_BUDGET;if(!B)return null;const q=$('#quiz'),i
  if(!pre&&R.stops&&R.stops.length){try{const b=budget();return{lo:b.lo,hi:b.hi,pre:0,t:b.t};}catch(e){return null;}}
  if(!inQ)return null;
  const t=draft.budget||'mid',c=B[t];const n=Math.max(4,draft.d1&&draft.d2?nightsOf(draft.d1,draft.d2):(draft.tripDays||15)-1);
- let lf=1;{const o=prof;prof={...(prof||{}),...draft};try{lf=lodgeF();}finally{prof=o;}}const L0=n*c[0]*1.05*lf,F0=n*c[1],LC0=n*c[2],A0=n*c[3];const base=L0+F0+LC0+A0+40,tr=n*({low:6,mid:11,high:20}[t]);
+ let lf=1;{const o=prof;prof={...(prof||{}),...draft};try{lf=lodgeF();}finally{prof=o;}}let kf=1;{const o=prof;prof={...(prof||{}),...draft};try{kf=kidF();}finally{prof=o;}}const L0=n*c[0]*1.05*lf,F0=n*c[1]*kf,LC0=n*c[2]*kf,A0=n*c[3]*kf;const base=L0+F0+LC0+A0+40,tr=n*({low:6,mid:11,high:20}[t]);
  const r=v=>Math.round(v/10)*10;return{lo:r(base*.88+tr*.8),hi:r(base*1.15+tr*1.25),pre:1,t,d:!draft.budget,n,parts:[L0,F0,LC0,A0,tr,40]};}
 let PPL='';
 // לחיצה על המחיר: פירוט כללי ולפי ימים, בחלון מעל המסך
@@ -1048,9 +1055,10 @@ function flyStep(qb){const a=apOf(entryOf()),b=apOf(exitOf());const has=prof.d1;
 function doneStep(qb){$('#qnav').hidden=true;applyProfile();updPill();
  qb.innerHTML=`<div class="sdone">${LINO('celebrate','ldone')}<h2>המסלול שלכם מוכן</h2><p class="sub">${R.stops.map(s=>byId(s.id).he).join(' ← ')}</p>
  <ol class="snext"><li><b>מה עושים בכל יעד</b><span>האטרקציות, בתי הקפה והערבים שמתאימים לכם מסומנים "מומלץ עבורכם".</span></li><li><b>טיסה, לינה ומעברים</b><span>מלונות בתאריכים הנכונים, ברמה שבחרתם.</span></li><li><b>הכנות וספר הטיול</b><span>ויזה, ביטוח, ו-PDF מוכן לדרך.</span></li></ol>
- <div class="sdb"><button type="button" class="cta" id="sgo3">לבחור מה עושים ←</button><button type="button" class="ghost" id="sgo2">לראות את המסלול על המפה</button></div></div>`;
- $('#sgo3').onclick=()=>{closeQuiz();showPlan(3);};$('#sgo2').onclick=()=>{closeQuiz();showPlan(2);};$('#sgo3').focus();}
-const skipStep=k=>(k==='party'&&['solo','romantic','couple'].includes(draft.who))||(k==='ages'&&travAges())||(k==='top'&&(draft.likes||[]).length<2)||(k==='night'&&!(draft.likes||[]).includes('nightlife'))||(k==='kroute'&&!KOSP(draft.kosher))||(k==='when'&&draft.fbook==='yes'&&!!draft.d1)||(k==='days'&&draft.fbook==='yes'&&!!draft.d1&&!!draft.d2)||(k==='fly'&&draft.fbook==='yes'&&!!draft.d1);
+ ${prof&&prof.quick?`<button type="button" class="qquick sref" id="sref"><span class="qsi">${svg('spark')}</span><span><b>לדייק את המסלול לטעם שלכם</b><small>עוד כמה שאלות: מה אתם אוהבים, קצב, תקציב ואוכל</small></span><i aria-hidden="true">←</i></button>`:''}<div class="sdb"><button type="button" class="cta" id="sgo3">לבחור מה עושים ←</button><button type="button" class="ghost" id="sgo2">לראות את המסלול על המפה</button></div></div>`;
+ $('#sgo3').onclick=()=>{closeQuiz();showPlan(3);};{const r=$('#sref');if(r)r.onclick=()=>{draft.quick=false;sk='likes';renderStep();};}$('#sgo2').onclick=()=>{closeQuiz();showPlan(2);};$('#sgo3').focus();}
+const QUICK=['intro','who','party','when','days','build','review','fly','done'];
+const skipStep=k=>(draft.quick&&!QUICK.includes(k))||(k==='party'&&['solo','romantic','couple'].includes(draft.who))||(k==='ages'&&travAges())||(k==='top'&&(draft.likes||[]).length<2)||(k==='night'&&!(draft.likes||[]).includes('nightlife'))||(k==='kroute'&&!KOSP(draft.kosher))||(k==='when'&&draft.fbook==='yes'&&!!draft.d1)||(k==='days'&&draft.fbook==='yes'&&!!draft.d1&&!!draft.d2)||(k==='fly'&&draft.fbook==='yes'&&!!draft.d1);
 const NEED={who:1,kosher:1,kroute:1,pace:1,budget:1};
 const NAMES=()=>prof&&!prof.skipped&&prof.names?String(prof.names).trim():'';
 const SP=()=>(prof&&!prof.skipped&&prof.sp)||{};
@@ -1071,7 +1079,7 @@ function next(){
  let i=sIdx();if(i>=SQ.length-1)return;do{i++;}while(i<SQ.length-1&&skipStep(SQ[i]));sk=SQ[i];renderStep();say(($('#qbody h2')||{}).textContent||'');
 }
 function back(){let i=sIdx();if(!i)return;if(sk==='review'){i=SQ.indexOf('days');}else if(sk==='fly'){i=SQ.indexOf('review');}else{do{i--;}while(i>0&&skipStep(SQ[i]));}sk=SQ[i];renderStep();}
-function openQuiz(from){draft=prof&&!prof.skipped?{...prof}:{};draft.keepRoute=false;if(draft.d1&&!draft.tripDays)draft.tripDays=nightsOf(draft.d1,tripEnd()||draft.d2||draft.d1)+1;
+function openQuiz(from){draft=prof&&!prof.skipped?{...prof}:{};draft.keepRoute=false;draft.quick=false;if(draft.d1&&!draft.tripDays)draft.tripDays=nightsOf(draft.d1,tripEnd()||draft.d2||draft.d1)+1;
  sk=SQ.includes(from)?from:(prof&&!prof.skipped?'who':'intro');$('#quiz').hidden=false;renderStep();}
 function closeQuiz(){clearTimeout(sTimer);$('#quiz').hidden=true;setTimeout(()=>{if(typeof tcount==='function')tcount();if(curView==='map'&&R.stops.length&&typeof drawRoute==='function')drawRoute(true);},50);}
 new MutationObserver(()=>{const open=!$('#quiz').hidden;document.body.classList.toggle('studio-open',open);document.querySelectorAll('.top,.stage,.foot').forEach(x=>{if(open)x.setAttribute('inert','');else x.removeAttribute('inert');});
@@ -1079,7 +1087,7 @@ new MutationObserver(()=>{const open=!$('#quiz').hidden;document.body.classList.
 $('#quiz').addEventListener('keydown',e=>{if(e.key==='Escape'){closeQuiz();applyProfile();return;}if(e.key!=='Tab')return;
  const F=[...$('#quiz').querySelectorAll('button,input,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent);if(!F.length)return;
  const a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}});
-$('#qnext').onclick=()=>{if(sk==='build'){sk='review';renderStep();return;}next();};
+$('#qnext').onclick=()=>{if(sk==='intro')draft.quick=false;if(sk==='build'){sk='review';renderStep();return;}next();};
 $('#qback').onclick=back;
 $('#qskip').onclick=()=>{const was=sk;closeQuiz();if(draft.who&&SQ.indexOf(was)<SQ.indexOf('build')){prof={...(prof||{}),...draft,likes:draft.likes||[]};delete prof.skipped;save();}else if(!prof){prof={skipped:true,likes:[]};save();}applyProfile();};
 $('#meBtn').onclick=()=>showPlan(0);
@@ -2600,12 +2608,14 @@ const BLOC={halong:2.2,phuquoc:1.25,condao:1.3,hanoi:1.1,hcmc:1.1,danang:1.05,ho
 function legPP(o){if(!o)return[0,0];if(o.lo!=null)return[o.lo,o.hi];const m=(o.c||'').match(/(\d[\d,]*)\D+(\d[\d,]*)/);if(!m)return[0,0];const a=+m[1].replace(/,/g,''),b=+m[2].replace(/,/g,'');
  if(/לרכב/.test(o.c)){const p=party();const pax=Math.max(1,p.ad+p.ch.length);const cars=Math.ceil(pax/4);return[a*cars/pax,b*cars/pax];}return[a,b];}
 // לינה: המחיר בטבלה הוא חצי חדר זוגי. מחשבים לפי סוג החדרים שההרכב צריך ומחלקים בין המטיילים
+// ילדים עד 12 אוכלים פחות ונכנסים בחצי מחיר לרוב האטרקציות: כ-60% ממבוגר. תינוקות עד שנתיים - בחינם ולא נספרים
+function kidF(p){p=p||party();const k=p.ch.filter(a=>a>=2);const ppl=p.ad+k.length;if(!ppl)return 1;return (p.ad+k.reduce((t,a)=>t+(a<12?.6:1),0))/ppl;}
 function lodgeF(){const p=party();const kids=p.ch.filter(a=>a>=2).length;const ad=Math.max(1,p.ad);const ppl=ad+kids;
  // ביחידות של חדר זוגי: לבד - חדר יחיד (כ-85% מזוגי), מספר אי-זוגי - חדר אחד לשלושה (כ-130%), ילד - מיטה נוספת (כ-25%)
  let u;if(ad===1)u=.85;else{const pr=Math.floor(ad/2),odd=ad%2;u=(pr-odd)+odd*1.3;}u+=kids*.25;return u*2/ppl;}
 function budget(){const B=window.VP_BUDGET;const t=(prof&&prof.budget)||'mid';const c=B[t];const p=party();const ppl=p.ad+p.ch.filter(a=>a>=2).length;
  const nights=R.stops.reduce((a,s)=>a+s.n,0);const lf=lodgeF();const lodge=R.stops.reduce((a,s)=>a+s.n*c[0]*lf*(BLOC[s.id]||1),0);
- const food=nights*c[1],local=nights*c[2],act=nights*c[3];let tl=0,th=0,fl=0,rides=0;
+ const kf=kidF(p);const food=nights*c[1]*kf,local=nights*c[2]*kf,act=nights*c[3]*kf;let tl=0,th=0,fl=0,rides=0;
  legPairs().forEach(([a,b])=>{const l=leg(a,b);const [x,y]=legPP(l.o);tl+=x;th+=y;if(l.fly)fl++;else if(l.hours>=3)rides++;});
  const extra=25+15;// ויזה אלקטרונית וכרטיס סים/eSIM
  const base=lodge+food+local+act+extra;const lo=Math.round((base*.88+tl)/10)*10,hi=Math.round((base*1.15+th)/10)*10;
@@ -2617,7 +2627,7 @@ function budDays(){const b=budget();const c=window.VP_BUDGET[b.t];const Z=sched(
  const R0=n=>rows[Math.min(D,Math.max(1,n))-1];
  Z.items.forEach(it=>{if(it.type==='move')return;
   const f=BLOC[it.d.id]||1;let q=[];try{q=[...bookPicks(it.d,it.s.n).L];}catch(e){}
-  it.days.forEach((dd,j)=>{const r=R0(dd.n);r.place=it.d.he;r.did=it.d.id;r.date=dd.date;r.lodge+=c[0]*f*lodgeF();r.food+=c[1];r.local+=c[2];r.act+=j===0&&it.arr?c[3]*.4:c[3];r.arr=r.arr||(j===0&&it.arr);
+  it.days.forEach((dd,j)=>{const r=R0(dd.n);r.place=it.d.he;r.did=it.d.id;r.date=dd.date;r.lodge+=c[0]*f*lodgeF();r.food+=c[1]*kidF();r.local+=c[2]*kidF();r.act+=(j===0&&it.arr?c[3]*.4:c[3])*kidF();r.arr=r.arr||(j===0&&it.arr);
    const cap=j===0&&it.lg?1:2;r.att=(r.att||[]).concat(q.splice(0,cap));if(j===it.days.length-1&&q.length)r.att=r.att.concat(q.splice(0));});
   if(it.lg&&it.from){const r=R0(it.day0);r.move+=legC(it.lg);r.mv.push({k:it.lg.k,m:it.lg.mode,from:it.from.he,to:it.d.he});}});
  {const h=Z.items.find(x=>x.home);const r=rows[D-1];if(!r.place){const last=Z.items.filter(x=>x.type==='stop').pop();r.place=last?last.d.he:'';r.did=last&&last.d.id;}r.food+=c[1]*.6;r.last=1;if(h){r.move+=legC(h.lg);r.mv.push({k:h.lg.k,m:h.lg.mode,from:h.from.he,to:h.to.he});}}
@@ -2834,7 +2844,7 @@ function guideSecs(sec){const G=window.VP_GUIDE;if(!G)return '';
   +sec('shop','קניות ומזכרות',`<div class="souvs grid">${(window.VP_SOUV||[]).map(souvCard).join('')}</div><h4>כדאי לדעת</h4><ul class="dots">${(window.VP_SOUV_TIPS||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);}
 // כרטיסי "איך זה לנסוע": תמונה אמיתית לכל סוג נסיעה, ולחיצה פותחת הסבר מלא עם עוד תמונות
 function rideGrid(){const R0=window.VP_RIDE||{};const FB={boat:'img/tour/v-boat.webp'};
- return `<p class="rgl">איך נראים אוטובוס שינה, לימוזינה, תא ברכבת לילה ושאר הדרכים לנסוע. הקישו על כרטיס להסבר מלא ולתמונות.</p><div class="rgrid">${Object.entries(R0).map(([k,r])=>{const im=(r.img||[])[0];const src=im?im.s:(FB[k]||'');return `<button type="button" class="rgc" data-ride="${k}">${src?`<img src="${esc(src)}" alt="" loading="lazy"${im?'':' class="ill"'}>`:''}<b>${esc(r.n)}</b><small>${esc((r.lead||'').split('.')[0])}</small></button>`;}).join('')}</div>`;}
+ return `<p class="rgl">איך נראים אוטובוס שינה, מיניבוס VIP, תא ברכבת לילה ושאר הדרכים לנסוע. הקישו על כרטיס להסבר מלא ולתמונות.</p><div class="rgrid">${Object.entries(R0).map(([k,r])=>{const im=(r.img||[])[0];const src=im?im.s:(FB[k]||'');return `<button type="button" class="rgc" data-ride="${k}">${src?`<img src="${esc(src)}" alt="" loading="lazy"${im?'':' class="ill"'}>`:''}<b>${esc(r.n)}</b><small>${esc((r.lead||'').split('.')[0])}</small></button>`;}).join('')}</div>`;}
 function showTips(){say('המדריך');
  const T=window.VP_TIPS;if(!T)return;
  $('#pintro').hidden=true;const el=$('#pdest');el.hidden=false;$('#panel').classList.add('sheet');document.body.classList.add('sheet-open');
