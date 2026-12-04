@@ -1841,6 +1841,8 @@ const AFF={gyg:'',bookingAid:'',skyscanner:'',esim:'',visaForm:'https://tally.so
 const TPM={k:[137,4110],av:[100,4114],ai:[541,8310],kt:[1,647],wp:[627,8919],ys:[224,5998],bb:[57,1767]};
 const tpU=(k,u)=>{const c=TPM[k];return c?`https://tp.media/r?campaign_id=${c[0]}&marker=815182&p=${c[1]}&trs=611489&u=${encodeURIComponent(u)}`:u;};
 const klookQ=q=>tpU('k','https://www.klook.com/en-US/search/result/?query='+encodeURIComponent(q)); // visaLive: להדליק אחרי פרסום הטופס וחיבור תשלום
+AFF.esim=tpU('ys','https://yesim.tech/country/vietnam/');
+const esimA=(t='eSIM לווייטנאם (Yesim)')=>`<a class="linkbtn" href="${esc(AFF.esim)}" target="_blank" rel="sponsored noopener">${t} ↗</a>`;
 const TIER={low:['משתלם','עד 40 דולר'],mid:['נוח ומעוצב','40-120 דולר'],high:['יוקרה','מעל 120 דולר']};
 const TIERL={low:'המשתלמים',mid:'הנוחים והמעוצבים',high:'היוקרתיים'};
 const PRICE={low:'0-40',mid:'40-120',high:'120-2000'};
@@ -2947,7 +2949,7 @@ function guideSecs(sec){const G=window.VP_GUIDE;if(!G)return '';
   +sec('nice','הישראלי היפה: כמה דגשים קטנים',tl(G.nice||[]))
   +sec('dishes','מאכלים שחייבים לטעום',`<p class="tnote">לוחצים על "חייב לטעום", והמאכל נכנס לרשימה ב"הטיול שלי". ${DIET()==='veg'?'מוצגים רק מאכלים שיש להם גרסה צמחונית. מבקשים "chay".':DIET()==='nopork'?'בלי מאכלים של חזיר ופירות ים.':'רוב המאכלים מכילים בשר או פירות ים.'+(kosOff()?'':' מי ששומר כשרות ימצא אפשרויות בבתי חב"ד.')}</p><div class="dishes grid">${(window.VP_DISHES||[]).filter(x=>{const D=DIET();return (D!=='veg'||x.tags.includes('veg'))&&(D!=='nopork'||!x.tags.every(t=>t==='pork'||t==='sea'));}).map(dishCard).join('')}</div>`)
   +sec('buy','טיפים לרכישת כרטיסים',tl(G.buy||[]))
-  +sec('arrival','רגע הנחיתה',tl(G.arrival||[]))
+  +sec('arrival','רגע הנחיתה',tl(G.arrival||[])+`<p class="tnote">רוצים אינטרנט כבר כשהמטוס נוחת? ${esimA('eSIM לווייטנאם, מותקן מהבית')}</p>`)
   +sec('health','בריאות',tl(G.health||[]))
   +sec('phrases','שיחון: מילים ומשפטים עם הקראה',phraseBox())
   +sec('events','חגים ואירועים',tl(G.events||[]))
@@ -3164,11 +3166,11 @@ function bkTL(){const d1=prof&&prof.d1;const ids=R.stops.map(s=>s.id);const L=[]
  const due=x=>{if(!d1)return null;const z=new Date(d1+'T12:00');z.setDate(z.getDate()-x.days);return iso(z);};
  const rel=n=>n>=60?`כ-${Math.round(n/30)} חודשים לפני`:n>=14?`כ-${Math.round(n/7)} שבועות לפני`:`כמה ימים לפני`;
  return `<section class="bktl"><h3>מה להזמין ומתי</h3><p class="bksub">${d1?`לפי טיסה ב-${esc(fmtD(d1))}. מסמנים מה שכבר סגור.`:'כשתקבעו תאריך טיסה, נראה כאן תאריך לכל דבר. בינתיים - כמה זמן לפני.'}</p>
- <ol>${L.map(x=>{const d=due(x),late=d&&d<today&&!done(x.k);return `<li class="${done(x.k)?'ok':''}${late?' late':''}"><label><input type="checkbox" data-bt="${x.k}"${done(x.k)?' checked':''}><span class="bkd">${d?esc(fmtD(d)):rel(x.days)}</span><b>${esc(x.t)}</b></label><small>${late?'<em>כדאי לסגור כבר עכשיו.</em> ':''}${esc(x.x)}</small></li>`;}).join('')}</ol></section>`;}
+ <ol>${L.map(x=>{const d=due(x),late=d&&d<today&&!done(x.k);return `<li class="${done(x.k)?'ok':''}${late?' late':''}"><label><input type="checkbox" data-bt="${x.k}"${done(x.k)?' checked':''}><span class="bkd">${d?esc(fmtD(d)):rel(x.days)}</span><b>${esc(x.t)}</b></label><small>${late?'<em>כדאי לסגור כבר עכשיו.</em> ':''}${esc(x.x)}</small>${x.k==='sim'&&!done(x.k)?esimA():''}</li>`;}).join('')}</ol></section>`;}
 document.addEventListener('change',e=>{const b=e.target.closest('[data-bt]');if(!b)return;const k=b.dataset.bt;PS.bt=PS.bt||{};
  if(['visa','fly','ins','sim'].includes(k)){if(b.checked)PS.prep[k]=1;else delete PS.prep[k];document.querySelectorAll(`[data-prep="${k}"]`).forEach(x=>{x.checked=b.checked;x.closest('li').classList.toggle('ok',b.checked);});}
  else{if(b.checked)PS.bt[k]=1;else delete PS.bt[k];}savePS();const li=b.closest('li');li.classList.toggle('ok',b.checked);if(b.checked)li.classList.remove('late');});
-function step5(){return `${bkTL()}<h3 class="pph">ההכנות מהבית</h3><ul class="pprep">${PREP.map(p=>`<li class="${PS.prep[p[0]]?'ok':''}"><label><input type="checkbox" data-prep="${p[0]}"${PS.prep[p[0]]?' checked':''}><b>${p[1]}</b></label><small>${bd(p[2])}</small><button type="button" class="linkbtn" data-tip="${p[3]}">איך עושים ←</button>${p[0]==='fly'&&!PS.prep.fly?`<button type="button" class="linkbtn" data-step="4">לתאריכים ולחיפוש טיסה ←</button>`:''}${p[0]==='visa'&&AFF.visaLive?`<a class="linkbtn" href="${esc(AFF.visaForm)}" target="_blank" rel="noopener">או: נמלא את הוויזה בשבילכם ↗</a>`:''}</li>`).join('')}</ul>`;}
+function step5(){return `${bkTL()}<h3 class="pph">ההכנות מהבית</h3><ul class="pprep">${PREP.map(p=>`<li class="${PS.prep[p[0]]?'ok':''}"><label><input type="checkbox" data-prep="${p[0]}"${PS.prep[p[0]]?' checked':''}><b>${p[1]}</b></label><small>${bd(p[2])}</small><button type="button" class="linkbtn" data-tip="${p[3]}">איך עושים ←</button>${p[0]==='fly'&&!PS.prep.fly?`<button type="button" class="linkbtn" data-step="4">לתאריכים ולחיפוש טיסה ←</button>`:''}${p[0]==='sim'&&!PS.prep.sim?esimA():''}${p[0]==='visa'&&AFF.visaLive?`<a class="linkbtn" href="${esc(AFF.visaForm)}" target="_blank" rel="noopener">או: נמלא את הוויזה בשבילכם ↗</a>`:''}</li>`).join('')}</ul>`;}
 function showPlan(n,keep){n=Math.max(0,Math.min(6,+n||0));if(!keep)coach('p'+n);say(n?'שלב '+n+': '+STEPN[n].t:'כל שלבי התכנון');RET=null;const y0=$('#panel').scrollTop;
  if(n===2){showRoute();return;}if(n===6){showTrip();return;}
  const el=openPanel();setView('plan'+n);curDest=null;clearPois();markTab('plan');setHash(n?'#/plan/'+n:'#/plan');
