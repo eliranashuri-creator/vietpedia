@@ -266,51 +266,151 @@ function vbAnim(svg,to,ms){const fr=(svg.getAttribute('viewBox')||'0 0 420 760')
  if(TOUR)cancelAnimationFrame(TOUR.vr);requestAnimationFrame(st);}
 function vbFit(pts,minW){const M=window.VP_VNMAP,W=M.W,H=M.H,ar=H/W;let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
  let w=Math.max(minW,(x1-x0)*1.7,(y1-y0)*1.5/ar);w=Math.min(W,w);const h=w*ar;let cx=(x0+x1)/2,cy=(y0+y1)/2;let x=Math.min(Math.max(0,cx-w/2),W-w),y=Math.min(Math.max(0,cy-h/2),H-h);return [x,y,w,h];}
-function vizTourStop(){if(!TOUR)return;cancelAnimationFrame(TOUR.raf);cancelAnimationFrame(TOUR.vr);clearTimeout(TOUR.t);clearTimeout(TOUR.t2);TOUR=null;{const sv=$('#qviz svg');const M=window.VP_VNMAP;if(sv&&M)sv.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);}const q=$('#quiz');q.classList.remove('tour');const g=$('#qviz .vtour');if(g)g.innerHTML='';const c=$('#qviz .tcap');if(c)c.remove();}
+function vizTourStop(){if(!TOUR)return;cancelAnimationFrame(TOUR.raf);cancelAnimationFrame(TOUR.vr);clearTimeout(TOUR.t);clearTimeout(TOUR.t2);TOUR=null;{const sv=$('#qviz svg');const M=window.VP_VNMAP;if(sv&&M)sv.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);}const q=$('#quiz');q.classList.remove('tour');{const v=$('#qviz');if(v)v.classList.remove('tnight');}const g=$('#qviz .vtour');if(g)g.innerHTML='';const c=$('#qviz .tcap');if(c)c.remove();}
 const TSPD=[['רגוע',2.1],['רגיל',1],['מהיר',.55]];let TSP=(()=>{try{let v=+localStorage.getItem('vp_tsp');if(v===1.6)v=2.1;return TSPD.some(x=>x[1]===v)?v:1;}catch(e){return 1;}})();
 const APID={HAN:'hanoi',DAD:'danang',SGN:'hcmc',PQC:'phuquoc',HUI:'hue',CXR:'nhatrang',DLI:'dalat',VDO:'halong',VCL:'hoian',UIH:'quynhon',VDH:'phongnha'};
 const apPt=(id)=>{const ap=apOf(id)||[];const d=byId(APID[ap[0]])||D.find(x=>x.he===ap[1])||byId(id);return{ap,d,p:vpx(d.ll)};};
 function tcapSet(o){const c=$('#qviz .tcap');if(!c)return;c.querySelector('.tcn').textContent=o.n||'';c.querySelector('.tci').innerHTML=o.ico||'';c.classList.toggle('lg',!!o.lg);
  c.querySelector('.tct').textContent=o.t||'';c.querySelector('.tcs').textContent=o.s||'';const d=c.querySelector('.tcd');d.textContent=o.d||'';d.hidden=!o.d;const al=c.querySelector('.tca');al.textContent=o.a||'';al.hidden=!o.a;
  const r=c.querySelector('.tcr');r.hidden=!o.fin;const bx=c.querySelector('.tcb');bx.classList.remove('in');void bx.offsetWidth;bx.classList.add('in');}
+/* ===== סיור במסלול: מפה מאוירת, כלי תחבורה שנוסעים על הדרך, מצלמה שעוקבת, ומדבקת נוף בכל יעד =====
+   ציורי כלי התחבורה והיעדים נטענים מ-img/tour אם קיימים, ואם לא - ציור וקטורי מובנה ותמונת היעד */
+const NSV='http://www.w3.org/2000/svg';
+const TIMG={};function tImg(n){if(TIMG[n]!==undefined)return TIMG[n];TIMG[n]=null;const i=new Image();i.onload=()=>{TIMG[n]=i.src;};i.onerror=()=>{TIMG[n]=false;};i.src='img/tour/'+n+'.webp';return null;}
+// כלי תחבורה וקטוריים במבט צד, פונים ימינה, הגלגלים על y=0, רוחב כ-48
+const VGL={
+ plane:'<path d="M-22-9c6-3 30-4 38-1 4 1.5 7 4 7 5s-3 3-7 3.5c-10 1-30 1-38-1-3-1-3-5 0-6.5z" fill="#f3efe4"/><path d="M-22-4c10 2 28 2.5 45 0-3 2-6 3.5-10 4-11 1-26 .6-35-1.5z" fill="#0b6b5e"/><path d="M-21-9l-6-11h6l9 10z" fill="#0b6b5e"/><path d="M-4-4l-10 11h6l14-9z" fill="#2fbf9b"/><path d="M-20-6.5h40" stroke="#F5A524" stroke-width="1.6"/><g fill="#0b3b42">'+[0,1,2,3,4,5].map(i=>`<circle cx="${-12+i*5}" cy="-9.5" r="1.3"/>`).join('')+'</g><path d="M17-10c3 0 5 1.5 6 3h-6z" fill="#7fe3c9"/>',
+ bus:'<rect x="-24" y="-24" width="46" height="21" rx="6" fill="#0b6b5e"/><rect x="-24" y="-24" width="46" height="5" rx="3" fill="#2fbf9b"/><path d="M-22-14h40" stroke="#F5A524" stroke-width="1.6"/><g fill="#cfeee6">'+[0,1,2,3].map(i=>`<rect x="${-20+i*9}" y="-21" width="7" height="5" rx="1.5"/>`).join('')+'<path d="M15-21h5c1.5 0 2 1 2 2v7h-7z"/></g><rect x="-20" y="-30" width="22" height="6" rx="2" fill="#F5A524"/><circle cx="-13" cy="-2" r="4.2" fill="#0b2a30"/><circle cx="-13" cy="-2" r="1.6" fill="#9fb"/><circle cx="12" cy="-2" r="4.2" fill="#0b2a30"/><circle cx="12" cy="-2" r="1.6" fill="#9fb"/>',
+ train:'<rect x="-26" y="-20" width="20" height="15" rx="3" fill="#f3efe4"/><rect x="-26" y="-20" width="20" height="4" rx="2" fill="#0b6b5e"/><rect x="-4" y="-22" width="27" height="17" rx="4" fill="#0b6b5e"/><path d="M23-14c4 0 6 4 6 9h-6z" fill="#0b6b5e"/><rect x="0" y="-19" width="7" height="6" rx="1.5" fill="#cfeee6"/><rect x="10" y="-19" width="7" height="6" rx="1.5" fill="#cfeee6"/><path d="M-4-10h33" stroke="#F5A524" stroke-width="1.8"/><g fill="#9fd3c6"><rect x="-23" y="-15" width="5" height="4" rx="1"/><rect x="-15" y="-15" width="5" height="4" rx="1"/></g><g fill="#0b2a30">'+[-21,-11,2,16].map(x=>`<circle cx="${x}" cy="-3" r="3"/>`).join('')+'</g><rect x="6" y="-27" width="4" height="6" rx="1" fill="#0b3b42"/>',
+ car:'<path d="M-21-5v-7c0-2 1.5-3 3-3.5l7-2.5 7-6c1.5-1.2 3-1.5 5-1.5h9c2 0 3.5 1 4.5 2.5l4 6.5 3.5 1c2 .6 3 2 3 4v6.5z" fill="#ff7a3d"/><path d="M-6-17l6-5.5h7v5.5zM9-22.5h5c1 0 2 .6 2.6 1.6l2.6 3.9H9z" fill="#cfeee6"/><path d="M-21-9h43" stroke="#f3efe4" stroke-width="1.5"/><circle cx="-11" cy="-4" r="4.5" fill="#0b2a30"/><circle cx="-11" cy="-4" r="1.7" fill="#f3efe4"/><circle cx="13" cy="-4" r="4.5" fill="#0b2a30"/><circle cx="13" cy="-4" r="1.7" fill="#f3efe4"/>',
+ boat:'<path d="M-24-8h48l-7 9h-36z" fill="#f3efe4"/><path d="M-24-8h48l-2 3h-45z" fill="#0b6b5e"/><rect x="-10" y="-18" width="18" height="10" rx="2.5" fill="#2fbf9b"/><rect x="-6" y="-16" width="5" height="4" rx="1" fill="#cfeee6"/><rect x="1" y="-16" width="5" height="4" rx="1" fill="#cfeee6"/><path d="M-2-18v-7l9 4z" fill="#F5A524"/>',
+ junk:'<path d="M-24-8c10 2 38 2 48-2l-6 10h-36z" fill="#8a5a2b"/><path d="M-6-9v-24M8-9v-20" stroke="#5b3a1a" stroke-width="1.5"/><path d="M-5-32c7 1 8 6 7 20h-8c2-7 2-13 1-20zM9-28c5 1 6 5 5 16h-6c1-5 1-11 1-16z" fill="#e8743b"/><path d="M-5-26h8M-5-20h8M9-23h5M9-18h5" stroke="#b8501f" stroke-width=".8"/>',
+ moto:'<circle cx="-12" cy="-5" r="5" fill="none" stroke="#0b2a30" stroke-width="2.6"/><circle cx="13" cy="-5" r="5" fill="none" stroke="#0b2a30" stroke-width="2.6"/><path d="M-12-5l7-8h11l7 8" stroke="#ff7a3d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-6-14h14l3-3" stroke="#0b3b42" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="2" cy="-25" r="6" fill="#F5C842"/><path d="M-3-27a6 6 0 0 1 11-1z" fill="#2fbf9b"/><path d="M-1-19l3 6" stroke="#F5C842" stroke-width="4" stroke-linecap="round"/><rect x="-9" y="-24" width="7" height="9" rx="2" fill="#0b6b5e"/>'};
+const VKIND=(lg,a,b)=>lg.k==='fly'?'plane':lg.k==='bus'?'bus':lg.k==='train'?'train':lg.k==='boat'?((a.id==='halong'||b.id==='halong')?'junk':'boat'):((a.id==='hagiang'||b.id==='hagiang'||a.id==='caobang'||b.id==='caobang')?'moto':'car');
+// יחידות מפה לפיקסל מסך, לפי רוחב תיבת התצוגה
+function upxOf(svg,vbw){const r=svg.getBoundingClientRect(),M=window.VP_VNMAP,ar=M.H/M.W;const sc=Math.min(r.width/vbw,r.height/(vbw*ar))||1;return 1/sc;}
+const vbGet=svg=>(svg.getAttribute('viewBox')||'0 0 420 760').split(/\s+/).map(Number);
+function vbClamp(x,y,w){const M=window.VP_VNMAP,ar=M.H/M.W;w=Math.max(40,Math.min(M.W,w));const h=w*ar;return [Math.min(Math.max(0,x),M.W-w),Math.min(Math.max(0,y),M.H-h),w,h];}
+/* ----- המפה המאוירת: נבנית פעם אחת מתוך קו החוף האמיתי, ומופיעה רק בסיור ----- */
+function pathPolys(d){const L=[];let c=null;String(d||'').replace(/([MLZmlz])([^MLZmlz]*)/g,(_,k,a)=>{const n=a.trim().split(/[\s,]+/).filter(Boolean).map(Number);if(k==='M'||k==='m'){c=[];L.push(c);}for(let i=0;i+1<n.length;i+=2)c.push([n[i],n[i+1]]);});return L;}
+function inPolys(L,[x,y]){let r=false;for(const P of L)for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)r=!r;}return r;}
+function vDeco(svg){if(svg.querySelector('.vdeco'))return;const M=window.VP_VNMAP;const NB=pathPolys(M.nb);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const near=(p,r)=>D.some(d=>{const q=vpx(d.ll);return Math.hypot(q[0]-p[0],q[1]-p[1])<r;});
+ const sea=p=>!vIn(p)&&!inPolys(NB,p)&&p[0]>8&&p[0]<M.W-8&&p[1]>8&&p[1]<M.H-8;
+ const P=a=>vpx(a);let h='';
+ // נהרות
+ const RIV=[[[103.97,22.5],[104.4,22.15],[104.87,21.72],[105.2,21.45],[105.43,21.3],[105.7,21.12],[105.85,21.03],[106.05,20.65],[106.17,20.42],[106.45,20.25],[106.6,20.2]],
+  [[105.05,10.95],[105.12,10.7],[105.43,10.38],[105.78,10.03],[106.0,9.75],[106.25,9.55]],[[105.2,10.9],[105.63,10.46],[105.97,10.3],[106.36,10.36],[106.75,10.22]],[[106.36,10.36],[106.55,10.05],[106.65,9.85]]];
+ RIV.forEach(r=>{h+=`<path class="vriv" d="M${r.map(P).map(p=>p.map(z=>z.toFixed(1)).join(',')).join('L')}"/>`;});
+ // שדות אורז בדלתות
+ [[105.9,20.8],[106.2,20.5],[105.65,20.95],[106.05,20.3],[105.4,10.2],[105.8,9.9],[105.9,10.45],[105.25,10.55],[106.1,9.85],[105.6,10.65]].forEach(a=>{const [x,y]=P(a);if(!vIn([x,y])||near([x,y],7))return;const r=(rnd()*40-20).toFixed(0);h+=`<g class="vrice" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r})"><rect x="-4.5" y="-2.6" width="9" height="5.2" rx="1.4"/><path d="M-3.2-.9h6.4M-3.2 .9h6.4"/></g>`;});
+ // הרים
+ [[103.5,22.25],[103.85,21.85],[104.3,22.7],[103.3,21.55],[104.05,21.25],[104.55,22.95],[105.1,23.0],[105.6,22.55],[106.0,22.25],[105.3,22.85],[103.1,22.2],[104.8,20.6],[105.0,19.55],[105.45,18.85],[106.0,18.05],[106.45,17.3],[107.15,16.35],[107.55,15.65],[107.85,15.0],[108.05,14.4],[108.25,13.55],[107.95,12.75],[108.45,12.25],[107.7,12.1],[108.15,14.0],[107.5,13.2]].forEach((a,i)=>{const p=P(a);if(!vIn(p)||near(p,10))return;const s=(0.85+rnd()*.5).toFixed(2);h+=`<g class="vmt" transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})"><use href="#vmtn" transform="scale(${i%3?s:-s} ${s})"/></g>`;});
+ // דקלים ואורנים
+ [[108.15,10.98],[109.18,12.3],[103.98,10.25],[106.6,8.72],[109.2,13.82],[108.25,16.05]].forEach(a=>{let p=P(a);if(!vIn(p)||near(p,5))p=[p[0]-6,p[1]];h+=`<g class="vpalm" transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})"><use href="#vpalm"/></g>`;});
+ [[108.5,11.9],[108.3,11.75],[108.6,12.05]].forEach(a=>{const p=P(a);if(!vIn(p)||near(p,5))return;h+=`<g class="vpine" transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})"><use href="#vpine"/></g>`;});
+ // גלים בים
+ let wv='';for(let y=20;y<M.H-15;y+=26)for(let x=14;x<M.W-14;x+=30){const p=[x+rnd()*14-7,y+rnd()*10-5];if(!sea(p)||rnd()<.45)continue;wv+=`<path class="vwave" style="animation-delay:-${(rnd()*4).toFixed(1)}s" d="M${(p[0]-6).toFixed(1)} ${p[1].toFixed(1)}q3-3 6 0t6 0"/>`;}
+ // סירות קטנות, עננים, ורד רוחות
+ const boats=[[330,240],[400,470],[300,660],[150,735],[395,330]].filter(sea).map((p,i)=>`<g class="vsail" style="animation-delay:-${i*1.3}s" transform="translate(${p[0]} ${p[1]})"><use href="#vsail"/></g>`).join('');
+ const clouds=[[120,250],[330,130],[250,520],[90,610]].map((p,i)=>`<g class="vcloud" style="animation-delay:-${i*7}s" transform="translate(${p[0]} ${p[1]})"><use href="#vcld"/></g>`).join('');
+ const cp=[[372,680],[380,640],[360,700]].find(sea)||[380,690];
+ const comp=`<g class="vcomp" transform="translate(${cp[0]} ${cp[1]})"><circle r="17" fill="rgba(4,24,29,.35)" stroke="rgba(243,239,228,.35)"/><path d="M0-15L3.5 0 0 15-3.5 0z" fill="#f3efe4" opacity=".85"/><path d="M0-15L3.5 0H-3.5z" fill="#F5A524"/><path d="M-15 0L0-3 15 0 0 3z" fill="#f3efe4" opacity=".45"/><text y="-19" text-anchor="middle">N</text></g>`;
+ const defs=`<defs><radialGradient id="vland3" cx="45%" cy="35%" r="85%"><stop offset="0" stop-color="#3f8f6c"/><stop offset=".55" stop-color="#2f7a5c"/><stop offset="1" stop-color="#2a6a4c"/></radialGradient>
+ <symbol id="vmtn" overflow="visible"><path d="M-11 0L-3-13 5 0z" fill="#235847"/><path d="M-3-13L5 0H-1z" fill="#1a4638"/><path d="M-5.2-9.4L-3-13-.8-9.6-2-10.4z" fill="#e8efe9"/><path d="M-1 0L7-10 15 0z" fill="#2b6a54"/><path d="M7-10L15 0H9z" fill="#1f5242"/></symbol>
+ <symbol id="vpalm" overflow="visible"><path d="M0 0c.5-4 1-7 0-11" stroke="#8a6a3b" stroke-width="1.4" fill="none"/><path d="M0-11c-3-2-6-1-8 1 3-1 5-.6 8-1zM0-11c3-2 6-1 8 1-3-1-5-.6-8-1zM0-11c-1-3-4-4-6-3 2 .4 4 1.4 6 3zM0-11c1-3 4-4 6-3-2 .4-4 1.4-6 3z" fill="#2fbf9b"/></symbol>
+ <symbol id="vpine" overflow="visible"><path d="M0-12L5-3H2L6 2H-6L-2-3H-5z" fill="#1d5a45"/><path d="M0 2v2" stroke="#6b4a2a" stroke-width="1.5"/></symbol>
+ <symbol id="vsail" overflow="visible"><path d="M-6 0h12l-2 3h-8z" fill="#f3efe4" opacity=".9"/><path d="M0 0v-10l6 9z" fill="#F5A524" opacity=".9"/><path d="M-1 0v-7l-4 6z" fill="#f3efe4" opacity=".8"/></symbol>
+ <symbol id="vcld" overflow="visible"><path d="M-16 4c-5 0-6-7 0-7 1-5 8-6 11-2 3-4 11-2 10 3 6-.5 6 6 0 6z" fill="#f3efe4"/></symbol></defs>`;
+ const g=document.createElementNS(NSV,'g');g.setAttribute('class','vdeco');g.setAttribute('aria-hidden','true');
+ g.innerHTML=defs+`<path class="vland3" d="${M.vn}"/><path class="vcoastg" d="${M.vn}"/><g class="vwaves">${wv}</g>${boats}${h}${comp}`;
+ const land=svg.querySelector('.vland');if(land)land.after(g);else svg.insertBefore(g,svg.firstChild);
+ const cg=document.createElementNS(NSV,'g');cg.setAttribute('class','vdeco vclouds');cg.setAttribute('aria-hidden','true');cg.innerHTML=clouds;svg.appendChild(cg);}
+/* ----- מדבקת יעד: ציור הנוף (אם יש) או תמונת היעד בעיגול, עם סיכה שמצביעה על העיר ----- */
+let LMN=0;
+function lmSticker(g,d,x,y,px){const id='lmc'+(++LMN);const art=tImg('lm-'+d.id);const R=40*px,cy=y-R-16*px;const el=document.createElementNS(NSV,'g');el.setAttribute('class','lmk');
+ el.innerHTML=`<g class="lmp" style="transform-origin:${x}px ${y}px"><ellipse cx="${x}" cy="${y}" rx="${7*px}" ry="${2.6*px}" fill="rgba(0,0,0,.35)"/><path d="M${x-9*px} ${cy+R*.8}L${x} ${y-2*px}L${x+9*px} ${cy+R*.8}z" fill="#fff"/>`+
+  (art?`<image href="${art}" x="${x-R*1.25}" y="${cy-R*1.25}" width="${R*2.5}" height="${R*2.5}" preserveAspectRatio="xMidYMid meet"/>`
+  :`<circle cx="${x}" cy="${cy+2*px}" r="${R+3*px}" fill="rgba(0,0,0,.3)"/><circle cx="${x}" cy="${cy}" r="${R+3.5*px}" fill="#fff"/><clipPath id="${id}"><circle cx="${x}" cy="${cy}" r="${R}"/></clipPath><image href="img/dest/s/${d.id}-hero-m.webp" x="${x-R}" y="${cy-R}" width="${R*2}" height="${R*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`)+
+  `<g transform="translate(${x} ${cy+R+(art?2:6)*px}) scale(${px})"><rect x="${-(d.he.length*4.6+12)}" y="-9" width="${d.he.length*9.2+24}" height="19" rx="9.5" fill="#F5A524"/><text y="5" text-anchor="middle" class="lmt">${esc(d.he)}</text></g></g>`;
+ g.appendChild(el);return el;}
+function lmStamp(g,d,x,y,i){const id='lms'+(++LMN);const art=tImg('lm-'+d.id);const el=document.createElementNS(NSV,'g');el.setAttribute('class','lmst');el.style.transformOrigin=`${x}px ${y}px`;
+ el.innerHTML=art?`<image href="${art}" x="${x-11}" y="${y-30}" width="22" height="22"/>`:`<circle cx="${x}" cy="${y-19}" r="10.5" fill="#fff"/><clipPath id="${id}"><circle cx="${x}" cy="${y-19}" r="9"/></clipPath><image href="img/dest/s/${d.id}-hero-m.webp" x="${x-9}" y="${y-28}" width="18" height="18" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><path d="M${x-3} ${y-9.5}L${x} ${y-4}L${x+3} ${y-9.5}z" fill="#fff"/>`;
+ g.appendChild(el);return el;}
 function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return;if(TOUR){vizTourStop();return;}
- q.classList.add('tour');const NS='http://www.w3.org/2000/svg',svg=v.querySelector('svg');const g=v.querySelector('.vtour')||svg.appendChild(document.createElementNS(NS,'g'));g.setAttribute('class','vtour');g.innerHTML='';
+ const svg=v.querySelector('svg');vDeco(svg);Object.keys(VGL).forEach(k=>tImg('v-'+k));R.stops.forEach(s=>tImg('lm-'+s.id));
+ q.classList.add('tour');const g=v.querySelector('.vtour')||svg.appendChild(document.createElementNS(NSV,'g'));g.setAttribute('class','vtour');g.innerHTML='';
  let cap=v.querySelector('.tcap');if(!cap){cap=document.createElement('div');cap.className='tcap';v.appendChild(cap);}
  cap.innerHTML=`<div class="tch"><span class="tcn"></span><div class="tsp" role="group" aria-label="מהירות הסיור">${TSPD.map(([t,f])=>`<button type="button" data-tsp="${f}" aria-pressed="${f===TSP}"${f===TSP?' class="on"':''}>${t}</button>`).join('')}</div></div>
  <div class="tcb" aria-live="polite"><span class="tci"></span><div class="tcx"><b class="tct"></b><span class="tcs"></span><p class="tcd"></p><p class="tca"></p><button type="button" class="tcr" hidden>לצפות שוב ▸</button></div></div><div class="tbar"><i></i></div>`;
- const S=R.stops,red=matchMedia('(prefers-reduced-motion: reduce)').matches;TOUR={raf:0,t:0};const W=ms=>ms*TSP;
+ const S=R.stops,red=matchMedia('(prefers-reduced-motion: reduce)').matches;TOUR={raf:0,t:0};const W=ms=>ms*TSP;const M=window.VP_VNMAP;
  const ic=k=>`<svg viewBox="-13 -13 26 26" aria-hidden="true">${TICO[k]||TICO.car}</svg>`,pin=`<svg viewBox="0 0 24 24" class="pin" aria-hidden="true">${P.pin}</svg>`;
- const mk=document.createElementNS(NS,'g');mk.setAttribute('class','tm');g.appendChild(mk);let Z=1;
- const ring=document.createElementNS(NS,'circle');ring.setAttribute('class','tr');ring.setAttribute('r','14');g.insertBefore(ring,mk);
+ const lay=n=>{const e=document.createElementNS(NSV,'g');e.setAttribute('class',n);g.appendChild(e);return e;};
+ const Ltrail=lay('ttr'),Lstamp=lay('tstamps'),Lfx=lay('tfx'),Lshadow=lay('tsh'),Lveh=lay('tveh'),Llm=lay('tlm');
+ const night=document.createElementNS(NSV,'rect');night.setAttribute('class','tnight');night.setAttribute('width',M.W);night.setAttribute('height',M.H);g.insertBefore(night,g.firstChild);
+ const veh=document.createElementNS(NSV,'g');veh.setAttribute('class','tvh');Lveh.appendChild(veh);const sh=document.createElementNS(NSV,'ellipse');sh.setAttribute('class','tvs');Lshadow.appendChild(sh);
+ let vk='',flip=1,tilt=0,lmCur=null;
+ const setVeh=k=>{if(vk===k)return;vk=k;const art=tImg('v-'+k);veh.innerHTML=art?`<image href="${art}" x="-30" y="-38" width="60" height="40"/>`:VGL[k];};
  const legs=legPairs(),steps=[{t:'arr'}];S.forEach((s,i)=>{steps.push({t:'stop',i});const L=legs.find(l=>l[2]===i+1&&!l[3]);if(L)steps.push({t:'leg',L});});
  const exL=legs.find(l=>l[3]);if(exL)steps.push({t:'leg',L:exL});steps.push({t:'dep'});const N=steps.length;
  const nights=S.reduce((x,s)=>x+s.n,0),days=R.days||nights+1;
- const fin=()=>{mk.classList.add('gone');ring.classList.add('gone');const M=window.VP_VNMAP;vbAnim(svg,[0,0,M.W,M.H],800);cap.querySelector('.tbar i').style.width='100%';
-  tcapSet({n:'',ico:pin,t:'זה המסלול שלכם',s:`${days} ימים · ${S.length} יעדים · ${nights} לילות`,d:'הקישו על המפה כדי להקטין אותה',fin:1});};
- const place=(x,y,k)=>{mk.innerHTML=`<circle r="15"/><g class="ti">${TICO[k]||TICO.car}</g>`;mk.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${Z})`);};
- const fly=(p0,p1,ms,done)=>{const t0=performance.now();const st=now=>{if(!TOUR)return;const f=Math.min(1,(now-t0)/ms),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;place(p0[0]+(p1[0]-p0[0])*e,p0[1]+(p1[1]-p0[1])*e,'fly');if(f<1)TOUR.raf=requestAnimationFrame(st);else done();};TOUR.raf=requestAnimationFrame(st);};
- if(red){tcapSet({n:'',ico:pin,t:'זה המסלול שלכם',s:`${days} ימים · ${S.length} יעדים`,d:S.map((s,i)=>`${i+1}. ${byId(s.id).he} (${s.n})`).join(' · '),fin:1});cap.querySelector('.tcr').hidden=true;return;}
- let k=0;const next=()=>{if(!TOUR)return;if(k>=N){TOUR.t=setTimeout(fin,W(500));return;}
+ // מצלמה: כל פריים מתקרבת בעדינות למטרה
+ let cam=vbGet(svg),camT=cam.slice(),lastT=0;const camSet=(cx,cy,w)=>{const c=vbClamp(cx-w/2,cy-w*M.H/M.W/2,w);camT=c;};
+ const camStep=now=>{const dt=lastT?Math.min(64,now-lastT):16;lastT=now;const a=1-Math.exp(-dt/260);cam=cam.map((v0,i)=>v0+(camT[i]-v0)*a);svg.setAttribute('viewBox',cam.map(z=>z.toFixed(2)).join(' '));};
+ const loop=(fn)=>{const st=now=>{if(!TOUR)return;camStep(now);if(fn(now)!==false)TOUR.raf=requestAnimationFrame(st);};cancelAnimationFrame(TOUR.raf);TOUR.raf=requestAnimationFrame(st);};
+ const hold=(ms,then)=>{const t0=performance.now();loop(now=>{if(now-t0>=ms){then();return false;}});};
+ // אפקטים: אבק בדרך, שובל במים, פסי עשן במטוס
+ const FX=[];let lastFx=0;const fx=(kind,x,y,px,dir)=>{const e=document.createElementNS(NSV,kind==='wake'?'path':'circle');e.setAttribute('class','tf '+kind);
+  if(kind==='wake'){e.setAttribute('d',`M${x-dir*2*px} ${y-3*px}q${-dir*6*px} ${3*px} ${-dir*12*px} ${3*px}M${x-dir*2*px} ${y+3*px}q${-dir*6*px} ${-1*px} ${-dir*12*px} ${-1*px}`);}else{e.setAttribute('cx',x);e.setAttribute('cy',y);e.setAttribute('r',(kind==='dust'?2.2:1.8)*px);}
+  Lfx.appendChild(e);FX.push({e,t0:performance.now(),life:kind==='trail'?1100:kind==='wake'?900:650,kind,px});if(FX.length>46){const o=FX.shift();o.e.remove();}};
+ const fxStep=now=>{for(let i=FX.length-1;i>=0;i--){const f=FX[i],k=(now-f.t0)/f.life;if(k>=1){f.e.remove();FX.splice(i,1);continue;}if(f.kind!=='wake')f.e.setAttribute('r',((f.kind==='dust'?2.2:1.8)+k*(f.kind==='dust'?5:3))*f.px);f.e.style.opacity=(1-k)*(f.kind==='trail'?.75:.55);}};
+ // נסיעה לאורך נקודות: כלי התחבורה זז על הדרך, מסתובב לכיוון, מטוס מטפס ונוחת, והמצלמה עוקבת
+ const travel=(pts,kind,dur,o,done)=>{const pth=document.createElementNS(NSV,'path');pth.setAttribute('d','M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L'));pth.setAttribute('class','tp'+(kind==='plane'?' fly':''));if(o.hideTrail)pth.style.display='none';Ltrail.appendChild(pth);
+  const len=pth.getTotalLength()||1;const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const ext=Math.max(Math.max(...xs)-Math.min(...xs),(Math.max(...ys)-Math.min(...ys))*M.W/M.H);
+  setVeh(kind);veh.style.opacity=1;const t0=performance.now()+(o.delay||0);const plane=kind==='plane';
+  loop(now=>{const f=Math.max(0,Math.min(1,(now-t0)/dur));const e=o.lin?f:f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;const px=upxOf(svg,cam[2]);
+   const p=pth.getPointAtLength(len*e),p2=pth.getPointAtLength(Math.min(len,len*e+Math.max(1.5,len*.015))),pb=pth.getPointAtLength(Math.max(0,len*e-Math.max(1.5,len*.015)));
+   const dx=p2.x-pb.x,dy=p2.y-pb.y;if(Math.abs(dx)>.15)flip=dx<0?-1:1;
+   let alt=0;if(plane){const H=46*px;alt=o.land?H*Math.pow(1-e,.8):o.up?H*Math.pow(e,.8):H*Math.pow(Math.sin(Math.PI*e),.55);}
+   const tgt=plane?(o.land?10*(1-e)+2:o.up?-12:e<.18?-12:e>.82?9:0):Math.max(-26,Math.min(26,Math.atan2(dy,Math.abs(dx)+.001)*57.3));tilt+=(tgt-tilt)*.18;
+   const bob=kind==='boat'||kind==='junk'?Math.sin(now/380)*3.5:0,jig=(kind==='car'||kind==='bus'||kind==='moto')?-Math.abs(Math.sin(now/85))*.9*px:0;
+   const S1=(kind==='train'?1.15:kind==='bus'?1.1:1)*1.45*px;
+   veh.setAttribute('transform',`translate(${p.x.toFixed(2)} ${(p.y-alt+jig).toFixed(2)}) rotate(${(flip*tilt+bob).toFixed(1)}) scale(${(flip*S1).toFixed(3)} ${S1.toFixed(3)})`);
+   if(plane){sh.style.opacity=(.38-.22*Math.min(1,alt/(46*px))).toFixed(2);sh.setAttribute('cx',p.x);sh.setAttribute('cy',p.y);sh.setAttribute('rx',(18-6*Math.min(1,alt/(46*px)))*px);sh.setAttribute('ry',4.5*px);}else sh.style.opacity=0;
+   if(!o.hideTrail){pth.style.strokeDasharray=len;pth.style.strokeDashoffset=String(len*(1-e));}
+   if(f>0&&f<1&&now-lastFx>(plane?55:85)){lastFx=now;const bx=p.x-flip*(plane?22:20)*S1/1.45*1.1,by=p.y-alt+(plane?-6*S1/1.45:-2*px);fx(plane?'trail':(kind==='boat'||kind==='junk')?'wake':'dust',bx,by,px,flip);}
+   fxStep(now);
+   // מצלמה
+   const ah=pth.getPointAtLength(Math.min(len,len*e+len*.1));let w;
+   if(plane&&!o.land&&!o.up)w=Math.max(110,Math.min(M.W,120+(Math.max(150,ext*1.25)-120)*Math.sin(Math.PI*e)));else if(plane)w=o.w||150;else w=Math.max(85,Math.min(260,ext*.95));
+   camSet((p.x*.6+ah.x*.4),(p.y*.6+ah.y*.4)-alt*.5,w);
+   if(f>=1){done&&done(pth);return false;}});};
+ const stamp=(i)=>{const d=byId(S[i].id),[x,y]=vpx(d.ll);lmStamp(Lstamp,d,x,y,i);};
+ const fin=()=>{veh.style.opacity=0;sh.style.opacity=0;v.classList.remove('tnight');if(lmCur){lmCur.classList.add('out');}camSet(M.W/2,M.H/2,M.W);cap.querySelector('.tbar i').style.width='100%';
+  hold(1200,()=>{});tcapSet({n:'',ico:pin,t:'זה המסלול שלכם',s:`${days} ימים · ${S.length} יעדים · ${nights} לילות`,d:'הקישו על המפה כדי להקטין אותה',fin:1});snd('done');};
+ if(red){S.forEach((s,i)=>stamp(i));legs.forEach(([a,b])=>{const pts=[];legGeom(a,b).seg.forEach(sg=>pts.push(...segPx(sg)));const p=document.createElementNS(NSV,'path');p.setAttribute('d','M'+pts.map(z=>z.join(',')).join('L'));p.setAttribute('class','tp');Ltrail.appendChild(p);});
+  tcapSet({n:'',ico:pin,t:'זה המסלול שלכם',s:`${days} ימים · ${S.length} יעדים`,d:S.map((s,i)=>`${i+1}. ${byId(s.id).he} (${s.n})`).join(' · '),fin:1});cap.querySelector('.tcr').hidden=true;return;}
+ let k=0;const next=()=>{if(!TOUR)return;if(k>=N){fin();return;}
   const st=steps[k++];const n=`${k}/${N}`;cap.querySelector('.tbar i').style.width=(k/N*100)+'%';
-  if(st.t==='arr'){const A=apPt(S[0].id),[x,y]=A.p,f0=byId(S[0].id),p0=[x+150,y-110];const tv=vbFit([[x,y],p0],230);Z=tv[2]/420*1.45;vbAnim(svg,tv,600);mk.classList.remove('gone');place(...p0,'fly');
-   tcapSet({n,ico:ic('fly'),t:`נחיתה ב${A.ap[1]||f0.he}`,s:A.ap[0]?`נמל התעופה ${A.ap[0]}`:'',d:A.d.id===f0.id?'כאן מתחיל הטיול':`ומשם ממשיכים ל${f0.he}`,lg:1});
-   TOUR.t=setTimeout(()=>{snd('land');}, W(500));TOUR.t2=setTimeout(()=>fly(p0,[x,y],W(1500),()=>{TOUR.t=setTimeout(next,W(1300));}),W(500));return;}
-  if(st.t==='dep'){const ex=exitOf()||S[S.length-1].id;const A=apPt(ex),[x,y]=A.p,p1=[x+150,y-110];const tv=vbFit([[x,y],p1],230);Z=tv[2]/420*1.45;vbAnim(svg,tv,600);ring.classList.add('gone');
-   tcapSet({n,ico:ic('fly'),t:`המראה מ${A.ap[1]||byId(ex).he}`,s:A.ap[0]?`נמל התעופה ${A.ap[0]}`:'',d:'עוזבים את וייטנאם',lg:1});
-   TOUR.t2=setTimeout(()=>snd('takeoff'),W(700));TOUR.t=setTimeout(()=>fly([x,y],p1,W(1500),()=>{mk.classList.add('gone');TOUR.t=setTimeout(next,W(700));}),W(700));return;}
-  if(st.t==='stop'){const s=S[st.i],d=byId(s.id),[x,y]=vpx(d.ll);const tv=vbFit([[x,y]],130);Z=tv[2]/420*1.45;vbAnim(svg,tv,650);place(x,y,'car');mk.classList.add('gone');
-   ring.setAttribute('cx',x.toFixed(1));ring.setAttribute('cy',y.toFixed(1));ring.setAttribute('r',(14*Math.min(1,1.6*tv[2]/420)).toFixed(1));ring.classList.remove('gone');ring.style.transform='';
-   snd('stop');tcapSet({n,ico:pin,t:`${st.i+1}. ${d.he}`,s:`${s.n} ${s.n===1?'לילה':'לילות'}`,d:d.blurb||''});TOUR.t=setTimeout(next,W(2900));return;}
-  const [a,b,,ret]=st.L;const lg=leg(a,b);const geo=legGeom(a,b);const pts=[];geo.seg.forEach(sg=>pts.push(...segPx(sg)));ring.classList.add('gone');mk.classList.remove('gone');
-  const pth=document.createElementNS(NS,'path');pth.setAttribute('d','M'+pts.map(p=>p.map(z=>z.toFixed(1)).join(',')).join('L'));pth.setAttribute('class','tp');g.insertBefore(pth,ring);
-  const tv=vbFit(pts,80);Z=tv[2]/420*1.45;vbAnim(svg,tv,600);const len=pth.getTotalLength();const kk=lg.k==='fly'?'fly':lg.k;place(pts[0][0],pts[0][1],kk);
-  const alt=(legOptions(a,b)||[]).filter(o=>o.k!==lg.k).slice(0,2).map(o=>`${o.name} (${hrsT(o.h)})`);
-  tcapSet({n,ico:ic(kk),lg:1,t:`${TKIND[lg.k]||lg.mode||'נסיעה'} · ${hrsT(lg.hours||1)}`,s:`מ${a.he} ל${b.he}${ret?', ומשם עוזבים':''}`,d:lg.det||'',a:(alt.length?`אפשר גם: ${alt.join(' · ')}. `:'')+'אפשר לשנות בהמשך'});
-  const dur=W(Math.min(3400,1300+(lg.hours||1)*200));if(lg.k==='fly')setTimeout(()=>{if(TOUR)snd('takeoff');},W(700));const t0=performance.now()+W(700);
-  const step=now=>{if(!TOUR)return;const f=Math.max(0,Math.min(1,(now-t0)/dur)),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;const p=pth.getPointAtLength(len*e);place(p.x,p.y,kk);pth.style.strokeDashoffset=String(len*(1-e));pth.style.strokeDasharray=String(len);
-   if(f<1)TOUR.raf=requestAnimationFrame(step);else TOUR.t=setTimeout(next,W(900));};
-  TOUR.raf=requestAnimationFrame(step);};
- TOUR.t=setTimeout(next,350);}
+  if(st.t==='arr'){const A=apPt(S[0].id),[x,y]=A.p,f0=byId(S[0].id);const p0=[Math.min(M.W-10,x+170),Math.max(10,y-130)];cam=vbClamp(x-160,y-200,360);camT=cam.slice();
+   tcapSet({n,ico:ic('fly'),t:`נחיתה ב${A.ap[1]||f0.he}`,s:A.ap[0]?`נמל התעופה ${A.ap[0]}`:'',d:A.d.id===f0.id?'כאן מתחיל הטיול':`ומשם ממשיכים ל${f0.he}`,lg:1});snd('land');
+   travel([p0,[x,y]],'plane',W(2400),{land:1,hideTrail:1,w:170,delay:W(300)},()=>hold(W(700),next));return;}
+  if(st.t==='dep'){const ex=exitOf()||S[S.length-1].id;const A=apPt(ex),[x,y]=A.p,p1=[Math.min(M.W-10,x+170),Math.max(10,y-130)];if(lmCur){lmCur.classList.add('out');lmCur=null;}v.classList.remove('tnight');
+   tcapSet({n,ico:ic('fly'),t:`המראה מ${A.ap[1]||byId(ex).he}`,s:A.ap[0]?`נמל התעופה ${A.ap[0]}`:'',d:'עוזבים את וייטנאם',lg:1});snd('takeoff');
+   travel([[x,y],p1],'plane',W(2200),{up:1,hideTrail:1,w:220,delay:W(400)},()=>{veh.style.opacity=0;sh.style.opacity=0;hold(W(500),next);});return;}
+  if(st.t==='stop'){const s=S[st.i],d=byId(s.id),[x,y]=vpx(d.ll);v.classList.remove('tnight');veh.style.opacity=0;sh.style.opacity=0;
+   const w=Math.max(120,Math.min(200,130));camSet(x,y-28,w);const pxT=upxOf(svg,w);
+   if(lmCur){lmCur.classList.add('out');const o=lmCur;setTimeout(()=>o.remove(),500);}
+   setTimeout(()=>{if(!TOUR)return;lmCur=lmSticker(Llm,d,x,y,pxT);stamp(st.i);snd('stop');},W(350));
+   tcapSet({n,ico:pin,t:`${st.i+1}. ${d.he}`,s:`${s.n} ${s.n===1?'לילה':'לילות'}`,d:d.blurb||''});hold(W(3300),next);return;}
+  const [a,b,,ret]=st.L;const lg=leg(a,b);const pts=[];legGeom(a,b).seg.forEach(sg=>pts.push(...segPx(sg)));const kind=VKIND(lg,a,b);
+  if(lmCur){lmCur.classList.add('out');const o=lmCur;lmCur=null;setTimeout(()=>o.remove(),500);}
+  v.classList.toggle('tnight',!!(lg.o&&lg.o.night));
+  const alt=(legOptions(a,b)||[]).filter(o=>o.k!==lg.k).slice(0,2).map(o=>`${o.name} (${hrsT(o.h)})`);const kk=lg.k==='fly'?'fly':lg.k;
+  tcapSet({n,ico:ic(kk),lg:1,t:`${TKIND[lg.k]||lg.mode||'נסיעה'} · ${hrsT(lg.hours||1)}${lg.o&&lg.o.night?' · בלילה':''}`,s:`מ${a.he} ל${b.he}${ret?', ומשם עוזבים':''}`,d:lg.det||'',a:(alt.length?`אפשר גם: ${alt.join(' · ')}. `:'')+'אפשר לשנות בהמשך'});
+  if(kind==='plane')snd('takeoff');
+  travel(pts,kind,W(Math.min(5200,2000+(lg.hours||1)*260)),{delay:W(500)},()=>hold(W(700),next));};
+ TOUR.t=setTimeout(next,250);}
 document.addEventListener('click',e=>{const b=e.target.closest('.tcap [data-tsp]');if(b){TSP=+b.dataset.tsp;try{localStorage.setItem('vp_tsp',TSP)}catch(x){}b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});return;}
  if(e.target.closest('.tcap .tcr')){vizTourStop();vizTour();return;}});
 document.addEventListener('click',e=>{const v=e.target.closest('#qviz');if(!v||e.target.closest('.tcap'))return;if(RZ&&sk==='when'){regZoom(null);return;}const q=$('#quiz');if(!q||!q.classList.contains('built'))return;vizTour();});

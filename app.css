@@ -2459,3 +2459,36 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 .bdx li em{font-style:normal;font-weight:700;color:var(--gold);font-size:14px;white-space:nowrap}
 .bdl{margin:-2px 0 6px;font-size:12px;color:#4b5d5d}.bdl b{color:#0b3b42}
 #bview.rd .bdl{font-size:13.5px}
+
+/* ===== סיור: המפה המאוירת ===== */
+.vdeco{display:none;pointer-events:none}
+.tour .vdeco{display:inline}
+.tour .vgrid,.tour .vsweep{display:none}
+.tour .vrt{opacity:.3;transition:opacity .5s}
+.vland3{fill:url(#vland3)}
+.vcoastg{fill:none;stroke:#bff3dc;stroke-width:3;opacity:.22;vector-effect:non-scaling-stroke}
+.vriv{fill:none;stroke:#6fc3d4;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.85;vector-effect:non-scaling-stroke}
+.vrice rect{fill:#c9d97a;opacity:.32}.vrice path{stroke:#9db55a;stroke-width:.8;opacity:.7}
+.vmt,.vpalm,.vpine,.vsail{transform-box:fill-box;transform-origin:center bottom}
+.vmt use,.vpalm use,.vpine use{transform-box:fill-box}
+.vwave{fill:none;stroke:#5fb3c4;stroke-width:1.3;stroke-linecap:round;opacity:.45;vector-effect:non-scaling-stroke;animation:vwv 4s ease-in-out infinite}
+@keyframes vwv{0%,100%{transform:translateX(0);opacity:.25}50%{transform:translateX(3px);opacity:.6}}
+.vsail{animation:vsl 3.2s ease-in-out infinite}@keyframes vsl{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.vcloud{opacity:.32;animation:vcl 28s linear infinite}@keyframes vcl{0%{transform:translateX(-14px)}50%{transform:translateX(14px)}100%{transform:translateX(-14px)}}
+.vcomp text{font:800 8px Rubik,sans-serif;fill:#f3efe4;opacity:.8}
+/* כלי התחבורה והאפקטים */
+.vtour .tnight{fill:#020b18;opacity:0;transition:opacity .8s;pointer-events:none}
+.qviz.tnight .vtour .tnight{opacity:.42}
+.vtour .tp{fill:none;stroke:#F5A524;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(245,165,36,.55))}
+.vtour .tp.fly{stroke:#fff3d6;stroke-width:2.5;opacity:.85}
+.tvs{fill:#000;opacity:0}
+.tvh{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.tf.dust{fill:#efe3c6}.tf.trail{fill:#fff}.tf.wake{fill:none;stroke:#fff;stroke-width:1.4;vector-effect:non-scaling-stroke}
+/* מדבקת היעד ובולי היעדים שעברנו */
+.lmp{animation:lmin .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes lmin{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.lmk.out .lmp{animation:lmout .4s ease-in both}@keyframes lmout{to{transform:scale(.3) translateY(10%);opacity:0}}
+.lmt{font:800 11px Rubik,sans-serif;fill:#04181d}
+.lmk image{filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.lmst{transform:scale(var(--vc,1));animation:lsin .5s ease-out both}@keyframes lsin{from{opacity:0}to{opacity:1}}
+.lmst image{filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
