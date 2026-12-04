@@ -1164,10 +1164,10 @@ html,.book{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vnum circle{fill:var(--ember);stroke:#04181d;stroke-width:2.2}
 .vnum text{font:800 11.5px Rubik,sans-serif;fill:#fff}
 .vnum{transform-box:fill-box;transform-origin:center}
-.qviz.anim .vleg{stroke-dasharray:1 1;stroke-dashoffset:1}
+.qviz.anim .vleg{opacity:0}
 .qviz.anim .vleg.m-fly,.qviz.anim .vleg.m-sea{stroke-dashoffset:0;opacity:0}
 .qviz.anim .vnum{opacity:0;transform:scale(.2)}
-.qviz.anim.go .vleg{animation:vdraw .6s ease-out var(--d) forwards}
+.qviz.anim.go .vleg{animation:vfade .5s ease-out var(--d) forwards}
 .qviz.anim.go .vleg.m-fly,.qviz.anim.go .vleg.m-sea{animation:vfade .6s ease-out var(--d) forwards}
 .qviz.anim.go .vnum{animation:vpop .45s cubic-bezier(.3,1.6,.5,1) var(--d) forwards}
 @keyframes vdraw{to{stroke-dashoffset:0}}
@@ -2301,9 +2301,9 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 
 .vnum.pop{animation:vpop2 .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes vpop2{0%{transform:scale(calc(var(--vc,1)*1))}40%{transform:scale(calc(var(--vc,1)*1.7))}100%{transform:scale(calc(var(--vc,1)*1.25))}}
-.vleg.pop{animation:vdraw .8s ease-out}
+.vleg.pop{animation:none}
 @keyframes vdraw{from{stroke-dasharray:1 1;stroke-dashoffset:1}to{stroke-dasharray:1 1;stroke-dashoffset:0}}
-.vleg.m-fly.pop,.vleg.m-sea.pop{animation:vfade .6s ease-out}
+
 @keyframes vfade{from{opacity:0}to{opacity:1}}
 #qbody li.rvfoc{box-shadow:0 0 0 2px rgba(245,165,36,.75);border-radius:16px}
 #qbody .rv,#qbody .rvleg,#qbody .rvfly{cursor:pointer;transition:box-shadow .25s}

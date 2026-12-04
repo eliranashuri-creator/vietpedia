@@ -367,7 +367,7 @@ function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return
  let vk='',flip=1,tilt=0,lmCur=null;
  const setVeh=k=>{if(vk===k)return;vk=k;const art=tImg('v-'+k);if(art){const [w0,ar]=VART[k]||[50,.6];const w=w0,h=w*ar;veh.innerHTML=`<image href="${art}" x="${-w/2}" y="${k==='plane'?-h*.62:-h+3}" width="${w}" height="${h}"/>`;}else veh.innerHTML=VGL[k];};
  const legs=legPairs(),steps=[{t:'arr'}];S.forEach((s,i)=>{steps.push({t:'stop',i});const L=legs.find(l=>l[2]===i+1&&!l[3]);if(L)steps.push({t:'leg',L});});
- const exL=legs.find(l=>l[3]);if(exL)steps.push({t:'leg',L:exL});steps.push({t:'dep'});const N=steps.length;
+ const exL=legs.find(l=>l[3]&&l[2]>0);if(exL)steps.push({t:'leg',L:exL});steps.push({t:'dep'});{const inL=legs.find(l=>l[4]==='in');if(inL)steps.splice(1,0,{t:'leg',L:inL});}const N=steps.length;
  const nights=S.reduce((x,s)=>x+s.n,0),days=R.days||nights+1;
  // מצלמה: כל פריים מתקרבת בעדינות למטרה
  let cam=vbGet(svg),camT=cam.slice(),lastT=0;const camSet=(cx,cy,w)=>{const c=vbClamp(cx-w/2,cy-w*M.H/M.W/2,w);camT=c;};
@@ -407,7 +407,7 @@ function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return
   tcapSet({n:'',ico:pin,t:'זה המסלול שלכם',s:`${days} ימים · ${S.length} יעדים`,d:S.map((s,i)=>`${i+1}. ${byId(s.id).he} (${s.n})`).join(' · '),fin:1});cap.querySelector('.tcr').hidden=true;return;}
  let k=0;const next=()=>{if(!TOUR)return;if(k>=N){fin();return;}
   const st=steps[k++];const n=`${k}/${N}`;cap.querySelector('.tbar i').style.width=(k/N*100)+'%';
-  if(st.t==='arr'){const A=apPt(S[0].id),[x,y]=A.p,f0=byId(S[0].id);const p0=[Math.min(M.W-10,x+120),Math.max(10,y-100)];cam=vbClamp(x-110,y-200,300);camT=cam.slice();
+  if(st.t==='arr'){const A=apPt(entryOf()||S[0].id),[x,y]=A.p,f0=byId(S[0].id);const p0=[Math.min(M.W-10,x+120),Math.max(10,y-100)];cam=vbClamp(x-110,y-200,300);camT=cam.slice();
    tcapSet({n,ico:ic('fly'),t:`נחיתה ב${A.ap[1]||f0.he}`,s:A.ap[0]?`נמל התעופה ${A.ap[0]}`:'',d:A.d.id===f0.id?'כאן מתחיל הטיול':`ומשם ממשיכים ל${f0.he}`,lg:1});snd('land');
    travel([p0,[x,y]],'plane',W(2400),{land:1,hideTrail:1,w:170,delay:W(300)},()=>hold(W(700),next));return;}
   if(st.t==='dep'){const ex=exitOf()||S[S.length-1].id;const A=apPt(ex),[x,y]=A.p,p1=[Math.min(M.W-10,x+170),Math.max(10,y-130)];if(lmCur){lmCur.classList.add('out');lmCur=null;}v.classList.remove('tnight');
@@ -418,7 +418,7 @@ function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return
    if(lmCur){lmCur.classList.add('out');const o=lmCur;setTimeout(()=>o.remove(),500);}
    setTimeout(()=>{if(!TOUR)return;lmCur=lmSticker(Llm,d,x,y,pxT);stamp(st.i);snd('stop');},W(350));
    tcapSet({n,ico:pin,t:`${st.i+1}. ${d.he}`,s:`${s.n} ${s.n===1?'לילה':'לילות'}`,d:d.blurb||''});hold(W(3300),next);return;}
-  const [a,b,,ret]=st.L;const lg=leg(a,b);const pts=[];legGeom(a,b).seg.forEach(sg=>pts.push(...segPx(sg)));const kind=VKIND(lg,a,b);
+  const [a,b,,ret0,inl]=st.L;const ret=ret0&&inl!=='in';const lg=leg(a,b);const pts=[];legGeom(a,b).seg.forEach(sg=>pts.push(...segPx(sg)));const kind=VKIND(lg,a,b);
   if(lmCur){lmCur.classList.add('out');const o=lmCur;lmCur=null;setTimeout(()=>o.remove(),500);}
   v.classList.toggle('tnight',!!(lg.o&&lg.o.night));
   const alt=(legOptions(a,b)||[]).filter(o=>o.k!==lg.k).slice(0,2).map(o=>`${o.name} (${hrsT(o.h)})`);const kk=lg.k==='fly'?'fly':lg.k;
@@ -804,7 +804,7 @@ function sgNode(n){if(!SOLO())return;const W=document.createTreeWalker(n.nodeTyp
 new MutationObserver(L=>{if(!SOLO())return;for(const m of L){if(m.type==='characterData')sgNode(m.target);else m.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3)sgNode(n);});}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 setTimeout(()=>sgNode(document.body),0);
 function reviewStep(qb){rvHook(qb);vizRoute(false);setTimeout(()=>{if(sk==='review'&&RVF)rvApply(false);},0);const S=R.stops;
- const DK=decisions().key;const first=byId(S[0].id),x=exitOf(),last=S[S.length-1];const a1=apOf(first.id),a2=apOf(x);
+ const DK=decisions().key;const first=byId(S[0].id),x=exitOf(),last=S[S.length-1];const ent=entryOf(),a1=apOf(ent),a2=apOf(x);
  const pace=lab('pace',prof&&prof.pace)||'מאוזן';const N=S.map(s=>({d:byId(s.id),s,n:nightsNote(byId(s.id),s.n)}));
  const ext=N.filter(o=>o.n.tip.startsWith('כדאי')).map(o=>o.d.he),cut=N.filter(o=>o.n.tip.startsWith('אפשר')).map(o=>o.d.he);
  const twos=S.filter(s=>s.n===2).length;
@@ -813,7 +813,7 @@ function reviewStep(qb){rvHook(qb);vizRoute(false);setTimeout(()=>{if(sk==='revi
  ${balHTML()}
  <div class="rvnights"><b>${svg('moon')} על הלילות</b><p>${twos>=S.length/2?`רוב היעדים מקבלים 2 לילות: ב${R.days+1} ימים ובקצב ${pace} זה מספיק כדי לראות את העיקר בלי לרוץ, ומשאיר מקום ל-${S.length} יעדים. `:''}ביעדים שהכי מתאימים לכם הוספנו לילות.</p>
  ${ext.length?`<p><span class="g">כדאי להאריך:</span> ${esc(ext.join(', '))}</p>`:''}${cut.length?`<p><span class="r">אפשר לקצר:</span> ${esc(cut.join(', '))}</p>`:''}</div>
- <ol class="rvlist"><li class="rvfly in" data-fap="in"><i>${svg('plane')}</i><div><b>נוחתים ב${esc(first.he)}</b><span>${esc(a1[1])} (${a1[0]})${prof&&prof.d1?' · '+fmtD(prof.d1):''} · מישראל בדרך כלל עם עצירה אחת</span></div></li>
+ <ol class="rvlist"><li class="rvfly in" data-fap="in"><i>${svg('plane')}</i><div><b>נוחתים ב${esc(byId(ent).he)}</b><span>${esc(a1[1])} (${a1[0]})${prof&&prof.d1?' · '+fmtD(prof.d1):''} · מישראל בדרך כלל עם עצירה אחת${ent!==first.id?` · משם ממשיכים ל${esc(first.he)}`:''}</span></div></li>${ent!==first.id?rvLeg(byId(ent),first,0,true):''}
  ${S.map((s,i)=>{const d=byId(s.id);const nn=N[i].n;return `${i?rvLeg(byId(S[i-1].id),d,i,false):''}<li class="rv"><button type="button" class="rvtap" data-rvo="${i}" aria-expanded="false" aria-controls="rvm${i}"><img src="img/dest/s/${d.id}-hero.webp" alt="" loading="lazy"><div class="rvt"><div class="rvh"><span class="rvn">${i+1}</span><b>${esc(d.he)}</b><small>${viDest(d)?`<span lang="vi" dir="ltr">${esc(viDest(d))}</span> · `:""}${RGN[REG[d.id]].t}${match(d)?' · '+match(d).p+'%':''}</small></div><p>${esc(d.blurb||'')}</p><p class="rvwhy">${esc(why(d,S.map(x=>x.id).filter(x=>x!==d.id)))}</p><span class="rvexp">למה זה מתאים לכם ומה יש שם <i aria-hidden="true">⌄</i></span></div></button>
   <div class="rvc"><div class="pctl"><button type="button" data-rv="${i}" data-d="-1" aria-label="פחות לילות ב${esc(d.he)}">−</button><span><b>${s.n}</b> לילות</span><button type="button" data-rv="${i}" data-d="1" aria-label="עוד לילה ב${esc(d.he)}">+</button></div><small class="rvnn">${esc(nn.base)}</small><button type="button" class="rvx" data-rvx="${i}" aria-label="הסרה של ${esc(d.he)} מהמסלול">הסרה</button></div>
   ${rvMore(d,s,i)}</li>`;}).join('')}
@@ -837,7 +837,7 @@ function reviewStep(qb){rvHook(qb);vizRoute(false);setTimeout(()=>{if(sk==='revi
  qb.querySelectorAll('[data-rva]').forEach(b=>b.onclick=()=>{insertStop(b.dataset.rva);fit();reviewStep.open=[];vizRoute(false);re();});
 }
 // טיסה: אם עוד אין תאריכים
-function flyStep(qb){const a=apOf(R.stops[0].id),b=apOf(exitOf());const has=prof.d1;
+function flyStep(qb){const a=apOf(entryOf()),b=apOf(exitOf());const has=prof.d1;
  const end=d=>{const z=new Date(d+'T12:00');z.setDate(z.getDate()+R.days);return iso(z);};
  qb.innerHTML=`<h2>${has?'הטיסות שלכם':'מתי נוחתים בווייטנאם?'}</h2><p class="sub">${has?'לפי התאריכים שהזנתם.':'ניתן תאריך, ונחשב ממנו את הטיסה הביתה ואת תאריכי המלונות. אפשר לשנות בכל רגע.'}</p>
  <div class="fpass">
@@ -1961,7 +1961,9 @@ function why(d,chosen){
 }
 // סדר אופטימלי: מינימום שעות נסיעה (תכנון דינמי), כולל הגעה מנמל תעופה בינלאומי ויציאה אליו
 const INTL=['hanoi','hcmc'];// שערי יציאה וכניסה: האנוי והו צ'י מין, ודה נאנג (טיסות עם עצירה אחת). כך מסלול שמסתיים במרכז לא חוזר צפונה רק בשביל הטיסה
-const GW=['hanoi','hcmc','danang'];
+const GW=['hanoi','hcmc'];
+// שער הכניסה: האנוי או הו צ'י מין (אלא אם הזינו טיסה אחרת). אם המסלול מתחיל במקום אחר, ממשיכים אליו מהשער
+function entryOf(stops){const S=stops||R.stops;if(!S.length)return null;if(R.land&&byId(R.land))return R.land;const f=S[0].id;if(INTL.includes(f))return f;return INTL.map(g=>[g,legH(g,f)]).sort((a,b)=>a[1]-b[1])[0][0];}
 // שער היציאה: היעד האחרון אם הוא האנוי או הו צ'י מין, אחרת השער הקרוב אליו
 function exitOf(stops){const S=stops||R.stops;if(!S.length)return null;if(R.exit&&byId(R.exit))return R.exit;const l=S[S.length-1].id;if(GW.includes(l))return l;return GW.map(g=>[g,legH(l,g)-(S.some(x=>x.id===g)?2.5:0)]).sort((a,b)=>a[1]-b[1])[0][0];}
 const legH=(a,b)=>{const l=leg(byId(a),byId(b));return l.hours+(l.cost>=1?4:l.cost>=.5?2:0)+(l.o&&l.o.heavy?3:0);};
@@ -2246,7 +2248,7 @@ function legGeom(a,b){const lg=leg(a,b);
    const seg=[{m:'road',c:r},{m:'sea',c:sea}];if(!rev){seg.reverse();seg.forEach(x=>x.c=x.c.slice().reverse());}return{k:'boat',seg};}}
  return{k:lg.k,seg:[{m:lg.k==='train'?'rail':'road',c:road(a,b)}]};}
 // כל קטעי המסלול, כולל החזרה לשער היציאה (טיסה הביתה) כשהיעד האחרון אינו האנוי או הו צ'י מין
-function legPairs(){const S=R.stops,o=[];for(let i=1;i<S.length;i++)o.push([byId(S[i-1].id),byId(S[i].id),i,false]);const x=exitOf();if(x&&S.length&&x!==S[S.length-1].id)o.push([byId(S[S.length-1].id),byId(x),S.length,true]);return o;}
+function legPairs(){const S=R.stops,o=[];{const e=entryOf();if(e&&S.length&&e!==S[0].id)o.push([byId(e),byId(S[0].id),0,true,'in']);}for(let i=1;i<S.length;i++)o.push([byId(S[i-1].id),byId(S[i].id),i,false]);const x=exitOf();if(x&&S.length&&x!==S[S.length-1].id)o.push([byId(S[S.length-1].id),byId(x),S.length,true]);return o;}
 function midOf(c){let L=0;const d=[];for(let i=1;i<c.length;i++){const s=Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]);d.push(s);L+=s;}let h=L/2;for(let i=0;i<d.length;i++){if(h<=d[i]){const t=d[i]?h/d[i]:0;return[c[i][0]+(c[i+1][0]-c[i][0])*t,c[i][1]+(c[i+1][1]-c[i][1])*t];}h-=d[i];}return c[0];}
 const LW=(w)=>['interpolate',['linear'],['zoom'],4,w*.8,6,w,9,w*1.4];
 function drawRoute(re){
@@ -2353,7 +2355,7 @@ function budDays(){const b=budget();const c=window.VP_BUDGET[b.t];const Z=sched(
    const cap=j===0&&it.lg?1:2;r.att=(r.att||[]).concat(q.splice(0,cap));if(j===it.days.length-1&&q.length)r.att=r.att.concat(q.splice(0));});
   if(it.lg&&it.from){const r=R0(it.day0);r.move+=legC(it.lg);r.mv.push({k:it.lg.k,m:it.lg.mode,from:it.from.he,to:it.d.he});}});
  {const h=Z.items.find(x=>x.home);const r=rows[D-1];if(!r.place){const last=Z.items.filter(x=>x.type==='stop').pop();r.place=last?last.d.he:'';r.did=last&&last.d.id;}r.food+=c[1]*.6;r.last=1;if(h){r.move+=legC(h.lg);r.mv.push({k:h.lg.k,m:h.lg.mode,from:h.from.he,to:h.to.he});}}
- rows[0].extra+=40;rows.forEach(r=>{r.sum=r.lodge+r.food+r.local+r.act+r.move+r.extra;});
+ {const inL=legPairs().find(l=>l[4]==='in');if(inL){const l=leg(inL[0],inL[1]);rows[0].move+=legC(l);rows[0].mv.push({k:l.k,m:l.mode,from:inL[0].he,to:inL[1].he});}}rows[0].extra+=40;rows.forEach(r=>{r.sum=r.lodge+r.food+r.local+r.act+r.move+r.extra;});
  const tot=rows.reduce((a,r)=>a+r.sum,0)||1,k=b.per/tot;rows.forEach(r=>{r.sum*=k;['lodge','food','local','act','move','extra'].forEach(x=>r[x]*=k);});
  const groups=[];rows.forEach(r=>{const g=groups[groups.length-1];if(g&&g.did===r.did&&!r.mv.length)g.rows.push(r);else groups.push({did:r.did,place:r.place,rows:[r]});});
  groups.forEach(g=>g.sum=g.rows.reduce((a,r)=>a+r.sum,0));
@@ -2405,7 +2407,7 @@ const TOURRE=/שייט|קיאק|שיעור|סיור|טרק|צלילה|רכבל|�
 function attBook(x){const b=(x.dp&&x.dp.buy)||'';if(/בקופה|בכניסה|במקום|חינם|אין צורך/.test(b)&&!/מראש|נמכר|מקוון/.test(b))return '';if(/נמכר|Oxalis|הרשמה|מבחן כושר|מקומות מוגבל/.test(b))return 'urgent';if(/מראש|באתר|פלטפורמ|מקוון|לפי שם הסירה/.test(b)||TOURRE.test(x.n+' '+(x.t||'')))return 'book';return '';}
 const actUrl=(x,d)=>'https://www.getyourguide.com/s/?q='+encodeURIComponent((x.q||x.n)+' '+d.en)+(AFF.gyg?'&partner_id='+encodeURIComponent(AFF.gyg):'');
 function bookItems(){const L=[];const B=window.VP_BOOK||{};const X=window.VP_FOODX||{};const ids=tripIds();
- if(R.stops.length){const a=apOf(R.stops[0].id),b=apOf(exitOf());L.push({g:1,k:'fly',ic:'plane',t:'טיסה לווייטנאם',sub:`${a[1]}${a[0]!==b[0]?' · חזרה מ'+b[1]:''}${prof&&prof.d1?' · '+fmtD(prof.d1):''}`,ok:!!PS.prep.fly,href:skyUrl(),cta:'חיפוש טיסות',aff:!!AFF.skyscanner});}
+ if(R.stops.length){const a=apOf(entryOf()),b=apOf(exitOf());L.push({g:1,k:'fly',ic:'plane',t:'טיסה לווייטנאם',sub:`${a[1]}${a[0]!==b[0]?' · חזרה מ'+b[1]:''}${prof&&prof.d1?' · '+fmtD(prof.d1):''}`,ok:!!PS.prep.fly,href:skyUrl(),cta:'חיפוש טיסות',aff:!!AFF.skyscanner});}
  ids.forEach(id=>{const d=byId(id),H=(window.VP_HOTELS||{})[id];if(!H)return;const inR=R.stops.some(s=>s.id===id);const hs=HSEL[id]||{};if(!inR&&!hs.h&&!hs.later)return;const hd=hDates(d);
   L.push({g:1,k:'h:'+id,ic:'house',t:`לינה ב${d.he}`,sub:`${hs.h?esc(hs.h):'<em>עוד לא נבחר מלון</em>'} · ${hd.guess?'לדוגמה: ':''}${fmtD(hd.ci)}, ${hd.n} ${hd.n===1?'לילה':'לילות'}`,ok:!!PS.booked[id],href:hs.h?bk(hs.h+', '+H.city,null,hd):'',cta:hs.h?'להזמנה בבוקינג':'',pick:hs.h?'':id,aff:true});});
  R.stops.slice(1).forEach((s,k)=>{const a=byId(R.stops[k].id),b=byId(s.id),lg=leg(a,b),key=a.id+'>'+b.id;const BK={fly:['vna','vj'],bus:['12go','vexere'],train:['rail','12go'],car:(lg.hours||0)>1.5?['12go','grab']:['grab','12go'],boat:['12go']};const o=(BK[lg.k]||[]).find(x=>B[x]);
@@ -2670,7 +2672,7 @@ const apOf=id=>(id===R.land&&R.landAp&&APC(R.landAp))||(id===R.exit&&R.exitAp&&A
 const addD=(t,k)=>{const z=new Date(t+'T12:00');z.setDate(z.getDate()+k);return iso(z);};
 const nightsOf=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 function tripEnd(){if(!prof||!prof.d1)return '';if(prof.d2&&(PS.prep.fly||prof.d2set))return prof.d2;return addD(prof.d1,R.days);}
-function skyUrl(){const a=apOf(R.stops[0].id),b=apOf(exitOf());const p=party();const q=`?adultsv2=${p.ad||2}${p.ch.length?'&childrenv2='+p.ch.map(c=>c||8).join('|'):''}&cabinclass=economy`;
+function skyUrl(){const a=apOf(entryOf()),b=apOf(exitOf());const p=party();const q=`?adultsv2=${p.ad||2}${p.ch.length?'&childrenv2='+p.ch.map(c=>c||8).join('|'):''}&cabinclass=economy`;
  const go=prof&&prof.d1?addD(prof.d1,-1):'';const back=tripEnd();
  const u=!go?`https://www.skyscanner.co.il/transport/flights/tlv/${a[0].toLowerCase()}/`
   :a[0]===b[0]?`https://www.skyscanner.co.il/transport/flights/tlv/${a[0].toLowerCase()}/${go.slice(2).replace(/-/g,'')}/${back.slice(2).replace(/-/g,'')}/${q}`
@@ -2678,7 +2680,7 @@ function skyUrl(){const a=apOf(R.stops[0].id),b=apOf(exitOf());const p=party();c
  return AFF.skyscanner?AFF.skyscanner+encodeURIComponent(u):u;}
 let FEDIT=false;
 // פרטי הטיסה (לא חובה): נכנסים לספר הטיול ככרטיס עלייה למטוס, מזכרת מהטיול
-const flLegs=()=>{if(!R.stops.length)return [];const a=apOf(R.stops[0].id),b=apOf(exitOf());const d1=prof&&prof.d1||'',d2=tripEnd();
+const flLegs=()=>{if(!R.stops.length)return [];const a=apOf(entryOf()),b=apOf(exitOf());const d1=prof&&prof.d1||'',d2=tripEnd();
  return [['o','הלוך',['TLV','תל אביב'],a,d1?addD(d1,-1):''],['r','חזור',b,['TLV','תל אביב'],d2]];};
 function flyForm(){const F=PS.fl||{};const any=flLegs().some(([k])=>F[k]&&(F[k].n||F[k].t));
  return `<details class="flform"${any?' open':''}><summary><b>✈ הטיסה שלכם בספר הטיול</b><small>${any?'נשמר. אפשר לעדכן בכל רגע':'מספר טיסה ושעה, חצי דקה, ונכין לכם כרטיס עלייה למטוס מעוצב בספר. מזכרת יפה מהדרך'}</small></summary>
@@ -2688,7 +2690,7 @@ function flyForm(){const F=PS.fl||{};const any=flLegs().some(([k])=>F[k]&&(F[k].
   <label><span>המראה</span><input type="time" value="${esc(v.t||'')}" data-fl="${k}.t"></label></div>`;}).join('')}
  <p class="flnote">לא חובה. נשמר רק אצלכם.</p></details>`;}
 document.addEventListener('input',e=>{const i=e.target.closest('[data-fl]');if(!i)return;const [k,f]=i.dataset.fl.split('.');PS.fl=PS.fl||{};PS.fl[k]={...(PS.fl[k]||{}),[f]:f==='n'?i.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,9):i.value};if(f==='n'&&i.value!==PS.fl[k].n)i.value=PS.fl[k].n;clearTimeout(flyForm.t);flyForm.t=setTimeout(savePS,400);});
-function flightHTML(){const n0=R.stops.length;if(!n0)return '';const a=apOf(R.stops[0].id),b=apOf(exitOf());const d1=prof&&prof.d1||'',d2=tripEnd();const bk=!!PS.prep.fly;
+function flightHTML(){const n0=R.stops.length;if(!n0)return '';const a=apOf(entryOf()),b=apOf(exitOf());const d1=prof&&prof.d1||'',d2=tripEnd();const bk=!!PS.prep.fly;
  const nights=d1&&d2?nightsOf(d1,d2):0;const mism=nights&&Math.abs(nights-R.days)>=1;
  const dates=`<div class="fdates"><label>נוחתים בווייטנאם<input type="date" id="pd1" value="${d1}" min="${iso(Date.now())}" max="${iso(Date.now()+2*365*864e5)}"></label><label>ממריאים הביתה<input type="date" id="pd2" value="${d2}" min="${d1?addD(d1,1):iso(Date.now())}" max="${d1?addD(d1,90):''}"${d1?'':' disabled'}></label></div>`;
  const fit=mism?`<div class="fmis"><p>${bk?'הטיסה שלכם':'התאריכים'}: <b>${nights} לילות</b> בווייטנאם, והמסלול בנוי ל-<b>${R.days} ימים</b>.</p><button type="button" class="cta sm" id="ffit">התאמת המסלול ל-${nights} ימים</button></div>`:'';
