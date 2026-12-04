@@ -790,7 +790,7 @@ function decisions(){const S=R.stops;if(!S.length)return{feed:[],key:[]};const f
  const low=D.filter(d=>!ids.includes(d.id)&&match(d).p<MINP).length;if(low)P('−',`${low} יעדים עם התאמה נמוכה לא נבחנו בכלל`,2,'mut');
  // סדר
  const n=S.length;const fac=k=>k<=1?1:k*fac(k-1);
- P('⇄',`נבדקו ${fac(n).toLocaleString('he-IL')} סדרים. נבחר הסדר עם הכי מעט שעות בדרכים`,3);
+ P('⇄',`יש ${fac(n).toLocaleString('he-IL')} סדרים אפשריים. חישוב מדויק מצא מביניהם את הסדר עם הכי מעט שעות בדרכים, בלי לחזור אחורה על אותה דרך`,3);
  const first=byId(S[0].id),last=ex?byId(ex):null;
  key.push(last&&last.id!==first.id?`נוחתים ב${first.he} וחוזרים מ${last.he}, כך לא צריך לחזור על אותה דרך.`:`נוחתים ב${first.he} וגם חוזרים ממנה, כי משם הכי קל להגיע לכל המקומות במסלול.`);
  // מעברים
@@ -810,7 +810,7 @@ function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops
  const likes=(prof.likes||[]).map(t=>TAGS[t]).filter(Boolean);const fact=k=>k<=1?1:k*fact(k-1);const orders=fact(n);
  const fmt=x=>x>=1e6?Math.round(x/1e5)/10+' מיליון':x.toLocaleString('he-IL');
  const chips=[WHO[prof.who]||'מטיילים',...likes.slice(0,3),m?MON[m-1]:null,(R.days+1)+' ימים',lab('pace',prof.pace)].filter(Boolean);
- const PH=[[0,'בודקים 18 יעדים מול מה שסיפרתם'],[.24,m?`בודקים עונה ומזג אוויר ל${MON[m-1]}`:'בודקים עונות ומזג אוויר'],[.42,`בוחנים ${fmt(orders)} סדרים אפשריים בין ${n} יעדים`],[.6,'מחפשים את הדרך עם הכי מעט שעות נסיעה'],[.78,`מחלקים ${R.days} לילות לפי מה שכל יעד צריך`],[.94,'המסלול שלכם מוכן']];
+ const PH=[[0,'בודקים 18 יעדים מול מה שסיפרתם'],[.24,m?`בודקים עונה ומזג אוויר ל${MON[m-1]}`:'בודקים עונות ומזג אוויר'],[.42,`מחשבים את הסדר הטוב ביותר מתוך ${fmt(orders)} אפשריים`],[.6,'מחפשים את הדרך עם הכי מעט שעות נסיעה'],[.78,`מחלקים ${R.days} לילות לפי מה שכל יעד צריך`],[.94,'המסלול שלכם מוכן']];
  qb.innerHTML=`<div class="bld"><p class="kick">${svg('spark')} בונים לכם מסלול</p><h2 class="bh">מחשבים מסלול אישי</h2>
  <div class="bmeter"><img class="lbuild" src="img/lino/plan-1.webp" alt="" aria-hidden="true"><div class="bring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle class="bra" id="bra" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="bpct">0%</b></div><div class="bphase"><span id="btxt" aria-live="polite"></span><small id="bsub"></small></div></div>
   <div class="bslot" aria-hidden="true"><span class="bverb" id="bverb">חושב</span><span class="bsc"><img id="bsimg" alt=""><i id="bsmk"></i></span><span class="bsnm" id="bsnm"></span></div><div class="bpk" id="bpk" aria-hidden="true"></div>
@@ -841,7 +841,7 @@ function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops
   {const im=$('#bsimg');if(im){const pool=D;if(f<.6){const d=pool[Math.floor(ts/115)%pool.length];if(im.dataset.id!==d.id){im.dataset.id=d.id;im.src=(TIMG['lm-'+d.id]||`${heroM(d)}`);$('#bsnm').textContent=d.he;const ok=chosen.has(d.id);$('#bsmk').className=ok?'ok':'no';$('.bsc').classList.toggle('ok',ok);if(ok&&f>.05&&!reduce)snd('tick');}}
     const want=f<.42?0:Math.min(n,Math.ceil((f-.42)/.48*n));const pk=$('#bpk');while(pk&&pk.children.length<want){const d=byId(S[pk.children.length].id);const e=document.createElement('span');e.innerHTML=`<img src="${TIMG['lm-'+d.id]||`${heroM(d)}`}" alt=""><b>${esc(d.he)}</b>`;pk.appendChild(e);snd('tap');}
     if(f>=.6&&!im.dataset.done){im.dataset.done=1;$('.bslot').classList.add('fin');}}}
-  $('#bsub').textContent=f<.42?`${Math.min(18,Math.round(f/.42*18))} מתוך 18 יעדים נבדקו`:f<.78?`${fmt(Math.round(Math.min(1,(f-.42)/.36)*orders))} סדרים נבדקו`:`${n} יעדים · ${R.days} לילות`;
+  $('#bsub').textContent=f<.42?`${Math.min(18,Math.round(f/.42*18))} מתוך 18 יעדים נבדקו`:f<.78?`מחשבים סדר ושעות נסיעה`:`${n} יעדים · ${R.days} לילות`;
   if(f<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);
  sTimer=setTimeout(()=>{if(sk!=='build')return;v.classList.add('routed');vizRoute(reduce?0:legT);
   sTimer=setTimeout(()=>{if(sk!=='build')return;const b=$('#bres');b.hidden=false;$('.bld').classList.add('done');q.classList.add('built');haptic('done');tourPre();{const vv=$('#qviz');if(vv&&!vv.querySelector('.vtourbtn')){const bt=document.createElement('button');bt.type='button';bt.className='vtourbtn';bt.textContent='סיור במסלול ▸';vv.appendChild(bt);}}{const h=$('.bld .bh');if(h)h.textContent='המסלול שלכם מוכן';}{const lb=$('.lbld');if(lb&&lb.set)lb.set('img/lino/plan-6.webp','jump');}
