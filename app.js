@@ -174,7 +174,27 @@ function wxIcon(t){const sun=(cx,cy,r)=>`<g class="wsun" style="transform-origin
 function vizWeather(m){const v=$('#qviz');if(!v)return;const g=v.querySelector('.vwx');if(!g)return;
  if(!m){g.innerHTML='';return;}
  g.innerHTML=['N','C','S'].map((r,k)=>{const w=wxType(r,m);if(!w)return '';const [x,y]=WXPOS[r];
-  return `<g class="wxr" style="animation-delay:${k*.12}s"><g transform="translate(${x} ${y}) scale(1.85)"><circle class="wbg" r="25"/>${wxIcon(w.t)}</g><text class="wtmp" x="${x}" y="${y+73}" text-anchor="middle">${w.hi}°</text><title>${RGN[r].t}: ${WXT[w.t]}, כ-${w.hi}° ביום</title></g>`;}).join('');}
+  return `<g class="wxr${RZ&&RZ!==r?' dim':''}" data-r="${r}" style="animation-delay:${k*.12}s"><g class="wxs" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})"><g transform="scale(1.85)"><circle class="wbg" r="25"/>${wxIcon(w.t)}</g><text class="wtmp" x="0" y="73" text-anchor="middle">${w.hi}°</text></g><title>${RGN[r].t}: ${WXT[w.t]}, כ-${w.hi}° ביום</title></g>`;}).join('');
+ const sv=v.querySelector('svg');if(sv)wxScale(sv,(sv.getAttribute('viewBox')||'').split(/\s+/).map(Number)[2]/window.VP_VNMAP.W);}
+/* זום לאזור בשלב "מתי": לחיצה על כרטיס אזור מקרבת אליו את המפה, לחיצה נוספת מרחיקה */
+let RZ=null,RZA=0;
+function wxScale(sv,k){if(!(k>0))return;const s=k<.99?Math.max(k*1.25,.3):1;const vb=(sv.getAttribute('viewBox')||'').split(/\s+/).map(Number),M=window.VP_VNMAP;const f=M?Math.min(1,Math.max(0,(M.W-vb[2])/(M.W*.35))):0;
+ sv.querySelectorAll('.vwx .wxs').forEach(g=>{let x=+g.dataset.x,y=+g.dataset.y;const r=g.parentNode.dataset.r;
+  if(RZ&&r===RZ&&f>0){const tx=vb[0]+vb[2]-58*s,ty=vb[1]+58*s;x+=(tx-x)*f;y+=(ty-y)*f;}
+  g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`);});}
+function vbTo(sv,to,ms){cancelAnimationFrame(RZA);const M=window.VP_VNMAP;const fr=(sv.getAttribute('viewBox')||`0 0 ${M.W} ${M.H}`).split(/\s+/).map(Number);const t0=performance.now();
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const st=now=>{const f=rm?1:Math.min(1,(now-t0)/ms),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;const vb=fr.map((v,i)=>v+(to[i]-v)*e);sv.setAttribute('viewBox',vb.map(z=>z.toFixed(1)).join(' '));wxScale(sv,vb[2]/M.W);if(f<1)RZA=requestAnimationFrame(st);};
+ RZA=requestAnimationFrame(st);}
+function regZoom(r){const v=$('#qviz'),sv=v&&v.querySelector('svg'),M=window.VP_VNMAP;if(!sv||!M)return;RZ=r||null;
+ let to=[0,0,M.W,M.H];
+ if(RZ){const pts=[...sv.querySelectorAll(`.vd[data-r="${RZ}"] .vc`)].map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy')]);
+  const ar=M.H/M.W,x0=Math.min(...pts.map(p=>p[0]))-30,x1=Math.max(...pts.map(p=>p[0]))+50,y0=Math.min(...pts.map(p=>p[1]))-25,y1=Math.max(...pts.map(p=>p[1]))+25;
+  let w=Math.min(M.W,Math.max(150,x1-x0,(y1-y0)/ar)),h=w*ar;const x=Math.min(Math.max(0,(x0+x1)/2-w/2),M.W-w),y=Math.min(Math.max(0,(y0+y1)/2-h/2),M.H-h);to=[x,y,w,h];}
+ vbTo(sv,to,650);v.classList.toggle('rzoom',!!RZ);
+ sv.querySelectorAll('.vwx .wxr').forEach(g=>g.classList.toggle('dim',!!RZ&&g.dataset.r!==RZ));
+ document.querySelectorAll('#mwx .mwr').forEach(c=>{const on=c.dataset.r===RZ;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);});}
+function rzReset(){if(!RZ)return;RZ=null;cancelAnimationFrame(RZA);const sv=$('#qviz svg'),M=window.VP_VNMAP;if(sv&&M){sv.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);wxScale(sv,1);}const v=$('#qviz');if(v)v.classList.remove('rzoom');}
 function vizRegions(mode,m){const v=$('#qviz');if(!v)return;v.querySelectorAll('.vrg').forEach(r=>{const k=r.dataset.r;let c='',o=0;
  if(mode==='season'&&m){const g=regScore(k,m);c=SVV[g][0];o=.42;}else if(mode&&mode===k){c=RGN[k].c;o=.5;}else if(mode==='all'){c=RGN[k].c;o=.28;}
  r.style.fill=c||'transparent';r.style.opacity=o;});
@@ -228,8 +248,8 @@ function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return
    if(f<1)TOUR.raf=requestAnimationFrame(step);else{if(ret){const [x,y]=vpx(b.ll);bub(x,y,b.he,'טיסה הביתה','st');}TOUR.t=setTimeout(next,250);}};
   TOUR.raf=requestAnimationFrame(step);};
  TOUR.t=setTimeout(next,450);}
-document.addEventListener('click',e=>{const v=e.target.closest('#qviz');if(!v)return;const q=$('#quiz');if(!q||!q.classList.contains('built'))return;vizTour();});
-function vizClear(){const v=$('#qviz');if(!v)return;v.querySelectorAll('.vrt,.vnums,.vwx').forEach(g=>g.innerHTML='');v.querySelectorAll('.vd').forEach(x=>x.classList.remove('on','off'));v.classList.remove('anim','go');}
+document.addEventListener('click',e=>{const v=e.target.closest('#qviz');if(!v)return;if(RZ&&sk==='when'){regZoom(null);return;}const q=$('#quiz');if(!q||!q.classList.contains('built'))return;vizTour();});
+function vizClear(){const v=$('#qviz');if(!v)return;rzReset();v.querySelectorAll('.vrt,.vnums,.vwx').forEach(g=>g.innerHTML='');v.querySelectorAll('.vd').forEach(x=>x.classList.remove('on','off'));v.classList.remove('anim','go');}
 function renderTrack(){const i=sIdx();const ci=SCH.findIndex(c=>c[1].includes(sk));
  $('#qtrack').innerHTML=SCH.map((c,k)=>`<li class="${k<ci?'done':k===ci?'cur':''}"${k===ci?' aria-current="step"':''}><i></i><span>${c[0]}</span></li>`).join('');
  const p=$('#qprog');if(p)p.style.width=Math.round(i/(SQ.length-1)*100)+'%';}
@@ -405,10 +425,12 @@ function whenStep(qb){vizClear();const m=+draft.month||0;const Z=window.VP_WXMON
  qb.innerHTML=`<h2>מתי אתם נוסעים?</h2><p class="sub">בווייטנאם אותו חודש יכול להיות מושלם בצפון וגשום במרכז. הפסים מראים את העונה בכל אזור.</p>
  <div class="months sea">${MON.map((n,i)=>`<button class="mo${m===i+1?' on':''}" data-m="${i+1}" aria-pressed="${m===i+1}"><span>${n}</span><span class="bars" aria-hidden="true">${cell(i+1)}</span></button>`).join('')}<button class="mo wide${draft.month===0?' on':''}" data-m="0">עוד לא יודעים</button></div>
  <div class="slegend" aria-hidden="true"><span>צפון · מרכז · דרום</span>${Object.values(SVV).map(v=>`<em><i style="background:${v[0]}"></i>${v[1]}</em>`).join('')}</div>
- <div id="mwx" class="mwx" aria-live="polite"></div>
+ <p class="mwhint">הקישו על אזור כדי להתקרב אליו במפה</p><div id="mwx" class="mwx" aria-live="polite"></div>
  <details class="qdates"${draft.d1?' open':''}><summary>כבר יש לנו תאריכי טיסה</summary><div><label>נחיתה בווייטנאם<input type="date" id="qd1" value="${draft.d1||''}"></label><label>טיסה הביתה<input type="date" id="qd2" value="${draft.d2||''}"></label></div><p class="agehint" id="qderr"></p></details>`;
  const show=()=>{const mm=+draft.month||0;const box=$('#mwx');vizRegions(mm?'season':'all',mm);vizWeather(mm);
-  box.innerHTML=mm?['N','C','S'].map(r=>{const g=regScore(r,mm);const w=wxType(r,mm);return `<div class="mwr" style="--rc:${SVV[g][0]}"><div class="mwh">${w?`<svg class="mwi" viewBox="-26 -26 52 52" aria-hidden="true"><g class="vwx">${wxIcon(w.t)}</g></svg>`:''}<div><h3>${RGN[r].t}</h3><span class="mws">${SVV[g][1]}</span>${w?`<span class="mwt">${WXT[w.t]} · ${w.lo}°-${w.hi}°</span>`:''}</div></div><p>${esc((Z[mm-1]||{})[r]||'')}</p></div>`;}).join(''):'';};
+  $('.mwhint').hidden=!mm;box.innerHTML=mm?['N','C','S'].map(r=>{const g=regScore(r,mm);const w=wxType(r,mm);return `<div class="mwr${RZ===r?' on':''}" data-r="${r}" role="button" tabindex="0" aria-pressed="${RZ===r}" style="--rc:${SVV[g][0]}"><svg class="mwz" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/><path class="mzp" d="M10.5 7.5v6"/></svg><div class="mwh">${w?`<svg class="mwi" viewBox="-26 -26 52 52" aria-hidden="true"><g class="vwx">${wxIcon(w.t)}</g></svg>`:''}<div><h3>${RGN[r].t}</h3><span class="mws">${SVV[g][1]}</span>${w?`<span class="mwt">${WXT[w.t]} · ${w.lo}°-${w.hi}°</span>`:''}</div></div><p>${esc((Z[mm-1]||{})[r]||'')}</p></div>`;}).join(''):'';};
+ $('#mwx').onclick=e=>{const c=e.target.closest('.mwr');if(c)regZoom(RZ===c.dataset.r?null:c.dataset.r);};
+ $('#mwx').onkeydown=e=>{const c=e.target.closest('.mwr');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click();}};
  qb.querySelectorAll('.mo').forEach(b=>b.onclick=()=>{draft.month=+b.dataset.m;qb.querySelectorAll('.mo').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});show();});
  const today=iso(new Date());$('#qd1').min=today;$('#qd2').min=today;
  const dd=()=>{const a=$('#qd1').value,b=$('#qd2').value;const e=$('#qderr');e.textContent='';

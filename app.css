@@ -2238,3 +2238,15 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 .vtour .tb.old{animation:none;opacity:0;transition:opacity .35s}
 .vtour .tb.st.old{opacity:0}
 .vtour .tb.fin rect{stroke:#F5A524}
+
+/* זום לאזור בשלב "מתי" */
+.mwr{position:relative;cursor:pointer;transition:background .2s,box-shadow .2s,transform .15s;-webkit-tap-highlight-color:transparent}
+.mwr:active{transform:scale(.985)}
+.mwr.on{background:rgba(255,255,255,.075);box-shadow:0 0 0 1.5px var(--rc) inset}
+.mwr:focus-visible{outline:2px solid var(--rc);outline-offset:2px}
+.mwz{position:absolute;top:12px;inset-inline-end:12px;width:20px;height:20px;fill:none;stroke:var(--mist);stroke-width:2;stroke-linecap:round;opacity:.7}
+.mwr.on .mwz{stroke:var(--rc);opacity:1}
+.mwr.on .mwz .mzp{display:none}
+.mwhint{margin:6px 0 8px;font-size:13.5px;color:var(--mist)}
+.vwx .wxs{transition:opacity .4s}.vwx .wxr.dim .wxs{opacity:.15}
+.qviz.rzoom{cursor:zoom-out}
