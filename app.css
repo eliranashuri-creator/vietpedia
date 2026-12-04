@@ -2308,3 +2308,21 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 #qbody li.rvfoc{box-shadow:0 0 0 2px rgba(245,165,36,.75);border-radius:16px}
 #qbody .rv,#qbody .rvleg,#qbody .rvfly{cursor:pointer;transition:box-shadow .25s}
 .vnts{opacity:0;transition:opacity .3s}.vnum.hl .vnts{opacity:1}.qviz:not(.rvfoc) .vnts{opacity:0}
+
+/* שלב הטיסה: כרטיס עלייה למטוס */
+.fpass{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:18px 18px 16px;margin:12px 0 14px;position:relative}
+.fprow{display:flex;align-items:center;gap:12px}
+.fpico{flex:0 0 42px;height:42px;border-radius:13px;background:rgba(47,191,155,.14);display:grid;place-items:center}
+.fpico svg{width:22px;height:22px;fill:none;stroke:#7fe3c9;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transform:rotate(20deg)}
+.fpico.out{background:rgba(245,165,36,.14)}.fpico.out svg{stroke:#F5A524;transform:rotate(-20deg) scaleX(-1)}
+.fpt{flex:1;min-width:0}.fpt small{display:block;color:var(--mist);font-size:13px}.fpt b{display:block;font:800 19px/1.2 Rubik,sans-serif;color:var(--rice)}
+.fpcode{font:800 26px Rubik,sans-serif;letter-spacing:.04em;color:var(--rice);opacity:.9;direction:ltr}
+.fpdate{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;min-height:50px;padding:0 14px;border-radius:14px;background:rgba(245,165,36,.1);border:1.5px solid rgba(245,165,36,.55);cursor:pointer}
+.fpdate .fpdv{font:700 16px Rubik,sans-serif;color:var(--gold)}
+.fpdate svg{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;flex:none}
+.fpdate input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;font-size:16px;border:0;margin:0}
+.fpdate.ro{background:rgba(255,255,255,.04);border:1px dashed rgba(156,184,180,.3);cursor:default}
+.fpdate.ro .fpdv{color:var(--rice)}.fpdate.ro small{color:var(--mist);font-size:13px}
+.fpsep{position:relative;height:0;border-top:2px dashed rgba(156,184,180,.25);margin:18px -18px}
+.fpsep::before,.fpsep::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--deep,#05212a)}
+.fpsep::before{right:-10px}.fpsep::after{left:-10px}

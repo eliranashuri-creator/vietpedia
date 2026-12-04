@@ -675,10 +675,16 @@ function reviewStep(qb){rvHook(qb);vizRoute(false);setTimeout(()=>{if(sk==='revi
 function flyStep(qb){const a=apOf(R.stops[0].id),b=apOf(exitOf());const has=prof.d1;
  const end=d=>{const z=new Date(d+'T12:00');z.setDate(z.getDate()+R.days);return iso(z);};
  qb.innerHTML=`<h2>${has?'הטיסות שלכם':'מתי נוחתים בווייטנאם?'}</h2><p class="sub">${has?'לפי התאריכים שהזנתם.':'ניתן תאריך, ונחשב ממנו את הטיסה הביתה ואת תאריכי המלונות. אפשר לשנות בכל רגע.'}</p>
- <div class="flyc"><div><small>נחיתה</small><b>${esc(a[1])} (${a[0]})</b><label class="sr" for="fd1">תאריך נחיתה</label><input type="date" id="fd1" value="${prof.d1||''}" min="${iso(new Date())}"></div><div class="fla">✈</div><div><small>טיסה הביתה</small><b>${esc(b[1])} (${b[0]})</b><span id="fd2">${prof.d1?fmtD(prof.d2&&prof.d2set?prof.d2:end(prof.d1)):'-'}</span></div></div>
+ <div class="fpass">
+  <div class="fprow"><span class="fpico">${svg('plane')}</span><div class="fpt"><small>נחיתה בווייטנאם</small><b>${esc(a[1])}</b></div><span class="fpcode">${a[0]}</span></div>
+  <label class="fpdate" for="fd1"><span class="fpdv" id="fd1v">${prof.d1?fmtD(prof.d1):'בחירת תאריך נחיתה'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="fd1" value="${prof.d1||''}" min="${iso(new Date())}" aria-label="תאריך נחיתה"></label>
+  <div class="fpsep" aria-hidden="true"></div>
+  <div class="fprow"><span class="fpico out">${svg('plane')}</span><div class="fpt"><small>טיסה הביתה</small><b>${esc(b[1])}</b></div><span class="fpcode">${b[0]}</span></div>
+  <div class="fpdate ro"><span class="fpdv" id="fd2">${prof.d1?fmtD(prof.d2&&prof.d2set?prof.d2:end(prof.d1)):'יחושב לפי תאריך הנחיתה'}</span><small>${R.days?`אחרי ${R.days} לילות`:''}</small></div>
+ </div>
  ${a[0]!==b[0]?'<p class="agehint">נוחתים בעיר אחת וחוזרים מאחרת, כדי לא לחזור על אותה דרך. בחיפוש בוחרים "יעדים מרובים".</p>':''}
  <button type="button" class="linkbtn" id="flater">${PS.flyLater?'✓ ':''}עוד לא יודעים, נחליט אחר כך</button>`;
- $('#fd1').onchange=e=>{const v=e.target.value;if(!v)return;prof.d1=v;prof.month=+v.slice(5,7);prof.d2=end(v);prof.d2set=false;delete PS.flyLater;save();savePS();$('#fd2').textContent=fmtD(prof.d2);};
+ $('#fd1').onchange=e=>{const v=e.target.value;if(!v)return;prof.d1=v;prof.month=+v.slice(5,7);prof.d2=end(v);prof.d2set=false;delete PS.flyLater;save();savePS();$('#fd2').textContent=fmtD(prof.d2);$('#fd1v').textContent=fmtD(v);$('.fpdate').classList.add('set');};
  $('#flater').onclick=()=>{PS.flyLater=true;savePS();next();};}
 function doneStep(qb){$('#qnav').hidden=true;applyProfile();updPill();
  qb.innerHTML=`<div class="sdone">${LINO('celebrate','ldone')}<h2>המסלול שלכם מוכן</h2><p class="sub">${R.stops.map(s=>byId(s.id).he).join(' ← ')}</p>
