@@ -125,6 +125,14 @@ function bindBal(el,re){el.querySelectorAll('[data-bal]').forEach(x=>x.onclick=(
 // "להוסיף יעד": כמה לילות מומלץ שם, והאם זה נכנס בימים שנשארו
 function addInfo(c){const nn=planDays(c.d);const left=R.days-total(R.stops);const need=Math.ceil(c.extra-left-.25);
  return need<=0?`${nn} לילות מומלצים · נכנס בימים שנשארו`:`${nn} לילות מומלצים · צריך עוד ${need} ${need===1?'יום':'ימים'} בטיול`;}
+/* רטט קל לתחושה: באנדרואיד דרך navigator.vibrate, באייפון (iOS 18 ומעלה) דרך מתג נסתר שהמערכת מרטיטה כשהוא מתחלף.
+   רק בעקבות נגיעה של המשתמש, בלי רטט בגלילה רגילה, וכבוי למי שביקש פחות תנועה */
+let HPL=null,HPT=0;
+function haptic(kind){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const now=performance.now();if(now-HPT<45)return;HPT=now;
+ if(navigator.vibrate&&!/iPhone|iPad|iPod/.test(navigator.userAgent)){navigator.vibrate(kind==='done'?[14,70,22]:kind==='tick'?5:9);return;}
+ if(!HPL){HPL=document.createElement('label');HPL.setAttribute('aria-hidden','true');HPL.style.cssText='position:fixed;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;left:-99px;top:0';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;HPL.appendChild(i);document.body.appendChild(HPL);}
+ HPL.click();if(kind==='done')setTimeout(()=>HPL&&HPL.click(),110);}catch(e){}}
+document.addEventListener('click',e=>{if(e.target.closest('.opt,.chip,.mo,.mwr,.pctl button,.aty button,.tsp button,.rvopt,.balb,.savebtn,[data-nadj],[data-rv],[data-lk],[data-qs],[data-taste],.srb,li.rv,li.rvleg,li.rvfly,.vtourbtn,[data-tsp]'))haptic('tap');},true);
 /* לינו, הדמות של האפליקציה: מופיע ברגעים שבהם הוא עוזר - ברכה, חישוב, הצלחה, המתנה, ריק, תזכורת */
 function LINO(p,c=''){return `<img class="lino ${c}" src="img/lino/${p}.webp" alt="" aria-hidden="true" decoding="async">`;}
 /* ---------- סטודיו הטיול: מהיכרות עם המדינה ועד מסלול מוכן ---------- */
@@ -404,7 +412,7 @@ function namesStep(qb){draft.trav=travList();const T=draft.trav;const one=T.leng
  qb.querySelectorAll('[data-ta]').forEach(x=>{x.oninput=()=>{const v=parseInt(x.value,10);T[+x.dataset.ta].a=v>=AMIN&&v<=AMAX?v:null;travSync();};x.onblur=()=>{if(!(T[+x.dataset.ta].a))x.value=setA(+x.dataset.ta,D[0]);};});
  qb.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ad;const inp=qb.querySelector(`[data-ta="${i}"]`);inp.value=setA(i,(T[i].a||D[0])+ +b.dataset.d);});
  qb.querySelectorAll('[data-aw]').forEach(w=>{const i=+w.dataset.aw,sc=w.querySelector('.aws'),I=[...sc.querySelectorAll('.awi')];let raf=0,tm=0;
-  const paint=()=>{raf=0;const c=sc.scrollTop/AWH;I.forEach((e,k)=>{const d=Math.abs(k-c);e.style.opacity=Math.max(.18,1-d*.42);e.style.transform=`scale(${Math.max(.72,1-d*.14)})`;e.classList.toggle('on',d<.5);});
+  const paint=()=>{raf=0;const c=sc.scrollTop/AWH;I.forEach((e,k)=>{const d=Math.abs(k-c);e.style.opacity=Math.max(.18,1-d*.42);e.style.transform=`scale(${Math.max(.72,1-d*.14)})`;e.classList.toggle('on',d<.5);});{const cv=AMIN+Math.round(c);if(w._cv!==undefined&&w._cv!==cv)haptic('tick');w._cv=cv;}
    clearTimeout(tm);tm=setTimeout(()=>{const v=AMIN+Math.round(sc.scrollTop/AWH);if(v!==T[i].a){setA(i,v);w.setAttribute('aria-valuenow',v);}},120);};
   sc.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint);},{passive:true});
   requestAnimationFrame(()=>{sc.scrollTop=(T[i].a-AMIN)*AWH;paint();});
@@ -584,7 +592,7 @@ function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops
   $('#bsub').textContent=f<.42?`${Math.min(18,Math.round(f/.42*18))} מתוך 18 יעדים נבדקו`:f<.78?`${fmt(Math.round(Math.min(1,(f-.42)/.36)*orders))} סדרים נבדקו`:`${n} יעדים · ${R.days} לילות`;
   if(f<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);
  sTimer=setTimeout(()=>{if(sk!=='build')return;v.classList.add('routed');vizRoute(reduce?0:legT);
-  sTimer=setTimeout(()=>{if(sk!=='build')return;const b=$('#bres');b.hidden=false;$('.bld').classList.add('done');q.classList.add('built');{const vv=$('#qviz');if(vv&&!vv.querySelector('.vtourbtn')){const bt=document.createElement('button');bt.type='button';bt.className='vtourbtn';bt.textContent='סיור במסלול ▸';vv.appendChild(bt);}}{const h=$('.bld .bh');if(h)h.textContent='המסלול שלכם מוכן';}{const lb=$('.lbuild');if(lb){lb.src='img/lino/celebrate.webp';lb.classList.add('lpop');}}
+  sTimer=setTimeout(()=>{if(sk!=='build')return;const b=$('#bres');b.hidden=false;$('.bld').classList.add('done');q.classList.add('built');haptic('done');{const vv=$('#qviz');if(vv&&!vv.querySelector('.vtourbtn')){const bt=document.createElement('button');bt.type='button';bt.className='vtourbtn';bt.textContent='סיור במסלול ▸';vv.appendChild(bt);}}{const h=$('.bld .bh');if(h)h.textContent='המסלול שלכם מוכן';}{const lb=$('.lbuild');if(lb){lb.src='img/lino/celebrate.webp';lb.classList.add('lpop');}}
    b.innerHTML=`<b>${n} יעדים · ${R.days+1} ימים · ${R.days} לילות</b><span>${S.map(s=>byId(s.id).he).join(' ← ')}${ex&&ex!==S[n-1].id?` ← ✈ ${byId(ex).he}`:''}</span>${DEC.key.length?`<h4>למה דווקא כך</h4><ul class="bkey">${DEC.key.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:''}`;
    b.scrollIntoView({block:'nearest',behavior:'smooth'});$('#qnav').hidden=false;$('#qnext').textContent='לראות את המסלול ←';$('#qnext').focus({preventScroll:true});say('המסלול מוכן: '+S.map(s=>byId(s.id).he).join(', '));},(reduce?.1:n*legT+.9)*1000);},tRoute*1000);}
 const WHO_IC={solo:'solo',backpackers:'backpack',romantic:'heart',couple:'couple',family:'family',friends:'friends',seniors:'senior'};
