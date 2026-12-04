@@ -2798,3 +2798,9 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 .laterbtn.on{border-style:solid;border-color:rgba(94,200,255,.5);color:#bfe9ff;background:rgba(94,200,255,.08)}
 .qsm .qnav [data-q=skip]{border:1px solid rgba(156,184,180,.35);border-radius:999px;padding:9px 16px;background:rgba(255,255,255,.05);color:var(--rice);font-weight:700}
 .pendb{display:inline-block;margin-inline-start:6px;font-style:normal;font-size:10.5px;font-weight:800;line-height:1;padding:3px 6px;border-radius:999px;background:rgba(94,200,255,.18);color:#bfe9ff;vertical-align:2px}
+.tetbox{margin:10px 0 4px;padding:11px 13px;border-radius:14px;background:linear-gradient(135deg,rgba(229,57,53,.16),rgba(245,165,36,.12));border:1px solid rgba(255,120,90,.4);font-size:13px;line-height:1.55}
+.tetbox b{display:flex;align-items:center;gap:6px;color:#ffb199;font-size:14px}
+.tetbox b svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.tetbox p{margin:4px 0 0}.tetbox .tetdo{color:var(--rice);opacity:.9}
+.tetleg{margin:6px 0 2px;padding:7px 10px;border-radius:10px;background:rgba(255,120,90,.1);border:1px dashed rgba(255,120,90,.4);font-size:12.5px;color:#ffd0c2}
+.tetbox,.tetleg{grid-column:1/-1;width:auto}

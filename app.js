@@ -338,6 +338,11 @@ function vbAnim(svg,to,ms){const fr=(svg.getAttribute('viewBox')||'0 0 420 760')
  if(TOUR)cancelAnimationFrame(TOUR.vr);requestAnimationFrame(st);}
 function vbFit(pts,minW){const M=window.VP_VNMAP,W=M.W,H=M.H,ar=H/W;let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
  let w=Math.max(minW,(x1-x0)*1.7,(y1-y0)*1.5/ar);w=Math.min(W,w);const h=w*ar;let cx=(x0+x1)/2,cy=(y0+y1)/2;let x=Math.min(Math.max(0,cx-w/2),W-w),y=Math.min(Math.max(0,cy-h/2),H-h);return [x,y,w,h];}
+// התיאור בסיור מותאם למי שנוסע: מורידים ניסוחים שלא שייכים להרכב, ומוסיפים שורה אחת למה זה מתאים דווקא לכם
+function tourDesc(d,last){let b=d.blurb||'';const w=prof&&!prof.skipped?prof.who:'';
+ if(w!=='family')b=b.replace(/\s*נוחה? למשפחות\.?/,'');if(!last)b=b.replace(/\s*סיום מושלם למסלול\.?/,'');
+ let m=null;try{m=prof&&!prof.skipped?match(d):null;}catch(e){}const p=m&&m.plus?m.plus.filter(x=>!/^עונה מצוינת|^פחות/.test(x)):[];
+ return p.length?`${b.trim()} ${p[0].replace(', מה שהכי חשוב לכם','')}.`.replace(/\.\./g,'.'):b.trim();}
 function vizTourStop(){if(!TOUR)return;cancelAnimationFrame(TOUR.raf);cancelAnimationFrame(TOUR.vr);clearTimeout(TOUR.t);clearTimeout(TOUR.t2);TOUR=null;{const sv=$('#qviz svg');const M=window.VP_VNMAP;if(sv&&M)sv.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);}tourMusic(false);const q=$('#quiz');q.classList.remove('tour');{const v=$('#qviz');if(v)v.classList.remove('tnight');}const g=$('#qviz .vtour');if(g)g.innerHTML='';const c=$('#qviz .tcap');if(c)c.remove();}
 const TSPD=[['רגוע',2.1],['רגיל',1],['מהיר',.55]];let TSP=(()=>{try{let v=+localStorage.getItem('vp_tsp');if(v===1.6)v=2.1;return TSPD.some(x=>x[1]===v)?v:1;}catch(e){return 1;}})();
 const APID={HAN:'hanoi',DAD:'danang',SGN:'hcmc',PQC:'phuquoc',HUI:'hue',CXR:'nhatrang',DLI:'dalat',VDO:'halong',VCL:'hoian',UIH:'quynhon',VDH:'phongnha'};
@@ -481,7 +486,7 @@ function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return
    const w=Math.max(120,Math.min(200,130));camSet(x,y-28,w);const pxT=upxOf(svg,w);
    if(lmCur){lmCur.classList.add('out');const o=lmCur;setTimeout(()=>o.remove(),500);}
    setTimeout(()=>{if(!TOUR)return;lmCur=lmSticker(Llm,d,x,y,pxT);stamp(st.i);snd('stop');},W(350));
-   tcapSet({n,ico:pin,t:`${st.i+1}. ${d.he}`,s:`${s.n} ${s.n===1?'לילה':'לילות'}`,d:d.blurb||''});hold(W(3300),next);return;}
+   tcapSet({n,ico:pin,t:`${st.i+1}. ${d.he}`,s:`${s.n} ${s.n===1?'לילה':'לילות'}`,d:tourDesc(d,st.i===R.stops.length-1)});hold(W(3300),next);return;}
   const [a,b,,ret0,inl]=st.L;const ret=ret0&&inl!=='in';const lg=leg(a,b);const pts=[];legGeom(a,b).seg.forEach(sg=>pts.push(...segPx(sg)));const kind=VKIND(lg,a,b);
   if(lmCur){lmCur.classList.add('out');const o=lmCur;lmCur=null;setTimeout(()=>o.remove(),500);}
   v.classList.toggle('tnight',!!(lg.o&&lg.o.night));
@@ -851,7 +856,7 @@ function stopOf(a,b,o){if(!o||!o.heavy)return null;const ids=R.stops.map(s=>s.id
 function heavyHTML(a,b,o,i){if(!o||!o.heavy)return '';const st=stopOf(a,b,o);
  return `<div class="lheavy" role="note"><b>יום מעבר ארוך, כ-${Math.round(o.h)} שעות</b><span>${o.k==='fly'?'שילוב של נסיעה וטיסה. אם יש עיכוב, מגיעים מאוחר בלילה.':'הרבה שעות בדרך ביום אחד.'}</span>${st?`<button type="button" class="linkbtn" data-stopat="${st.id}" data-stopi="${i}">לעצור לילה ב${esc(byId(st.id).he)} באמצע ←</button>`:''}</div>`;}
 function rvLeg(a,b,i,ret){const O=legOptions(a,b);const cur=leg(a,b);const best=O[0];const c=ret?'#cfd9d6':LEGC[(i-1)%LEGC.length];
- return `<li class="rvleg${ret?' ret':''}" data-fl="${i}" style="--lc:${c}"><div class="rvlh">${svg(KIC[cur.k]||'car')}<span><b>${esc(cur.mode)}</b> · ${esc(cur.h)}${cur.o&&cur.o.c?` · <bdi>${esc(cur.o.c)}</bdi>`:''}</span>${O.length>1?`<button type="button" class="linkbtn rvlc" data-rvl="${i}" aria-expanded="false">שינוי</button>`:''}</div>${segHTML(cur.o)}${ret?'':heavyHTML(a,b,cur.o,i)}${flyTip(cur,a,b)}
+ return `<li class="rvleg${ret?' ret':''}" data-fl="${i}" style="--lc:${c}"><div class="rvlh">${svg(KIC[cur.k]||'car')}<span><b>${esc(cur.mode)}</b> · ${esc(cur.h)}${cur.o&&cur.o.c?` · <bdi>${esc(cur.o.c)}</bdi>`:''}</span>${O.length>1?`<button type="button" class="linkbtn rvlc" data-rvl="${i}" aria-expanded="false">שינוי</button>`:''}</div>${segHTML(cur.o)}${ret?'':heavyHTML(a,b,cur.o,i)}${flyTip(cur,a,b)}${tetLeg(a,b)}
   ${O.length>1?`<div class="rvlo" id="rvl${i}" hidden>${O.map(o=>`<button type="button" class="rvopt${o.k===cur.k?' on':''}" data-from="${a.id}" data-to="${b.id}" data-lk="${o.k}" aria-pressed="${o.k===cur.k}">${svg(KIC[o.k]||'car')}<span><b>${esc(o.name)}</b><small>כ-${Math.round(o.h)} ש׳${o.night?' בלילה':''}${o.c?` · <bdi>${esc(o.c)}</bdi>`:''}</small>${o.k===cur.k?'':odl(legPP(o),legPP(cur.o))}</span>${o===best?'<em>מומלץ לכם</em>':''}</button>`).join('')}</div>`:''}</li>`;}
 /* "המסלול שלכם": המפה חיה. כל רכיב שנוגעים בו מתקרב ומודגש במפה, וכל שינוי במסלול מצויר מחדש עליה */
 const RVLIVE=()=>sk==='review'&&!$('#quiz').hidden;let RVF=null,RVP=null;
@@ -890,7 +895,7 @@ function tetText(v){if(v.includes('הקרוב:')||!/Tết|טט/.test(v))return v
  const re=/(^|[^א-ת])([ובלמה]{0,2}טט)(?![א-ת])|Tết/;const m=re.exec(v);if(!m)return v;let at=m.index+m[0].length;
  const rest=v.slice(at);const p=rest.match(/^\s*\([^)]*\)/);if(p){const c=at+p[0].length-1;return v.slice(0,c)+` · הקרוב: ${nx}`+v.slice(c);}else{const q=v.lastIndexOf('(',m.index);if(q>=0&&v.indexOf(')',m.index)>m.index&&v.indexOf(')',m.index)<m.index+60&&q>v.lastIndexOf(')',m.index-1))at=v.indexOf(')',m.index)+1;}
  return v.slice(0,at)+` (הטט הקרוב: ${nx})`+v.slice(at);}
-function tetNode(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(n.parentNode.nodeName))return;const v=tetText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return;}
+function tetNode(n){if(n.nodeType===3){if(n.parentNode&&(/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(n.parentNode.nodeName)||(n.parentNode.closest&&n.parentNode.closest('.tetbox,.tetleg'))))return;const v=tetText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return;}
  if(n.nodeType!==1)return;const W=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let x;const L=[];while(x=W.nextNode())L.push(x);L.forEach(tetNode);}
 new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')tetNode(m.target);else m.addedNodes.forEach(tetNode);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 setTimeout(()=>tetNode(document.body),0);
@@ -991,7 +996,7 @@ function reviewStep(qb){rvHook(qb);vizRoute(false);setTimeout(()=>{if(sk==='revi
  <ol class="rvlist"><li class="rvfly in" data-fap="in"><i>${svg('plane')}</i><div><b>נוחתים ב${esc(byId(ent).he)}</b><span>${esc(a1[1])} (${a1[0]})${prof&&prof.d1?' · '+fmtD(prof.d1):''} · מישראל בדרך כלל עם עצירה אחת${ent!==first.id?` · משם ממשיכים ל${esc(first.he)}`:''}</span></div></li>${ent!==first.id?rvLeg(byId(ent),first,0,true):''}
  ${S.map((s,i)=>{const d=byId(s.id);const nn=N[i].n;return `${i?rvLeg(byId(S[i-1].id),d,i,false):''}<li class="rv"><button type="button" class="rvtap" data-rvo="${i}" aria-expanded="false" aria-controls="rvm${i}"><img src="img/dest/s/${d.id}-hero.webp" alt="" loading="lazy"><img class="rvst" src="img/tour/lm-${d.id}.webp" alt="" loading="lazy" onerror="this.remove()"><div class="rvt"><div class="rvh"><span class="rvn">${i+1}</span><b>${esc(d.he)}</b><small>${viDest(d)?`<span lang="vi" dir="ltr">${esc(viDest(d))}</span> · `:""}${RGN[REG[d.id]].t}${match(d)?' · '+match(d).p+'%':''}</small></div><p>${esc(d.blurb||'')}</p><p class="rvwhy">${esc(why(d,S.map(x=>x.id).filter(x=>x!==d.id)))}</p><span class="rvexp">למה זה מתאים לכם ומה יש שם <i aria-hidden="true">⌄</i></span></div></button>
   <div class="rvc"><div class="pctl"><button type="button" data-rv="${i}" data-d="-1" aria-label="פחות לילות ב${esc(d.he)}">−</button><span><b>${s.n}</b> לילות</span><button type="button" data-rv="${i}" data-d="1" aria-label="עוד לילה ב${esc(d.he)}">+</button></div><small class="rvnn">${esc(nn.base)}</small><button type="button" class="rvx" data-rvx="${i}" aria-label="הסרה של ${esc(d.he)} מהמסלול">הסרה</button></div>
-  ${rvMore(d,s,i)}</li>`;}).join('')}
+  ${tetStop(i)}${rvMore(d,s,i)}</li>`;}).join('')}
  ${x&&x!==last.id?rvLeg(byId(last.id),byId(x),S.length,true):''}
  <li class="rvfly out" data-fap="out"><i>${svg('plane')}</i><div><b>עוזבים את וייטנאם מ${esc(byId(x).he)}</b><span>${esc(a2[1])} (${a2[0]})${prof&&prof.d1?' · '+fmtD(tripEnd()):''}${x!==last.id?` · אחרי ${esc(byId(last.id).he)}`:''}</span></div></li></ol>
  ${(()=>{const w=whyNot();return w.length?`<div class="wnot"><b>למה לא הכנסנו</b>${w.map(x=>`<p><span>${esc(x.d.he)}:</span> ${esc(x.r)}</p>`).join('')}</div>`:'';})()}
@@ -1333,7 +1338,7 @@ function match(d){
  const so=seasonOf(d);if(so&&so.g==='G'&&!(EVT[d.id]&&EVT[d.id][mo]))plus.push('עונה מצוינת ב'+MON[mo-1]);if(so&&so.g==='B')minus.push('פחות מומלץ ב'+MON[mo-1]+(so.t?': '+so.t:''));
  if(m==='senior'){if(ACC[d.id]===1)plus.push('נגיש ונוח, בלי הרבה מדרגות');else if(ACC[d.id]===3)minus.push('דרכים הרריות והרבה ישיבה ברכב');}
  if(m==='tod'||m==='kid'){if(KIDOK.includes(d.id))plus.push('נוח מאוד עם ילדים');}
- if(['romantic','couple'].includes(prof.who)&&ROM[d.id]===3)plus.push('אווירה רומנטית במיוחד');
+ if(prof.who==='romantic'&&ROM[d.id]===3)plus.push('אווירה רומנטית במיוחד');
  if(['backpackers','solo'].includes(prof.who)&&SOC[d.id]===3)plus.push('קל להכיר כאן מטיילים');
  if(prof.who==='friends'&&strOf(d,'nightlife')>=2)plus.push('יש לאן לצאת בערב');
  const ah=airH(d.id);if(['senior','tod'].includes(m)&&ah>6){s=Math.min(s,15);minus.push(`כ-${Math.round(ah)} שעות נסיעה מהשדה הקרוב, ארוך מדי בשבילכם`);}
@@ -1354,6 +1359,18 @@ function whyNot(){if(!prof||prof.skipped||!R.stops.length)return [];const ids=R.
   else if(so&&so.g==='B'){r=`ב${MON[mo-1]} ${so.t?so.t.replace(/\.$/,''):'פחות מומלץ'}`;f=r;}
   else{const st=mkStops([...ids,d.id]);const need=Math.ceil(total(st)-R.days);r=need>0?`לא נכנס ב-${R.days+1} ימים בלי לרוץ. צריך עוד כ-${need} ימים`:'פחות מתאים לקצב ולהרכב שלכם מהיעדים שבחרנו';f=need>0?`כדי להגיע לשם וליהנות באמת צריך עוד כ-${need} ימים`:'הוא פחות מתאים לקצב ולהרכב שלכם';}
   return {d,r,f};}).slice(0,2);}
+/* טט במסלול: באיזה יעד הוא נופל ובאילו ימים, ומה לקחת בחשבון. רק כשיש תאריכים */
+// הקראה בווייטנאמית רק בטלפון ובטאבלט: בקולות של המחשב היא נשמעת רע
+const TTSM=()=>{try{return matchMedia('(pointer:coarse)').matches;}catch(e){return true;}};
+const isoD=z=>{const x=new Date(z);x.setHours(12);return x.toISOString().slice(0,10);};
+function tetFor(){if(!prof||!prof.d1)return null;const a=prof.d1,b=prof.d2||tripEnd();for(const t of TET){if(a<=addD(t,4)&&b>=addD(t,-8))return t;}return null;}
+function tetStop(i){const t=tetFor();if(!t)return '';let it=null;try{it=sched().items.find(x=>x.type==='stop'&&x.k===i);}catch(e){}if(!it)return '';
+ const lo=addD(t,-1),hi=addD(t,3);const D0=it.days.map(x=>isoD(x.date)).filter(x=>x>=lo&&x<=hi);if(!D0.length)return '';
+ const f=x=>new Date(x+'T12:00').toLocaleDateString('he-IL',{day:'numeric',month:'long'});const dn=x=>+x.slice(8),mn=x=>new Date(x+'T12:00').toLocaleDateString('he-IL',{month:'long'}),L0=D0[0],L1=D0[D0.length-1];const rng=D0.length<2?f(L0):mn(L0)===mn(L1)?`${dn(L0)}-${dn(L1)} ב${mn(L0)}`:`${f(L0)}-${f(L1)}`;
+ return `<div class="tetbox"><b>${svg('spark')} טט נופל כאן: ${esc(rng)}</b><p>ערב החג הוא ${esc(f(lo))}, והיום הראשון ${esc(f(t))}. ביומיים-שלושה הראשונים הרבה מסעדות משפחתיות, חנויות ושווקים סגורים, והעיר שקטה. האתרים המרכזיים והמלונות בדרך כלל פתוחים, יש פרחים, קישוטים וזיקוקים בערב החג, והמחירים עולים.</p><p class="tetdo">מה לעשות: להזמין לינה מוקדם, לסמן מראש כמה מקומות אוכל שפתוחים בחג (בעיקר באזורי התיירים ובמלונות), ולא לתכנן ימי קניות.</p></div>`;}
+function tetLeg(a,b){const t=tetFor();if(!t)return '';let it=null;try{it=sched().items.find(x=>(x.type==='move'&&x.from.id===a.id&&x.to.id===b.id)||(x.type==='stop'&&x.from&&x.from.id===a.id&&x.d.id===b.id));}catch(e){}if(!it)return '';
+ const dd=isoD(it.date||(it.days&&it.days[0].date));if(dd<addD(t,-8)||dd>addD(t,2))return '';
+ return `<p class="tetleg">${dd<t?'נסיעה בשבוע שלפני טט, כשכל המדינה נוסעת הביתה: הכרטיסים נגמרים והמחירים עולים, אז מזמינים כמה שיותר מוקדם.':'נסיעה בימי טט: פחות קווים ושירותים. מזמינים מראש ומשאירים מרווח.'}</p>`;}
 function tetWarn(){const a=prof&&prof.d1,b=prof&&(prof.d2||tripEnd());if(a&&b){for(const t of TET){const lo=addD(t,-2),hi=addD(t,4);if(a<=hi&&b>=lo)return `הטיול נופל על טט (Tết), ראש השנה הווייטנאמי, ב-${fmtD(t)}. הרבה עסקים סגורים כמה ימים, והתחבורה מלאה. כדאי להזמין מעברים מראש.`;}}return '';}
 function matchBox(d){const m=match(d);
  if(!m)return `<button class="matchbox empty" data-quiz>${svg('heart')}<span><b>כמה ${esc(d.he)} מתאים לכם?</b><small>עונים על כמה שאלות ומקבלים ציון התאמה לכל יעד</small></span></button>`;
@@ -2403,7 +2420,7 @@ function showRoute(){
   return `${lg?legUI(byId(R.stops[i-1].id),d,i):''}<li class="rstop"><span class="rn">${i+1}</span><div><b>${esc(d.he)}${R.must.includes(s.id)?' <em class="rpin">חובה</em>':''}</b><small>${esc(why(d,ids.filter(x=>x!==s.id)))}</small></div>
   <div class="rctl"><button data-a="-" data-i="${i}" aria-label="פחות לילה ב${esc(d.he)}">−</button><span>${s.n} ${s.n===1?'לילה':'לילות'}${s.lock?' ✎':''}</span><button data-a="+" data-i="${i}" aria-label="עוד לילה ב${esc(d.he)}">+</button></div>
   <div class="rmv"><button class="rtxt${PS.booked[s.id]?' on':''}" data-bkd="${i}" aria-pressed="${!!PS.booked[s.id]}">${PS.booked[s.id]?'✓ הוזמן':'כבר הזמנו'}</button>${alts.length?`<button class="rtxt" data-a="sw" data-i="${i}">החלפה</button>`:''}<button data-a="up" data-i="${i}" aria-label="הזזה למעלה">▲</button><button data-a="dn" data-i="${i}" aria-label="הזזה למטה">▼</button><button data-a="x" data-i="${i}" aria-label="הסרה">✕</button></div>
-  ${altHTML(i)}${ui.swap===i?`<div class="rswap"><span>במקום ${esc(d.he)}:</span>${alts.map(a=>`<button class="chip" data-sw="${a}" data-i="${i}">${esc(byId(a).he)}</button>`).join('')}</div>`:''}</li>`}).join('')}</ol>
+  ${tetStop(i)}${altHTML(i)}${ui.swap===i?`<div class="rswap"><span>במקום ${esc(d.he)}:</span>${alts.map(a=>`<button class="chip" data-sw="${a}" data-i="${i}">${esc(byId(a).he)}</button>`).join('')}</div>`:''}</li>`}).join('')}</ol>
  ${homeBox()}
  ${(()=>{const w=whyNot();return w.length?`<div class="wnot"><b>למה לא הכנסנו</b>${w.map(x=>`<p><span>${esc(x.d.he)}:</span> ${esc(x.r)}</p>`).join('')}</div>`:'';})()}
  ${tetWarn()?`<p class="tetw">${esc(tetWarn())}</p>`:''}
@@ -2549,7 +2566,7 @@ function odl(x,y){return odlTxt((x[0]+x[1])/2-(y[0]+y[1])/2);}
 function flyTip(l,a,b){if(!l||!l.fly)return '';const f=legPairs().find(x=>leg(x[0],x[1]).fly);if(!f||f[0].id!==a.id||f[1].id!==b.id)return '';
  return `<p class="ftip"><b>${svg('spark')} מתי הכי זול להזמין טיסה פנימית</b>בדרך כלל 1-3 חודשים מראש. טיסות בתחילת השבוע ובשעות מוקדמות מאוד או מאוחרות זולות יותר. סביב טט (Tết, ראש השנה הירחי הווייטנאמי) המחירים קופצים והטיסות מתמלאות, אז מזמינים מוקדם ככל האפשר. בכרטיס הבסיסי של VietJet יש רק תיק יד עד 7 ק"ג, ומזוודה עולה בנפרד. בדרך כלל זול יותר להוסיף אותה כבר בהזמנה.</p>`;}
 function legUI(a,b,i){const O=legOptions(a,b);const lg=leg(a,b);const mx=Math.max(...O.map(o=>o.h),1);
- return `<li class="rleg" style="--lc:${LEGC[(i-1)%LEGC.length]}"><button class="lsel" data-lo="${i}"><span class="lic">${svg(KIC[lg.k])}</span><span><b>${esc(lg.mode)}</b> · ${esc(lg.h)}${lg.cost>=1?'<em>יום נסיעה</em>':lg.cost>=.5?'<em>חצי יום</em>':''}<small>${lg.o&&lg.o.seg&&lg.o.seg.length>1?'':esc(lg.det||'')}</small></span><u>${O.length>1?O.length+' אפשרויות':''}</u></button>${segHTML(lg.o)}${heavyHTML(a,b,lg.o,i)}${flyTip(lg,a,b)}
+ return `<li class="rleg" style="--lc:${LEGC[(i-1)%LEGC.length]}"><button class="lsel" data-lo="${i}"><span class="lic">${svg(KIC[lg.k])}</span><span><b>${esc(lg.mode)}</b> · ${esc(lg.h)}${lg.cost>=1?'<em>יום נסיעה</em>':lg.cost>=.5?'<em>חצי יום</em>':''}<small>${lg.o&&lg.o.seg&&lg.o.seg.length>1?'':esc(lg.det||'')}</small></span><u>${O.length>1?O.length+' אפשרויות':''}</u></button>${segHTML(lg.o)}${heavyHTML(a,b,lg.o,i)}${flyTip(lg,a,b)}${tetLeg(a,b)}
  <button class="rideinfo" type="button" data-ride="${rideKey(lg.o||{k:lg.k})}">איך זה לנסוע ב${esc(lg.mode)}? ←</button>
  ${openLeg===i?`<div class="lopts">${O.map(o=>`<button class="lopt${o.k===lg.k?' on':''}" data-lk="${o.k}" data-from="${a.id}" data-to="${b.id}"><span class="lic">${svg(KIC[o.k])}</span><span class="lt"><b>${esc(o.name)}${o.rec?'<em class="rec">מומלץ</em>':''}${o.combo?'<em>שילוב</em>':''}${o.k===lg.k?'<em class="odl cur">הבחירה שלך</em>':odl(legPP(o),legPP(lg.o))}</b><span class="lbar"><i style="width:${Math.round(o.h/mx*100)}%"></i></span><small>כ-${Math.round(o.h)} שעות · ${esc(o.c)}</small><small>${esc(o.det)}</small></span></button>`).join('')}</div>`:''}</li>`;}
 const rideKey=o=>o.k==='bus'?(o.night?'sleeper':'limo'):o.k==='train'?(o.night?'nighttrain':'daytrain'):o.k;
@@ -2773,7 +2790,7 @@ const kbd=el=>{if(!el||el.tagName==='BUTTON'||el.tagName==='A')return;el.tabInde
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('[role=button]:not(button):not(a)')){e.preventDefault();e.target.click();}});
 function toastLino(p,m){toastMsg(m);const t=document.getElementById('vtoast');if(t){t.innerHTML=LINO(p,'ltoast')+'<span></span>';t.lastChild.textContent=m;}}
 function toastMsg(m){let t=document.getElementById('vtoast');if(!t){t=document.createElement('div');t.id='vtoast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t);}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3500);}
-const sayBtn=t=>TTS.ok?`<button type="button" class="say" data-say="${esc(t)}" aria-label="השמעה בווייטנאמית"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>`:'';
+const sayBtn=t=>TTS.ok&&TTSM()?`<button type="button" class="say" data-say="${esc(t)}" aria-label="השמעה בווייטנאמית"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>`:'';
 const isVi=t=>/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹáàãéèíìóòõúùýđ]/i.test(t||'');
 const viLine=t=>t?`<span class="vin"><span lang="vi" dir="ltr">${esc(t)}</span>${sayBtn(t)}</span>`:'';
 const viDest=d=>((window.VP_VI||{}).dest||{})[d.id]||'';
