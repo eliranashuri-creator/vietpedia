@@ -2673,3 +2673,4 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 .fpm{display:block;margin:0 0 4px;font-size:14.5px;color:#cfdcd8}.fpm b{color:var(--gold)}.fpm svg{width:16px;height:16px;vertical-align:-3px;margin-inline-end:5px;stroke:var(--gold);fill:none;stroke-width:1.8}
 
 .tarr svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.tarr{padding:0}
+@media(min-width:981px){.tour .qviz .tcap{height:auto!important;min-height:min-content}}
