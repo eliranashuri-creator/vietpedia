@@ -2507,22 +2507,16 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 .qviz.rgdiv .vrdiv{opacity:.85}
 .tour .vrdiv{display:none}
 
-/* מזג אוויר רע: בולט מאוד */
-.vwx .wxr.meh .wbg{stroke:#f5a524;stroke-width:2}
-.vwx .wxr.bad .wbg{fill:rgba(60,8,12,.78);stroke:#ff5d5d;stroke-width:2.6}
-.vwx .wpulse{fill:none;stroke:#ff5d5d;stroke-width:2.5;transform-box:fill-box;transform-origin:center;animation:wpl 1.4s ease-out infinite}
-@keyframes wpl{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.55);opacity:0}}
-.vwx .wflash{fill:#fff6c2;opacity:0;animation:wfl 2.6s infinite}
-@keyframes wfl{0%,82%,100%{opacity:0}84%{opacity:.75}86%{opacity:.1}88%{opacity:.55}91%{opacity:0}}
-.vwx .wxr.bad .wbolt{animation:wbt 2.6s infinite}
-@keyframes wbt{0%,82%,100%{opacity:.9;transform:none}84%,88%{opacity:1;transform:scale(1.18)}}
-.vwx .wxr.bad .wcloud{animation:wsh 2.6s infinite;transform-box:fill-box}
-@keyframes wsh{0%,82%,92%,100%{translate:0 0}84%{translate:-1.2px 0}86%{translate:1.2px 0}88%{translate:-.8px 0}}
-.vwx .wxr.bad .wdrop{animation-duration:.55s}
-.vwx .wwarn circle{fill:#ff5d5d;stroke:#fff;stroke-width:1.2}.vwx .wwarn path{stroke:#fff;stroke-width:2;stroke-linecap:round}
-.vwx .wxr.bad .wtmp{fill:#ff8a8a}
-.mwr.bad{box-shadow:0 0 0 1.5px rgba(255,93,93,.55) inset}
-@media(prefers-reduced-motion:reduce){.vwx .wpulse,.vwx .wflash,.vwx .wxr.bad .wbolt,.vwx .wxr.bad .wcloud{animation:none}}
+/* מזג אוויר פחות נוח: סוער ואפרורי, אבל לא אזהרה. אפשר לנסוע, רק פחות כיף */
+.vwx .wxr.meh .wbg{stroke:rgba(245,165,36,.55);stroke-width:1.5}
+.vwx .wxr.bad .wbg{fill:rgba(28,40,62,.86);stroke:rgba(159,180,214,.45);stroke-width:1.5}
+.vwx .wflash{fill:#e8eeff;opacity:0;animation:wfl 4.2s infinite}
+@keyframes wfl{0%,88%,100%{opacity:0}90%{opacity:.28}92%{opacity:.06}94%{opacity:.2}96%{opacity:0}}
+.vwx .wxr.bad .wcloud{animation:wdr 5s ease-in-out infinite;transform-box:fill-box}
+@keyframes wdr{0%,100%{translate:0 0}50%{translate:1.5px 0}}
+.vwx .wxr.bad .wdrop{animation-duration:.6s}
+.mwr.bad{box-shadow:none}
+@media(prefers-reduced-motion:reduce){.vwx .wflash,.vwx .wxr.bad .wcloud{animation:none}}
 
 .besttime{display:grid;gap:3px;margin:4px 0 14px;padding:12px 14px;border-radius:14px;background:rgba(47,191,155,.1);border:1px solid rgba(47,191,155,.35)}
 .besttime b{display:flex;align-items:center;gap:6px;font:700 15.5px/1.4 Rubik,sans-serif;color:var(--rice)}.besttime b svg{width:18px;height:18px;flex:none;stroke:var(--gold);fill:none;stroke-width:1.8}
@@ -2616,9 +2610,46 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 @keyframes lbT{0%,100%{transform:rotate(0)}35%,70%{transform:rotate(-7deg)}}
 @media(prefers-reduced-motion:reduce){.lbox,.lbox img{animation:none!important;transition:none}}
 
-.bmeter .lbox.lbx{float:none;flex:none;width:76px;height:118px;margin:0}
-@media(max-width:980px){.studio.building .bmeter .lbox.lbx{width:70px;height:108px}}
-.lbox.lbx[data-mv="jump"]{animation:lbJ2 .7s cubic-bezier(.25,.8,.35,1) both,lbI 2.2s ease-in-out .7s infinite}
+.bmeter .lbox.lbld{float:none;flex:none;width:76px;height:118px;margin:0}
+@media(max-width:980px){.studio.building .bmeter .lbox.lbld{width:70px;height:108px}}
+.lbox.lbld[data-mv="jump"]{animation:lbJ2 .7s cubic-bezier(.25,.8,.35,1) both,lbI 2.2s ease-in-out .7s infinite}
 @keyframes lbJ2{0%{transform:scale(1.06,.94)}40%{transform:translateY(-14px) scale(.97,1.04)}100%{transform:none}}
 
 .lintro.lwv{width:112px;animation:none;margin-top:4px}
+
+/* "מתי נוסעים": מה קורה בכל אזור מופיע מעל החודשים, קומפקטי בנייד */
+.mwx.upd .mwr{animation:mwup .45s ease-out}@keyframes mwup{from{opacity:.25;transform:translateY(-4px)}}
+.mwhint b{color:var(--gold)}
+@media(max-width:980px){
+ .mwx{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+ .mwr{padding:8px 7px 9px;border-inline-start:0;border-top:3px solid var(--rc)}
+ .mwh{flex-direction:column;align-items:center;text-align:center;gap:2px}
+ .mwh .mwi{width:40px;height:40px}
+ .mwh h3{font-size:15.5px}.mwh .mws{font-size:11.5px;padding:1px 8px;margin-top:2px}.mwh .mwt{display:block;margin:3px 0 0;font-size:11.5px;line-height:1.35}
+ .mwr p{font-size:12px!important;line-height:1.4!important;margin-top:5px!important;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-align:center}
+ .mwr.on p{-webkit-line-clamp:unset}
+ .mwz{display:none}
+}
+
+.tcx2{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--rice);font:700 15px Rubik,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.tch{gap:8px}
+
+.wxwh{margin:12px 0 6px;font:700 15px Rubik,sans-serif;color:var(--rice)}
+.wxwhy{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wxwhy li{display:grid;gap:2px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04)}
+.wxwhy .wxk{display:inline-flex;align-items:center;gap:6px;font:700 14px Rubik,sans-serif;color:var(--rice)}.wxwhy .wxk::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.wxwhy b{font-size:13.5px;color:#cfdcd8;font-weight:600}.wxwhy small{font-size:13px;color:var(--mist);line-height:1.45}
+.wxwhy0{font-size:13.5px;color:var(--mist)}
+
+/* מדבקת היעד קופצת מעל התמונה בכרטיס כשפותחים אותו */
+.rvtap{position:relative}
+.rvst{position:absolute;z-index:2;width:74px!important;height:74px!important;object-fit:contain!important;top:-10px;inset-inline-end:-8px;border-radius:0!important;opacity:0;transform:scale(.3) rotate(-12deg);transition:opacity .25s,transform .45s cubic-bezier(.3,1.6,.5,1);pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.rvtap[aria-expanded="true"] .rvst{opacity:1;transform:scale(1) rotate(-6deg)}
+.nmsg.flash{animation:nflash 1.1s ease-out}@keyframes nflash{0%{background:rgba(245,165,36,.35)}100%{background:transparent}}
+
+.rgl{font-size:14px;color:var(--mist);margin:0 0 10px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.rgc{display:grid;align-content:start;gap:4px;padding:0 0 10px;border-radius:14px;overflow:hidden;border:1px solid var(--edge);background:rgba(255,255,255,.04);color:var(--rice);text-align:start;cursor:pointer}
+.rgc img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.rgc img.ill{object-fit:contain;background:linear-gradient(180deg,#0e5560,#0b3b42);padding:10px}
+.rgc b{padding:0 10px;font:700 15px Rubik,sans-serif}.rgc small{padding:0 10px;font-size:12.5px;color:var(--mist);line-height:1.4}
+@media(max-width:640px){.rgrid{grid-template-columns:1fr 1fr}}
