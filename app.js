@@ -1856,7 +1856,7 @@ const APLL={HAN:[105.807,21.221],SGN:[106.652,10.819],DAD:[108.199,16.044],HUI:[
 function froute(x,y){const r=FRT[[x,y].sort().join('-')];if(!r)return null;const m=curMonth();if(r[1]&&m&&!r[1].includes(m))return null;return r;}
 const freqT=r=>r[0]>=120?'הרבה טיסות ביום':r[0]>=55?'כמה טיסות ביום':r[0]>=28?'1-2 טיסות ביום':'כמה טיסות בשבוע';
 // הגעה מהיעד לשדה: [אמצעי, תיאור, דולר מינ', מקס', ליחידה: car לרכב / pp לאדם]
-const ACC2={hanoi:['car','מונית',12,18,'car'],halong:['bus','שאטל או לימוזינה',12,18,'pp'],ninhbinh:['car','רכב עם נהג',35,50,'car'],sapa:['bus','לימוזינה',15,22,'pp'],hagiang:['bus','לימוזינה',15,22,'pp'],caobang:['bus','לימוזינה',15,22,'pp'],
+const ACC2={hanoi:['car','מונית',12,18,'car'],halong:['bus','שאטל או מיניבוס משותף',12,18,'pp'],ninhbinh:['car','רכב עם נהג',35,50,'car'],sapa:['bus','מיניבוס משותף',15,22,'pp'],hagiang:['bus','מיניבוס משותף',15,22,'pp'],caobang:['bus','מיניבוס משותף',15,22,'pp'],
  phongnha:['car','מונית',25,35,'car'],hue:['car','מונית',8,12,'car'],danang:['car','מונית',3,6,'car'],hoian:['car','מונית',15,20,'car'],quynhon:['car','מונית',15,20,'car'],nhatrang:['car','מונית',15,22,'car'],
  dalat:['car','מונית',12,18,'car'],muine:['bus','אוטובוס',10,15,'pp'],hcmc:['car','מונית',6,10,'car'],mekong:['car','מונית',5,8,'car'],phuquoc:['car','מונית',4,8,'car'],condao:['car','מונית',4,8,'car']};
 const HUBC={HAN:'hanoi',SGN:'hcmc',DAD:'danang'};
@@ -1883,16 +1883,21 @@ const KIC={fly:'plane',bus:'bus',train:'train',car:'car',boat:'boat'};
 const dayCost=(h,night)=>night?.5:h>=4?.5:h>=2.5?.25:0;
 const OPTM={};
 function legOptions(a,b){
- const key=a.id+'>'+b.id+'|'+pmode()+'|'+curMonth()+'|'+((prof&&prof.move)||[]).join('');if(OPTM[key])return OPTM[key];
+ const pp=party(),pax=Math.max(1,pp.ad+pp.ch.length),seats=pax+(pp.inf||0);
+ const key=a.id+'>'+b.id+'|'+pmode()+'|'+curMonth()+'|'+((prof&&prof.move)||[]).join('')+'|'+pax+'.'+seats;if(OPTM[key])return OPTM[key];
  const O=[];const A=APT[a.id],B=APT[b.id];const isl=ISLAND[a.id]||ISLAND[b.id];
  // טיסה: לפי קווים מאומתים, כולל הדרך לשדה וממנו
  {const f=flyOpt(a,b);if(f)O.push(f);}
  if(!isl){const k=roadKm(a,b);const g=k/60+((MOUNT[a.id]||MOUNT[b.id])?1:.3);
-  const bh=g*1.2+.5;O.push({k:'bus',name:bh>=8?'אוטובוס לילה':'אוטובוס או לימוזינה',h:bh,c:'כ-'+Math.max(5,Math.round(k*.035))+'-'+Math.max(8,Math.round(k*.06))+' דולר לאדם',night:bh>=8,det:bh>=8?'אוטובוס שינה, נוסעים בלילה וחוסכים לילה במלון':'מיניבוס נוח או אוטובוס, עם איסוף מהמלון ברוב החברות'});
+  const bh=g*1.2+.5;O.push({k:'bus',name:bh>=8?'אוטובוס לילה':pax<=2?'אוטובוס או מיניבוס VIP':'אוטובוס או מיניבוס',h:bh,c:'כ-'+Math.max(5,Math.round(k*.035))+'-'+Math.max(8,Math.round(k*.06))+' דולר לאדם',night:bh>=8,
+   det:bh>=8?(pax===1?'מיטה באוטובוס שינה. נוסעים בלילה וחוסכים לילה במלון':'אוטובוס שינה, נוסעים בלילה וחוסכים לילה במלון'):pax===1?'קונים מושב אחד: מיניבוס VIP משותף ("לימוזינה") או אוטובוס, עם איסוף מהמלון ברוב החברות. הכי משתלם לבד':pax===2?'שני מושבים במיניבוס VIP משותף או באוטובוס, עם איסוף מהמלון ברוב החברות':`${pax} מושבים במיניבוס או אוטובוס. מכ-6 נוסעים כדאי להשוות למיניבוס פרטי`});
   const ta=TRN[a.id],tb=TRN[b.id];
   if(ta&&tb&&a.id!==b.id){const same=ta.slice(1).some(l=>tb.slice(1).includes(l));const via=!same;const th=k*1.05/45+ta[0]+tb[0]+(via?2:0);
-   if(th<30)O.push({k:'train',name:th>=8?'רכבת לילה':'רכבת',h:th,c:'כ-'+Math.max(5,Math.round(k*.035))+'-'+Math.max(10,Math.round(k*.08))+' דולר לאדם',night:th>=8,det:(th>=8?'תא שינה, נוסעים בלילה':'נוף יפה מהחלון, נוח ובטוח')+(via?' · עם החלפה בהאנוי':'')+((ta[0]>=.6||tb[0]>=.6)?' + נסיעה קצרה מהתחנה':''),combo:ta[0]>=.6||tb[0]>=.6});}
-  O.push({k:'car',name:'מונית או רכב פרטי עם נהג',h:g,c:'כ-'+Math.round(k*.55/10)*10+'-'+Math.round(k*.8/10)*10+' דולר לרכב',night:false,det:'הכי גמיש: עוצרים איפה שרוצים. משתלם למשפחה או לקבוצה'});}
+   if(th<30)O.push({k:'train',name:th>=8?'רכבת לילה':'רכבת',h:th,c:'כ-'+Math.max(5,Math.round(k*.035))+'-'+Math.max(10,Math.round(k*.08))+' דולר לאדם',night:th>=8,det:(th>=8?(pax===1?'מיטה בתא שינה של 4, נוסעים בלילה':pax===4?'תא שינה שלם לארבעתכם, נוסעים בלילה':pax===2?'שתי מיטות בתא שינה של 4, נוסעים בלילה':'תא שינה, נוסעים בלילה'):'נוף יפה מהחלון, נוח ובטוח')+(via?' · עם החלפה בהאנוי':'')+((ta[0]>=.6||tb[0]>=.6)?' + נסיעה קצרה מהתחנה':''),combo:ta[0]>=.6||tb[0]>=.6});}
+  {const vm=seats<=3?1:seats<=6?1.3:seats<=15?1.9:3.4,vn=seats<=3?'רכב פרטי עם נהג':seats<=6?'רכב 7 מקומות עם נהג':seats<=15?'מיניבוס פרטי עם נהג':'שני מיניבוסים פרטיים';
+   const c1=Math.round(k*.55*vm/10)*10,c2=Math.round(k*.8*vm/10)*10,p1=Math.round(c1/pax),p2=Math.round(c2/pax);
+   O.push({k:'car',name:vn,h:g,lo:p1,hi:p2,c:pax>1?`כ-${p1}-${p2} דולר לאדם (כ-${c1}-${c2} לרכב)`:`כ-${c1}-${c2} דולר לרכב`,night:false,
+    det:pax===1?'לבד זה יקר יחסית. שווה רק כשאין חלופה נוחה, או כשרוצים לעצור לאורך הדרך':pax===2?'נוח וגמיש לזוג, ועוצרים איפה שרוצים. יקר יותר מאוטובוס':pax<=4?`משתלם ל-${pax}: מחלקים את המחיר, ועוצרים איפה שרוצים`:`רכב אחד לכל ${pax} הנוסעים, יוצא זול לאדם ועוצרים איפה שרוצים`});}}
  const P=(PORT[a.id]||{})[b.id]||(PORT[b.id]||{})[a.id];
  if(P)O.push({k:'boat',name:'אוטובוס ומעבורת',h:P[0]+P[1]+.5,c:'כ-20-45 דולר לאדם',night:false,det:P[2]+'. בים סוער מבטלים לפעמים',combo:true});
  const pm=pmode();
@@ -1902,10 +1907,11 @@ function legOptions(a,b){
  if(MOV('nonight')){const ok=O.filter(o=>!o.night);if(ok.length)O.splice(0,O.length,...ok);}
  if(MOV('nofly')){const ok=O.filter(o=>o.k!=='fly');if(ok.length)O.splice(0,O.length,...ok);}
  O.forEach(o=>{o.heavy=o.h>=(o.night?13:8.5);o.cost=o.k==='fly'?(o.h<=5?.5:1):dayCost(o.h,o.night);const gr=o.k!=='fly';
-  let sc=o.h*PAIN[pm]+(o.k==='car'?1.5:0)+(o.k==='fly'?1:0)-(o.night?3:0);
+  const carP=pax===1?4:pax===2?2:pax<=4?.6:-.8;
+  let sc=o.h*PAIN[pm]+(o.k==='car'?carP:0)+(o.k==='fly'?1:0)-(o.night?3:0);
   if(pm==='senior'||pm==='tod'){sc=o.h*2+(o.k==='fly'?.5:0)+(o.night?(o.k==='train'?2:6):0)+(gr&&o.h>6?20:gr&&o.h>4?3:0);}
-  else if(pm==='kid')sc=o.h*1.3+(o.k==='car'?.5:0)+(o.k==='fly'?1:0)-(o.night&&o.k==='train'?2.5:o.night?1:0);
-  else if(pm==='bp')sc=o.h*.6+(o.k==='bus'?-1:0)+(o.k==='car'?3:0)+(o.k==='fly'?1.5:0)-(o.night?3:0);
+  else if(pm==='kid')sc=o.h*1.3+(o.k==='car'?Math.min(.5,carP):0)+(o.k==='fly'?1:0)-(o.night&&o.k==='train'?2.5:o.night?1:0);
+  else if(pm==='bp')sc=o.h*.6+(o.k==='bus'?-1:0)+(o.k==='car'?Math.max(1,carP+1):0)+(o.k==='fly'?1.5:0)-(o.night?3:0);
   if(o.heavy)sc+=pm==='bp'?2:4;if(MOV('driver')&&o.k==='car')sc-=4;o.score=sc;});
  O.sort((x,y)=>x.score-y.score);if(O[0])O[0].rec=1;
  return OPTM[key]=O;}
