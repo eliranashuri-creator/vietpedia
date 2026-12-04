@@ -386,13 +386,28 @@ function travSync(){const T=draft.trav||[];draft.names=joinHe(T.map(t=>(t.n||'')
  const ag=T.filter(t=>t.k==='ad').map(t=>t.a).filter(a=>a>0);const adN=T.filter(t=>t.k==='ad').length;
  if(adN&&ag.length===adN){const kids=T.filter(t=>t.k!=='ad').map(t=>t.k==='inf'?0:t.a||7);const all=[...ag,...kids];draft.ages=[Math.min(...all),Math.max(...all)];draft.agesFor=draft.who;draft.agesFromTrav=1;}else delete draft.agesFromTrav;}
 const travAges=()=>!!draft.agesFromTrav;
-function namesStep(qb){draft.trav=travList();const T=draft.trav;const one=T.length===1;let ai=0,ci=0;
+// שמות וגילאים: שם עם תיאור דהוי בתוך השדה, וגיל עם ברירת מחדל לפי סוג הטיול. בנייד גלגלת, במחשב הקלדה עם +/-
+const ADEF={solo:[28],backpackers:[24,25,23,26],romantic:[30,32],couple:[33,35],family:[38,40],friends:[28,29,27,30],seniors:[66,68]};
+const AMIN=16,AMAX=99,AWH=44;
+function namesStep(qb){draft.trav=travList();const T=draft.trav;const one=T.length===1;let ai=0,ci=0;const mob=matchMedia('(pointer:coarse)').matches||innerWidth<700;
+ const D=ADEF[draft.who]||[35];let di=0;T.forEach(t=>{if(t.k==='ad'&&!t.a){t.a=D[di%D.length];}if(t.k==='ad')di++;});
  qb.innerHTML=`<h2>${one?'איך קוראים לך?':'מי נוסעים?'}</h2><p class="sub">השמות יופיעו בספר הטיול ובמסלול. הגיל עוזר לנו להתאים אטרקציות ומלונות. הכל לא חובה.</p>
- <div class="trav">${T.map((t,i)=>{const lab=t.k==='ad'?(one?'':`נוסע/ת ${++ai}`):t.k==='ch'?`ילד/ה ${++ci} · בן/בת ${t.a}`:'תינוק/ת';
-  return `<div class="trow"><label class="tn"><span>${lab||'השם'}</span><input type="text" data-tn="${i}" maxlength="24" autocomplete="off" placeholder="שם" value="${esc(t.n)}"></label>${t.k==='ad'?`<label class="ta"><span>גיל</span><input type="number" inputmode="numeric" data-ta="${i}" min="16" max="99" placeholder="-" value="${t.a||''}"></label>`:''}</div>`;}).join('')}</div>
+ <div class="trav${mob?' mob':''}">${mob&&T.some(t=>t.k==='ad')?'<div class="trh" aria-hidden="true"><span>גיל</span></div>':''}${T.map((t,i)=>{const lab=t.k==='ad'?(one?'השם שלך':`השם של נוסע/ת ${++ai}`):t.k==='ch'?`השם של ילד/ה ${++ci} (בן/בת ${t.a})`:'השם של התינוק/ת';
+  const age=t.k!=='ad'?'':mob?`<div class="awh" data-aw="${i}" tabindex="0" role="spinbutton" aria-label="גיל" aria-valuemin="${AMIN}" aria-valuemax="${AMAX}" aria-valuenow="${t.a}"><div class="aws"><div class="awp"></div>${Array.from({length:AMAX-AMIN+1},(_,k)=>`<div class="awi" data-v="${AMIN+k}">${AMIN+k}</div>`).join('')}<div class="awp"></div></div></div>`
+   :`<div class="aty"><button type="button" data-ad="${i}" data-d="-1" aria-label="להוריד גיל">−</button><input type="number" inputmode="numeric" data-ta="${i}" min="${AMIN}" max="${AMAX}" value="${t.a}" aria-label="גיל"><button type="button" data-ad="${i}" data-d="1" aria-label="להעלות גיל">+</button><span>גיל</span></div>`;
+  return `<div class="trow${t.k==='ad'?'':' noage'}"><input type="text" class="tni" data-tn="${i}" maxlength="24" autocomplete="off" placeholder="${lab}" aria-label="${lab}" value="${esc(t.n)}">${age}</div>`;}).join('')}</div>
  <button type="button" class="linkbtn" id="qnskip">לדלג על השלב</button>`;
  qb.querySelectorAll('[data-tn]').forEach(x=>x.oninput=()=>{T[+x.dataset.tn].n=x.value.replace(/\s+/g,' ').slice(0,24);travSync();});
- qb.querySelectorAll('[data-ta]').forEach(x=>x.oninput=()=>{const v=parseInt(x.value,10);T[+x.dataset.ta].a=v>=16&&v<=99?v:null;travSync();});
+ const setA=(i,v)=>{v=Math.max(AMIN,Math.min(AMAX,v|0));T[i].a=v;travSync();return v;};
+ qb.querySelectorAll('[data-ta]').forEach(x=>{x.oninput=()=>{const v=parseInt(x.value,10);T[+x.dataset.ta].a=v>=AMIN&&v<=AMAX?v:null;travSync();};x.onblur=()=>{if(!(T[+x.dataset.ta].a))x.value=setA(+x.dataset.ta,D[0]);};});
+ qb.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ad;const inp=qb.querySelector(`[data-ta="${i}"]`);inp.value=setA(i,(T[i].a||D[0])+ +b.dataset.d);});
+ qb.querySelectorAll('[data-aw]').forEach(w=>{const i=+w.dataset.aw,sc=w.querySelector('.aws'),I=[...sc.querySelectorAll('.awi')];let raf=0,tm=0;
+  const paint=()=>{raf=0;const c=sc.scrollTop/AWH;I.forEach((e,k)=>{const d=Math.abs(k-c);e.style.opacity=Math.max(.18,1-d*.42);e.style.transform=`scale(${Math.max(.72,1-d*.14)})`;e.classList.toggle('on',d<.5);});
+   clearTimeout(tm);tm=setTimeout(()=>{const v=AMIN+Math.round(sc.scrollTop/AWH);if(v!==T[i].a){setA(i,v);w.setAttribute('aria-valuenow',v);}},120);};
+  sc.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint);},{passive:true});
+  requestAnimationFrame(()=>{sc.scrollTop=(T[i].a-AMIN)*AWH;paint();});
+  I.forEach((e,k)=>e.onclick=()=>sc.scrollTo({top:k*AWH,behavior:'smooth'}));
+  w.onkeydown=e=>{const d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!d)return;e.preventDefault();sc.scrollTo({top:(T[i].a-AMIN+d)*AWH,behavior:'smooth'});};});
  $('#qnskip').onclick=()=>{T.forEach(t=>{t.n='';if(t.k==='ad')delete t.a;});travSync();next();};travSync();}
 // ---- פרטים קטנים: שלושה שלבים קצרים, הכל לא חובה ----
 const kidsU12=()=>draft.who==='family'&&((draft.party&&draft.party.inf)||((draft.party&&draft.party.ka)||[]).some(a=>a<12));
