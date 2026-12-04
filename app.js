@@ -423,7 +423,7 @@ function lmStamp(g,d,x,y,i){const id='lms'+(++LMN);const art=tImg('lm-'+d.id);co
  g.appendChild(el);return el;}
 function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return;if(TOUR){vizTourStop();return;}v.style.removeProperty('height');QVH=0;{const qb=$('#qbody');if(qb)qb.scrollTop=0;}
  const svg=v.querySelector('svg');vDeco(svg);Object.keys(VGL).forEach(k=>tImg('v-'+k));R.stops.forEach(s=>tImg('lm-'+s.id));
- tourMusic(true);q.classList.add('tour');const g=v.querySelector('.vtour')||svg.appendChild(document.createElementNS(NSV,'g'));g.setAttribute('class','vtour');g.innerHTML='';
+ q.classList.add('tour');const g=v.querySelector('.vtour')||svg.appendChild(document.createElementNS(NSV,'g'));g.setAttribute('class','vtour');g.innerHTML='';
  let cap=v.querySelector('.tcap');if(!cap){cap=document.createElement('div');cap.className='tcap';v.appendChild(cap);}
  cap.innerHTML=`<div class="tch"><span class="tcn"></span><div class="tsp" role="group" aria-label="מהירות הסיור">${TSPD.map(([t,f])=>`<button type="button" data-tsp="${f}" aria-pressed="${f===TSP}"${f===TSP?' class="on"':''}>${t}</button>`).join('')}</div><button type="button" class="tcx2" data-tstop aria-label="לסגור את הסיור">✕</button></div>
  <div class="tcb" aria-live="polite"><span class="tci"></span><div class="tcx"><b class="tct"></b><span class="tcs"></span><p class="tcd"></p><p class="tca"></p><button type="button" class="tcr" hidden>לצפות שוב ▸</button></div></div><div class="tbar"><i></i></div>`;
