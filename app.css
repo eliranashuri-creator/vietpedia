@@ -2676,3 +2676,21 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 @media(min-width:981px){.tour .qviz .tcap{height:auto!important;min-height:min-content}}
 
 .besttime .bsrc{display:block;opacity:.6;font-size:10.5px;margin-top:3px}
+/* מחיר משוער לאדם */
+.qpp{flex:none;display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 8px;margin:0;padding:6px 14px;border:0;border-bottom:1px solid var(--edge);background:rgba(245,165,36,.07);color:var(--rice);font:inherit;font-size:12.5px;cursor:pointer;text-align:center}
+.qpp[hidden]{display:none}
+.qpp .pplab{color:var(--mist)}
+.qpp b{color:var(--gold);font-size:15px;font-weight:800;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.qpp .ppils{color:var(--rice);opacity:.85}
+.qpp small{color:var(--mist);font-size:11px;opacity:.85}
+.qpp:not(.ppx) small{display:none}
+@media(min-width:641px){.qpp:not(.ppx) small{display:inline}}
+.ppfl b{animation:ppfl .7s ease}
+@keyframes ppfl{0%{transform:scale(1);color:var(--gold)}35%{transform:scale(1.12);color:#fff}100%{transform:scale(1);color:var(--gold)}}
+.qpp b,.hpp b{display:inline-block}
+.hpp{display:flex;align-items:baseline;gap:5px;border:1px solid rgba(245,165,36,.35);background:var(--glass);border-radius:999px;padding:8px 13px;color:var(--rice);font:inherit;cursor:pointer;backdrop-filter:blur(18px);white-space:nowrap}
+.hpp[hidden]{display:none}
+.hpp b{color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}
+.hpp small{color:var(--mist);font-size:12px}
+@media(max-width:640px){.hpp{order:2;padding:7px 11px;font-size:13.5px;margin-inline-start:auto}}
+@media (prefers-reduced-motion:reduce){.ppfl b{animation:none}}

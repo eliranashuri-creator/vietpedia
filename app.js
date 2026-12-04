@@ -915,6 +915,31 @@ function wxWhyHTML(){const m=curMonth();if(!m)return `<p class="wxwhy0">לא ב�
   const eff=!st.length?(g==='B'?'לא נכנס למסלול, בין השאר בגלל העונה':'לא נכנס למסלול, בגלל מה שבחרתם או בגלל המרחק'):g==='G'?`עונה מצוינת, אז קיבל משקל מלא: ${nn} לילות`:g==='O'?`עונה סבירה. נשאר במסלול עם ${nn} לילות, עם עדיפות לאטרקציות שלא תלויות במזג האוויר`:`עונה פחות נוחה. נשאר כי הוא חשוב למה שבחרתם, אבל עם פחות זמן (${nn} לילות) ותוכנית גמישה לימי גשם`;
   return `<li><span class="wxk" style="--c:${SVV[g][0]}">${nm[r]}</span><b>${w?WXT[w.t]+' · כ-'+w.hi+'°':''} · ${SVV[g][1]}</b><small>${esc(eff)}</small></li>`;}).join('');
  return `<h4 class="wxwh">מזג האוויר ב${MON[m-1]} ואיך הוא השפיע</h4><ul class="wxwhy">${rows}</ul>`;}
+// מחיר משוער לאדם שמלווה את התכנון: לפני שיש מסלול - לפי הסגנון ומספר הלילות, אחרי - לפי המסלול עצמו. בלי טיסות לווייטנאם וממנה
+function ppEst(){const B=window.VP_BUDGET;if(!B)return null;const q=$('#quiz'),inQ=q&&!q.hidden;
+ if(inQ&&sk==='intro')return null;
+ const pre=inQ&&SQ.indexOf(sk)<SQ.indexOf('build');
+ if(!pre&&R.stops&&R.stops.length){try{const b=budget();return{lo:b.lo,hi:b.hi,pre:0,t:b.t};}catch(e){return null;}}
+ if(!inQ)return null;
+ const t=draft.budget||'mid',c=B[t];const n=Math.max(4,draft.d1&&draft.d2?nightsOf(draft.d1,draft.d2):(draft.tripDays||15)-1);
+ const base=n*(c[0]*1.05+c[1]+c[2]+c[3])+40,tr=n*({low:6,mid:11,high:20}[t]);
+ const r=v=>Math.round(v/10)*10;return{lo:r(base*.88+tr*.8),hi:r(base*1.15+tr*1.25),pre:1,t,d:!draft.budget};}
+let PPL='';
+function ppUpd(){const e=ppEst();const n=v=>Math.round(v).toLocaleString('he-IL');const ils=v=>FX&&FX.r&&FX.r.ILS?n(Math.round(v*FX.r.ILS/50)*50):'';
+ const key=e?e.lo+'-'+e.hi:'';
+ [['#qpp',1],['#hpp',0]].forEach(([sel,full])=>{const el=$(sel);if(!el)return;
+  const show=e&&(full?!$('#quiz').hidden:$('#quiz').hidden);el.hidden=!show;if(!show)return;
+  const num=`<b dir="ltr">$${n(e.lo)}-${n(e.hi)}</b>`;
+  el.innerHTML=full?`<span class="pplab">הערכה לאדם</span>${num}${ils(e.lo)?`<span class="ppils">כ-${ils(e.lo)}-${ils(e.hi)} ש"ח</span>`:''}<small>${e.pre?(e.d?'לפני מסלול · נוח ומעוצב':'לפני מסלול'):'לפי המסלול'} · בלי טיסות לווייטנאם</small>`
+   :`${num}<small>לאדם</small>`;
+  el.setAttribute('aria-label',`הערכה לאדם: ${n(e.lo)} עד ${n(e.hi)} דולר, לא כולל טיסות לווייטנאם וממנה`);
+  if(PPL&&PPL!==key){el.classList.remove('ppfl');void el.offsetWidth;el.classList.add('ppfl');}});
+ PPL=key;}
+{let tm=0;const sch=()=>{clearTimeout(tm);tm=setTimeout(ppUpd,90);};['click','input','change'].forEach(t=>document.addEventListener(t,sch,true));
+ const go=()=>{const qb=$('#qbody');if(qb)new MutationObserver(sch).observe(qb,{childList:true});const pl=document.querySelector('.stage');if(pl)new MutationObserver(sch).observe(pl,{childList:true,subtree:true});sch();};
+ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):setTimeout(go,0);
+ document.addEventListener('click',ev=>{const h=ev.target.closest('#hpp');if(h){ev.preventDefault();const tb=document.querySelector('.tab[data-view="plan"]');tb&&tb.click();setTimeout(()=>{const b=document.querySelector('.rbud');b&&b.scrollIntoView({behavior:'smooth',block:'start'});},350);return;}
+  const q=ev.target.closest('#qpp');if(q){q.classList.toggle('ppx');}});}
 function reviewStep(qb){rvHook(qb);vizRoute(false);setTimeout(()=>{if(sk==='review'&&RVF)rvApply(false);},0);const S=R.stops;
  const DK=decisions().key;const first=byId(S[0].id),x=exitOf(),last=S[S.length-1];const ent=entryOf(),a1=apOf(ent),a2=apOf(x);
  const pace=lab('pace',prof&&prof.pace)||'מאוזן';const N=S.map(s=>({d:byId(s.id),s,n:nightsNote(byId(s.id),s.n)}));
@@ -967,7 +992,8 @@ function flyStep(qb){const a=apOf(entryOf()),b=apOf(exitOf());const has=prof.d1;
  <button type="button" class="linkbtn" id="flater">${PS.flyLater?'✓ ':''}עוד לא יודעים, נחליט אחר כך</button>`;
  // בפתיחת לוח התאריכים: מתחילים מה-1 בחודש שבחרו (אפשר לשנות), ואם רק אישרו בלי לשנות - נקלט גם כן
  {const i=$('#fd1');const m=+prof.month||0;const first=()=>{const now=new Date();let y=now.getFullYear();if(m<now.getMonth()+1||(m===now.getMonth()+1&&now.getDate()>1))y++;return `${y}-${String(m).padStart(2,'0')}-01`;};
-  const pre=()=>{if(!i.value&&m){i.value=first();}};i.addEventListener('pointerdown',pre);i.addEventListener('focus',pre);
+  if(!i.value&&m)i.value=first();// ערך התחלתי כבר ברינדור: שינוי ערך בזמן הנגיעה גורם באייפון לנגיעה הראשונה להתפספס
+  i.addEventListener('click',e=>{if(e.pointerType==='mouse'||(!e.pointerType&&!matchMedia('(pointer:coarse)').matches)){try{i.showPicker();}catch(x){}}});
   i.addEventListener('blur',()=>{if(i.value&&i.value!==prof.d1)i.dispatchEvent(new Event('change'));});}
  $('#fd1').onchange=e=>{const v=e.target.value;if(!v)return;const pa=prof.d1,pb=prof.d2,ps=prof.d2set;prof.d1=v;prof.d2=end(v);prof.d2set=false;delete PS.flyLater;
   const ui=()=>{const i=$('#fd1');if(!i)return;i.value=prof.d1||'';$('#fd2').textContent=prof.d1?fmtD(prof.d2):'יחושב לפי תאריך הנחיתה';$('#fd1v').textContent=prof.d1?fmtD(prof.d1):'בחירת תאריך נחיתה';$('.fpdate').classList.toggle('set',!!prof.d1);};
