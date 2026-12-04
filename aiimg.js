@@ -3,7 +3,7 @@
  const P=(k,sz)=>'img/ai/'+(sz?sz+'/':'')+k+'.webp';
  const ai=k=>({s:P(k,'s'),u:P(k,'m'),ai:1,by:'',lic:'הדמיית AI',src:''});
  // מקומות: יעד -> אינדקס אטרקציה
- window.VP_AIPLACES={hcmc:[7],caobang:[3,4,5],condao:[1,2,4],dalat:[2,5],hagiang:[2,5],hoian:[5,6],mekong:[2],muine:[1,5],nhatrang:[3,5],phongnha:[2,4],quynhon:[2,4,5]};
+ window.VP_AIPLACES={hcmc:[4,6,7,8],caobang:[3,4,5],condao:[0,1,2,4],dalat:[2,5],hagiang:[2,3,4,5],hoian:[1,2,4,5,6,7],mekong:[2,3,4],muine:[1,5],nhatrang:[3,5,6],phongnha:[2,4],quynhon:[2,4,5],hanoi:[3,4],halong:[5],ninhbinh:[3],sapa:[1,6],hue:[3],phuquoc:[2]};
  window.VP_AIPIMG=(did,i)=>{const k=did+'-'+i;return{u:P(k),s:P(k,'s'),m:P(k,'m'),ai:1,by:'',lic:'הדמיית AI',src:''};};
  // מנות
  const D=window.VP_DISHIMG=window.VP_DISHIMG||{};
