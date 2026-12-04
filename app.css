@@ -2424,3 +2424,8 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 .vnmap .vleg.m-rail{stroke-width:calc(3px*var(--vc,1))}
 .vnmap .vleg.hl{stroke-width:calc(5.5px*var(--vc,1))}
 .vnmap .vleg.m-fly.hl{stroke-width:calc(4px*var(--vc,1))}
+
+.qsnd{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);background:rgba(255,255,255,.05);display:grid;place-items:center;cursor:pointer;padding:0}
+.qsnd svg{width:20px;height:20px;fill:var(--rice);stroke:none}.qsnd svg .w{fill:none;stroke:var(--rice);stroke-width:1.8;stroke-linecap:round}
+.qsnd.off svg{opacity:.55}
+@media(max-width:980px){.qsnd{width:34px;height:34px}.qsnd svg{width:17px;height:17px}}

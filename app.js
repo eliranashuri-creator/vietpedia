@@ -127,12 +127,34 @@ function addInfo(c){const nn=planDays(c.d);const left=R.days-total(R.stops);cons
  return need<=0?`${nn} לילות מומלצים · נכנס בימים שנשארו`:`${nn} לילות מומלצים · צריך עוד ${need} ${need===1?'יום':'ימים'} בטיול`;}
 /* רטט קל לתחושה: באנדרואיד דרך navigator.vibrate, באייפון (iOS 18 ומעלה) דרך מתג נסתר שהמערכת מרטיטה כשהוא מתחלף.
    רק בעקבות נגיעה של המשתמש, בלי רטט בגלילה רגילה, וכבוי למי שביקש פחות תנועה */
+/* צלילים: מסונתזים בדפדפן (Web Audio), בלי קבצים ובלי עלות. שקטים ועדינים, ואפשר להשתיק בכפתור בסטודיו */
+let SND=(()=>{try{return localStorage.getItem('vp_snd')!=='0';}catch(e){return true;}})(),ACX=null;
+function acx(){if(!ACX){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ACX=new C();}if(ACX.state==='suspended')ACX.resume();return ACX;}
+function tone(f1,f2,dur,vol,type,at){const c=acx();if(!c)return;const t=c.currentTime+(at||0);const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.02);}
+function whoosh(up,dur){const c=acx();if(!c)return;const t=c.currentTime,n=Math.floor(c.sampleRate*dur),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+ const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(up?400:1600,t);f.frequency.exponentialRampToValueAtTime(up?1800:350,t+dur);
+ const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+dur*.4);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(c.destination);s.start(t);s.stop(t+dur);}
+function snd(kind){if(!SND)return;try{
+ if(kind==='tick')tone(2100,1400,.025,.05,'triangle');
+ else if(kind==='tap')tone(620,880,.07,.06,'sine');
+ else if(kind==='up')tone(700,1050,.08,.06,'sine');
+ else if(kind==='down')tone(700,480,.08,.06,'sine');
+ else if(kind==='done'){[523,659,784,1047].forEach((f,i)=>tone(f,0,.32,.05,'sine',i*.09));}
+ else if(kind==='land')whoosh(false,1.1);
+ else if(kind==='takeoff')whoosh(true,1.1);
+ else if(kind==='stop')tone(880,0,.18,.035,'sine');}catch(e){}}
+function sndSync(){const b=document.getElementById('qsnd');if(!b)return;b.setAttribute('aria-pressed',SND);b.classList.toggle('off',!SND);b.title=SND?'השתקת צלילים':'הפעלת צלילים';
+ b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${SND?'<path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path class="w" d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('#qsnd');if(!b)return;SND=!SND;try{localStorage.setItem('vp_snd',SND?'1':'0')}catch(x){}sndSync();if(SND)snd('tap');});
+setTimeout(sndSync,0);
 let HPL=null,HPT=0;
-function haptic(kind){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const now=performance.now();if(now-HPT<45)return;HPT=now;
+function haptic(kind,sk2){snd(sk2||kind);try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const now=performance.now();if(now-HPT<45)return;HPT=now;
  if(navigator.vibrate&&!/iPhone|iPad|iPod/.test(navigator.userAgent)){navigator.vibrate(kind==='done'?[14,70,22]:kind==='tick'?5:9);return;}
  if(!HPL){HPL=document.createElement('label');HPL.setAttribute('aria-hidden','true');HPL.style.cssText='position:fixed;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;left:-99px;top:0';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;HPL.appendChild(i);document.body.appendChild(HPL);}
  HPL.click();if(kind==='done')setTimeout(()=>HPL&&HPL.click(),110);}catch(e){}}
-document.addEventListener('click',e=>{if(e.target.closest('.opt,.chip,.mo,.mwr,.pctl button,.aty button,.tsp button,.rvopt,.balb,.savebtn,[data-nadj],[data-rv],[data-lk],[data-qs],[data-taste],.srb,li.rv,li.rvleg,li.rvfly,.vtourbtn,[data-tsp]'))haptic('tap');},true);
+document.addEventListener('click',e=>{const t=e.target.closest('.opt,.chip,.mo,.mwr,.pctl button,.aty button,.tsp button,.rvopt,.balb,.savebtn,[data-nadj],[data-rv],[data-lk],[data-qs],[data-taste],.srb,li.rv,li.rvleg,li.rvfly,.vtourbtn,[data-tsp]');if(!t)return;
+ const d=t.dataset.d||t.dataset.nadj||t.dataset.bal;haptic('tap',d==='1'||d==='+1'?'up':d==='-1'?'down':'tap');},true);
 /* לינו, הדמות של האפליקציה: מופיע ברגעים שבהם הוא עוזר - ברכה, חישוב, הצלחה, המתנה, ריק, תזכורת */
 function LINO(p,c=''){return `<img class="lino ${c}" src="img/lino/${p}.webp" alt="" aria-hidden="true" decoding="async">`;}
 /* ---------- סטודיו הטיול: מהיכרות עם המדינה ועד מסלול מוכן ---------- */
@@ -244,7 +266,7 @@ function vbAnim(svg,to,ms){const fr=(svg.getAttribute('viewBox')||'0 0 420 760')
  if(TOUR)cancelAnimationFrame(TOUR.vr);requestAnimationFrame(st);}
 function vbFit(pts,minW){const M=window.VP_VNMAP,W=M.W,H=M.H,ar=H/W;let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
  let w=Math.max(minW,(x1-x0)*1.7,(y1-y0)*1.5/ar);w=Math.min(W,w);const h=w*ar;let cx=(x0+x1)/2,cy=(y0+y1)/2;let x=Math.min(Math.max(0,cx-w/2),W-w),y=Math.min(Math.max(0,cy-h/2),H-h);return [x,y,w,h];}
-function vizTourStop(){if(!TOUR)return;cancelAnimationFrame(TOUR.raf);cancelAnimationFrame(TOUR.vr);clearTimeout(TOUR.t);TOUR=null;{const sv=$('#qviz svg');const M=window.VP_VNMAP;if(sv&&M)sv.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);}const q=$('#quiz');q.classList.remove('tour');const g=$('#qviz .vtour');if(g)g.innerHTML='';const c=$('#qviz .tcap');if(c)c.remove();}
+function vizTourStop(){if(!TOUR)return;cancelAnimationFrame(TOUR.raf);cancelAnimationFrame(TOUR.vr);clearTimeout(TOUR.t);clearTimeout(TOUR.t2);TOUR=null;{const sv=$('#qviz svg');const M=window.VP_VNMAP;if(sv&&M)sv.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);}const q=$('#quiz');q.classList.remove('tour');const g=$('#qviz .vtour');if(g)g.innerHTML='';const c=$('#qviz .tcap');if(c)c.remove();}
 const TSPD=[['רגוע',2.1],['רגיל',1],['מהיר',.55]];let TSP=(()=>{try{let v=+localStorage.getItem('vp_tsp');if(v===1.6)v=2.1;return TSPD.some(x=>x[1]===v)?v:1;}catch(e){return 1;}})();
 const APID={HAN:'hanoi',DAD:'danang',SGN:'hcmc',PQC:'phuquoc',HUI:'hue',CXR:'nhatrang',DLI:'dalat',VDO:'halong',VCL:'hoian',UIH:'quynhon',VDH:'phongnha'};
 const apPt=(id)=>{const ap=apOf(id)||[];const d=byId(APID[ap[0]])||D.find(x=>x.he===ap[1])||byId(id);return{ap,d,p:vpx(d.ll)};};
@@ -272,19 +294,19 @@ function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return
   const st=steps[k++];const n=`${k}/${N}`;cap.querySelector('.tbar i').style.width=(k/N*100)+'%';
   if(st.t==='arr'){const A=apPt(S[0].id),[x,y]=A.p,f0=byId(S[0].id),p0=[x+150,y-110];const tv=vbFit([[x,y],p0],230);Z=tv[2]/420*1.45;vbAnim(svg,tv,600);mk.classList.remove('gone');place(...p0,'fly');
    tcapSet({n,ico:ic('fly'),t:`נחיתה ב${A.ap[1]||f0.he}`,s:A.ap[0]?`נמל התעופה ${A.ap[0]}`:'',d:A.d.id===f0.id?'כאן מתחיל הטיול':`ומשם ממשיכים ל${f0.he}`,lg:1});
-   TOUR.t=setTimeout(()=>fly(p0,[x,y],W(1500),()=>{TOUR.t=setTimeout(next,W(1300));}),W(500));return;}
+   TOUR.t=setTimeout(()=>{snd('land');}, W(500));TOUR.t2=setTimeout(()=>fly(p0,[x,y],W(1500),()=>{TOUR.t=setTimeout(next,W(1300));}),W(500));return;}
   if(st.t==='dep'){const ex=exitOf()||S[S.length-1].id;const A=apPt(ex),[x,y]=A.p,p1=[x+150,y-110];const tv=vbFit([[x,y],p1],230);Z=tv[2]/420*1.45;vbAnim(svg,tv,600);ring.classList.add('gone');
    tcapSet({n,ico:ic('fly'),t:`המראה מ${A.ap[1]||byId(ex).he}`,s:A.ap[0]?`נמל התעופה ${A.ap[0]}`:'',d:'עוזבים את וייטנאם',lg:1});
-   TOUR.t=setTimeout(()=>fly([x,y],p1,W(1500),()=>{mk.classList.add('gone');TOUR.t=setTimeout(next,W(700));}),W(700));return;}
+   TOUR.t2=setTimeout(()=>snd('takeoff'),W(700));TOUR.t=setTimeout(()=>fly([x,y],p1,W(1500),()=>{mk.classList.add('gone');TOUR.t=setTimeout(next,W(700));}),W(700));return;}
   if(st.t==='stop'){const s=S[st.i],d=byId(s.id),[x,y]=vpx(d.ll);const tv=vbFit([[x,y]],130);Z=tv[2]/420*1.45;vbAnim(svg,tv,650);place(x,y,'car');mk.classList.add('gone');
    ring.setAttribute('cx',x.toFixed(1));ring.setAttribute('cy',y.toFixed(1));ring.setAttribute('r',(14*Math.min(1,1.6*tv[2]/420)).toFixed(1));ring.classList.remove('gone');ring.style.transform='';
-   tcapSet({n,ico:pin,t:`${st.i+1}. ${d.he}`,s:`${s.n} ${s.n===1?'לילה':'לילות'}`,d:d.blurb||''});TOUR.t=setTimeout(next,W(2900));return;}
+   snd('stop');tcapSet({n,ico:pin,t:`${st.i+1}. ${d.he}`,s:`${s.n} ${s.n===1?'לילה':'לילות'}`,d:d.blurb||''});TOUR.t=setTimeout(next,W(2900));return;}
   const [a,b,,ret]=st.L;const lg=leg(a,b);const geo=legGeom(a,b);const pts=[];geo.seg.forEach(sg=>pts.push(...segPx(sg)));ring.classList.add('gone');mk.classList.remove('gone');
   const pth=document.createElementNS(NS,'path');pth.setAttribute('d','M'+pts.map(p=>p.map(z=>z.toFixed(1)).join(',')).join('L'));pth.setAttribute('class','tp');g.insertBefore(pth,ring);
   const tv=vbFit(pts,80);Z=tv[2]/420*1.45;vbAnim(svg,tv,600);const len=pth.getTotalLength();const kk=lg.k==='fly'?'fly':lg.k;place(pts[0][0],pts[0][1],kk);
   const alt=(legOptions(a,b)||[]).filter(o=>o.k!==lg.k).slice(0,2).map(o=>`${o.name} (${hrsT(o.h)})`);
   tcapSet({n,ico:ic(kk),lg:1,t:`${TKIND[lg.k]||lg.mode||'נסיעה'} · ${hrsT(lg.hours||1)}`,s:`מ${a.he} ל${b.he}${ret?', ומשם עוזבים':''}`,d:lg.det||'',a:(alt.length?`אפשר גם: ${alt.join(' · ')}. `:'')+'אפשר לשנות בהמשך'});
-  const dur=W(Math.min(3400,1300+(lg.hours||1)*200));const t0=performance.now()+W(700);
+  const dur=W(Math.min(3400,1300+(lg.hours||1)*200));if(lg.k==='fly')setTimeout(()=>{if(TOUR)snd('takeoff');},W(700));const t0=performance.now()+W(700);
   const step=now=>{if(!TOUR)return;const f=Math.max(0,Math.min(1,(now-t0)/dur)),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;const p=pth.getPointAtLength(len*e);place(p.x,p.y,kk);pth.style.strokeDashoffset=String(len*(1-e));pth.style.strokeDasharray=String(len);
    if(f<1)TOUR.raf=requestAnimationFrame(step);else TOUR.t=setTimeout(next,W(900));};
   TOUR.raf=requestAnimationFrame(step);};
