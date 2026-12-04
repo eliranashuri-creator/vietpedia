@@ -1587,7 +1587,7 @@ function decState(d){const id=d.id,A=ATT(d);
  const inR=R.stops.some(z=>z.id===id),lkE=inR&&!doOk&&!PEEK.has(id),lkT=lkE&&!foodLover(),LKS=need===1?'נפתח אחרי החלטה על עוד מקום אחד':`נפתח אחרי החלטה על עוד ${need} מקומות`;
  const S=[
   {k:'do',t:'מה עושים',ok:doOk,pend:doOk?left:0,sum:!doOk?(need===1?'עוד החלטה אחת וזה סגור':`עוד ${need} החלטות וזה סגור`):must+maybe?`${must} חובה${maybe?` · ${maybe} אם יהיה זמן`:''}${left?` · ${left} ממתינים`:''}`:'הכל "לא מעניין"'},
-  {k:'stay',t:'איפה ישנים',ok:(!!stay&&stay!=='later')||!hasH,wait:stay==='later',sum:stay==='booked'?'הוזמן ✓':stay==='chosen'?hs.h:stay==='later'?'אחליט אחר כך':'לבחור מלון'},
+  {k:'stay',t:'איפה ישנים',ok:!!stay||!hasH,wait:stay==='later',sum:stay==='booked'?'הוזמן ✓':stay==='chosen'?hs.h:stay==='later'?'אחליט אחר כך':'לבחור מלון'},
   {k:'taste',t:'מה טועמים',opt:1,lock:lkT,ok:!lkT&&(tN>0||!DS.length),sum:lkT?LKS:tN?(tN===1?'מנה אחת ברשימה':`${tN} מנות ברשימה`):!DS.length?(DIET()==='cert'?'אוכל כשר בלבד':'אין מנות שמתאימות'):'אפשר לבחור בהמשך'},
   {k:'eat',t:'איפה אוכלים',opt:1,lock:lkE,ok:!lkE&&(E.length>0||DIET()==='cert'),sum:lkE?LKS:E.length?`${eM} אסור לפספס${eB?` · ${eB} אם יהיה זמן`:''}`:DIET()==='cert'?'כשר: '+KL[kosLv(d)][0]:(autoEat(d)[0]?'יש המלצה שלנו':'אפשר לבחור בהמשך')}];
  const C=S.filter(x=>!x.opt);return {lkE,lkT,need,doOk,S,C,done:C.filter(x=>x.ok).length,core:C.length,left,must,maybe,no,stay,hs};}
@@ -1851,8 +1851,8 @@ function hDates(d){const today=new Date();today.setHours(12,0,0,0);
  return{ci:iso(ci),n:Math.max(1,Math.round(recDays(d).n)),set:0,guess:!(prof&&prof.d1)};}
 const coOf=h=>{const z=new Date(h.ci+'T12:00');z.setDate(z.getDate()+h.n);return iso(z);};
 const fmtD=t=>new Date(t+'T12:00').toLocaleDateString('he-IL',{day:'numeric',month:'short'});
-function bk(q,tier,hd){const p=party();let u='https://www.booking.com/searchresults.he.html?ss='+encodeURIComponent(q)+'&group_adults='+p.ad+'&no_rooms='+Math.max(1,Math.min(p.ad,(prof&&prof.rooms)||1))+'&group_children='+p.ch.length+p.ch.map(a=>'&age='+a).join('');
- if(hd)u+='&checkin='+hd.ci+'&checkout='+coOf(hd);
+function bk(q,tier,hd){const p=party();{const AREA={'Ho Chi Minh City District 1':'District 1, Ho Chi Minh City','Hanoi Old Quarter':'Old Quarter, Hanoi'};q=AREA[q]||q.replace(', Ho Chi Minh City District 1',', Ho Chi Minh City').replace(', Hanoi Old Quarter',', Hanoi');}let u='https://www.booking.com/searchresults.he.html?ss='+encodeURIComponent(q)+'&group_adults='+p.ad+'&no_rooms='+Math.max(1,Math.min(p.ad,(prof&&prof.rooms)||1))+'&group_children='+p.ch.length+p.ch.map(a=>'&age='+a).join('');
+ if(hd){const co=coOf(hd),Y=x=>x.slice(0,4),M=x=>+x.slice(5,7),Dd=x=>+x.slice(8,10);u+='&checkin='+hd.ci+'&checkout='+co+'&checkin_year='+Y(hd.ci)+'&checkin_month='+M(hd.ci)+'&checkin_monthday='+Dd(hd.ci)+'&checkout_year='+Y(co)+'&checkout_month='+M(co)+'&checkout_monthday='+Dd(co);}
  if(tier)u+='&nflt='+encodeURIComponent('price=USD-'+PRICE[tier]+'-1');if(AFF.bookingAid)u+='&aid='+encodeURIComponent(AFF.bookingAid);return u;}
 let htier=null;
 function hotels(d){
@@ -1878,11 +1878,17 @@ function hotels(d){
  <form class="hown" data-hown><label for="hown-${d.id}">מצאתם מלון אחר?</label><div><input id="hown-${d.id}" type="text" maxlength="80" placeholder="שם המלון" autocomplete="off"><button type="submit" class="ghost sm">זה המלון שלי</button></div></form><p class="affn">קישורי שותפים: אם תזמינו דרכם, ייתכן שנקבל עמלה, בלי שום תוספת במחיר שלכם. <a href="disclosure.html" target="_blank">גילוי נאות</a></p>
  <p class="hnote">החיפוש נפתח ל-${p.ad} מבוגרים${p.ch.length?' ו-'+p.ch.length+' ילדים ותינוקות':''}. את מספר האורחים משנים בבוקינג. המחירים, הזמינות והתנאים נקבעים שם. זה קישור שותפים: ההזמנה לא עולה לכם יותר.</p>${fold?'</details>':''}</section>`;
 }
+// אחרי "אחליט אחר כך" על המלון: אם "מה עושים" כבר סגור, ממשיכים לבד ליעד הבא
+function destNext(d,msg){const st=decState(d);if(!st.S[0].ok){toastMsg(`${msg} נשאר לסגור את "מה עושים" ב${d.he}.`);setTimeout(()=>decGo('do'),500);return;}
+ const ri=R.stops.findIndex(s=>s.id===d.id),nx=ri>=0?R.stops[ri+1]:null;
+ if(!nx){toastMsg(`${msg} כל היעדים במסלול סגורים.`);return;}
+ const n=byId(nx.id);toastMsg(`${msg} עוברים ל${n.he}...`);
+ setTimeout(()=>{if(!curDest||curDest.id!==d.id||curView!=='dest')return;const r=RET;showDest(n);RET=r;const b=$('#dbar');if(b&&r)b.outerHTML=decBar(curDest);$('#panel').scrollTop=0;},1400);}
 function bindHotels(d){const re=()=>{const s=document.getElementById('hotels');const op=s.querySelector('.hmore[open]');s.outerHTML=hotels(d);bindHotels(d);if(op){const m=document.querySelector('#hotels .hmore');if(m)m.open=true;}};
  const hset=v=>{if(v)HSEL[d.id]=v;else delete HSEL[d.id];saveX();re();decBarUpd();};
  document.querySelectorAll('#hotels [data-hpick]').forEach(b=>b.onclick=()=>{const n=b.dataset.hpick;const y0=b.getBoundingClientRect().top;const keep=()=>{const nb=document.querySelector(`#hotels [data-hpick="${CSS.escape(n)}"]`);const P=$('#panel');if(nb&&P)P.scrollTop+=nb.getBoundingClientRect().top-y0;return nb;};if((HSEL[d.id]||{}).h===n){hset(null);keep();return;}hset({h:n});const nb=keep();addFx(nb||b,null,'המלון נשמר');});
  const on=(q,f)=>{const b=document.querySelector('#hotels '+q);if(b)b.onclick=f;};
- on('[data-hlater]',()=>{hset({later:1});toastMsg('נשמר להמשך. זה יחכה לכם במרכז ההזמנות.');});
+ on('[data-hlater]',()=>{hset({later:1});destNext(d,'המלון יחכה לכם במרכז ההזמנות.');});
  on('[data-hclear]',()=>{hset(null);const m=document.querySelector('#hotels .hmore');if(m)m.open=true;});
  on('[data-hunbook]',()=>{delete PS.booked[d.id];savePS();saveX();re();decBarUpd();});
  const hb=document.querySelector('#hotels [data-hbooked]');if(hb)hb.onchange=()=>{PS.booked[d.id]=1;savePS();saveX();re();decBarUpd();toastMsg('מעולה. אפשר לשמור את מספר האישור במרכז ההזמנות.');};
