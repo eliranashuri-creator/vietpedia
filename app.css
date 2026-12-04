@@ -2620,3 +2620,5 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 @media(max-width:980px){.studio.building .bmeter .lbox.lbx{width:70px;height:108px}}
 .lbox.lbx[data-mv="jump"]{animation:lbJ2 .7s cubic-bezier(.25,.8,.35,1) both,lbI 2.2s ease-in-out .7s infinite}
 @keyframes lbJ2{0%{transform:scale(1.06,.94)}40%{transform:translateY(-14px) scale(.97,1.04)}100%{transform:none}}
+
+.lintro.lwv{width:112px;animation:none;margin-top:4px}

@@ -156,6 +156,10 @@ function haptic(kind,sk2){snd(sk2||kind);try{if(matchMedia('(prefers-reduced-mot
 document.addEventListener('click',e=>{const t=e.target.closest('.opt,.chip,.mo,.mwr,.pctl button,.aty button,.tsp button,.rvopt,.balb,.savebtn,[data-nadj],[data-rv],[data-lk],[data-qs],[data-taste],.srb,li.rv,li.rvleg,li.rvfly,.vtourbtn,[data-tsp]');if(!t)return;
  const d=t.dataset.d||t.dataset.nadj||t.dataset.bal;haptic('tap',d==='1'||d==='+1'?'up':d==='-1'?'down':'tap');},true);
 /* לינו מונפש: רצף תנוחות (img/lino/anim-N.webp) עם תזמון לכל תנוחה, בלולאה. תנוחה מתחלפת עם "קפיצה" קטנה */
+// לינו מנופף וקופץ: 12 פריימים רציפים (wv-01..12), עם עצירה בעמידה בין סבב לסבב
+const WVSEQ=[[1,1600],[2,110],[3,110],[4,120],[5,170],[6,170],[5,160],[6,170],[7,130],[8,150],[9,110],[10,230],[11,150],[12,140]];
+function linoFlip(img){if(!img)return;const F={};for(let n=1;n<=12;n++){const i=new Image();i.src=`img/lino/wv-${String(n).padStart(2,'0')}.webp`;F[n]=i;}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let k=0;const step=()=>{if(!img.isConnected)return;const [n,ms]=WVSEQ[k%WVSEQ.length];k++;img.src=F[n].src;setTimeout(step,ms);};setTimeout(step,300);}
 // [תנוחה, משך במ"ש, תנועה]: המעבר בין תנוחות בהצלבה רכה, ולכל תנוחה תנועה משלה כדי שירגיש רציף
 const LSEQ=[[1,1100,'idle'],[2,1300,'wave'],[1,500,'idle'],[3,650,'jump'],[4,380,'land'],[1,900,'idle'],[5,1300,'wink'],[1,500,'idle'],[6,1500,'tilt'],[1,900,'idle']];
 // קופסת הצלבה: שתי תמונות מתחלפות ברכות, ותנועה לפי data-mv
@@ -467,10 +471,10 @@ function renderStep(){clearTimeout(sTimer);QVH=0;{const v0=$('#qviz');if(v0){v0.
  const viz=['intro','when','days','build','review'].includes(sk);setViz(viz);$('#quiz').dataset.s=sk;
  qb.scrollTop=0;
  if(sk==='intro'){vizClear();
-  qb.innerHTML=`<img class="lino lintro lanim" src="img/lino/anim-1.webp" alt="" aria-hidden="true"><p class="kick">${svg('spark')} סטודיו הטיול</p><h2>בואו נבנה לכם את וייטנאם</h2><p class="sub">כמה שאלות קצרות, ונבנה לכם מסלול שמתאים בדיוק לכם. קודם, היכרות קצרה עם המדינה:</p><button type="button" class="qbrowse" id="qbrowse">🗺️ רק להסתכל קודם על המפה והיעדים</button>
+  qb.innerHTML=`<img class="lino lintro lwv" src="img/lino/wv-01.webp" alt="" aria-hidden="true"><p class="kick">${svg('spark')} סטודיו הטיול</p><h2>בואו נבנה לכם את וייטנאם</h2><p class="sub">כמה שאלות קצרות, ונבנה לכם מסלול שמתאים בדיוק לכם. קודם, היכרות קצרה עם המדינה:</p><button type="button" class="qbrowse" id="qbrowse">🗺️ רק להסתכל קודם על המפה והיעדים</button>
   <div class="rgns">${Object.entries(RGN).map(([k,r])=>`<button type="button" class="rgn" data-r="${k}" style="--rc:${r.c}"><b>${r.t}<small>${r.s}</small></b><span>${r.d}</span></button>`).join('')}</div>
   <ul class="facts"><li><b>1,650</b><span>ק"מ מצפון לדרום</span></li><li><b>2</b><span>שעות טיסה מהאנוי להו צ'י מין</span></li><li><b>3</b><span>אזורי אקלים שונים</span></li></ul>`;
-  $('#qbrowse').onclick=()=>$('#qskip').click();linoAnim($('.lanim'));
+  $('#qbrowse').onclick=()=>$('#qskip').click();linoFlip($('.lwv'));
   const B=[...qb.querySelectorAll('.rgn')];let k=0;const on=r=>{B.forEach(b=>b.classList.toggle('on',b.dataset.r===r));vizRegions(r);};
   const cyc=()=>{on(['N','C','S'][k%3]);k++;sTimer=setTimeout(k<3?cyc:()=>{on(null);vizRegions('all');},k<3?2300:2300);};
   B.forEach(b=>{b.onmouseenter=b.onfocus=()=>{clearTimeout(sTimer);on(b.dataset.r);};b.onclick=()=>{clearTimeout(sTimer);const r=b.dataset.r;if(RZ===r){regZoom(null);on(null);vizRegions('all');}else{on(r);regZoom(r);}};});
