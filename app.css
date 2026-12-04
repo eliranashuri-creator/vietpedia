@@ -2326,3 +2326,35 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 .fpsep{position:relative;height:0;border-top:2px dashed rgba(156,184,180,.25);margin:18px -18px}
 .fpsep::before,.fpsep::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--deep,#05212a)}
 .fpsep::before{right:-10px}.fpsep::after{left:-10px}
+
+/* ספר הטיול בנייד: תצוגת קריאה זורמת בגודל אמיתי, במקום עמודי A4 מוקטנים */
+#bview.rd .bvwrap{padding:10px 0 40px}
+#bview.rd .bsz{width:auto!important;height:auto!important}
+#bview.rd .book{position:static;transform:none;width:auto}
+#bview.rd .bp{width:auto;min-height:0;padding:22px 18px 18px;margin:0 10px 14px;border-radius:16px}
+#bview.rd .cover{min-height:78svh;padding:0}
+#bview.rd .cover .cin{padding:0 22px 56px}#bview.rd .cover h1{font-size:56px}#bview.rd .cover .csub{font-size:18px}#bview.rd .cfoot{right:22px;bottom:18px}
+#bview.rd .bh h2{font-size:27px;margin-bottom:14px}
+#bview.rd .bp .lead{font-size:17px;line-height:1.65}
+#bview.rd .chap{padding-top:0}#bview.rd .chero{margin:0 -18px 18px;height:220px}#bview.rd .chero div{padding:0 18px 16px}#bview.rd .chero h2{font-size:34px}
+#bview.rd .tline b{font-size:17px}#bview.rd .tline small{font-size:14.5px}#bview.rd .tdn{width:64px;font-size:13.5px}#bview.rd .tth{display:none}
+#bview.rd .bbud{grid-template-columns:1fr}#bview.rd .bbud b{font-size:20px}#bview.rd .bbud span{font-size:14px}
+#bview.rd .stay{font-size:16px}
+#bview.rd .bday h3{font-size:21px}#bview.rd .bday h3 small{font-size:14px}
+#bview.rd .batt{flex-direction:column;gap:8px}#bview.rd .batt .aim{width:100%;height:170px}
+#bview.rd .batt b{font-size:18px}#bview.rd .batt p{font-size:16px;line-height:1.6}#bview.rd .batt small,#bview.rd .batt em{font-size:14px}
+#bview.rd .bchips span{font-size:14px}
+#bview.rd .bfood h3{font-size:21px}#bview.rd .bfood ul,#bview.rd .btips,#bview.rd .bchk{font-size:16px;line-height:1.65}
+#bview.rd .bdish{grid-template-columns:1fr 1fr}#bview.rd .bdish img{height:120px}#bview.rd .bdish b{font-size:15.5px}
+#bview.rd .bgrid{grid-template-columns:1fr;gap:6px}#bview.rd .bgrid h3{font-size:19px}#bview.rd .bgrid p{font-size:16px}
+#bview.rd .bphr{font-size:15px}#bview.rd .bphr td{padding:7px 3px}
+#bview.rd .bnote{font-size:14px}#bview.rd .bcred ul{columns:1;font-size:13px}#bview.rd .bcrl p{font-size:13px}
+#bview.rd .barr,#bview.rd .bmaybe,#bview.rd .bkos{font-size:15.5px}
+#bview.rd .bbk{font-size:14.5px}
+#bview.rd .bpass{grid-template-columns:1fr}
+/* קישורים בספר: לחיצים, גם ב-PDF */
+.book a.blnk{color:#0b6b5e;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.book a.bnav{display:inline-flex;align-items:center;gap:4px;color:#0b6b5e;font-weight:700;text-decoration:none;border:1px solid #9fd3c6;border-radius:99px;padding:1px 10px;font-size:12.5px;background:#eef8f5}
+#bview.rd .book a.bnav{font-size:14.5px;padding:5px 14px}
+.book a.btel{color:#0b6b5e;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.bkos{display:flex;flex-direction:column;gap:2px;background:#fff6e2;border:1px solid #f2d79a;border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:14px}.bkos b{color:#0b3b42}
