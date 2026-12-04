@@ -151,7 +151,30 @@ function vnSvg(){const M=window.VP_VNMAP;if(!M)return '';const yN=vpx([0,RLAT.N]
  return `<svg class="vnmap" viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="מפת וייטנאם"><defs><clipPath id="vclip"><path d="${M.vn}"/></clipPath><radialGradient id="vsea" cx="70%" cy="40%" r="80%"><stop offset="0" stop-color="#0c4a55"/><stop offset="1" stop-color="#05212a"/></radialGradient><linearGradient id="vland" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b6b5e"/><stop offset=".5" stop-color="#22705a"/><stop offset="1" stop-color="#2a6a45"/></linearGradient><filter id="vglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
  <rect width="${M.W}" height="${M.H}" fill="url(#vsea)"/><path class="vnb" d="${M.nb}"/><path class="vland" d="${M.vn}"/>
  <g clip-path="url(#vclip)"><rect class="vrg" data-r="N" x="0" y="0" width="${M.W}" height="${yN.toFixed(1)}"/><rect class="vrg" data-r="C" x="0" y="${yN.toFixed(1)}" width="${M.W}" height="${(yC-yN).toFixed(1)}"/><rect class="vrg" data-r="S" x="0" y="${yC.toFixed(1)}" width="${M.W}" height="${(M.H-yC).toFixed(1)}"/></g>
- <path class="vcoast" d="${M.vn}"/><g class="vgrid" aria-hidden="true">${Array.from({length:14},(_,i)=>`<line x1="0" x2="${M.W}" y1="${(i+1)*M.H/15}" y2="${(i+1)*M.H/15}"/>`).join('')}${Array.from({length:8},(_,i)=>`<line y1="0" y2="${M.H}" x1="${(i+1)*M.W/9}" x2="${(i+1)*M.W/9}"/>`).join('')}</g><linearGradient id="vsw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fbf9b" stop-opacity="0"/><stop offset=".85" stop-color="#2fbf9b" stop-opacity=".28"/><stop offset="1" stop-color="#b9ffe9" stop-opacity=".9"/></linearGradient><rect class="vsweep" x="0" y="-120" width="${M.W}" height="120" fill="url(#vsw)"/><g class="vghost"></g>${CTY.filter(c=>!c[2]).map(([n,ll])=>{const [x,y]=vpx(ll);return `<text class="vcty" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${n}</text>`;}).join('')}<g class="vrt"></g><g class="vdots">${dots}</g><g class="vnums"></g></svg>`;}
+ <path class="vcoast" d="${M.vn}"/><g class="vgrid" aria-hidden="true">${Array.from({length:14},(_,i)=>`<line x1="0" x2="${M.W}" y1="${(i+1)*M.H/15}" y2="${(i+1)*M.H/15}"/>`).join('')}${Array.from({length:8},(_,i)=>`<line y1="0" y2="${M.H}" x1="${(i+1)*M.W/9}" x2="${(i+1)*M.W/9}"/>`).join('')}</g><linearGradient id="vsw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fbf9b" stop-opacity="0"/><stop offset=".85" stop-color="#2fbf9b" stop-opacity=".28"/><stop offset="1" stop-color="#b9ffe9" stop-opacity=".9"/></linearGradient><rect class="vsweep" x="0" y="-120" width="${M.W}" height="120" fill="url(#vsw)"/><g class="vghost"></g>${CTY.filter(c=>!c[2]).map(([n,ll])=>{const [x,y]=vpx(ll);return `<text class="vcty" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${n}</text>`;}).join('')}<g class="vrt"></g><g class="vdots">${dots}</g><g class="vnums"></g><g class="vwx" aria-hidden="true"></g></svg>`;}
+/* מזג האוויר על המפה בשלב "מתי נוסעים": אייקון מונפש לכל אזור לפי הממוצע הרב-שנתי (VP_CLIM) + טמפרטורת יום */
+const WXREP={N:'hanoi',C:'hoian',S:'hcmc'},WXPOS={N:[358,72],C:[372,276],S:[342,636]};
+const WXT={sun:'שמשי',hot:'חם ושמשי',part:'מעונן חלקית',mist:'אפור וטפטוף',cloud:'קריר ומעונן',showers:'מטחים קצרים',rain:'גשום',storm:'גשמים כבדים'};
+function wxType(r,m){const c=((window.VP_CLIM||{})[WXREP[r]]||[])[m-1];if(!c)return null;const [hi,lo,mm,dd]=c;
+ // ימי גשם בנתונים כוללים כל טפטוף, לכן הסיווג נשען בעיקר על כמות הגשם והחום
+ const t=mm>=300?'storm':mm>=150?(hi>=30?'showers':'rain'):mm>=80?'part':hi<=24?(dd>=8?'mist':'cloud'):(hi<=26&&dd>=10)?'part':hi>=33?'hot':'sun';return {t,hi,lo,mm};}
+function wxIcon(t){const sun=(cx,cy,r)=>`<g class="wsun" style="transform-origin:${cx}px ${cy}px"><g class="wrays">${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,x1=cx+Math.cos(a)*(r+4),y1=cy+Math.sin(a)*(r+4),x2=cx+Math.cos(a)*(r+9),y2=cy+Math.sin(a)*(r+9);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;}).join('')}</g><circle cx="${cx}" cy="${cy}" r="${r}" class="wdisc"/></g>`;
+ const cloud=(cls,dx=0,dy=0)=>`<path class="wcloud ${cls||''}" transform="translate(${dx} ${dy})" d="M-17 9h33a10 10 0 0 0 1-20 13 13 0 0 0-25-3 9 9 0 0 0-9 23z"/>`;
+ const drops=(n,cls)=>Array.from({length:n},(_,i)=>`<path class="wdrop ${cls||''}" style="animation-delay:${(i*.27).toFixed(2)}s" d="M${-11+i*7.5} 14q-2 4 0 5.5q2-1.5 0-5.5z"/>`).join('');
+ switch(t){
+  case 'sun':return sun(0,0,11);
+  case 'hot':return sun(0,-4,10)+`<path class="wheat" d="M-12 17q4-3 8 0t8 0t8 0"/><path class="wheat d2" d="M-9 23q4-3 8 0t8 0t8 0"/>`;
+  case 'part':return sun(8,-8,8)+cloud('',-2,4);
+  case 'cloud':return cloud('cool',0,0)+`<path class="wdrift" d="M-14 17h20"/>`;
+  case 'mist':return cloud('grey',0,-4)+`<path class="wdrift" d="M-16 12h26"/><path class="wdrift d2" d="M-10 18h24"/>`;
+  case 'showers':return sun(9,-9,7)+cloud('',-2,1)+drops(3);
+  case 'rain':return cloud('grey',0,-2)+drops(4);
+  case 'storm':return cloud('dark',0,-3)+`<path class="wbolt" d="M1 4l-6 9h5l-3 9 9-12h-5l3-6z"/>`+drops(3,'heavy');}
+ return '';}
+function vizWeather(m){const v=$('#qviz');if(!v)return;const g=v.querySelector('.vwx');if(!g)return;
+ if(!m){g.innerHTML='';return;}
+ g.innerHTML=['N','C','S'].map((r,k)=>{const w=wxType(r,m);if(!w)return '';const [x,y]=WXPOS[r];
+  return `<g class="wxr" style="animation-delay:${k*.12}s"><g transform="translate(${x} ${y}) scale(1.85)"><circle class="wbg" r="25"/>${wxIcon(w.t)}</g><text class="wtmp" x="${x}" y="${y+73}" text-anchor="middle">${w.hi}°</text><title>${RGN[r].t}: ${WXT[w.t]}, כ-${w.hi}° ביום</title></g>`;}).join('');}
 function vizRegions(mode,m){const v=$('#qviz');if(!v)return;v.querySelectorAll('.vrg').forEach(r=>{const k=r.dataset.r;let c='',o=0;
  if(mode==='season'&&m){const g=regScore(k,m);c=SVV[g][0];o=.42;}else if(mode&&mode===k){c=RGN[k].c;o=.5;}else if(mode==='all'){c=RGN[k].c;o=.28;}
  r.style.fill=c||'transparent';r.style.opacity=o;});
@@ -166,7 +189,7 @@ function vizRoute(anim){const v=$('#qviz');if(!v)return;const g=v.querySelector(
    h+=`<path class="vleg m-${sg.m}${ret?' ret':''}" pathLength="1" d="${d}" style="--c:${c};--d:${(T0+T*i).toFixed(2)}s"/>`;});}
  S.forEach((s,i)=>{const [x,y]=vpx(byId(s.id).ll);n+=`<g class="vnum" style="--d:${(T*i+.1).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${i+1}</text></g>`;});
  g.innerHTML=h;nu.innerHTML=n;v.classList.toggle('anim',!!anim);if(anim){void v.offsetWidth;v.classList.add('go');}}
-function vizClear(){const v=$('#qviz');if(!v)return;v.querySelectorAll('.vrt,.vnums').forEach(g=>g.innerHTML='');v.querySelectorAll('.vd').forEach(x=>x.classList.remove('on','off'));v.classList.remove('anim','go');}
+function vizClear(){const v=$('#qviz');if(!v)return;v.querySelectorAll('.vrt,.vnums,.vwx').forEach(g=>g.innerHTML='');v.querySelectorAll('.vd').forEach(x=>x.classList.remove('on','off'));v.classList.remove('anim','go');}
 function renderTrack(){const i=sIdx();const ci=SCH.findIndex(c=>c[1].includes(sk));
  $('#qtrack').innerHTML=SCH.map((c,k)=>`<li class="${k<ci?'done':k===ci?'cur':''}"${k===ci?' aria-current="step"':''}><i></i><span>${c[0]}</span></li>`).join('');
  const p=$('#qprog');if(p)p.style.width=Math.round(i/(SQ.length-1)*100)+'%';}
@@ -344,8 +367,8 @@ function whenStep(qb){vizClear();const m=+draft.month||0;const Z=window.VP_WXMON
  <div class="slegend" aria-hidden="true"><span>צפון · מרכז · דרום</span>${Object.values(SVV).map(v=>`<em><i style="background:${v[0]}"></i>${v[1]}</em>`).join('')}</div>
  <div id="mwx" class="mwx" aria-live="polite"></div>
  <details class="qdates"${draft.d1?' open':''}><summary>כבר יש לנו תאריכי טיסה</summary><div><label>נחיתה בווייטנאם<input type="date" id="qd1" value="${draft.d1||''}"></label><label>טיסה הביתה<input type="date" id="qd2" value="${draft.d2||''}"></label></div><p class="agehint" id="qderr"></p></details>`;
- const show=()=>{const mm=+draft.month||0;const box=$('#mwx');vizRegions(mm?'season':'all',mm);
-  box.innerHTML=mm?['N','C','S'].map(r=>{const g=regScore(r,mm);return `<div class="mwr"><b style="--rc:${SVV[g][0]}">${RGN[r].t} · ${SVV[g][1]}</b><p>${esc((Z[mm-1]||{})[r]||'')}</p></div>`;}).join(''):'';};
+ const show=()=>{const mm=+draft.month||0;const box=$('#mwx');vizRegions(mm?'season':'all',mm);vizWeather(mm);
+  box.innerHTML=mm?['N','C','S'].map(r=>{const g=regScore(r,mm);const w=wxType(r,mm);return `<div class="mwr" style="--rc:${SVV[g][0]}"><div class="mwh">${w?`<svg class="mwi" viewBox="-26 -26 52 52" aria-hidden="true"><g class="vwx">${wxIcon(w.t)}</g></svg>`:''}<div><h3>${RGN[r].t}</h3><span class="mws">${SVV[g][1]}</span>${w?`<span class="mwt">${WXT[w.t]} · ${w.lo}°-${w.hi}°</span>`:''}</div></div><p>${esc((Z[mm-1]||{})[r]||'')}</p></div>`;}).join(''):'';};
  qb.querySelectorAll('.mo').forEach(b=>b.onclick=()=>{draft.month=+b.dataset.m;qb.querySelectorAll('.mo').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});show();});
  const today=iso(new Date());$('#qd1').min=today;$('#qd2').min=today;
  const dd=()=>{const a=$('#qd1').value,b=$('#qd2').value;const e=$('#qderr');e.textContent='';
