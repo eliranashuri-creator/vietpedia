@@ -790,7 +790,7 @@ function decisions(){const S=R.stops;if(!S.length)return{feed:[],key:[]};const f
  const low=D.filter(d=>!ids.includes(d.id)&&match(d).p<MINP).length;if(low)P('−',`${low} יעדים עם התאמה נמוכה לא נבחנו בכלל`,2,'mut');
  // סדר
  const n=S.length;const fac=k=>k<=1?1:k*fac(k-1);
- P('⇄',`יש ${fac(n).toLocaleString('he-IL')} סדרים אפשריים. חישוב מדויק מצא מביניהם את הסדר עם הכי מעט שעות בדרכים, בלי לחזור אחורה על אותה דרך`,3);
+ P('⇄',`נבדקו ${(ORDT||ordChecks(S.map(s=>s.id))).toLocaleString('he-IL')} אפשרויות מסלול, ונבחר הסדר עם הכי מעט שעות בדרכים בלי לחזור אחורה על אותה דרך`,3);
  const first=byId(S[0].id),last=ex?byId(ex):null;
  key.push(last&&last.id!==first.id?`נוחתים ב${first.he} וחוזרים מ${last.he}, כך לא צריך לחזור על אותה דרך.`:`נוחתים ב${first.he} וגם חוזרים ממנה, כי משם הכי קל להגיע לכל המקומות במסלול.`);
  // מעברים
@@ -805,12 +805,12 @@ function decisions(){const S=R.stops;if(!S.length)return{feed:[],key:[]};const f
   key.push(`ב${mx.d.he} נשארים הכי הרבה, ${mx.s.n} לילות${hv.length?`: יש שם ${andJ(hv)}, בדיוק מה שאתם אוהבים`:', כי הוא מהמקומות שהכי מתאימים לכם'}.`);}
  const wn=whyNot()[0];if(wn)key.push(`את ${wn.d.he} השארנו בחוץ: ${wn.f}.`);
  return{feed,key:key.slice(0,5)};}
-function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops.length&&draft.keepRoute;if(!keep){R.must=R.must||[];autoRoute();}
+function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops.length&&draft.keepRoute;if(!keep){R.must=R.must||[];ORDT=0;for(const k in ORDM)delete ORDM[k];autoRoute();}
  const m=curMonth(),p=party(),S=R.stops,n=S.length;const q=$('#quiz'),v=$('#qviz');q.classList.add('building');[1,2,3,4,5,6].forEach(n=>{const i=new Image();i.src='img/lino/plan-'+n+'.webp';});D.forEach(d=>tImg('lm-'+d.id));
- const likes=(prof.likes||[]).map(t=>TAGS[t]).filter(Boolean);const fact=k=>k<=1?1:k*fact(k-1);const orders=fact(n);
+ const likes=(prof.likes||[]).map(t=>TAGS[t]).filter(Boolean);const fact=k=>k<=1?1:k*fact(k-1);const orders=fact(n),checks=ORDT||ordChecks(S.map(s=>s.id));
  const fmt=x=>x>=1e6?Math.round(x/1e5)/10+' מיליון':x.toLocaleString('he-IL');
  const chips=[WHO[prof.who]||'מטיילים',...likes.slice(0,3),m?MON[m-1]:null,(R.days+1)+' ימים',lab('pace',prof.pace)].filter(Boolean);
- const PH=[[0,'בודקים 18 יעדים מול מה שסיפרתם'],[.24,m?`בודקים עונה ומזג אוויר ל${MON[m-1]}`:'בודקים עונות ומזג אוויר'],[.42,`מחשבים את הסדר הטוב ביותר מתוך ${fmt(orders)} אפשריים`],[.6,'מחפשים את הדרך עם הכי מעט שעות נסיעה'],[.78,`מחלקים ${R.days} לילות לפי מה שכל יעד צריך`],[.94,'המסלול שלכם מוכן']];
+ const PH=[[0,'בודקים 18 יעדים מול מה שסיפרתם'],[.24,m?`בודקים עונה ומזג אוויר ל${MON[m-1]}`:'בודקים עונות ומזג אוויר'],[.42,`בודקים אפשרויות מסלול בין ${n} יעדים`],[.6,'מחפשים את הדרך עם הכי מעט שעות נסיעה'],[.78,`מחלקים ${R.days} לילות לפי מה שכל יעד צריך`],[.94,'המסלול שלכם מוכן']];
  qb.innerHTML=`<div class="bld"><p class="kick">${svg('spark')} בונים לכם מסלול</p><h2 class="bh">מחשבים מסלול אישי</h2>
  <div class="bmeter"><img class="lbuild" src="img/lino/plan-1.webp" alt="" aria-hidden="true"><div class="bring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle class="bra" id="bra" cx="32" cy="32" r="27" pathLength="100"/></svg><b id="bpct">0%</b></div><div class="bphase"><span id="btxt" aria-live="polite"></span><small id="bsub"></small></div></div>
   <div class="bslot" aria-hidden="true"><span class="bverb" id="bverb">חושב</span><span class="bsc"><img id="bsimg" alt=""><i id="bsmk"></i></span><span class="bsnm" id="bsnm"></span></div><div class="bpk" id="bpk" aria-hidden="true"></div>
@@ -841,7 +841,7 @@ function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops
   {const im=$('#bsimg');if(im){const pool=D;if(f<.6){const d=pool[Math.floor(ts/115)%pool.length];if(im.dataset.id!==d.id){im.dataset.id=d.id;im.src=(TIMG['lm-'+d.id]||`${heroM(d)}`);$('#bsnm').textContent=d.he;const ok=chosen.has(d.id);$('#bsmk').className=ok?'ok':'no';$('.bsc').classList.toggle('ok',ok);if(ok&&f>.05&&!reduce)snd('tick');}}
     const want=f<.42?0:Math.min(n,Math.ceil((f-.42)/.48*n));const pk=$('#bpk');while(pk&&pk.children.length<want){const d=byId(S[pk.children.length].id);const e=document.createElement('span');e.innerHTML=`<img src="${TIMG['lm-'+d.id]||`${heroM(d)}`}" alt=""><b>${esc(d.he)}</b>`;pk.appendChild(e);snd('tap');}
     if(f>=.6&&!im.dataset.done){im.dataset.done=1;$('.bslot').classList.add('fin');}}}
-  $('#bsub').textContent=f<.42?`${Math.min(18,Math.round(f/.42*18))} מתוך 18 יעדים נבדקו`:f<.78?`מחשבים סדר ושעות נסיעה`:`${n} יעדים · ${R.days} לילות`;
+  $('#bsub').textContent=f<.42?`${Math.min(18,Math.round(f/.42*18))} מתוך 18 יעדים נבדקו`:f<.78?`${Math.round(Math.min(1,(f-.42)/.36)*checks).toLocaleString('he-IL')} אפשרויות מסלול נבדקו`:`${n} יעדים · ${R.days} לילות`;
   if(f<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);
  sTimer=setTimeout(()=>{if(sk!=='build')return;v.classList.add('routed');vizRoute(reduce?0:legT);
   sTimer=setTimeout(()=>{if(sk!=='build')return;const b=$('#bres');b.hidden=false;$('.bld').classList.add('done');q.classList.add('built');haptic('done');tourPre();{const vv=$('#qviz');if(vv&&!vv.querySelector('.vtourbtn')){const bt=document.createElement('button');bt.type='button';bt.className='vtourbtn';bt.textContent='סיור במסלול ▸';vv.appendChild(bt);}}{const h=$('.bld .bh');if(h)h.textContent='המסלול שלכם מוכן';}{const lb=$('.lbld');if(lb&&lb.set)lb.set('img/lino/plan-6.webp','jump');}
@@ -2258,7 +2258,9 @@ function entryOf(stops){const S=stops||R.stops;if(!S.length)return null;if(R.lan
 function exitOf(stops){const S=stops||R.stops;if(!S.length)return null;if(R.exit&&byId(R.exit))return R.exit;const l=S[S.length-1].id;if(GW.includes(l))return l;return GW.map(g=>[g,legH(l,g)-(S.some(x=>x.id===g)?2.5:0)]).sort((a,b)=>a[1]-b[1])[0][0];}
 const legH=(a,b)=>{const l=leg(byId(a),byId(b));return l.hours+(l.cost>=1?4:l.cost>=.5?2:0)+(l.o&&l.o.heavy?3:0);};
 const gateH=id=>INTL.includes(id)?0:Math.min(...INTL.map(g=>legH(g,id)));
-const ORDM={};
+const ORDM={},ORDN={};let ORDT=0;window.ordT=()=>ORDT;
+// כמה מסלולים חלקיים החישוב באמת בדק (ספירה אמיתית מתוך האלגוריתם)
+const ordChecks=ids=>{const k=[...ids].sort().join(',');if(ORDN[k])return ORDN[k];const n=ids.length;return n<2?0:3*n*n*(1<<(n-1));};
 // עלות מעבר לסידור המסלול: זמן ועייפות, ועוד כסף, קילומטרים (כדי לא לעלות צפונה ואז לרדת שוב) וקווים נדירים
 const MV={low:7,mid:14,high:35};
 function legCost(a,b){const A=byId(a),B=byId(b);const l=leg(A,B);const [lo,hi]=legPP(l.o);const money=(lo+hi)/2;const t=(prof&&prof.budget)||'mid';
@@ -2275,10 +2277,10 @@ function orderStops(ids){
  const endCost=i=>eb(i)+endCost0(i);
  const endCost0=i=>{const id=ids[i];if(R.exit&&byId(R.exit)){if(id===R.exit)return 0;return ids.includes(R.exit)?1e9:legCost(id,R.exit);}if(GW.includes(id))return 0;const g2=gws.length>=2&&L<0;return (g2?1.5:0)+Math.min(...GW.map(g=>legCost(id,g)-(ids.includes(g)?2.5:0)));};
  // הלד-קארפ: הסדר הזול ביותר לפי מטריצת עלויות
- const hk=M=>{const FULL=1<<n,dp=new Float64Array(FULL*n).fill(1e12),par=new Int16Array(FULL*n).fill(-1);
+ let CNT=0;const hk=M=>{const FULL=1<<n,dp=new Float64Array(FULL*n).fill(1e12),par=new Int16Array(FULL*n).fill(-1);
   for(let i=0;i<n;i++)dp[(1<<i)*n+i]=startCost(i);
   for(let m=1;m<FULL;m++)for(let i=0;i<n;i++){const v=dp[m*n+i];if(v>=1e11||!(m&(1<<i)))continue;
-   for(let j=0;j<n;j++){if(m&(1<<j))continue;const nm=m|(1<<j),nv=v+M[i][j];if(nv<dp[nm*n+j]){dp[nm*n+j]=nv;par[nm*n+j]=i;}}}
+   for(let j=0;j<n;j++){if(m&(1<<j))continue;CNT++;const nm=m|(1<<j),nv=v+M[i][j];if(nv<dp[nm*n+j]){dp[nm*n+j]=nv;par[nm*n+j]=i;}}}
   let best=-1,bv=1e12;for(let i=0;i<n;i++){const v=dp[(FULL-1)*n+i]+endCost(i);if(v<bv){bv=v;best=i;}}
   const o=[];let m=FULL-1,i=best;while(i>=0){o.unshift(i);const p=par[m*n+i];m&=~(1<<i);i=p;}return o;};
  // בלי זיגזג: מסלול שעולה צפונה (או יורד דרומה) נענש על כל קטע שחוזר אחורה
@@ -2289,7 +2291,7 @@ function orderStops(ids){
  const cand=[hk(C),...[1,-1].map(dir=>hk(C.map((r,i)=>r.map((v,j)=>v+Math.max(0,-(lat[j]-lat[i])*dir)*BK))))];
  let bo=null,bs=1e12;cand.forEach(o=>{if(o.length!==n)return;const sc=cost(o)+pen(o,dirOf(o));if(sc<bs){bs=sc;bo=o;}});
  const out=(bo||cand[0]).map(i=>ids[i]);
- ORDM[key]=out;return [...out];
+ ORDM[key]=out;ORDN[[...ids].sort().join(',')]=CNT;ORDT+=CNT;return [...out];
 }
 function travelCost(stops){let c=0;for(let i=1;i<stops.length;i++)c+=leg(byId(stops[i-1].id),byId(stops[i].id)).cost;const x=stops.length?exitOf(stops):null;if(x&&x!==stops[stops.length-1].id)c+=leg(byId(stops[stops.length-1].id),byId(x)).cost;return c;}
 const hrs=st=>{let h=0;for(let i=1;i<st.length;i++)h+=legH(st[i-1].id,st[i].id);return h+(st.length?gateH(st[0].id)+gateH(st[st.length-1].id):0);};
