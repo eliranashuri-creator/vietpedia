@@ -2227,19 +2227,32 @@ function budDays(){const b=budget();const c=window.VP_BUDGET[b.t];const Z=sched(
  for(let n=1;n<=D;n++)rows.push({n,date:null,place:'',lodge:0,food:0,local:0,act:0,move:0,extra:0,mv:[]});
  const R0=n=>rows[Math.min(D,Math.max(1,n))-1];
  Z.items.forEach(it=>{if(it.type==='move')return;
-  const f=BLOC[it.d.id]||1;it.days.forEach((dd,j)=>{const r=R0(dd.n);r.place=it.d.he;r.did=it.d.id;r.date=dd.date;r.lodge+=c[0]*f;r.food+=c[1];r.local+=c[2];r.act+=j===0&&it.arr?c[3]*.4:c[3];});
+  const f=BLOC[it.d.id]||1;let q=[];try{q=[...bookPicks(it.d,it.s.n).L];}catch(e){}
+  it.days.forEach((dd,j)=>{const r=R0(dd.n);r.place=it.d.he;r.did=it.d.id;r.date=dd.date;r.lodge+=c[0]*f;r.food+=c[1];r.local+=c[2];r.act+=j===0&&it.arr?c[3]*.4:c[3];r.arr=r.arr||(j===0&&it.arr);
+   const cap=j===0&&it.lg?1:2;r.att=(r.att||[]).concat(q.splice(0,cap));if(j===it.days.length-1&&q.length)r.att=r.att.concat(q.splice(0));});
   if(it.lg&&it.from){const r=R0(it.day0);r.move+=legC(it.lg);r.mv.push({k:it.lg.k,m:it.lg.mode,from:it.from.he,to:it.d.he});}});
  {const h=Z.items.find(x=>x.home);const r=rows[D-1];if(!r.place){const last=Z.items.filter(x=>x.type==='stop').pop();r.place=last?last.d.he:'';r.did=last&&last.d.id;}r.food+=c[1]*.6;r.last=1;if(h){r.move+=legC(h.lg);r.mv.push({k:h.lg.k,m:h.lg.mode,from:h.from.he,to:h.to.he});}}
  rows[0].extra+=40;rows.forEach(r=>{r.sum=r.lodge+r.food+r.local+r.act+r.move+r.extra;});
- const tot=rows.reduce((a,r)=>a+r.sum,0)||1,k=b.per/tot;rows.forEach(r=>{r.sum*=k;});
+ const tot=rows.reduce((a,r)=>a+r.sum,0)||1,k=b.per/tot;rows.forEach(r=>{r.sum*=k;['lodge','food','local','act','move','extra'].forEach(x=>r[x]*=k);});
  const groups=[];rows.forEach(r=>{const g=groups[groups.length-1];if(g&&g.did===r.did&&!r.mv.length)g.rows.push(r);else groups.push({did:r.did,place:r.place,rows:[r]});});
  groups.forEach(g=>g.sum=g.rows.reduce((a,r)=>a+r.sum,0));
  return {rows,groups,avg:b.per/D,days:D,max:Math.max(...rows.map(r=>r.sum)),b};}
+function dayLines(r,book){const n=v=>Math.round(v).toLocaleString('he-IL');const T={low:'משתלם',mid:'נוח ומעוצב',high:'יוקרה'};const t=(prof&&prof.budget)||'mid';
+ const hs=r.did?(HSEL[r.did]||{}):{};const L=[];
+ if(r.lodge>=1)L.push(['לינה',hs.h?`${hs.h}${PS.booked[r.did]?' (הוזמן)':''}`:`מלון ברמת "${T[t]}", לחלק לאדם`,r.lodge]);
+ if(r.food>=1)L.push(['אוכל',r.last?'ארוחת בוקר וצהריים לפני הטיסה':'בוקר, צהריים וערב, כולל שתייה',r.food]);
+ if(r.act>=1)L.push(['אטרקציות',(r.att||[]).length?(r.att||[]).map(x=>x.n+(x.c?` (${x.c})`:'')).join(' · '):r.arr?'זמן חופשי אחרי ההגעה':'זמן חופשי או אטרקציה לבחירה',r.act]);
+ if(r.local>=1)L.push(['תחבורה בעיר','גראב, מוניות ואופנוע-מונית',r.local]);
+ r.mv.forEach(m=>L.push(['מעבר',`${m.m} מ${m.from} ל${m.to}`,r.move/Math.max(1,r.mv.length)]));
+ if(r.extra>=1)L.push(['ויזה ו-eSIM','ויזה אלקטרונית (כ-25 $) ו-eSIM לכל הטיול (כ-15 $)',r.extra]);
+ if(book)return `<p class="bdl">${L.map(l=>`${l[0]} <b dir="ltr">$${n(l[2])}</b>`).join(' · ')}</p>`;
+ return `<ul class="bdx">${L.map(l=>`<li><span><b>${esc(l[0])}</b><small>${esc(l[1])}</small></span><em dir="ltr">$${n(l[2])}</em></li>`).join('')}</ul>`;}
 function budDaysHTML(book){const X=budDays();const n=v=>Math.round(v).toLocaleString('he-IL');const has=!!(prof&&prof.d1);
  const dt=d=>has&&d?d.toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'}):'';
  const what=r=>[r.lodge&&!r.last?'לינה':'',r.food?'אוכל':'',r.act?'אטרקציות':'',...r.mv.map(m=>`${m.m} מ${m.from}`),r.extra?'ויזה ו-eSIM':'',r.last?'יום עזיבה':''].filter(Boolean).join(' · ');
  const body=X.groups.map(g=>`<div class="bdg"><div class="bdgh"><b>${esc(g.place)}</b><small>${g.rows.length>1?`ימים ${g.rows[0].n}-${g.rows[g.rows.length-1].n}`:`יום ${g.rows[0].n}`}</small><b dir="ltr">$${n(g.sum)}</b></div>
-  ${g.rows.map(r=>`<div class="bdr${r.mv.length?' mv':''}"><span class="bdn">יום ${r.n}${dt(r.date)?`<small>${esc(dt(r.date))}</small>`:''}</span><span class="bdb"><i style="width:${Math.max(6,Math.round(r.sum/X.max*100))}%"></i></span><b dir="ltr">$${n(r.sum)}</b><em>${esc(what(r))}</em></div>`).join('')}</div>`).join('');
+  ${g.rows.map(r=>{const head=`<span class="bdn">יום ${r.n}${dt(r.date)?`<small>${esc(dt(r.date))}</small>`:''}</span><span class="bdb"><i style="width:${Math.max(6,Math.round(r.sum/X.max*100))}%"></i></span><b dir="ltr">$${n(r.sum)}</b><em>${esc(what(r))}</em>`;
+   return book?`<div class="bdr${r.mv.length?' mv':''}">${head}</div>${dayLines(r,true)}`:`<details class="bdd"><summary><div class="bdr${r.mv.length?' mv':''}">${head}<i class="bdc" aria-hidden="true">⌄</i></div></summary>${dayLines(r)}</details>`;}).join('')}</div>`).join('');
  if(book)return `<div class="bkdays"><h3>לפי ימים <small>ממוצע כ-$${n(X.avg)} ליום לאדם</small></h3>${body}</div>`;
  return `<details class="bdays"><summary><span><b>פירוט לפי ימים</b><small>ממוצע כ-$${n(X.avg)} ליום לאדם · ${X.days} ימים</small></span><i aria-hidden="true">⌄</i></summary>${body}<p class="bdnote">לאדם, באמצע טווח ההערכה. ימי מעבר כוללים את מחיר הנסיעה, ולכן בולטים.</p></details>`;}
 function budgetBox(){const b=budget();const T={low:'משתלם',mid:'נוח ומעוצב',high:'יוקרה'};const L=['לינה','אוכל','תחבורה בעיר','אטרקציות','מעברים בין יעדים','ויזה ו-eSIM'];const n=v=>Math.round(v).toLocaleString('he-IL');
