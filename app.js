@@ -146,8 +146,31 @@ function snd(kind){if(!SND)return;try{
  else if(kind==='stop')tone(880,0,.18,.035,'sine');}catch(e){}}
 function sndSync(){const b=document.getElementById('qsnd');if(!b)return;b.setAttribute('aria-pressed',SND);b.classList.toggle('off',!SND);b.title=SND?'השתקת צלילים':'הפעלת צלילים';
  b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${SND?'<path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path class="w" d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;}
-document.addEventListener('click',e=>{const b=e.target.closest('#qsnd');if(!b)return;SND=!SND;try{localStorage.setItem('vp_snd',SND?'1':'0')}catch(x){}sndSync();if(SND)snd('tap');});
+document.addEventListener('click',e=>{const b=e.target.closest('#qsnd');if(!b)return;SND=!SND;if(!SND)tourMusic(false);else if(TOUR)tourMusic(true);try{localStorage.setItem('vp_snd',SND?'1':'0')}catch(x){}sndSync();if(SND)snd('tap');});
 setTimeout(sndSync,0);
+/* מוזיקת רקע לסיור: נוצרת בדפדפן בזמן אמת, בלי קובץ ובלי זכויות. סולם פנטטוני וייטנאמי, צלילי פריטה בסגנון דאן טראנה (ציתר),
+   מלודיה של חליל במבוק עם ויברטו, ורצפת צליל רכה. משתתקת עם כפתור הצלילים */
+const TM={on:false,g:null,iv:0,t:0,step:0};
+function tmPluck(c,out,f,t,v){const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(3200,t);lp.frequency.exponentialRampToValueAtTime(700,t+1.2);
+ o.type='triangle';o2.type='sine';o.frequency.setValueAtTime(f*1.012,t);o.frequency.exponentialRampToValueAtTime(f,t+.09);o2.frequency.setValueAtTime(f*2,t);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+2.2);const g2=c.createGain();g2.gain.value=.25;
+ o.connect(g);o2.connect(g2).connect(g);g.connect(lp).connect(out);o.start(t);o2.start(t);o.stop(t+2.3);o2.stop(t+2.3);}
+function tmFlute(c,out,f,t,d,v){const o=c.createOscillator(),g=c.createGain(),vib=c.createOscillator(),vg=c.createGain();o.type='sine';o.frequency.setValueAtTime(f*.985,t);o.frequency.linearRampToValueAtTime(f,t+.18);
+ vib.frequency.value=5.2;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.012,t+d*.5);vib.connect(vg).connect(o.frequency);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.setValueAtTime(v,t+d-.3);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(out);o.start(t);vib.start(t);o.stop(t+d+.05);vib.stop(t+d+.05);}
+function tmPad(c,out,f,t,d){[1,1.5,2].forEach((m,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*m;o.detune.value=i*4-4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035/(i+1),t+d*.4);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05);});}
+function tourMusic(on){const c=acx();if(!c)return;if(on){if(TM.on||!SND)return;TM.on=true;
+  TM.g=c.createGain();TM.g.gain.setValueAtTime(0,c.currentTime);TM.g.gain.linearRampToValueAtTime(.55,c.currentTime+2.5);TM.g.connect(c.destination);
+  const B=196;const SC=[1,9/8,4/3,3/2,5/3,2,9/4,8/3];// סולם פנטטוני (Bắc): דו רה פה סול לה
+  const MEL=[[4,2],[3,1],[5,1],[4,2],[2,2],[3,1],[1,1],[0,4],[2,2],[3,1],[4,1],[6,2],[5,1],[4,1],[3,4]];let mi=0;
+  const beat=60/70;TM.t=c.currentTime+.3;TM.step=0;
+  const sched=()=>{while(TM.t<c.currentTime+1.2){const st=TM.step;
+    if(st%16===0)tmPad(c,TM.g,B/2*(st%32===0?1:4/3),TM.t,beat*16);
+    const ar=[0,3,4,5,3,4][st%6];if(st%2===0||Math.random()<.35)tmPluck(c,TM.g,B*SC[ar]*(st%4===2?2:1),TM.t+(Math.random()*.02),.085);
+    if(st%4===0){const [n,l]=MEL[mi%MEL.length];if(st>=16)tmFlute(c,TM.g,B*2*SC[n],TM.t,beat*l*2*.95,.045);mi++;}
+    TM.t+=beat/2;TM.step++;}};
+  sched();TM.iv=setInterval(sched,250);}
+ else{if(!TM.on)return;TM.on=false;clearInterval(TM.iv);const g=TM.g;if(g){g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(0,c.currentTime+1.2);setTimeout(()=>{try{g.disconnect()}catch(e){}},1500);}}}
 let HPL=null,HPT=0;
 function haptic(kind,sk2){snd(sk2||kind);try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const now=performance.now();if(now-HPT<45)return;HPT=now;
  if(navigator.vibrate&&!/iPhone|iPad|iPod/.test(navigator.userAgent)){navigator.vibrate(kind==='done'?[14,70,22]:kind==='tick'?5:9);return;}
@@ -320,7 +343,7 @@ function vbAnim(svg,to,ms){const fr=(svg.getAttribute('viewBox')||'0 0 420 760')
  if(TOUR)cancelAnimationFrame(TOUR.vr);requestAnimationFrame(st);}
 function vbFit(pts,minW){const M=window.VP_VNMAP,W=M.W,H=M.H,ar=H/W;let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
  let w=Math.max(minW,(x1-x0)*1.7,(y1-y0)*1.5/ar);w=Math.min(W,w);const h=w*ar;let cx=(x0+x1)/2,cy=(y0+y1)/2;let x=Math.min(Math.max(0,cx-w/2),W-w),y=Math.min(Math.max(0,cy-h/2),H-h);return [x,y,w,h];}
-function vizTourStop(){if(!TOUR)return;cancelAnimationFrame(TOUR.raf);cancelAnimationFrame(TOUR.vr);clearTimeout(TOUR.t);clearTimeout(TOUR.t2);TOUR=null;{const sv=$('#qviz svg');const M=window.VP_VNMAP;if(sv&&M)sv.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);}const q=$('#quiz');q.classList.remove('tour');{const v=$('#qviz');if(v)v.classList.remove('tnight');}const g=$('#qviz .vtour');if(g)g.innerHTML='';const c=$('#qviz .tcap');if(c)c.remove();}
+function vizTourStop(){if(!TOUR)return;cancelAnimationFrame(TOUR.raf);cancelAnimationFrame(TOUR.vr);clearTimeout(TOUR.t);clearTimeout(TOUR.t2);TOUR=null;{const sv=$('#qviz svg');const M=window.VP_VNMAP;if(sv&&M)sv.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);}tourMusic(false);const q=$('#quiz');q.classList.remove('tour');{const v=$('#qviz');if(v)v.classList.remove('tnight');}const g=$('#qviz .vtour');if(g)g.innerHTML='';const c=$('#qviz .tcap');if(c)c.remove();}
 const TSPD=[['רגוע',2.1],['רגיל',1],['מהיר',.55]];let TSP=(()=>{try{let v=+localStorage.getItem('vp_tsp');if(v===1.6)v=2.1;return TSPD.some(x=>x[1]===v)?v:1;}catch(e){return 1;}})();
 const APID={HAN:'hanoi',DAD:'danang',SGN:'hcmc',PQC:'phuquoc',HUI:'hue',CXR:'nhatrang',DLI:'dalat',VDO:'halong',VCL:'hoian',UIH:'quynhon',VDH:'phongnha'};
 const apPt=(id)=>{const ap=apOf(id)||[];const d=byId(APID[ap[0]])||D.find(x=>x.he===ap[1])||byId(id);return{ap,d,p:vpx(d.ll)};};
@@ -400,7 +423,7 @@ function lmStamp(g,d,x,y,i){const id='lms'+(++LMN);const art=tImg('lm-'+d.id);co
  g.appendChild(el);return el;}
 function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return;if(TOUR){vizTourStop();return;}v.style.removeProperty('height');QVH=0;{const qb=$('#qbody');if(qb)qb.scrollTop=0;}
  const svg=v.querySelector('svg');vDeco(svg);Object.keys(VGL).forEach(k=>tImg('v-'+k));R.stops.forEach(s=>tImg('lm-'+s.id));
- q.classList.add('tour');const g=v.querySelector('.vtour')||svg.appendChild(document.createElementNS(NSV,'g'));g.setAttribute('class','vtour');g.innerHTML='';
+ tourMusic(true);q.classList.add('tour');const g=v.querySelector('.vtour')||svg.appendChild(document.createElementNS(NSV,'g'));g.setAttribute('class','vtour');g.innerHTML='';
  let cap=v.querySelector('.tcap');if(!cap){cap=document.createElement('div');cap.className='tcap';v.appendChild(cap);}
  cap.innerHTML=`<div class="tch"><span class="tcn"></span><div class="tsp" role="group" aria-label="מהירות הסיור">${TSPD.map(([t,f])=>`<button type="button" data-tsp="${f}" aria-pressed="${f===TSP}"${f===TSP?' class="on"':''}>${t}</button>`).join('')}</div><button type="button" class="tcx2" data-tstop aria-label="לסגור את הסיור">✕</button></div>
  <div class="tcb" aria-live="polite"><span class="tci"></span><div class="tcx"><b class="tct"></b><span class="tcs"></span><p class="tcd"></p><p class="tca"></p><button type="button" class="tcr" hidden>לצפות שוב ▸</button></div></div><div class="tbar"><i></i></div>`;
