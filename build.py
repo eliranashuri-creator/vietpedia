@@ -21,7 +21,7 @@ h=re.sub(r'app(\.min)?\.css\?v=\w+','app.min.css?v='+v,h)
 import json,subprocess as sp
 seo=sp.run(['node','-e',r'''global.window={};for(const f of ['data','content'])require('./'+f+'.js');const W=window;
 console.log(JSON.stringify(W.VP_DEST.map(d=>({id:d.id,he:d.he,en:d.en,blurb:d.blurb,region:d.region,ll:d.ll,do:((W.VP_CONTENT[d.id]||{}).do||[]).map(x=>x[0])}))))'''],capture_output=True,text=True,check=True).stdout
-D=json.loads(seo);U='https://eliranashuri-creator.github.io/vietpedia/'
+D=json.loads(seo);U='https://linotrip.com/'
 esc=lambda t:str(t or '').replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
 ld={'@context':'https://schema.org','@graph':[{'@type':'WebSite','name':'LinoTrip','url':U,'inLanguage':'he','description':'המדריך המקיף לווייטנאם למטייל הישראלי'},
  {'@type':'ItemList','name':'יעדים בווייטנאם','itemListElement':[{'@type':'ListItem','position':i+1,'item':{'@type':'TouristDestination','name':d['he'],'alternateName':d['en'],'description':d['blurb'],'geo':{'@type':'GeoCoordinates','latitude':d['ll'][1],'longitude':d['ll'][0]}}} for i,d in enumerate(D)]}]}

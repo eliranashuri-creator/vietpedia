@@ -10,7 +10,7 @@ export default {
   async fetch(req, env) {
     const o = req.headers.get('Origin') || '';
     const H = {
-      'Access-Control-Allow-Origin': ORIGINS.includes(o) || /^https:\/\/([a-z0-9-]+\.)?globemaestro\.[a-z]+$/.test(o) ? o : ORIGINS[0],
+      'Access-Control-Allow-Origin': ORIGINS.includes(o) || /^https:\/\/([a-z0-9-]+\.)?linotrip\.com$/.test(o) ? o : ORIGINS[0],
       'Access-Control-Allow-Methods': 'GET,PUT,POST,OPTIONS',
       'Access-Control-Allow-Headers': 'content-type',
       'Vary': 'Origin',

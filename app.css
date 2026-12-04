@@ -2880,3 +2880,4 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 .vwl li{display:flex;gap:10px;align-items:flex-start}.vwl img{width:76px;height:76px;object-fit:cover;border-radius:12px;flex:none}
 .vwl div{display:flex;flex-direction:column;gap:2px;min-width:0}.vwl small{color:var(--mist)}.vwl span{font-size:.88rem;line-height:1.4}
 .vwn{font-size:.85rem;color:var(--mist);margin:14px 0 8px}.vwc .cta{width:100%}
+.bkalt{font-size:.85rem;color:var(--mist);text-decoration:underline;padding:10px 2px;min-height:44px;display:inline-flex;align-items:center}

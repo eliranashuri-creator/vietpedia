@@ -11,7 +11,7 @@ window.VP_BOOK={
  xanh:['Xanh SM','https://www.xanhsm.com/'],
  oxalis:['Oxalis','https://oxalisadventure.com'],
  superdong:['Superdong','https://superdong.com.vn'],
- klook:['Klook','https://www.klook.com/en-US/'],
+ klook:['Klook','https://tp.media/r?campaign_id=137&marker=815182&p=4110&trs=611489&u=https%3A%2F%2Fwww.klook.com%2Fen-US%2F'],
  gyg:['GetYourGuide','https://www.getyourguide.com']
 };
 window.VP_GET={
