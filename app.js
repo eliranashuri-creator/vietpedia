@@ -106,6 +106,8 @@ const credit=k=>{const c=CR[k];return c?`צילום: ${esc(cleanBy(c.by))} · <a
 
 /* ---------- איזון לילות: מה קורה כשמוסיפים או מורידים לילה ---------- */
 let balLast=-1; // היעד שהמשתמש שינה עכשיו, לא מציעים לגעת בו
+// המסלול לא מאוזן: יותר לילות מהימים בטיול, או לילות שלמים פנויים
+function rvUnbal(){if(!R.stops.length)return false;const b=balInfo();return Math.ceil(b.diff-.25)>=1||Math.floor(-b.diff+.001)>=1;}
 function balInfo(){const used=total(R.stops),cap=R.days;const fixed=!!(prof&&prof.d1&&prof.d2set);return{used,cap,diff:used-cap,fixed,nights:R.stops.reduce((a,s)=>a+s.n,0)};}
 function balHTML(){if(!R.stops.length)return '';const b=balInfo();const over=Math.ceil(b.diff-.25),free=Math.floor(-b.diff+.001);
  const V=id=>value(byId(id),R.stops.filter(x=>x.id!==id).map(x=>x.id));
@@ -958,6 +960,7 @@ function ppUpd(){const e=ppEst();const n=v=>Math.round(v).toLocaleString('he-IL'
   if(PPL&&PPL!==key&&Math.abs(dlt)<10){el.classList.remove('ppfl');void el.offsetWidth;el.classList.add('ppfl');}});
  if(Math.abs(dlt)>=10)ppFly(dlt);
  PPL=key;PPM=e?(e.lo+e.hi)/2:null;
+ {const q=$('#quiz'),nb=$('#qnext');if(nb)nb.classList.toggle('unbal',!!(q&&!q.hidden&&sk==='review'&&rvUnbal()));}
  {const q=$('#quiz');if(q&&!q.hidden&&sk==='budget'){const qb=$('#qbody'),cur=draft.budget;const mid=t=>{const o=draft.budget;draft.budget=t;const r=ppEst();draft.budget=o;return r?(r.lo+r.hi)/2:0;};
   qb.querySelectorAll('.opt[data-v]').forEach(o=>{if(o.querySelector('.odl'))return;const t=o.dataset.v;const v=mid(t);if(!v)return;
    o.insertAdjacentHTML('beforeend',cur?(t===cur?'<em class="odl cur">הבחירה שלך</em>':odlTxt(v-mid(cur))):`<em class="odl eq"><bdi dir="ltr">~$${(Math.round(v/50)*50).toLocaleString('he-IL')}</bdi> לאדם לכל הטיול</em>`);});}}}
@@ -1061,6 +1064,9 @@ const chabadOk=id=>['cert','near'].includes(((((window.VP_CONTENT||{})[id]||{}).
 function next(){
  if(NEED[sk]&&!draft[sk]){$('#qnext').animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260});{let q=$('#qerr');if(!q){q=document.createElement('p');q.id='qerr';q.className='qerr';q.setAttribute('role','alert');$('#qnav').before(q);}q.textContent='בחרו אחת מהאפשרויות כדי להמשיך';clearTimeout(q._t);q.hidden=false;q._t=setTimeout(()=>{q.hidden=true;},2600);}return;}
  if(sk==='when'&&$('#qderr')&&$('#qderr').textContent)return;
+ if(sk==='review'&&rvUnbal()){$('#qnext').animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260});haptic('warn');
+  const b=$('#qbody .bal');if(b){b.scrollIntoView({behavior:'smooth',block:'center'});b.classList.remove('balfl');void b.offsetWidth;b.classList.add('balfl');}
+  {let q=$('#qerr');if(!q){q=document.createElement('p');q.id='qerr';q.className='qerr';q.setAttribute('role','alert');$('#qnav').before(q);}const bi=balInfo();q.textContent=bi.diff>0?'קודם מאזנים את המסלול: יש יותר לילות ממה שיש בטיול':'קודם מאזנים את המסלול: נשארו לילות פנויים';clearTimeout(q._t);q.hidden=false;q._t=setTimeout(()=>{q.hidden=true;},3200);}return;}
  if(sk==='booked'&&draft.fbook==='yes'&&!(draft.fland&&draft.fexit&&draft.d1&&draft.d2)){const e=$('#fberr');if(e)e.textContent='בוחרים שדה נחיתה, שדה המראה ושני התאריכים. אם עוד לא בטוחים, בוחרים "עוד לא".';return;}
  let i=sIdx();if(i>=SQ.length-1)return;do{i++;}while(i<SQ.length-1&&skipStep(SQ[i]));sk=SQ[i];renderStep();say(($('#qbody h2')||{}).textContent||'');
 }

@@ -2805,3 +2805,6 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 .tetleg{margin:6px 0 2px;padding:7px 10px;border-radius:10px;background:rgba(255,120,90,.1);border:1px dashed rgba(255,120,90,.4);font-size:12.5px;color:#ffd0c2}
 .tetbox,.tetleg{grid-column:1/-1;width:auto}
 .logo .lhead{height:46px}
+#qnext.unbal{filter:saturate(.35) brightness(.8);box-shadow:none}
+.bal.balfl{animation:balfl 1.2s ease}
+@keyframes balfl{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px rgba(245,165,36,.75)}60%{box-shadow:0 0 0 1px rgba(245,165,36,.3)}}
