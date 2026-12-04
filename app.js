@@ -845,7 +845,7 @@ function buildStep(qb){$('#qnav').hidden=true;commitProfile();const keep=R.stops
   if(f<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);
  sTimer=setTimeout(()=>{if(sk!=='build')return;v.classList.add('routed');vizRoute(reduce?0:legT);
   sTimer=setTimeout(()=>{if(sk!=='build')return;const b=$('#bres');b.hidden=false;$('.bld').classList.add('done');q.classList.add('built');haptic('done');tourPre();{const vv=$('#qviz');if(vv&&!vv.querySelector('.vtourbtn')){const bt=document.createElement('button');bt.type='button';bt.className='vtourbtn';bt.textContent='סיור במסלול ▸';vv.appendChild(bt);}}{const h=$('.bld .bh');if(h)h.textContent='המסלול שלכם מוכן';}{const lb=$('.lbld');if(lb&&lb.set)lb.set('img/lino/plan-6.webp','jump');}
-   b.innerHTML=`<b>${n} יעדים · ${R.days+1} ימים · ${R.days} לילות</b><span>${S.map(s=>byId(s.id).he).join(' ← ')}${ex&&ex!==S[n-1].id?` ← ✈ ${byId(ex).he}`:''}</span>${DEC.key.length?`<h4>למה דווקא כך</h4><ul class="bkey">${DEC.key.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:''}${(()=>{let U=[];try{U=bookItems().filter(it=>it.g===1&&it.href);}catch(e){}{const A=U.filter(it=>it.aff);const T=[];for(const st of R.stops){const d=byId(st.id);const t=d&&fitTours(d)[0];if(t)T.push({t:t.t,sub:`${esc(d.he)} · ★ ${t.r} · מ-$${t.p}`,href:tourUrl(t),cta:'להזמנה',aff:true,sc:t.r+Math.log10(1+parseFloat(String(t.n).replace(/[^\d.]/g,''))*(/K/.test(t.n)?1000:1))});}T.sort((a,b)=>b.sc-a.sc);U=[...A,...T,...U.filter(it=>!it.aff)].slice(0,3);}return U.length?`<h4>נגמר מהר: מה להזמין ראשון</h4><ul class="bfast">${U.map(it=>`<li><span><b>${esc(it.t)}</b><small>${it.sub}</small></span><a class="hbtn sm" href="${esc(it.href)}" target="_blank" rel="${it.aff?'sponsored ':''}noopener">${esc(it.cta||'להזמנה')} ↗</a></li>`).join('')}</ul><p class="bfair">${esc(FAIRP)}</p>`:'';})()}`;
+   b.innerHTML=`<b>${n} יעדים · ${R.days+1} ימים · ${R.days} לילות</b><span>${S.map(s=>byId(s.id).he).join(' ← ')}${ex&&ex!==S[n-1].id?` ← ✈ ${byId(ex).he}`:''}</span>${DEC.key.length?`<h4>למה דווקא כך</h4><ul class="bkey">${DEC.key.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:''}${fastBox('fly')}`;
    b.scrollIntoView({block:'nearest',behavior:'smooth'});$('#qnav').hidden=false;$('#qnext').textContent='לראות את המסלול ←';$('#qnext').focus({preventScroll:true});say('המסלול מוכן: '+S.map(s=>byId(s.id).he).join(', '));},(reduce?.1:n*legT+.9)*1000);},tRoute*1000);}
 const WHO_IC={solo:'solo',backpackers:'backpack',romantic:'heart',couple:'couple',family:'family',friends:'friends',seniors:'senior'};
 // עוברים על המסלול: למה כל יעד, מה יש שם, וכמה לילות
@@ -1840,6 +1840,9 @@ const AFF={gyg:'',bookingAid:'',skyscanner:'',esim:'',visaForm:'https://tally.so
 /* Travelpayouts (פרויקט LinoTrip). קישור רגיל עובר דרך tp.media, והמטייל מגיע לאותו עמוד בדיוק */
 const TPM={k:[137,4110],av:[100,4114],ai:[541,8310],kt:[1,647],wp:[627,8919],ys:[224,5998],bb:[57,1767]};
 const tpU=(k,u)=>{const c=TPM[k];return c?`https://tp.media/r?campaign_id=${c[0]}&marker=815182&p=${c[1]}&trs=611489&u=${encodeURIComponent(u)}`:u;};
+/* 12Go: התוכנית ב-Travelpayouts עדיין בבדיקה. כשתאושר מוסיפים ל-TPM את tw:[44,<p>] וכל הקישורים יעברו דרך המעקב */
+const t12=u=>TPM.tw?tpU('tw',u):u;
+if(window.VP_BOOK&&window.VP_BOOK['12go'])window.VP_BOOK['12go'][1]=t12(window.VP_BOOK['12go'][1]);
 const klookQ=q=>tpU('k','https://www.klook.com/en-US/search/result/?query='+encodeURIComponent(q)); // visaLive: להדליק אחרי פרסום הטופס וחיבור תשלום
 AFF.esim=tpU('ys','https://yesim.tech/country/vietnam/');
 const esimA=(t='eSIM לווייטנאם (Yesim)')=>`<a class="linkbtn" href="${esc(AFF.esim)}" target="_blank" rel="sponsored noopener">${t} ↗</a>`;
@@ -2735,13 +2738,27 @@ const tourFor=(x,d)=>TOURS(d).find(t=>t.a.includes(x.i));
 const actUrl=(x,d)=>tourFor(x,d)?tourUrl(tourFor(x,d)):AFF.gyg?'https://www.getyourguide.com/s/?q='+encodeURIComponent((x.q||x.n)+' '+d.en)+'&partner_id='+encodeURIComponent(AFF.gyg):klookQ((x.q||x.n)+' '+d.en);
 /* 12Go: קישור ישיר למסלול, עם תאריך הנסיעה ומספר הנוסעים */
 const G12={hanoi:'hanoi',halong:'halong-bay',ninhbinh:'ninh-binh',sapa:'sapa',hagiang:'ha-giang',caobang:'cao-bang',phongnha:'phong-nha',hue:'hue',danang:'da-nang',hoian:'hoi-an',quynhon:'quy-nhon',nhatrang:'nha-trang',dalat:'da-lat',muine:'mui-ne',hcmc:'ho-chi-minh-city',mekong:'can-tho',phuquoc:'phu-quoc',condao:'con-dao'};
-function g12(a,b){const x=G12[a.id],y=G12[b.id];if(!x||!y)return '';let dt='';
- if(prof&&prof.d1){try{const S=sched();const it=S.items.find(i=>i.type==='move'&&i.from&&i.from.id===a.id&&i.to.id===b.id);if(it)dt=iso(it.date);else{const k=S.stays.findIndex((x,j)=>x.id===b.id&&j&&S.stays[j-1].id===a.id);if(k>0)dt=S.stays[k].ci;}}catch(e){}}
+function legDate(a,b){let dt='';if(prof&&prof.d1){try{const S=sched();const it=S.items.find(i=>i.type==='move'&&i.from&&i.from.id===a.id&&i.to.id===b.id);if(it)dt=iso(it.date);else{const k=S.stays.findIndex((x,j)=>x.id===b.id&&j&&S.stays[j-1].id===a.id);if(k>0)dt=S.stays[k].ci;}}catch(e){}}return dt;}
+/* טיסה פנימית ב-Aviasales (עמלה דרך Travelpayouts) */
+function avDom(a,b){const f=apOf(a.id)[0],t=apOf(b.id)[0];if(!f||!t||f===t)return '';const dt=legDate(a,b);if(!dt)return tpU('av','https://www.aviasales.com/');let n=1;try{const p=party();n=Math.max(1,p.ad+p.ch.filter(c=>c>=2).length);}catch(e){}return tpU('av',`https://www.aviasales.com/search/${f}${dt.slice(8,10)}${dt.slice(5,7)}${t}${n}`);}
+function g12(a,b){const x=G12[a.id],y=G12[b.id];if(!x||!y)return '';const dt=legDate(a,b);
  let n=1;try{const p=party();n=Math.max(1,p.ad+p.ch.filter(c=>c>=2).length);}catch(e){}
- return `https://12go.asia/en/travel/${x}/${y}?${dt?'date='+dt+'&':''}people=${n}`;}
+ return t12(`https://12go.asia/he/travel/${x}/${y}?${dt?'date='+dt+'&':''}people=${n}`);}
 function flyLinks(a,b){const sk=skyUrl();const go=prof&&prof.d1?addD(prof.d1,-1):'';const back=prof&&prof.d1?tripEnd():'';
- if(a[0]!==b[0]||!go)return {href:sk,cta:'חיפוש טיסות ב-Skyscanner',alt:go?null:[tpU('av','https://www.aviasales.com/'),'או ב-Aviasales']};
- return {href:tpU('av',avUrl(a[0],go,back)),cta:'חיפוש טיסות',alt:[sk,'להשוואה ב-Skyscanner']};}
+ if(!go)return {href:tpU('av','https://www.aviasales.com/'),cta:'חיפוש טיסות (Aviasales)',alt:[sk,'להשוואה ב-Skyscanner']};
+ if(a[0]!==b[0])return {href:tpU('av',avUrl(a[0],go,'')),cta:`הלוך ל${a[1]} (Aviasales)`,alt:[tpU('av',avBack(b[0],back)),`חזור מ${b[1]} (Aviasales)`]};
+ return {href:tpU('av',avUrl(a[0],go,back)),cta:'חיפוש טיסות (Aviasales)',alt:[sk,'להשוואה ב-Skyscanner']};}
+function avBack(from,d){const p=party();const kids=p.ch.filter(a=>a>=2).length,inf=p.ch.filter(a=>a<2).length;const[y,m,dd]=d.split('-');return 'https://www.aviasales.com/search/'+from+dd+m+'TLV'+p.ad+(kids||inf?''+kids+inf:'');}
+
+/* "נגמר מהר": אחרי בניית המסלול - רק טיסות; אחרי שבחרו מה עושים - סיורים ואטרקציות */
+function fastBox(mode){let U=[];try{U=bookItems().filter(it=>it.href&&!isOk(it));}catch(e){}
+ if(mode==='fly'){U=U.filter(it=>it.k==='fly'||(it.k.startsWith('l:')&&it.ic==='plane'&&it.g===1)).slice(0,3);if(!U.length)return '';
+  return `<h4>קודם כל: הטיסות</h4><ul class="bfast">${U.map(fastLi).join('')}</ul><p class="bfair">מחירי הטיסות עולים ככל שמתקרבים לתאריך, ולכן כדאי לסגור אותן ראשונות. בשלב הבא בוחרים מה עושים בכל יעד.</p>`;}
+ const A=U.filter(it=>it.k.startsWith('a:')&&it.g===1);const T=[];
+ for(const st of R.stops){const d=byId(st.id);const t=d&&fitTours(d)[0];if(t)T.push({k:'t:'+t.k,t:t.t,sub:`${esc(d.he)} · ★ ${t.r} · מ-$${t.p}`,href:tourUrl(t),cta:'להזמנה',aff:true,sc:t.r+Math.log10(1+parseFloat(String(t.n).replace(/[^\d.]/g,''))*(/K/.test(t.n)?1000:1))});}
+ T.sort((a,b)=>b.sc-a.sc);const L=[...A,...T].slice(0,3);if(!L.length)return '';
+ return `<div class="bfbox"><h4>נגמר מהר: מה להזמין ראשון</h4><ul class="bfast">${L.map(fastLi).join('')}</ul><p class="bfair">${esc(FAIRP)}</p></div>`;}
+const fastLi=it=>`<li><span><b>${esc(it.t)}</b><small>${it.sub}</small></span><span class="bfa"><a class="hbtn sm" href="${esc(it.href)}" target="_blank" rel="${it.aff?'sponsored ':''}noopener">${esc(it.cta||'להזמנה')} ↗</a>${it.alt?`<a class="bkalt" href="${esc(it.alt[0])}" target="_blank" rel="sponsored noopener">${esc(it.alt[1])} ↗</a>`:''}</span></li>`;
 function bookItems(){const L=[];const B=window.VP_BOOK||{};const X=window.VP_FOODX||{};const ids=tripIds();
  if(R.stops.length){const a=apOf(entryOf()),b=apOf(exitOf());L.push({g:1,k:'fly',ic:'plane',t:'טיסה לווייטנאם',sub:`${a[1]}${a[0]!==b[0]?' · חזרה מ'+b[1]:''}${prof&&prof.d1?' · '+fmtD(prof.d1):''}`,ok:!!PS.prep.fly,...flyLinks(a,b),aff:true});}
  if(R.stops.length){const a1=byId(entryOf());L.push({g:2,k:'sim',ic:'link',t:'eSIM לגלישה',sub:'מתקינים לפני הטיסה, ויש אינטרנט כבר בנחיתה',ok:!!PS.prep.sim,href:tpU('ys','https://yesim.tech/country/vietnam/'),cta:'eSIM לווייטנאם (Yesim)',aff:true});
@@ -2758,6 +2775,9 @@ function bookItems(){const L=[];const B=window.VP_BOOK||{};const X=window.VP_FOO
   L.push({g:u==='urgent'?1:2,k:ck,ic:'star',t:x.n,sub:`${d.he} · ${lv==='must'?'★ חובה':'אם יהיה זמן'}${x.dp&&x.dp.buy?' · '+esc(x.dp.buy.split('. ')[0]):''}`,ok:!!(CONF[ck]&&CONF[ck].ok),href:actUrl(x,d),cta:'כרטיסים וסיורים',aff:true});});
   Object.entries(EAT[id]||{}).forEach(([n,v])=>{const x=X[n];if(!x||!x.b)return;const ck='r:'+id+':'+n;
    L.push({g:x.b===2?1:3,k:ck,ic:'food',t:n,ltr:1,sub:`${d.he} · ${(v.lv||'must')==='must'?'★ אסור לפספס':'אם יהיה זמן'} · ${x.b===2?'חובה להזמין מראש':'מומלץ להזמין'}${x.n?' · '+esc(x.n):''}`,ok:!!(CONF[ck]&&CONF[ck].ok),href:gmaps(n+' '+d.en),cta:'פרטים והזמנה'});});});
+
+ // טיסות פנימיות: קודם Aviasales (עם עמלה), חברת התעופה כחלופה
+ L.forEach(it=>{if(!it.k.startsWith('l:')||it.ic!=='plane')return;const[x,y]=it.k.slice(2).split('>').map(byId);const av=x&&y?avDom(x,y):'';if(!av)return;it.alt=it.href?[it.href,it.cta||'אתר חברת התעופה']:it.alt;it.href=av;it.cta='חיפוש טיסה (Aviasales)';it.aff=true;});
  return L;}
 const isOk=it=>it.k==='fly'?!!PS.prep.fly:it.k==='sim'?!!PS.prep.sim:it.k.startsWith('h:')?!!PS.booked[it.k.slice(2)]:it.k.startsWith('l:')?!!PS.legs[it.k.slice(2)]:!!(CONF[it.k]&&CONF[it.k].ok);
 function setOk(k,v){if(k==='fly'){if(v){PS.prep.fly=1;delete PS.flyLater;}else delete PS.prep.fly;}else if(k==='sim'){if(v)PS.prep.sim=1;else delete PS.prep.sim;}else if(k.startsWith('h:')){if(v)PS.booked[k.slice(2)]=1;else delete PS.booked[k.slice(2)];}else if(k.startsWith('l:')){if(v)PS.legs[k.slice(2)]=1;else delete PS.legs[k.slice(2)];}
@@ -2765,13 +2785,36 @@ function setOk(k,v){if(k==='fly'){if(v){PS.prep.fly=1;delete PS.flyLater;}else d
 function bookTab(){const L=bookItems();if(!L.length)return `<div class="tempty"><p>כאן יופיע כל מה שצריך להזמין: טיסה, מלונות, מעברים, סיורים ומסעדות שדורשות הזמנה. זה נבנה מתוך מה שבחרתם.</p><button type="button" class="cta" data-tt="plan">לתכנון ←</button></div>`;
  const done=L.filter(isOk).length;const G=[[1,'קודם כל','נגמר מהר או קובע את כל השאר'],[2,'לפני הטיסה','כדאי לסגור מראש, בלי לחץ'],[3,'אפשר גם במקום','מומלץ להזמין, אבל אפשר יום-יומיים לפני']];
  const row=it=>{const ok=isOk(it),c=(CONF[it.k]||{}).c||'';return `<li class="bki${ok?' ok':''}"><span class="bic" aria-hidden="true">${svg(it.ic)}</span><div class="bkb"><b${it.ltr?' dir="auto"':''}>${esc(it.t)}</b><small>${it.sub}</small>
-  <div class="bka">${!ok&&it.href?`<a class="hbtn sm" href="${esc(it.href)}" target="_blank" rel="${it.aff?'sponsored ':''}noopener">${esc(it.cta)} ↗</a>`:''}${!ok&&it.alt?`<a class="bkalt" href="${esc(it.alt[0])}" target="_blank" rel="noopener">${esc(it.alt[1])} ↗</a>`:''}${!ok&&it.pick?`<button type="button" class="ghost sm" data-dopen="${it.pick}|stay">לבחירת מלון ←</button>`:''}<label class="pchk"><input type="checkbox" data-bok="${esc(it.k)}"${ok?' checked':''}> הוזמן</label></div>
+  <div class="bka">${!ok&&it.href?`<a class="hbtn sm" href="${esc(it.href)}" target="_blank" rel="${it.aff?'sponsored ':''}noopener">${esc(it.cta)} ↗</a>`:''}${!ok&&it.alt?`<a class="bkalt" href="${esc(it.alt[0])}" target="_blank" rel="${it.aff?'sponsored ':''}noopener">${esc(it.alt[1])} ↗</a>`:''}${!ok&&it.pick?`<button type="button" class="ghost sm" data-dopen="${it.pick}|stay">לבחירת מלון ←</button>`:''}<label class="pchk"><input type="checkbox" data-bok="${esc(it.k)}"${ok?' checked':''}> הוזמן</label></div>
   ${ok&&it.k==='fly'?flyForm():''}${ok?`<label class="bconf"><span>מספר אישור</span><input type="text" inputmode="text" maxlength="40" value="${esc(c)}" data-bconf="${esc(it.k)}" placeholder="לא חובה" autocomplete="off"></label>`:''}</div></li>`;};
  return `${dateNudge('התאריכים כאן לדוגמה. עם תאריך נחיתה, כל המלונות והקישורים מתעדכנים לתאריכים הנכונים.')}<div class="bkhead"><div class="pbar"><i style="width:${Math.round(done/L.length*100)}%"></i></div><p><b>${done} מתוך ${L.length}</b> הוזמנו</p></div>
  ${G.map(([g,t,s])=>{const I=L.filter(x=>x.g===g);if(!I.length)return '';const I2=[...I.filter(x=>!isOk(x)),...I.filter(isOk)];return `<section class="bkg"><h3>${t} <small>${s}</small></h3><ul class="bkl">${I2.map(row).join('')}</ul></section>`;}).join('')}
  <p class="affn">חלק מהקישורים הם קישורי שותפים: אם תזמינו דרכם, ייתכן שנקבל עמלה, בלי שום תוספת במחיר שלכם. <a href="disclosure.html" target="_blank">גילוי נאות</a></p>
  <p class="pnote">ההזמנה נעשית באתר של הספק ולפי התנאים שלו. כאן רק מסמנים מה סגור ושומרים את מספר האישור.</p>`;}
 
+
+/* ---------- "להזמין": כל ההזמנות במקום אחד, מכל מסך ---------- */
+function bookHub(){const has=R.stops.length>0;let L=[];try{L=has?bookItems():[];}catch(e){}
+ const card=(ic,t,s,u,c,alt)=>u?`<li class="bhi"><span class="bic" aria-hidden="true">${svg(ic)}</span><div><b>${t}</b><small>${s}</small><span class="bha"><a class="hbtn sm" href="${esc(u)}" target="_blank" rel="sponsored noopener">${esc(c)} ↗</a>${alt?`<a class="bkalt" href="${esc(alt[0])}" target="_blank" rel="sponsored noopener">${esc(alt[1])} ↗</a>`:''}</span></div></li>`:'';
+ const sec=(h,x)=>x.trim()?`<section class="bhs"><h3>${h}</h3><ul>${x}</ul></section>`:'';
+ const fl=L.find(i=>i.k==='fly');
+ const pre=(fl?card('plane',esc(fl.t),fl.sub,fl.href,fl.cta,fl.alt):card('plane','טיסה לווייטנאם','משווים מחירים לכל שדות התעופה',tpU('av','https://www.aviasales.com/'),'חיפוש טיסות (Aviasales)'))
+  +card('link','eSIM לגלישה','מתקינים לפני הטיסה, ויש אינטרנט כבר בנחיתה',AFF.esim||tpU('ys','https://yesim.tech/country/vietnam/'),'eSIM לווייטנאם (Yesim)')
+  +card('car','הסעה מהשדה למלון','נהג מחכה עם שלט, מחיר סגור מראש',tpU('kt','https://kiwitaxi.com/'),'הזמנת הסעה (Kiwitaxi)');
+ const stays=has?R.stops.map(s=>{const d=byId(s.id);let hd=null;try{hd=hDates(d);}catch(e){}const u=klookHotels(s.id,hd);return u?card('house',`לינה ב${esc(d.he)}`,`${s.n} ${s.n===1?'לילה':'לילות'}${hd&&!hd.guess?' · '+fmtD(hd.ci):''}`,u,'מלונות פנויים'):'';}).join('')
+  :card('house','מלונות בכל וייטנאם','בוחרים עיר ותאריכים ורואים מה פנוי',klookHotels('hanoi'),'חיפוש מלונות');
+ const legs=L.filter(i=>i.k.startsWith('l:')&&i.href).map(i=>card(i.ic,esc(i.t),i.sub,i.href,i.cta,i.alt)).join('')
+  +(R.stops.some(s=>s.id==='hagiang')?'':card('car','אופנוע לשכירה','לרוכבים עם רישיון מתאים',tpU('bb','https://bikesbooking.com/en/rent-a-motorcycle-in-Hanoi/'),'השכרת אופנוע'))
+  +(L.find(i=>i.k==='bike')?card('car',esc(L.find(i=>i.k==='bike').t),L.find(i=>i.k==='bike').sub,L.find(i=>i.k==='bike').href,'השכרת אופנוע'):'')
+  +(has?'':card('bus','אוטובוסים, רכבות ומעבורות','כל הקווים בין הערים, עם מושבים ושעות',t12('https://12go.asia/he/travel/vietnam'),'חיפוש ב-12Go'));
+ const ids=has?[...new Set(R.stops.map(s=>s.id))]:['hanoi','halong','ninhbinh','hoian','danang','hcmc','phuquoc'];
+ const tours=ids.map(id=>{const d=byId(id);return d?fitTours(d).slice(0,has?2:1).map(t=>card('star',esc(t.t),`${esc(d.he)} · ★ ${t.r} (${esc(t.n)}) · ${esc(t.d)} · מ-$${t.p}`,tourUrl(t),'להזמנה')).join(''):'';}).join('');
+ const m=amOpen(`<h2 class="emh">להזמין</h2><p class="emsub">${has?'כל מה שצריך לטיול שבניתם, במקום אחד.':'כל מה שאפשר לסגור מראש לטיול בווייטנאם.'}</p>
+ <p class="bfair">${esc(FAIRP)}</p>
+ ${sec('לפני הטיסה',pre)}${sec(has?'לינה לפי המסלול':'לינה',stays)}${sec('נסיעות',legs)}${sec(has?'סיורים ואטרקציות במסלול':'סיורים ואטרקציות מבוקשים',tours)}
+ ${has?'<button type="button" class="ghost bhall" data-bhall>לרשימה המלאה ולסימון מה הוזמן ←</button>':''}
+ <p class="affn">חלק מהקישורים הם קישורי שותפים: אם תזמינו דרכם, ייתכן שנקבל עמלה, בלי שום תוספת במחיר שלכם. <a href="disclosure.html" target="_blank">גילוי נאות</a></p>`,'bhc');
+ const b=m.querySelector('[data-bhall]');if(b)b.onclick=()=>{m.hidden=true;document.body.classList.remove('lb-open');location.hash='#/plan/6';setTimeout(()=>{const t=document.querySelector('[data-tt="book"]');if(t)t.click();},500);};}
 /* ---------- כרטיס חירום: עובד גם בלי אינטרנט (הכל שמור במכשיר) ---------- */
 const EMK='vp_emerg';const emG=()=>{try{return JSON.parse(localStorage.getItem(EMK)||'{}')}catch(e){return {}}};
 function amOpen(html,cls){let m=document.getElementById('am');if(!m){m=document.createElement('div');m.id='am';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m);}
@@ -3181,7 +3224,7 @@ function bkTL(){const d1=prof&&prof.d1;const ids=R.stops.map(s=>s.id);const L=[]
 document.addEventListener('change',e=>{const b=e.target.closest('[data-bt]');if(!b)return;const k=b.dataset.bt;PS.bt=PS.bt||{};
  if(['visa','fly','ins','sim'].includes(k)){if(b.checked)PS.prep[k]=1;else delete PS.prep[k];document.querySelectorAll(`[data-prep="${k}"]`).forEach(x=>{x.checked=b.checked;x.closest('li').classList.toggle('ok',b.checked);});}
  else{if(b.checked)PS.bt[k]=1;else delete PS.bt[k];}savePS();const li=b.closest('li');li.classList.toggle('ok',b.checked);if(b.checked)li.classList.remove('late');});
-function step5(){return `${bkTL()}<h3 class="pph">ההכנות מהבית</h3><ul class="pprep">${PREP.map(p=>`<li class="${PS.prep[p[0]]?'ok':''}"><label><input type="checkbox" data-prep="${p[0]}"${PS.prep[p[0]]?' checked':''}><b>${p[1]}</b></label><small>${bd(p[2])}</small><button type="button" class="linkbtn" data-tip="${p[3]}">איך עושים ←</button>${p[0]==='fly'&&!PS.prep.fly?`<button type="button" class="linkbtn" data-step="4">לתאריכים ולחיפוש טיסה ←</button>`:''}${p[0]==='sim'&&!PS.prep.sim?esimA():''}${p[0]==='visa'&&AFF.visaLive?`<a class="linkbtn" href="${esc(AFF.visaForm)}" target="_blank" rel="noopener">או: נמלא את הוויזה בשבילכם ↗</a>`:''}</li>`).join('')}</ul>`;}
+function step5(){return `${fastBox('do')}${bkTL()}<h3 class="pph">ההכנות מהבית</h3><ul class="pprep">${PREP.map(p=>`<li class="${PS.prep[p[0]]?'ok':''}"><label><input type="checkbox" data-prep="${p[0]}"${PS.prep[p[0]]?' checked':''}><b>${p[1]}</b></label><small>${bd(p[2])}</small><button type="button" class="linkbtn" data-tip="${p[3]}">איך עושים ←</button>${p[0]==='fly'&&!PS.prep.fly?`<button type="button" class="linkbtn" data-step="4">לתאריכים ולחיפוש טיסה ←</button>`:''}${p[0]==='sim'&&!PS.prep.sim?esimA():''}${p[0]==='visa'&&AFF.visaLive?`<a class="linkbtn" href="${esc(AFF.visaForm)}" target="_blank" rel="noopener">או: נמלא את הוויזה בשבילכם ↗</a>`:''}</li>`).join('')}</ul>`;}
 function showPlan(n,keep){n=Math.max(0,Math.min(6,+n||0));if(!keep)coach('p'+n);say(n?'שלב '+n+': '+STEPN[n].t:'כל שלבי התכנון');RET=null;const y0=$('#panel').scrollTop;
  if(n===2){showRoute();return;}if(n===6){showTrip();return;}
  const el=openPanel();setView('plan'+n);curDest=null;clearPois();markTab('plan');setHash(n?'#/plan/'+n:'#/plan');
@@ -3649,6 +3692,7 @@ function sRun(q){const r=$('#sres');q=nrm(q);if(!q){r.innerHTML='<div class="lno
   if(x.tip){document.querySelector('.tab[data-view=tips]').click();setTimeout(()=>{const t=document.getElementById('t-'+x.tip);if(t){t.open=true;t.scrollIntoView({behavior:'smooth'});}},80);return;}
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view==='map'));showDest(x.d);
   setTimeout(()=>{if(x.i!=null){const li=document.querySelector(`#pdest .todo li[data-i="${x.i}"]`);if(li){li.click();li.scrollIntoView({behavior:'smooth',block:'center'});}}else if(x.sec){document.querySelector('#pdest '+x.sec)?.scrollIntoView({behavior:'smooth'});}},350);});}
+{const hb=$('#hubBtn');if(hb)hb.onclick=()=>bookHub();}
 $('#srchBtn').onclick=()=>{$('#sbox').hidden=false;$('#sq').value='';$('#sres').innerHTML='';setTimeout(()=>$('#sq').focus(),30);};
 $('#sx').onclick=()=>$('#sbox').hidden=true;$('#sbox').onclick=e=>{if(e.target.id==='sbox')$('#sbox').hidden=true;};
 $('#sq').oninput=e=>sRun(e.target.value);$('#sq').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();$('#sbox').hidden=true;$('#srchBtn').focus();return;}if(e.key==='Enter'){e.preventDefault();sRun(e.target.value);const f=$('#sres [data-si]');if(f)f.click();}};document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sbox').hidden=true;});

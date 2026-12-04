@@ -2927,3 +2927,18 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 .bfair{font-size:14px;color:var(--gold);margin:6px 0 0;line-height:1.5}
 .btours{margin:10px 0;padding:10px 12px;border:1px solid #d8cfb8;border-radius:10px}
 .btours h3{margin:0 0 6px;font-size:15px}.btours ul{margin:0;padding-inline-start:18px}.btours li{margin:4px 0}
+/* כפתור "להזמין" בכותרת ומרכז ההזמנות */
+.hub{display:flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:999px;border:0;background:var(--gold);color:#1a1205;font:700 15px Assistant,sans-serif;cursor:pointer;flex:none;box-shadow:0 4px 14px rgba(245,165,36,.28)}
+.hub svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hub:focus-visible{outline:2px solid var(--rice);outline-offset:2px}
+@media(max-width:640px){.hub{order:1;height:38px;padding:0 11px;font-size:14px}.hub+.srch{margin-inline-start:0}.hub{margin-inline-start:auto}}
+.bhc .bfair{margin:0 0 6px}
+.bhs h3{margin:16px 0 8px;font-size:16px}
+.bhs ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.bhi{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--edge);border-radius:12px;padding:10px 12px}
+.bhi>div{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.bhi small{color:var(--mist);font-size:13px;line-height:1.4}
+.bha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:5px}
+.bhall{margin:14px 0 4px;width:100%}
+.bfbox{margin:0 0 18px;padding:12px 14px;border:1px solid rgba(245,165,36,.35);border-radius:14px}.bfbox h4{margin:0 0 4px;color:var(--gold)}
+.bfa{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}

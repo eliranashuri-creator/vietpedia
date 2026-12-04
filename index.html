@@ -24,9 +24,9 @@
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="app.min.css?v=d691ec3c">
+<link rel="stylesheet" href="app.min.css?v=b0b73fbe">
 <script defer src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
-<script defer src="bundle.js?v=d691ec3c"></script>
+<script defer src="bundle.js?v=b0b73fbe"></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true"></div>
@@ -45,6 +45,7 @@
     <button class="tab" data-view="trip"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12v13H6zM9 7V4h6v3"/></svg><span>הטיול שלי</span><b class="tcount" id="tcount" hidden></b></button>
   </nav>
   <div class="mode" role="group" aria-label="מצב שימוש באתר"><button type="button" data-mode="plan" aria-pressed="true" class="on">מסלול מלא</button><button type="button" data-mode="go" aria-pressed="false">יעד אחד</button></div>
+  <button class="hub" id="hubBtn" type="button" aria-label="להזמין: טיסה, לינה, סים, נסיעות וסיורים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>להזמין</span></button>
   <button class="srch" id="srchBtn" aria-label="חיפוש"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <button class="hpp" id="hpp" type="button" hidden></button>
   <button class="me" id="meBtn" type="button"><span class="dot"></span><span id="meLabel">מתחילים לתכנן</span></button>

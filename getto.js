@@ -2,7 +2,7 @@
 // זמנים ומחירים משוערים לאדם, לפי מצב 2026. המחיר העדכני תמיד באתר ההזמנה.
 // b = מפתח לאתר הזמנה מתוך VP_BOOK
 window.VP_BOOK={
- '12go':['12Go','https://12go.asia/en'],
+ '12go':['12Go','https://12go.asia/he'],
  vexere:['Vexere','https://vexere.com/en-US'],
  rail:['רכבות וייטנאם (האתר הרשמי)','https://dsvn.vn'],
  vna:['Vietnam Airlines','https://www.vietnamairlines.com'],
