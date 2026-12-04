@@ -1793,7 +1793,7 @@ function showPoiPanel(did,i){const h=attBody(did,i);if(!h)return;const d=byId(di
  P.querySelector('.pbk').onclick=close;bindAttImgs(P,d);
  if(mob){let y0=null;const hd=P.querySelector('.phd');hd.ontouchstart=e=>{y0=e.touches[0].clientY;};hd.ontouchend=e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>60)close();y0=null;};}
 }
-window.addEventListener('resize',()=>{if(poiOpen&&!document.getElementById('poid').hidden)showPoiPanel(poiOpen.did,poiOpen.i);});
+{let lw=innerWidth;window.addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;/* באנדרואיד שורת הכתובת משנה רק גובה בזמן גלילה: לא לצייר מחדש */if(poiOpen&&!document.getElementById('poid').hidden)showPoiPanel(poiOpen.did,poiOpen.i);});}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&poiOpen){const P=document.getElementById('poid');P&&P._close&&P._close();}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-am]');if(!b||e.target.closest('.gobm,.gora'))return;e.stopPropagation();const lb=document.getElementById('lb');if(lb&&!lb.hidden&&lb.contains(b))lb.querySelector('.lbx')?.click();const [did,i]=b.dataset.am.split('|');const d=byId(did),x=d&&ATT(d).find(a=>a.i===+i);if(x&&x.ll&&map&&typeof openPoi==='function'&&curDest&&curDest.id===did)openPoi(d,+i);else showPoiPanel(did,+i);},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('am');if(m&&!m.hidden){m.hidden=true;document.body.classList.remove('lb-open');}}});
@@ -3727,3 +3727,6 @@ addEventListener('hashchange',syHash);setTimeout(()=>{syHash();if(SY)syncPull();
 
 
 
+
+/* גובה סרגל הלשוניות למטה נמדד בפועל, כדי שגם עם טקסט מוגדל בהגדרות הטלפון שום דבר לא יעלה עליו */
+{const t=document.querySelector('.tabs');if(t&&'ResizeObserver' in window){const set=()=>{if(getComputedStyle(t).position!=='fixed'){document.documentElement.style.removeProperty('--bnav');return;}const h=Math.ceil(t.getBoundingClientRect().height);if(h>30)document.documentElement.style.setProperty('--bnav',h+'px');};new ResizeObserver(set).observe(t);addEventListener('resize',set);set();}}

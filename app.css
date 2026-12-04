@@ -2897,3 +2897,10 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 @keyframes tphin{to{opacity:1;transform:rotate(var(--r)) translateY(0) scale(1)}}
 @keyframes tphout{to{opacity:0;transform:rotate(var(--r)) translateY(20px) scale(.9)}}
 @media(prefers-reduced-motion:reduce){.tph figure{animation:none;opacity:1;transform:rotate(var(--r))}}
+/* טקסט מוגדל בהגדרות הנגישות: הלשוניות למטה מתכווצות במקום להיחתך */
+@media(max-width:980px){
+ .tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch}
+ .tab{min-width:0;height:auto;min-height:54px}
+ .tab>span:not(.tcount){display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .tab .tcount{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);margin:0}
+}
