@@ -2140,12 +2140,35 @@ function budget(){const B=window.VP_BUDGET;const t=(prof&&prof.budget)||'mid';co
  const extra=25+15;// ויזה אלקטרונית וכרטיס סים/eSIM
  const base=lodge+food+local+act+extra;const lo=Math.round((base*.88+tl)/10)*10,hi=Math.round((base*1.15+th)/10)*10;
  return {t,lo,hi,per:Math.round((lo+hi)/2),all:[lo*ppl,hi*ppl],ppl,fl,rides,nights,parts:[lodge,food,local,act,(tl+th)/2,extra],tr:[Math.round(tl),Math.round(th)]};}
+/* עלויות לפי ציר הזמן: כל יום בטיול, איפה ישנים, כמה עולה (לאדם), כולל ימי המעבר. מתואם לסכום הכולל */
+function budDays(){const b=budget();const c=window.VP_BUDGET[b.t];const Z=sched();const D=Math.max(1,Z.days||R.days+1);const rows=[];
+ const legC=l=>{const [x,y]=legPP(l&&l.o);return (x+y)/2;};
+ for(let n=1;n<=D;n++)rows.push({n,date:null,place:'',lodge:0,food:0,local:0,act:0,move:0,extra:0,mv:[]});
+ const R0=n=>rows[Math.min(D,Math.max(1,n))-1];
+ Z.items.forEach(it=>{if(it.type==='move')return;
+  const f=BLOC[it.d.id]||1;it.days.forEach((dd,j)=>{const r=R0(dd.n);r.place=it.d.he;r.did=it.d.id;r.date=dd.date;r.lodge+=c[0]*f;r.food+=c[1];r.local+=c[2];r.act+=j===0&&it.arr?c[3]*.4:c[3];});
+  if(it.lg&&it.from){const r=R0(it.day0);r.move+=legC(it.lg);r.mv.push({k:it.lg.k,m:it.lg.mode,from:it.from.he,to:it.d.he});}});
+ {const h=Z.items.find(x=>x.home);const r=rows[D-1];if(!r.place){const last=Z.items.filter(x=>x.type==='stop').pop();r.place=last?last.d.he:'';r.did=last&&last.d.id;}r.food+=c[1]*.6;r.last=1;if(h){r.move+=legC(h.lg);r.mv.push({k:h.lg.k,m:h.lg.mode,from:h.from.he,to:h.to.he});}}
+ rows[0].extra+=40;rows.forEach(r=>{r.sum=r.lodge+r.food+r.local+r.act+r.move+r.extra;});
+ const tot=rows.reduce((a,r)=>a+r.sum,0)||1,k=b.per/tot;rows.forEach(r=>{r.sum*=k;});
+ const groups=[];rows.forEach(r=>{const g=groups[groups.length-1];if(g&&g.did===r.did&&!r.mv.length)g.rows.push(r);else groups.push({did:r.did,place:r.place,rows:[r]});});
+ groups.forEach(g=>g.sum=g.rows.reduce((a,r)=>a+r.sum,0));
+ return {rows,groups,avg:b.per/D,days:D,max:Math.max(...rows.map(r=>r.sum)),b};}
+function budDaysHTML(book){const X=budDays();const n=v=>Math.round(v).toLocaleString('he-IL');const has=!!(prof&&prof.d1);
+ const dt=d=>has&&d?d.toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'}):'';
+ const what=r=>[r.lodge&&!r.last?'לינה':'',r.food?'אוכל':'',r.act?'אטרקציות':'',...r.mv.map(m=>`${m.m} מ${m.from}`),r.extra?'ויזה ו-eSIM':'',r.last?'יום עזיבה':''].filter(Boolean).join(' · ');
+ const body=X.groups.map(g=>`<div class="bdg"><div class="bdgh"><b>${esc(g.place)}</b><small>${g.rows.length>1?`ימים ${g.rows[0].n}-${g.rows[g.rows.length-1].n}`:`יום ${g.rows[0].n}`}</small><b dir="ltr">$${n(g.sum)}</b></div>
+  ${g.rows.map(r=>`<div class="bdr${r.mv.length?' mv':''}"><span class="bdn">יום ${r.n}${dt(r.date)?`<small>${esc(dt(r.date))}</small>`:''}</span><span class="bdb"><i style="width:${Math.max(6,Math.round(r.sum/X.max*100))}%"></i></span><b dir="ltr">$${n(r.sum)}</b><em>${esc(what(r))}</em></div>`).join('')}</div>`).join('');
+ if(book)return `<div class="bkdays"><h3>לפי ימים <small>ממוצע כ-$${n(X.avg)} ליום לאדם</small></h3>${body}</div>`;
+ return `<details class="bdays"><summary><span><b>פירוט לפי ימים</b><small>ממוצע כ-$${n(X.avg)} ליום לאדם · ${X.days} ימים</small></span><i aria-hidden="true">⌄</i></summary>${body}<p class="bdnote">לאדם, באמצע טווח ההערכה. ימי מעבר כוללים את מחיר הנסיעה, ולכן בולטים.</p></details>`;}
 function budgetBox(){const b=budget();const T={low:'משתלם',mid:'נוח ומעוצב',high:'יוקרה'};const L=['לינה','אוכל','תחבורה בעיר','אטרקציות','מעברים בין יעדים','ויזה ו-eSIM'];const n=v=>Math.round(v).toLocaleString('he-IL');
  const ils=v=>FX&&FX.r&&FX.r.ILS?n(Math.round(v*FX.r.ILS/10)*10):'';const tot=b.parts.reduce((a,x)=>a+x,0)||1;
  return `<section class="rbud"><h3>כמה זה יעלה, בערך</h3><p class="bwhat">כל מה שבתוך וייטנאם, לפי המסלול שלכם, הסגנון "${T[b.t]}" ומחירי המעברים שבחרתם. <b>לא כולל טיסות מישראל.</b></p>
  <div class="bnum"><b dir="ltr">$${n(b.lo)}-${n(b.hi)}</b><span>לאדם</span>${ils(b.lo)?`<span class="bils">כ-${ils(b.lo)}-${ils(b.hi)} ש"ח</span>`:''}${b.ppl>1?`<em>כ-${n(b.all[0])}-${n(b.all[1])} דולר ל-${b.ppl} מטיילים</em>`:''}</div>
  <div class="bbar" role="img" aria-label="חלוקת התקציב">${b.parts.map((x,i)=>`<i class="c${i}" style="flex:${x}"></i>`).join('')}</div>
+ <p class="bavg">ממוצע כ-<b dir="ltr">$${n(b.per/Math.max(1,(sched().days||R.days+1)))}</b> ליום לאדם</p>
  <ul class="blist">${b.parts.map((x,i)=>`<li><i class="c${i}"></i><span>${L[i]}</span><b dir="ltr">$${n(x)}</b><small>${Math.round(x/tot*100)}%</small></li>`).join('')}</ul>
+ ${budDaysHTML()}
  <div class="bfly"><span>✈ טיסות הלוך-חזור מישראל</span><b>כ-1,000-1,300 דולר לאדם</b><small>לא כלול בסכום למעלה. משתנה לפי עונה, חברה ועצירות.</small></div>
  <div class="btot"><span>הכל ביחד, כולל טיסות</span><b dir="ltr">~$${n(b.lo+1000)}-${n(b.hi+1300)}</b></div>
  <small>${b.nights} לילות, ${b.fl} טיסות פנים ו-${b.rides} נסיעות ארוכות. בלי ביטוח נסיעות. הערכה לפי מחירים לתיירים: בפועל משתנה לפי עונה ובחירות.</small>
@@ -2560,6 +2583,7 @@ function buildBook(){const B=bookDays();const p=party();const m=curMonth();const
   <ol class="tline">${B.items.filter(it=>!it.home).map(it=>it.type==='move'?`<li class="mv"><span class="tdn">יום ${it.day}</span><div><b>${esc(it.from.he)} ← ${esc(it.to.he)}</b><small>${esc(it.lg.mode)} · ${esc(it.lg.h)}</small></div></li>`
    :`<li><span class="tdn">${it.days.length>1?`ימים ${it.day0}-${it.day0+it.days.length-1}`:`יום ${it.day0}`}</span>${bookImg(photos(it.d)[0].s,'tth')}<div><b>${esc(it.d.he)}</b><small>${(()=>{const n=(B.stays[it.k]||{n:it.s.n}).n;return n+' '+(n===1?'לילה':'לילות');})()}${it.lg?` · מגיעים ב${esc(it.lg.mode)}, ${esc(it.lg.h)}`:''}${m&&(window.VP_CLIM||{})[it.d.id]?` · בערך ${window.VP_CLIM[it.d.id][m-1][0]}°/${window.VP_CLIM[it.d.id][m-1][1]}°`:''}</small></div></li>`).join('')}<li class="mv"><span class="tdn">יום ${B.days}</span><div><b>עוזבים את וייטנאם ✈</b><small>${(()=>{const h=B.items.find(x=>x.home);return [h?`קודם ${esc(h.lg.mode)} מ${esc(h.from.he)} ל${esc(h.to.he)}, ${esc(h.lg.h)}`:'',has?esc(fmtL(B.end)):''].filter(Boolean).join(' · ');})()}</small></div></li></ol>
   <div class="bbud"><div><span>בתוך וייטנאם, לאדם</span><b>כ-${bud.per.toLocaleString('he-IL')} $</b></div><div><span>טיסות הלוך-חזור מישראל</span><b>כ-1,000-1,300 $</b></div><div class="t"><span>הכל ביחד, לאדם</span><b>כ-${(bud.per+1000).toLocaleString('he-IL')}-${(bud.per+1300).toLocaleString('he-IL')} $</b></div></div>
+  ${budDaysHTML(true)}
   <p class="bnote">הערכה בלבד, לפי סגנון "${({low:'משתלם',mid:'נוח ומעוצב',high:'יוקרה'})[bud.t]}". המחירים בפועל משתנים לפי עונה ובחירות.</p></section>`;
  const chap=B.items.map(it=>{if(it.type==='move')return '';
   const d=it.d;const {L,M,mine}=bookPicks(d,it.s.n);const F=bookFood(d);const H=(window.VP_HOTELS||{})[d.id];const tier=(prof&&prof.budget)||'mid';const h=H&&(H.list.find(x=>x[0]===tier)||H.list.find(x=>x[0]!=="spec"));const hd=hDates(d);

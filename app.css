@@ -2359,3 +2359,27 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 .book a.btel{color:#0b6b5e;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .bkos{display:flex;flex-direction:column;gap:2px;background:#fff6e2;border:1px solid #f2d79a;border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:14px}.bkos b{color:#0b3b42}
 #qnext[hidden]{display:none!important}
+
+/* עלויות לפי ימים */
+.bavg{margin:4px 0 10px;font-size:14.5px;color:var(--mist)}.bavg b{color:var(--gold);font-size:16px}
+.bdays{margin:12px 0;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.03)}
+.bdays summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer}
+.bdays summary::-webkit-details-marker{display:none}
+.bdays summary b{display:block;font:700 15.5px Rubik,sans-serif;color:var(--rice)}.bdays summary small{display:block;color:var(--gold);font-size:13.5px;margin-top:2px}
+.bdays summary i{font-style:normal;color:var(--mist);transition:transform .2s}.bdays[open] summary i{transform:rotate(180deg)}
+.bdays .bdg{padding:4px 14px 8px;border-top:1px solid rgba(255,255,255,.07)}
+.bdgh{display:flex;align-items:baseline;gap:8px;padding:8px 0 4px}.bdgh b:first-child{font:700 15px Rubik,sans-serif;color:var(--rice)}.bdgh small{flex:1;color:var(--mist);font-size:13px}.bdgh b:last-child{color:var(--gold);font-size:14.5px}
+.bdr{display:grid;grid-template-columns:78px 1fr 56px;align-items:center;gap:4px 10px;padding:5px 0}
+.bdn{font-size:13.5px;color:var(--rice);font-weight:600}.bdn small{display:block;font-size:11.5px;color:var(--mist);font-weight:400}
+.bdb{height:8px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden}.bdb i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#2fbf9b,#7fe3c9)}
+.bdr.mv .bdb i{background:linear-gradient(90deg,#F5A524,#ffd27a)}
+.bdr b{font-size:14px;color:var(--rice);text-align:left}
+.bdr em{grid-column:1/-1;font-style:normal;font-size:12.5px;color:var(--mist);margin-top:-2px}
+.bdnote{margin:0;padding:8px 14px 12px;font-size:12.5px;color:var(--mist)}
+/* בספר */
+.bkdays{margin:14px 0 6px;break-inside:auto}.bkdays h3{font-size:18px;margin:0 0 6px}.bkdays h3 small{font:600 13px Assistant,sans-serif;color:#8a6a1e;margin-inline-start:8px}
+.bkdays .bdg{break-inside:avoid;border-top:1px solid #eee3cd;padding:2px 0 4px}
+.bkdays .bdgh b:first-child{color:#0b3b42}.bkdays .bdgh small{color:#6b7a7a}.bkdays .bdgh b:last-child{color:#c27a00}
+.bkdays .bdr{grid-template-columns:90px 1fr 60px;padding:3px 0}.bkdays .bdn{color:#1d2a2b}.bkdays .bdn small,.bkdays .bdr em{color:#6b7a7a}
+.bkdays .bdb{background:#f2ead8}.bkdays .bdr b{color:#0b3b42}
+#bview.rd .bkdays .bdr{grid-template-columns:76px 1fr 56px}#bview.rd .bkdays .bdr em{font-size:13.5px}#bview.rd .bkdays h3{font-size:20px}
