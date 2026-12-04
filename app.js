@@ -199,13 +199,24 @@ function vizRegions(mode,m){const v=$('#qviz');if(!v)return;v.querySelectorAll('
  if(mode==='season'&&m){const g=regScore(k,m);c=SVV[g][0];o=.42;}else if(mode&&mode===k){c=RGN[k].c;o=.5;}else if(mode==='all'){c=RGN[k].c;o=.28;}
  r.style.fill=c||'transparent';r.style.opacity=o;});
  v.querySelectorAll('.vd').forEach(g=>g.classList.toggle('lit',mode==='all'||mode==='season'||g.dataset.r===mode));}
+/* המפה המאוירת מפושטת, אז כביש שצמוד לגבול (קאו באנג, הא ג'יאנג, לאנג סון) יכול לצאת ממנה בציור.
+   נקודות נסיעה יבשתית שנופלות מחוץ לקו המדינה נמשכות פנימה לקו, כדי שהמסלול לא ייראה כאילו עובר בסין */
+let VPOLY=null;
+function vpoly(){if(VPOLY)return VPOLY;const M=window.VP_VNMAP;const L=[];let c=null;String(M&&M.vn||'').replace(/([MLZmlz])([^MLZmlz]*)/g,(_,k,a)=>{const n=a.trim().split(/[\s,]+/).filter(Boolean).map(Number);if(k==='M'||k==='m'){c=[];L.push(c);}for(let i=0;i+1<n.length;i+=2)c.push([n[i],n[i+1]]);});return VPOLY=L;}
+function vIn([x,y]){let r=false;for(const P of vpoly())for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)r=!r;}return r;}
+function vClamp(p){if(vIn(p))return p;const P=vpoly()[0];if(!P)return p;let best=null,bd=1e9;
+ for(let i=0,j=P.length-1;i<P.length;j=i++){const [ax,ay]=P[j],[bx,by]=P[i];const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1;let t=((p[0]-ax)*dx+(p[1]-ay)*dy)/l;t=Math.max(0,Math.min(1,t));const q=[ax+dx*t,ay+dy*t];const d=(q[0]-p[0])**2+(q[1]-p[1])**2;if(d<bd){bd=d;best=q;}}
+ if(!best||bd>30*30)return p;const d=Math.sqrt(bd)||1,ux=(best[0]-p[0])/d,uy=(best[1]-p[1])/d;const q=[best[0]+ux*1.6,best[1]+uy*1.6];return vIn(q)?q:best;}
+function segPx(sg){const P0=sg.c.map(vpx);if(sg.m==='fly'||sg.m==='sea'||P0.length<2)return P0;
+ const P=[P0[0]];for(let i=1;i<P0.length;i++){const a=P0[i-1],b=P0[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(d/4);for(let k=1;k<=n;k++)P.push([a[0]+(b[0]-a[0])*k/(n+1),a[1]+(b[1]-a[1])*k/(n+1)]);P.push(b);}
+ return P.map((p,i)=>i===0||i===P.length-1?p:vClamp(p));}
 // המסלול על המפה המאוירת, לפי הכבישים האמיתיים
 function vizRoute(anim){const v=$('#qviz');if(!v)return;const g=v.querySelector('.vrt'),nu=v.querySelector('.vnums');if(!g)return;g.innerHTML='';nu.innerHTML='';
  const S=R.stops;v.querySelectorAll('.vd').forEach(x=>{const i=S.findIndex(s=>s.id===x.dataset.id);x.classList.toggle('on',i>=0);x.classList.toggle('off',i<0);});
  const ex=exitOf();v.querySelectorAll('.vd').forEach(x=>{const on=ex&&x.dataset.id===ex&&!S.some(s=>s.id===ex);x.classList.toggle('exitd',!!on);if(on)x.classList.remove('off');});
  const T=anim?(typeof anim==='number'?anim:.55):0,T0=0;let h='',n='';
  for(const [a,b,i,ret] of legPairs()){const geo=legGeom(a,b);const c=ret?'#cfd9d6':LEGC[(i-1)%LEGC.length];
-  geo.seg.forEach(sg=>{const d='M'+sg.c.map(p=>vpx(p).map(z=>z.toFixed(1)).join(',')).join('L');
+  geo.seg.forEach(sg=>{const d='M'+segPx(sg).map(p=>p.map(z=>z.toFixed(1)).join(',')).join('L');
    h+=`<path class="vleg m-${sg.m}${ret?' ret':''}" data-i="${i}" pathLength="1" d="${d}" style="--c:${c};--d:${(T0+T*i).toFixed(2)}s"/>`;});}
  S.forEach((s,i)=>{const [x,y]=vpx(byId(s.id).ll);const pl=RVLIVE()?`<g class="vnts"><rect x="${(x-20).toFixed(1)}" y="${(y+12).toFixed(1)}" width="40" height="15" rx="7.5"/><text x="${x.toFixed(1)}" y="${(y+23).toFixed(1)}" text-anchor="middle">${s.n} ${s.n===1?'לילה':'לילות'}</text></g>`:'';
   n+=`<g class="vnum" data-i="${i}" style="--d:${(T*i+.1).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${i+1}</text>${pl}</g>`;});
@@ -260,7 +271,7 @@ function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return
   if(st.t==='stop'){const s=S[st.i],d=byId(s.id),[x,y]=vpx(d.ll);const tv=vbFit([[x,y]],210);Z=tv[2]/420*1.45;vbAnim(svg,tv,650);place(x,y,'car');mk.classList.add('gone');
    ring.setAttribute('cx',x.toFixed(1));ring.setAttribute('cy',y.toFixed(1));ring.classList.remove('gone');ring.style.transform='';
    tcapSet({n,ico:pin,t:`${st.i+1}. ${d.he}`,s:`${s.n} ${s.n===1?'לילה':'לילות'}`,d:d.blurb||''});TOUR.t=setTimeout(next,W(2900));return;}
-  const [a,b,,ret]=st.L;const lg=leg(a,b);const geo=legGeom(a,b);const pts=[];geo.seg.forEach(sg=>sg.c.forEach(p=>pts.push(vpx(p))));ring.classList.add('gone');mk.classList.remove('gone');
+  const [a,b,,ret]=st.L;const lg=leg(a,b);const geo=legGeom(a,b);const pts=[];geo.seg.forEach(sg=>pts.push(...segPx(sg)));ring.classList.add('gone');mk.classList.remove('gone');
   const pth=document.createElementNS(NS,'path');pth.setAttribute('d','M'+pts.map(p=>p.map(z=>z.toFixed(1)).join(',')).join('L'));pth.setAttribute('class','tp');g.insertBefore(pth,ring);
   const tv=vbFit(pts,230);Z=tv[2]/420*1.45;vbAnim(svg,tv,600);const len=pth.getTotalLength();const kk=lg.k==='fly'?'fly':lg.k;place(pts[0][0],pts[0][1],kk);
   const alt=(legOptions(a,b)||[]).filter(o=>o.k!==lg.k).slice(0,2).map(o=>`${o.name} (${hrsT(o.h)})`);
@@ -589,7 +600,7 @@ function rvLeg(a,b,i,ret){const O=legOptions(a,b);const cur=leg(a,b);const best=
 const RVLIVE=()=>sk==='review'&&!$('#quiz').hidden;let RVF=null,RVP=null;
 function rvPts(f){const S=R.stops;if(!f)return null;
  if(f.t==='s'){const d=S[f.i]&&byId(S[f.i].id);return d?[vpx(d.ll)]:null;}
- if(f.t==='l'){const L=legPairs().find(l=>l[2]===f.i&&(f.ret?l[3]:!l[3]));if(!L)return null;const P=[];legGeom(L[0],L[1]).seg.forEach(sg=>sg.c.forEach(p=>P.push(vpx(p))));return P;}
+ if(f.t==='l'){const L=legPairs().find(l=>l[2]===f.i&&(f.ret?l[3]:!l[3]));if(!L)return null;const P=[];legGeom(L[0],L[1]).seg.forEach(sg=>P.push(...segPx(sg)));return P;}
  if(f.t==='a'){const id=f.o==='in'?S[0]&&S[0].id:exitOf();return id?[apPt(id).p,vpx(byId(id).ll)]:null;}return null;}
 function rvApply(anim){const v=$('#qviz'),sv=v&&v.querySelector('svg'),M=window.VP_VNMAP;if(!sv||!M)return;
  const P=rvPts(RVF);if(!P)RVF=null;
