@@ -10,5 +10,5 @@ self.addEventListener('fetch',e=>{
  const isImg=/\.(webp|jpe?g|png)$/i.test(u.pathname);
  if(isImg){e.respondWith(caches.open('vp-img').then(async c=>{const hit=await c.match(e.request);if(hit)return hit;try{const r=await fetch(e.request);if(r.ok||r.type==='opaque')c.put(e.request,r.clone());return r;}catch(x){return hit||Response.error();}}));return;}
  // קוד ודפים: רשת קודם, תמיד בבדיקה מול השרת (לא ממטמון הדפדפן), ובלי רשת - מהמטמון
- const same=u.origin===location.origin;e.respondWith((same?fetch(u.href,{cache:'no-cache',credentials:'same-origin'}):fetch(e.request)).then(r=>{if(r.ok){const cl=r.clone();caches.open(V).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));
+ const same=u.origin===location.origin;e.respondWith((same?fetch(u.href,{cache:'no-cache',credentials:'same-origin'}):fetch(e.request)).then(r=>{if(r.ok){const cl=r.clone();caches.open(V).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('index.html'):Response.error()))));
 });
