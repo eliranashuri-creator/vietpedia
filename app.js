@@ -502,8 +502,8 @@ function bookedStep(qb){const yes=draft.fbook==='yes';$('#qnext').hidden=QSINGLE
  const apSet=(w,c)=>{const a=VNAP.find(x=>x[0]===c);if(w==='l'){draft.flandAp=c;draft.fland=a?a[2]:'';if(!draft.fexitAp){draft.fexitAp=c;draft.fexit=draft.fland;}}else{draft.fexitAp=c;draft.fexit=a?a[2]:'';}bookedStep(qb);};
  {const l=$('#fbl'),x=$('#fbx');if(l)l.onchange=()=>apSet('l',l.value);if(x)x.onchange=()=>apSet('x',x.value);}
  const d1=$('#fbd1'),d2=$('#fbd2'),ft=$('#fbt');if(ft)ft.onchange=()=>{draft.ftime=ft.value;};
- if(d1)d1.onchange=()=>{if(d1.value&&d1.value<today){$('#fberr').textContent='תאריך הנחיתה כבר עבר.';d1.value='';return;}draft.d1=d1.value;draft.month=+d1.value.slice(5,7);if(!draft.d2||draft.d2<=draft.d1)draft.d2=addD(draft.d1,6);draft.tripDays=nightsOf(draft.d1,draft.d2)+1;bookedStep(qb);};
- if(d2)d2.onchange=()=>{if(!draft.d1){$('#fberr').textContent='קודם תאריך ההגעה.';d2.value='';return;}if(d2.value<=draft.d1){$('#fberr').textContent='תאריך העזיבה צריך להיות אחרי תאריך ההגעה.';d2.value='';return;}if(nightsOf(draft.d1,d2.value)>90){$('#fberr').textContent='ויזה רגילה לווייטנאם היא עד 90 יום.';d2.value='';return;}draft.d2=d2.value;draft.tripDays=nightsOf(draft.d1,draft.d2)+1;bookedStep(qb);};}
+ if(d1)d1.onchange=()=>{if(d1.value&&d1.value<today){$('#fberr').textContent='תאריך הנחיתה כבר עבר.';d1.value='';return;}draft.d1=d1.value;if(!draft.d2||draft.d2<=draft.d1)draft.d2=addD(draft.d1,6);draft.month=mainMonth(draft.d1,draft.d2);draft.mpick=null;draft.tripDays=nightsOf(draft.d1,draft.d2)+1;bookedStep(qb);};
+ if(d2)d2.onchange=()=>{if(!draft.d1){$('#fberr').textContent='קודם תאריך ההגעה.';d2.value='';return;}if(d2.value<=draft.d1){$('#fberr').textContent='תאריך העזיבה צריך להיות אחרי תאריך ההגעה.';d2.value='';return;}if(nightsOf(draft.d1,d2.value)>90){$('#fberr').textContent='ויזה רגילה לווייטנאם היא עד 90 יום.';d2.value='';return;}draft.d2=d2.value;draft.month=mainMonth(draft.d1,draft.d2);draft.tripDays=nightsOf(draft.d1,draft.d2)+1;bookedStep(qb);};}
 function whenStep(qb){vizClear();const m=+draft.month||0;const Z=window.VP_WXMON||[];
  const cell=i=>['N','C','S'].map(r=>`<i style="background:${SVV[regScore(r,i)][0]}" title="${RGN[r].t}: ${SVV[regScore(r,i)][1]}"></i>`).join('');
  qb.innerHTML=`<h2>מתי אתם נוסעים?</h2><p class="sub">בווייטנאם אותו חודש יכול להיות מושלם בצפון וגשום במרכז. הפסים מראים את העונה בכל אזור.</p>
@@ -515,11 +515,12 @@ function whenStep(qb){vizClear();const m=+draft.month||0;const Z=window.VP_WXMON
   $('.mwhint').hidden=!mm;box.innerHTML=mm?['N','C','S'].map(r=>{const g=regScore(r,mm);const w=wxType(r,mm);return `<div class="mwr${RZ===r?' on':''}" data-r="${r}" role="button" tabindex="0" aria-pressed="${RZ===r}" style="--rc:${SVV[g][0]}"><svg class="mwz" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/><path class="mzp" d="M10.5 7.5v6"/></svg><div class="mwh">${w?`<svg class="mwi" viewBox="-26 -26 52 52" aria-hidden="true"><g class="vwx">${wxIcon(w.t)}</g></svg>`:''}<div><h3>${RGN[r].t}</h3><span class="mws">${SVV[g][1]}</span>${w?`<span class="mwt">${WXT[w.t]} · ${w.lo}°-${w.hi}°</span>`:''}</div></div><p>${esc((Z[mm-1]||{})[r]||'')}</p></div>`;}).join(''):'';};
  $('#mwx').onclick=e=>{const c=e.target.closest('.mwr');if(c)regZoom(RZ===c.dataset.r?null:c.dataset.r);};
  $('#mwx').onkeydown=e=>{const c=e.target.closest('.mwr');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click();}};
- qb.querySelectorAll('.mo').forEach(b=>b.onclick=()=>{draft.month=+b.dataset.m;qb.querySelectorAll('.mo').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});show();});
+ qb.querySelectorAll('.mo').forEach(b=>b.onclick=()=>{draft.month=+b.dataset.m;draft.mpick=draft.month||null;delete draft.mack;qb.querySelectorAll('.mo').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});show();});
  const today=iso(new Date());$('#qd1').min=today;$('#qd2').min=today;
- const dd=()=>{const a=$('#qd1').value,b=$('#qd2').value;const e=$('#qderr');e.textContent='';
+ const dd=()=>{const pa=draft.d1,pb=draft.d2;const a=$('#qd1').value,b=$('#qd2').value;const e=$('#qderr');e.textContent='';
   if(a&&b&&b<=a){e.textContent='תאריך החזרה צריך להיות אחרי הנחיתה';return;}
-  draft.d1=a;draft.d2=b;if(a){draft.month=+a.slice(5,7);qb.querySelectorAll('.mo').forEach(x=>x.classList.toggle('on',+x.dataset.m===draft.month));show();}};
+  draft.d1=a;draft.d2=b;if(a){const ref=()=>{qb.querySelectorAll('.mo').forEach(x=>{const on=+x.dataset.m===draft.month;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});show();};
+   monthGate(draft,a,b&&b>a?b:addD(a,(draft.tripDays||15)-1),{prevD1:pa,after:ref,revert:()=>{draft.d1=pa;draft.d2=pb;$('#qd1').value=pa||'';$('#qd2').value=pb||'';},focus:()=>$('#qd1').focus()});ref();}};
  $('#qd1').onchange=dd;$('#qd2').onchange=dd;show();}
 // כמה ימים: גוזרים לילות, ומראים כמה מהמדינה אפשר לראות בנחת
 function daysStep(qb){vizClear();const fixed=draft.d1&&draft.d2;let D=fixed?nightsOf(draft.d1,draft.d2)+1:(draft.tripDays||(R.days?R.days+1:15));D=Math.max(5,Math.min(36,D));draft.tripDays=D;
@@ -733,7 +734,9 @@ function flyStep(qb){const a=apOf(R.stops[0].id),b=apOf(exitOf());const has=prof
  </div>
  ${a[0]!==b[0]?'<p class="agehint">נוחתים בעיר אחת וחוזרים מאחרת, כדי לא לחזור על אותה דרך. בחיפוש בוחרים "יעדים מרובים".</p>':''}
  <button type="button" class="linkbtn" id="flater">${PS.flyLater?'✓ ':''}עוד לא יודעים, נחליט אחר כך</button>`;
- $('#fd1').onchange=e=>{const v=e.target.value;if(!v)return;prof.d1=v;prof.month=+v.slice(5,7);prof.d2=end(v);prof.d2set=false;delete PS.flyLater;save();savePS();$('#fd2').textContent=fmtD(prof.d2);$('#fd1v').textContent=fmtD(v);$('.fpdate').classList.add('set');};
+ $('#fd1').onchange=e=>{const v=e.target.value;if(!v)return;const pa=prof.d1,pb=prof.d2,ps=prof.d2set;prof.d1=v;prof.d2=end(v);prof.d2set=false;delete PS.flyLater;
+  const ui=()=>{const i=$('#fd1');if(!i)return;i.value=prof.d1||'';$('#fd2').textContent=prof.d1?fmtD(prof.d2):'יחושב לפי תאריך הנחיתה';$('#fd1v').textContent=prof.d1?fmtD(prof.d1):'בחירת תאריך נחיתה';$('.fpdate').classList.toggle('set',!!prof.d1);};
+  monthGate(prof,v,prof.d2,{prevD1:pa,built:true,after:()=>{save();ui();},revert:()=>{prof.d1=pa;prof.d2=pb;prof.d2set=ps;},focus:()=>{const i=$('#fd1');if(i){try{i.showPicker()}catch(x){i.focus()}}}});save();savePS();ui();};
  $('#flater').onclick=()=>{PS.flyLater=true;savePS();next();};}
 function doneStep(qb){$('#qnav').hidden=true;applyProfile();updPill();
  qb.innerHTML=`<div class="sdone">${LINO('celebrate','ldone')}<h2>המסלול שלכם מוכן</h2><p class="sub">${R.stops.map(s=>byId(s.id).he).join(' ← ')}</p>
@@ -807,7 +810,37 @@ const SVERD={G:'מצוין לביקור',O:'אפשרי, עם הסתייגות',B
 function seasonOf(d,m=curMonth()){const S=(window.VP_SEASON||{})[d.id];if(!S||!m)return null;return {g:S.m[m-1],t:(S.t||{})[m]};}
 function attSeason(did,i,m=curMonth()){const r=(((window.VP_SEASON||{})[did]||{}).a||{})[i];if(!r||!m)return null;
  if(r.on&&!r.on.includes(m))return {off:1,t:r.t};if(r.soft&&r.soft.includes(m))return {soft:1,t:r.t};return null;}
-function setMonth(m){if(!prof)prof={skipped:true,likes:[]};prof.month=m;save();applyProfile();if(R.stops.length&&curView==='plan2')showRoute();}
+/* תאריכים מול החודש שנבחר: אם החודש שבחרו בכלל לא בטווח הטיול, שואלים מה לעשות.
+   אם יש חפיפה, נשארים עם החודש שבחרו. אם לא בחרו חודש, לוקחים את החודש שבו רוב הטיול */
+function tripMonths(d1,d2){const o={};let z=new Date(d1+'T12:00');const e=new Date((d2||d1)+'T12:00');let g=0;while(z<=e&&g++<120){const m=z.getMonth()+1;o[m]=(o[m]||0)+1;z.setDate(z.getDate()+1);}return o;}
+const mainMonth=(d1,d2)=>{const o=tripMonths(d1,d2);return +Object.keys(o).sort((a,b)=>o[b]-o[a])[0]||+d1.slice(5,7);};
+function monthGate(src,d1,d2,o){o=o||{};const M=src.mpick!=null?+src.mpick:(!o.prevD1?+src.month||0:0);const ms=tripMonths(d1,d2),main=mainMonth(d1,d2);
+ if(!M||ms[M]){src.month=M&&ms[M]?M:main;if(!M)src.mpick=null;return false;}
+ const ack=`${M}|${d1}|${d2}`;src.month=M;if(src.mack===ack)return false;
+ monthSheet({M,main,ms:Object.keys(ms).map(Number),d1,d2,src,ack,...o});return true;}
+function monthSheet(o){let el=document.getElementById('msheet');if(el)el.remove();el=document.createElement('div');el.id='msheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','msht');
+ const G={G:['מצוין','#2fbf9b'],O:['אפשרי','#f5a524'],B:['פחות מומלץ','#ff5d5d']};const mN=m=>MON[m-1];
+ const list=o.ms.map(mN);const lst=list.length<2?list[0]:list.slice(0,-1).join(', ')+' ו'+list[list.length-1];
+ const imp=o.built&&R.stops.length?R.stops.map(s=>{const d=byId(s.id),a=seasonOf(d,o.M),b=seasonOf(d,o.main);return a&&b&&a.g!==b.g?{d,a:a.g,b:b.g}:null;}).filter(Boolean).slice(0,5):[];
+ const chip=(g,m)=>`<span class="msg" style="--c:${G[g][1]}">${mN(m)}: ${G[g][0]}</span>`;
+ el.innerHTML=`<div class="msbg" data-msx></div><div class="mss">${LINO('calendar','lms')}<h3 id="msht">התאריכים לא ב${mN(o.M)}</h3>
+ <p>בחרתם <b>${mN(o.M)}</b>, אבל הטיול (${esc(fmtR(o.d1,o.d2))}) יוצא ב${esc(lst)}. ${o.built?`המסלול נבנה לפי העונה ומזג האוויר של ${mN(o.M)}.`:`ההמלצות עד עכשיו מותאמות ל${mN(o.M)}.`}</p>
+ ${o.built?(imp.length?`<ul class="msi">${imp.map(x=>`<li><b>${esc(x.d.he)}</b>${chip(x.a,o.M)}<i aria-hidden="true">←</i>${chip(x.b,o.main)}</li>`).join('')}</ul>`:`<p class="msok">מבחינת עונה, היעדים במסלול דומים גם ב${mN(o.main)}.</p>`):''}
+ <div class="msa"><button type="button" class="cta" data-msu>${o.built?`לעדכן את המסלול ל${mN(o.main)}`:`להתאים ל${mN(o.main)}`}</button><button type="button" class="ghost" data-msc>לשנות תאריכים</button><button type="button" class="linkbtn" data-msk>להמשיך עם ${mN(o.M)}</button></div></div>`;
+ document.body.appendChild(el);document.body.classList.add('lb-open');requestAnimationFrame(()=>el.classList.add('in'));
+ let done=false;const close=fromPop=>{if(done)return;done=true;el.classList.remove('in');document.body.classList.remove('lb-open');document.removeEventListener('keydown',ek);setTimeout(()=>el.remove(),250);if(!fromPop)ovDone();};
+ const ek=e=>{if(e.key==='Escape')keep();};document.addEventListener('keydown',ek);ovPush(()=>{keep(true);});
+ const keep=fromPop=>{o.src.mack=o.ack;o.src.month=o.M;if(o.src===prof)save();close(fromPop);o.after&&o.after();};
+ el.querySelector('[data-msu]').onclick=()=>{o.src.month=o.main;o.src.mpick=o.main;delete o.src.mack;let msg='';if(o.src===prof)save();if(o.built)msg=rebuildForMonth(o.main);close();o.after&&o.after();if(msg)toastMsg(msg);};
+ el.querySelector('[data-msc]').onclick=()=>{close();o.revert&&o.revert();o.after&&o.after();setTimeout(()=>o.focus&&o.focus(),300);};
+ el.querySelector('[data-msk]').onclick=()=>keep();el.querySelector('[data-msx]').onclick=()=>keep();
+ setTimeout(()=>{const b=el.querySelector('[data-msu]');if(b)b.focus({preventScroll:true});},60);}
+// בונים מחדש לפי החודש החדש: יעדי חובה נשארים, לילות שנקבעו ידנית נשמרים, ומספרים מה השתנה
+function rebuildForMonth(m){const before=R.stops.map(s=>({...s}));R.must=R.must||[];autoRoute();
+ before.filter(s=>s.lock).forEach(b=>{const s=R.stops.find(x=>x.id===b.id);if(s){s.n=b.n;s.lock=true;}});fit();saveR();R.stops.forEach(s=>delete HD[s.id]);try{localStorage.setItem('vp_hd',JSON.stringify(HD))}catch(x){}
+ const ids=before.map(s=>s.id),now=R.stops.map(s=>s.id);const add=now.filter(x=>!ids.includes(x)).map(x=>byId(x).he),rem=ids.filter(x=>!now.includes(x)).map(x=>byId(x).he);
+ return add.length||rem.length?`המסלול עודכן ל${MON[m-1]}.${add.length?' נוסף: '+add.join(', ')+'.':''}${rem.length?' ירד: '+rem.join(', ')+'.':''}`:`המסלול עודכן ל${MON[m-1]}: אותם יעדים, עם ההמלצות ומזג האוויר של החודש.`;}
+function setMonth(m){if(!prof)prof={skipped:true,likes:[]};prof.month=m;prof.mpick=m;delete prof.mack;save();applyProfile();if(R.stops.length&&curView==='plan2')showRoute();}
 
 /* ---------- הטיול שלי: אטרקציות שמורות ---------- */
 // גרסה 2: מבנה ההחלטות החדש מתחיל מאפס. מוחקים פעם אחת את סימוני הבחירה הישנים (לא את הארנק, הפרופיל או המסלול)
@@ -1961,10 +1994,11 @@ dateNudge.n=0;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dnx]');if(b){const c=b.closest('.dnudge');if(c)c.hidden=true;}});
 document.addEventListener('change',e=>{const i=e.target.closest('[data-dnudge]');if(!i||!i.value)return;const v=i.value;
  if(v<iso(Date.now())){toastMsg('התאריך כבר עבר. בחרו תאריך עתידי.');i.value='';return;}
- prof=prof||{skipped:true,likes:[]};prof.d1=v;prof.month=+v.slice(5,7);prof.d2=addD(v,R.days);prof.d2set=false;delete PS.flyLater;
- R.stops.forEach(s=>delete HD[s.id]);try{localStorage.setItem('vp_hd',JSON.stringify(HD))}catch(x){}save();savePS();updPill();
- toastMsg(`נוחתים ב-${fmtD(v)}. המלונות, ההזמנות ומזג האוויר עודכנו לפי התאריכים.`);
- const y=$('#panel').scrollTop;if(curView==='dest'&&curDest)showDest(curDest,false);else if(curView==='plan6')showTrip(true);else if(curView==='plan2')showRoute();else if(/^plan\d/.test(curView))showPlan(+curView.slice(4),true);$('#panel').scrollTop=y;});
+ prof=prof||{skipped:true,likes:[]};const pa=prof.d1,pb=prof.d2,ps=prof.d2set;prof.d1=v;prof.d2=addD(v,R.days);prof.d2set=false;delete PS.flyLater;
+ R.stops.forEach(s=>delete HD[s.id]);try{localStorage.setItem('vp_hd',JSON.stringify(HD))}catch(x){}
+ const rr=()=>{save();updPill();const y=$('#panel').scrollTop;if(curView==='dest'&&curDest)showDest(curDest,false);else if(curView==='plan6')showTrip(true);else if(curView==='plan2')showRoute();else if(/^plan\d/.test(curView))showPlan(+curView.slice(4),true);$('#panel').scrollTop=y;};
+ const gated=monthGate(prof,v,prof.d2,{prevD1:pa,built:!!R.stops.length,after:rr,revert:()=>{prof.d1=pa;prof.d2=pb;prof.d2set=ps;}});save();savePS();updPill();
+ if(!gated)toastMsg(`נוחתים ב-${fmtD(v)}. המלונות, ההזמנות ומזג האוויר עודכנו לפי התאריכים.`);rr();});
 function addCandidates(){
  const ids=R.stops.map(s=>s.id);
  return D.filter(d=>!ids.includes(d.id)).map(d=>{const st=mkStops([...ids,d.id]);const extra=Math.round((total(st)-total(R.stops))*2)/2;const near=ids.some(id=>REG[id]===REG[d.id]);return{d,extra,near,v:value(d,ids)*(near?1.3:1)};}).sort((a,b)=>b.v-a.v);
@@ -2541,10 +2575,11 @@ function flightHTML(){const n0=R.stops.length;if(!n0)return '';const a=apOf(R.st
   ${disc}<p class="pnote">טיסות הלוך-חזור מישראל עולות בדרך כלל כ-1,000-1,300 דולר לאדם, לפי עונה וחברה.</p><p class="affn">קישורי שותפים: אם תזמינו דרכם, ייתכן שנקבל עמלה, בלי שום תוספת במחיר שלכם. <a href="disclosure.html" target="_blank">גילוי נאות</a></p></section>`;}
 function bindFlight(){const r=()=>showPlan(4,true);
  const i1=$('#pd1'),i2=$('#pd2');
- if(i1)i1.onchange=()=>{if(!i1.value)return;if(i1.value<iso(Date.now())){toastMsg('תאריך הנחיתה כבר עבר. בחרו תאריך עתידי.');i1.value=prof&&prof.d1||'';return;}if(i1.value>iso(Date.now()+2*365*864e5)){toastMsg('אפשר לתכנן עד שנתיים קדימה.');i1.value=prof&&prof.d1||'';return;}prof=prof||{skipped:true,likes:[]};const keep=PS.prep.fly||prof.d2set;const len=prof.d1&&prof.d2?nightsOf(prof.d1,prof.d2):0;prof.d1=i1.value;
-  if(keep&&len>0)prof.d2=addD(i1.value,len);else prof.d2=addD(i1.value,R.days);if(prof.d2<=prof.d1)prof.d2=addD(prof.d1,R.days);prof.month=+i1.value.slice(5,7);
-  R.stops.forEach(s=>delete HD[s.id]);try{localStorage.setItem('vp_hd',JSON.stringify(HD))}catch(x){}save();updPill();r();};
- if(i2)i2.onchange=()=>{if(!i2.value||!prof||!prof.d1)return;if(i2.value<=prof.d1){toastMsg('תאריך החזרה חייב להיות אחרי הנחיתה.');i2.value=tripEnd();return;}if(nightsOf(prof.d1,i2.value)>90){toastMsg('ויזה רגילה לווייטנאם היא עד 90 יום.');i2.value=tripEnd();return;}prof.d2=i2.value;prof.d2set=1;save();r();};
+ if(i1)i1.onchange=()=>{if(!i1.value)return;if(i1.value<iso(Date.now())){toastMsg('תאריך הנחיתה כבר עבר. בחרו תאריך עתידי.');i1.value=prof&&prof.d1||'';return;}if(i1.value>iso(Date.now()+2*365*864e5)){toastMsg('אפשר לתכנן עד שנתיים קדימה.');i1.value=prof&&prof.d1||'';return;}prof=prof||{skipped:true,likes:[]};const pa0=prof.d1,pb0=prof.d2;const keep=PS.prep.fly||prof.d2set;const len=prof.d1&&prof.d2?nightsOf(prof.d1,prof.d2):0;prof.d1=i1.value;
+  if(keep&&len>0)prof.d2=addD(i1.value,len);else prof.d2=addD(i1.value,R.days);if(prof.d2<=prof.d1)prof.d2=addD(prof.d1,R.days);
+  R.stops.forEach(s=>delete HD[s.id]);try{localStorage.setItem('vp_hd',JSON.stringify(HD))}catch(x){}
+  monthGate(prof,prof.d1,prof.d2,{prevD1:pa0,built:!!R.stops.length,after:()=>{save();updPill();r();},revert:()=>{prof.d1=pa0;prof.d2=pb0;},focus:()=>{const i=$('#pd1');if(i)i.focus();}});save();updPill();r();};
+ if(i2)i2.onchange=()=>{if(!i2.value||!prof||!prof.d1)return;if(i2.value<=prof.d1){toastMsg('תאריך החזרה חייב להיות אחרי הנחיתה.');i2.value=tripEnd();return;}if(nightsOf(prof.d1,i2.value)>90){toastMsg('ויזה רגילה לווייטנאם היא עד 90 יום.');i2.value=tripEnd();return;}const pb1=prof.d2;prof.d2=i2.value;prof.d2set=1;monthGate(prof,prof.d1,prof.d2,{prevD1:prof.d1,built:!!R.stops.length,after:()=>{save();r();},revert:()=>{prof.d2=pb1;},focus:()=>{const i=$('#pd2');if(i)i.focus();}});save();r();};
  const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f;};
  on('ffit',()=>{const n=nightsOf(prof.d1,tripEnd());R.days=Math.min(35,Math.max(5,n));prof.d2=tripEnd();if(R.days!==n)toastMsg('המסלול מותאם ל-5 עד 35 ימים.');fit();saveR();save();R.stops.forEach(s=>delete HD[s.id]);try{localStorage.setItem('vp_hd',JSON.stringify(HD))}catch(x){}
   const L=load();r();toastMsg(L[0]==='over'?`המסלול עודכן ל-${R.days} ימים, אבל הוא צפוף מדי. כדאי לוותר על יעד בשלב "המסלול".`:`המסלול עודכן ל-${R.days} ימים, והמלונות לפי התאריכים החדשים.`);});
