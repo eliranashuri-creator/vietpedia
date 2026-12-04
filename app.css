@@ -2904,3 +2904,5 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
  .tab>span:not(.tcount){display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .tab .tcount{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);margin:0}
 }
+.ambk{margin:10px 0 0}
+.ckl{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--gold);text-decoration:none}
