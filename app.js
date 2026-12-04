@@ -159,18 +159,13 @@ function tmFlute(c,out,f,t,d,v){const o=c.createOscillator(),g=c.createGain(),vi
  vib.frequency.value=5.2;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.012,t+d*.5);vib.connect(vg).connect(o.frequency);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.setValueAtTime(v,t+d-.3);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(out);o.start(t);vib.start(t);o.stop(t+d+.05);vib.stop(t+d+.05);}
 function tmPad(c,out,f,t,d){[1,1.5,2].forEach((m,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*m;o.detune.value=i*4-4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035/(i+1),t+d*.4);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05);});}
-function tourMusic(on){const c=acx();if(!c)return;if(on){if(TM.on||!SND)return;TM.on=true;
-  TM.g=c.createGain();TM.g.gain.setValueAtTime(0,c.currentTime);TM.g.gain.linearRampToValueAtTime(.55,c.currentTime+2.5);TM.g.connect(c.destination);
-  const B=196;const SC=[1,9/8,4/3,3/2,5/3,2,9/4,8/3];// סולם פנטטוני (Bắc): דו רה פה סול לה
-  const MEL=[[4,2],[3,1],[5,1],[4,2],[2,2],[3,1],[1,1],[0,4],[2,2],[3,1],[4,1],[6,2],[5,1],[4,1],[3,4]];let mi=0;
-  const beat=60/70;TM.t=c.currentTime+.3;TM.step=0;
-  const sched=()=>{while(TM.t<c.currentTime+1.2){const st=TM.step;
-    if(st%16===0)tmPad(c,TM.g,B/2*(st%32===0?1:4/3),TM.t,beat*16);
-    const ar=[0,3,4,5,3,4][st%6];if(st%2===0||Math.random()<.35)tmPluck(c,TM.g,B*SC[ar]*(st%4===2?2:1),TM.t+(Math.random()*.02),.085);
-    if(st%4===0){const [n,l]=MEL[mi%MEL.length];if(st>=16)tmFlute(c,TM.g,B*2*SC[n],TM.t,beat*l*2*.95,.045);mi++;}
-    TM.t+=beat/2;TM.step++;}};
-  sched();TM.iv=setInterval(sched,250);}
- else{if(!TM.on)return;TM.on=false;clearInterval(TM.iv);const g=TM.g;if(g){g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(0,c.currentTime+1.2);setTimeout(()=>{try{g.disconnect()}catch(e){}},1500);}}}
+// מוזיקת רקע לסיור: "Vietnam Bamboo Flute" מאת VPRODMUSIC_Asia_BGM, ברישיון Pixabay Content License (חינם, גם מסחרי)
+function tourMusic(on){const c=acx();if(!c)return;
+ if(on){if(TM.on||!SND)return;TM.on=true;if(!TM.el){TM.el=new Audio('audio/tour.m4a');TM.el.loop=true;TM.el.preload='auto';try{TM.src=c.createMediaElementSource(TM.el);TM.g=c.createGain();TM.src.connect(TM.g).connect(c.destination);}catch(e){}}
+  const g=TM.g;if(g){g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.4,c.currentTime+2);}else TM.el.volume=.4;
+  TM.el.currentTime=TM.pos||0;TM.el.play().catch(()=>{});}
+ else{if(!TM.on)return;TM.on=false;const g=TM.g,el=TM.el;if(g){g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(0,c.currentTime+1.2);}
+  setTimeout(()=>{if(!TM.on&&el){TM.pos=el.currentTime;el.pause();}},1300);}}
 let HPL=null,HPT=0;
 function haptic(kind,sk2){snd(sk2||kind);try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const now=performance.now();if(now-HPT<45)return;HPT=now;
  if(navigator.vibrate&&!/iPhone|iPad|iPod/.test(navigator.userAgent)){navigator.vibrate(kind==='done'?[14,70,22]:kind==='tick'?5:9);return;}
@@ -423,7 +418,7 @@ function lmStamp(g,d,x,y,i){const id='lms'+(++LMN);const art=tImg('lm-'+d.id);co
  g.appendChild(el);return el;}
 function vizTour(){const q=$('#quiz'),v=$('#qviz');if(!v||!R.stops.length)return;if(TOUR){vizTourStop();return;}v.style.removeProperty('height');QVH=0;{const qb=$('#qbody');if(qb)qb.scrollTop=0;}
  const svg=v.querySelector('svg');vDeco(svg);Object.keys(VGL).forEach(k=>tImg('v-'+k));R.stops.forEach(s=>tImg('lm-'+s.id));
- q.classList.add('tour');const g=v.querySelector('.vtour')||svg.appendChild(document.createElementNS(NSV,'g'));g.setAttribute('class','vtour');g.innerHTML='';
+ tourMusic(true);q.classList.add('tour');const g=v.querySelector('.vtour')||svg.appendChild(document.createElementNS(NSV,'g'));g.setAttribute('class','vtour');g.innerHTML='';
  let cap=v.querySelector('.tcap');if(!cap){cap=document.createElement('div');cap.className='tcap';v.appendChild(cap);}
  cap.innerHTML=`<div class="tch"><span class="tcn"></span><div class="tsp" role="group" aria-label="מהירות הסיור">${TSPD.map(([t,f])=>`<button type="button" data-tsp="${f}" aria-pressed="${f===TSP}"${f===TSP?' class="on"':''}>${t}</button>`).join('')}</div><button type="button" class="tcx2" data-tstop aria-label="לסגור את הסיור">✕</button></div>
  <div class="tcb" aria-live="polite"><span class="tci"></span><div class="tcx"><b class="tct"></b><span class="tcs"></span><p class="tcd"></p><p class="tca"></p><button type="button" class="tcr" hidden>לצפות שוב ▸</button></div></div><div class="tbar"><i></i></div>`;
@@ -3053,6 +3048,7 @@ function legalModal(){const L=[
  ['מיקום מסעדות וספא','OpenStreetMap דרך Nominatim (ODbL), עם בדיקה מול הכתובות.','https://www.openstreetmap.org/copyright'],
  ['מזג אוויר','תחזית: MET Norway (CC BY 4.0). ממוצעי אקלים: ERA5 של Copernicus דרך Open-Meteo (CC BY 4.0).','https://open-meteo.com/'],
  ['שערי מטבע','ExchangeRate-API, שירות חינמי עם קרדיט.','https://www.exchangerate-api.com'],
+ ['מוזיקה בסיור','"Vietnam Bamboo Flute" מאת VPRODMUSIC_Asia_BGM, ברישיון Pixabay Content License. קוצר ונדחס.','https://pixabay.com/music/world-vietnam-bamboo-flute-143601/'],
  ['תמונות','תצלומים מ-Wikimedia Commons, כל אחד לפי הרישיון שלו (CC0, CC BY, CC BY-SA או נחלת הכלל), עם קרדיט לצלם וקישור למקור. הם הוקטנו ונחתכו. פירוט מלא בכל יעד, בקישור "קרדיטים ורישיונות לתמונות".','https://commons.wikimedia.org'],
  ['הדמיות AI','חלק מתמונות המקומות והמנות נוצרו בבינה מלאכותית (OpenAI) ומסומנות "הדמיית AI". המקום בפועל עשוי להיראות אחרת.',''],
  ['גופנים','Rubik ו-Assistant מ-Google Fonts (רישיון SIL Open Font License).','https://fonts.google.com'],
