@@ -2942,7 +2942,6 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 .bhall{margin:14px 0 4px;width:100%}
 .bfbox{margin:0 0 18px;padding:12px 14px;border:1px solid rgba(245,165,36,.35);border-radius:14px}.bfbox h4{margin:0 0 4px;color:var(--gold)}
 .bfa{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
-.qbn{margin:12px 0 2px;padding:10px 12px;border:1px solid rgba(245,165,36,.4);border-radius:12px;background:rgba(245,165,36,.07);display:flex;flex-direction:column;gap:4px;align-items:flex-start}
-.qbn>b{color:var(--gold);font-size:14px}.qbt{font-weight:700;font-size:14.5px}
-.qbm{font-size:12.5px;color:var(--mist)}.qbm i{font-style:normal;color:var(--gold)}
-.qbn p{margin:2px 0 4px;font-size:13px;line-height:1.45;color:var(--rice)}
+.qbn{margin:12px 0 2px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.qbgo{justify-content:center;text-align:center;font-size:15.5px;padding:11px 16px}
+.qbn small{font-size:12.5px;color:var(--mist);line-height:1.45}.qbn small i{font-style:normal;color:var(--gold)}

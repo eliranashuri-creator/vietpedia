@@ -1710,7 +1710,7 @@ function qsItems(d,kind){
  if(kind==='att')return ATT(d).filter(x=>!lvOf(d.id,x.i)).sort((a,b)=>isLater(d.id,a.i)-isLater(d.id,b.i)).map(x=>{const im=photos(d).find(e=>e.a===x.i);
   const tt=tourFor(x,d);return {t:x.n,vi:x.vi,sub:`מקום ${x.i+1} במפה`,txt:x.t,more:x.mo||'',meta:meta(x),bn:tt?bookNow(tt,x):'',img:im?(im.m||im.s):'',L:['חובה','אם יהיה זמן','לא מעניין'],
    later:()=>setLater(d.id,x.i,1),set:lv=>{setLater(d.id,x.i,0);setLevel(d.id,x.i,lv);depSave(d.id,x.i);},undo:()=>setLevel(d.id,x.i,'')};})
-  .concat(freeTours(d).filter(t=>!tlvOf(d.id,t.k)).map(t=>{const im=tourImg(d,t);return {t:t.t,vi:'',sub:'סיור או חוויה',txt:t.s,more:'',meta:'',bn:bookNow(t,null),img:im?(im.m||im.s):'',L:['חובה','אם יהיה זמן','לא מעניין'],set:lv=>setTlv(d.id,t.k,lv),undo:()=>setTlv(d.id,t.k,'')};}));
+  .concat(freeTours(d).filter(t=>!tlvOf(d.id,t.k)).map(t=>{const im=tourImg(d,t);return {t:t.t,vi:'',sub:'בתשלום, עם הזמנה',txt:t.s,more:'',meta:tourMeta(t),bn:bookNow(t,null),img:im?(im.m||im.s):'',L:['חובה','אם יהיה זמן','לא מעניין'],set:lv=>setTlv(d.id,t.k,lv),undo:()=>setTlv(d.id,t.k,'')};}));
  const F=foodRows(d),X=window.VP_FOODX||{},G={star:'כוכב מישלן',green:'כוכב ירוק',bib:'ביב גורמן',fam:'מוסד מפורסם',loc:'המלצת המקומיים'};
  const out=[];Object.keys(G).forEach(g=>(F[g]||[]).forEach(r=>{if(eatLv(d.id,r[0]))return;const x=X[r[0]];const im=window.VP_DISHOF?window.VP_DISHOF(r[0]+' '+r[1]+' '+(x?x.d:'')):null;
   const rt=c=>{try{return FX.r[c]}catch(e){return {ILS:3.6,VND:26300}[c]}},sh=v=>Math.max(5,Math.round(v/rt('VND')*rt('ILS')/5)*5);
@@ -1861,11 +1861,10 @@ const tlvOf=(did,k)=>((TLV[did]||{})[k])||'';
 function setTlv(did,k,lv){TLV[did]=TLV[did]||{};if(lv)TLV[did][k]=lv;else delete TLV[did][k];if(!Object.keys(TLV[did]).length)delete TLV[did];try{localStorage.setItem(TLVK,JSON.stringify(TLV));}catch(e){}}
 const freeTours=d=>{const I=new Set(ATT(d).map(x=>x.i));return fitTours(d).filter(t=>!t.a.some(i=>I.has(i)));};
 /* "אפשר לשריין עכשיו": סיבה אמיתית מהנתונים, בלי הבטחות שלא בדקנו */
-function bookNow(t,x){const why=[];const u=x?attBook(x):'';const buy=x&&x.dp&&x.dp.buy?String(x.dp.buy).split('. ')[0]:'';
- if(u==='urgent'&&buy)why.push(buy+'.');
- if(/קבוצה קטנה|קבוצות קטנות|small group/i.test(t.t+' '+t.s))why.push('הקבוצות קטנות, ולכן מספר המקומות בכל יום מוגבל.');
- why.push('מזמינים עכשיו במחיר סגור, בלי להתמקח במקום ובלי מחירי תיירים, והאישור מגיע לנייד.');
- return `<div class="qbn"><b>אפשר לשריין כבר עכשיו</b><span class="qbt">${esc(t.t)}</span><span class="qbm"><i>★ ${t.r}</i> · ${esc(t.n)} ביקורות · ${esc(t.d)} · מ-$${t.p}</span><p>${esc(why.join(' '))}</p><a class="hbtn sm" href="${esc(tourUrl(t))}" target="_blank" rel="sponsored noopener">לשריון ב-Klook ↗</a></div>`;}
+function bookNow(t,x){const u=x?attBook(x):'';const buy=x&&x.dp&&x.dp.buy?String(x.dp.buy).split('. ')[0]:'';
+ const why=u==='urgent'&&buy?buy+'.':/קבוצה קטנה|קבוצות קטנות|small group/i.test(t.t+' '+t.s)?'הקבוצות קטנות והמקומות בכל יום מוגבלים.':'מחיר סגור מראש, בלי להתמקח במקום, והאישור מגיע לנייד.';
+ return `<div class="qbn"><a class="hbtn qbgo" href="${esc(tourUrl(t))}" target="_blank" rel="sponsored noopener">הזמינו עכשיו · מ-$${t.p} ↗</a><small>${x?`${esc(t.t)} · <i>★ ${t.r}</i> (${esc(t.n)}). `:''}${esc(why)}</small></div>`;}
+const tourMeta=t=>`<div class="meta"><i class="cost">מ-$${t.p} לאדם</i><i>${esc(t.d)}</i><i>★ ${t.r} · ${esc(t.n)} ביקורות</i>${t.ma?`<i>מגיל ${t.ma}</i>`:''}</div>`;
 const qsFree=d=>freeTours(d).filter(t=>!tlvOf(d.id,t.k)).length;
 const qsCnt=(a,b)=>(a?`${a} מקומות`:'')+(b?(a?(b===1?' וחוויה אחת':` ו-${b} חוויות`):(b===1?'חוויה אחת':`${b} חוויות`)):'');
 function tourCar(d){const L=fitTours(d);if(!L.length)return '';
