@@ -2906,3 +2906,24 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 }
 .ambk{margin:10px 0 0}
 .ckl{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--gold);text-decoration:none}
+/* סיורים להזמנה */
+.tcar{margin:12px 0 18px}
+.tch h4{margin:0;font-size:17px;color:var(--rice)}
+.tch small{display:block;color:var(--mist);font-size:13px;margin-top:3px;line-height:1.45}
+.tcs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tcc{flex:0 0 260px;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;border:1px solid var(--edge);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--rice);background:rgba(255,255,255,.03)}
+.tcc img{width:100%;height:140px;object-fit:cover;display:block}
+.tcx{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tcx b{font-size:15px;line-height:1.3}
+.tcx p{margin:0;font-size:13px;color:var(--mist);line-height:1.45}
+.tcm{font-size:12.5px;color:var(--mist)}.tcm i{font-style:normal;color:var(--gold)}
+.tcb{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px}
+.tcb em{font-style:normal;font-weight:700;color:var(--rice)}.tcb u{text-decoration:none;color:var(--gold);font-weight:600;font-size:14px}
+.tcf{align-self:flex-start;font-size:12px;background:var(--jade);color:#0b1512;border-radius:99px;padding:2px 9px;font-weight:700}
+.tcn{font-size:12px;color:var(--mist);margin:2px 0 0}
+.bfast{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:8px}
+.bfast li{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--edge);border-radius:12px;padding:9px 12px}
+.bfast li span{display:flex;flex-direction:column;min-width:0}.bfast small{color:var(--mist);font-size:13px}
+.bfair{font-size:14px;color:var(--gold);margin:6px 0 0;line-height:1.5}
+.btours{margin:10px 0;padding:10px 12px;border:1px solid #d8cfb8;border-radius:10px}
+.btours h3{margin:0 0 6px;font-size:15px}.btours ul{margin:0;padding-inline-start:18px}.btours li{margin:4px 0}
