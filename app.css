@@ -2720,3 +2720,35 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 .ppm .amb{padding-top:22px}
 .ppwho{margin:8px 0 12px;padding:9px 12px;border-radius:12px;background:rgba(245,165,36,.08);border:1px solid rgba(245,165,36,.25);font-size:13.5px;line-height:1.55}
 .ppwho b{color:var(--gold)}
+/* כפתורי המיון: חובה / אם יהיה זמן / לא מעניין */
+.qact{gap:10px}
+.qact button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:76px;border-radius:18px;border:1px solid transparent;font:700 14px Assistant,sans-serif;transition:transform .12s,background .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.qact button:active{transform:scale(.96)}
+.qact button:focus{outline:none}
+.qact button:focus-visible{box-shadow:0 0 0 2px var(--deep),0 0 0 4px rgba(245,165,36,.6)}
+.qact i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:0}
+.qact i svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.qact i svg .f{fill:currentColor;stroke-width:1.4}
+.qact i .lvs{fill:currentColor;stroke:none}
+.q-must{background:linear-gradient(160deg,#ffbe4d,#f5a524 55%,#e08e12);color:#2a1600;box-shadow:0 6px 18px rgba(245,165,36,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.q-must i{background:rgba(42,22,0,.12)}
+.q-maybe{background:linear-gradient(160deg,rgba(94,200,255,.16),rgba(94,200,255,.07));color:#cdeeff;border-color:rgba(94,200,255,.35)}
+.q-maybe i{background:rgba(94,200,255,.16);color:#8fd8ff}
+.q-no{background:rgba(255,255,255,.04);color:#c9d6d3;border-color:rgba(156,184,180,.22)}
+.q-no i{background:rgba(255,255,255,.06);color:#9cb8b4}
+.lvi{width:1.05em;height:1.05em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lvi .lvs{fill:currentColor;stroke:none}
+/* פריט-משנה (למשל סון דונג): המספר הוחלף בקו מחבר, אז אין עמודת מספר */
+.todo li.sub{grid-template-columns:minmax(0,1fr)}
+.todo li.sub.wimg{grid-template-columns:minmax(0,1fr) 84px}
+.todo li.sub.on{grid-template-columns:minmax(0,1fr)}
+.todo li.sub .tthumb{grid-column:2;grid-row:1/span 4}
+.todo li.sub>:not(.tthumb){grid-column:1}
+.todo li.sub .lrow,.todo li.sub .more{grid-column:1/-1}
+.meta .boat svg{width:14px;height:14px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.8}
+.wxi{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+.wi .wxi{width:38px;height:38px}
+.wx-sun{color:#f5c542}.wx-part{color:#ffd27a}.wx-cloud{color:#c8d6d3}.wx-rain{color:#7cc8ff}.wx-storm{color:#b9a6ff}.wx-fog{color:#a9bcb9}.wx-snow{color:#e8f4ff}
+.qsbtn svg{width:15px;height:15px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.pn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+.bf>i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
