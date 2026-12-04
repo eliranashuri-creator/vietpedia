@@ -2220,3 +2220,21 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
  .studio.building.built .qviz svg{transition:transform .7s}
 }
 @media(max-width:980px) and (prefers-reduced-motion:reduce){.studio.building .qviz{transition:none}}
+/* סיור במסלול על המפה */
+.qviz{position:relative}
+.vtourbtn{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:3;padding:8px 16px;min-height:38px;border-radius:99px;border:1px solid rgba(245,165,36,.6);background:rgba(4,24,29,.85);color:var(--gold);font:700 14px Rubik,sans-serif;cursor:pointer;animation:lpop .5s ease-out .4s both}
+.tour .vtourbtn,.studio:not(.built) .vtourbtn{display:none}
+.built .qviz{cursor:pointer}
+@media(max-width:980px){.studio.building.built.tour .qviz{height:68svh!important}}
+.vtour .tp{fill:none;stroke:#F5A524;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(245,165,36,.6))}
+.vtour .tm circle{fill:#F5A524;stroke:#04181d;stroke-width:3}
+.vtour .tm .ti{fill:#04181d}.vtour .tm .ti .ts{fill:none;stroke:#04181d;stroke-width:2}
+.vtour .tm.gone{opacity:0;transition:opacity .5s}
+.vtour .tb rect{fill:rgba(4,24,29,.92);stroke:rgba(245,165,36,.55);stroke-width:1.5}
+.vtour .tb.lg rect{stroke:rgba(47,191,155,.7)}
+.vtour .tb text{font-family:Rubik,sans-serif;fill:#f3efe4}.vtour .tb .t1{font-size:17px;font-weight:800}.vtour .tb .t2{font-size:15px;font-weight:600;fill:#F5A524}
+.vtour .tb.lg .t1{fill:#7fe3c9}
+.vtour .tb{animation:wxin .35s ease-out both}
+.vtour .tb.old{animation:none;opacity:0;transition:opacity .35s}
+.vtour .tb.st.old{opacity:0}
+.vtour .tb.fin rect{stroke:#F5A524}
