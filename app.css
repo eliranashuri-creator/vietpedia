@@ -2716,3 +2716,7 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 .ftip b{display:flex;align-items:center;gap:6px;color:#a9cbff;font-size:13px;margin-bottom:2px}
 .ftip b svg{width:14px;height:14px}
 .rvopt .odl{display:inline-block;margin-top:3px}
+.ppm .rbud{margin:0;border:0;background:none;padding:0}
+.ppm .amb{padding-top:22px}
+.ppwho{margin:8px 0 12px;padding:9px 12px;border-radius:12px;background:rgba(245,165,36,.08);border:1px solid rgba(245,165,36,.25);font-size:13.5px;line-height:1.55}
+.ppwho b{color:var(--gold)}

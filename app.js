@@ -922,9 +922,25 @@ function ppEst(){const B=window.VP_BUDGET;if(!B)return null;const q=$('#quiz'),i
  if(!pre&&R.stops&&R.stops.length){try{const b=budget();return{lo:b.lo,hi:b.hi,pre:0,t:b.t};}catch(e){return null;}}
  if(!inQ)return null;
  const t=draft.budget||'mid',c=B[t];const n=Math.max(4,draft.d1&&draft.d2?nightsOf(draft.d1,draft.d2):(draft.tripDays||15)-1);
- const base=n*(c[0]*1.05+c[1]+c[2]+c[3])+40,tr=n*({low:6,mid:11,high:20}[t]);
- const r=v=>Math.round(v/10)*10;return{lo:r(base*.88+tr*.8),hi:r(base*1.15+tr*1.25),pre:1,t,d:!draft.budget};}
+ let lf=1;{const o=prof;prof={...(prof||{}),...draft};try{lf=lodgeF();}finally{prof=o;}}const L0=n*c[0]*1.05*lf,F0=n*c[1],LC0=n*c[2],A0=n*c[3];const base=L0+F0+LC0+A0+40,tr=n*({low:6,mid:11,high:20}[t]);
+ const r=v=>Math.round(v/10)*10;return{lo:r(base*.88+tr*.8),hi:r(base*1.15+tr*1.25),pre:1,t,d:!draft.budget,n,parts:[L0,F0,LC0,A0,tr,40]};}
 let PPL='';
+// לחיצה על המחיר: פירוט כללי ולפי ימים, בחלון מעל המסך
+function ppModal(){const e=ppEst();if(!e)return;coachHide();const n=v=>Math.round(v).toLocaleString('he-IL');const T={low:'משתלם',mid:'נוח ומעוצב',high:'יוקרה'};
+ const p=(()=>{const o=prof;if(e.pre)prof={...(prof||{}),...draft};try{return party();}finally{prof=o;}})();const ppl=Math.max(1,p.ad+p.ch.filter(a=>a>=2).length);
+ const who=ppl>1?`<p class="ppwho">המחיר הוא <b>לאדם</b>. לכל ${ppl} המטיילים יחד: <b dir="ltr">$${n(e.lo*ppl)}-${n(e.hi*ppl)}</b>.${p.ch.some(a=>a<2)?' תינוקות עד גיל שנתיים לא נספרים.':''}</p>`:'<p class="ppwho">המחיר הוא למטייל אחד. הלינה מחושבת לפי חדר שלם, בלי שותף לחלוק איתו.</p>';
+ let body;
+ if(e.pre){const L=['לינה','אוכל','תחבורה בעיר','אטרקציות','מעברים בין יעדים','ויזה ו-eSIM'];const tot=e.parts.reduce((a,x)=>a+x,0)||1;
+  body=`<section class="rbud"><h3>כמה זה יעלה, בערך</h3><p class="bwhat">עוד אין מסלול, אז ההערכה לפי ${e.n} לילות ברמת "${T[e.t]}"${e.d?' (ברירת מחדל עד שתבחרו)':''}. <b>לא כולל טיסות לווייטנאם וממנה.</b></p>
+  <div class="bnum"><b dir="ltr">$${n(e.lo)}-${n(e.hi)}</b><span>לאדם</span></div>${who}
+  <div class="bbar" role="img" aria-label="חלוקת התקציב">${e.parts.map((x,i)=>`<i class="c${i}" style="flex:${x}"></i>`).join('')}</div>
+  <ul class="blist">${e.parts.map((x,i)=>`<li><i class="c${i}"></i><span>${L[i]}</span><b dir="ltr">$${n(x)}</b><small>${Math.round(x/tot*100)}%</small></li>`).join('')}</ul>
+  <p class="bdnote">אחרי שנבנה את המסלול תראו פירוט לפי ימים, עם המעברים והמלונות בפועל.</p></section>`;}
+ else body=budgetBox().replace('<section class="rbud">','<section class="rbud">'+'').replace(/(<div class="bbar")/,who+'$1');
+ let m=document.getElementById('am');if(!m){m=document.createElement('div');m.id='am';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m);}
+ m.innerHTML=`<div class="amc ppm"><button class="amx" aria-label="סגירה">✕</button><div class="amb">${body}</div></div>`;m.hidden=false;document.body.classList.add('lb-open');m.scrollTop=0;
+ const bd=m.querySelector('details.bdays');if(bd)bd.open=true;
+ const close=()=>{m.hidden=true;document.body.classList.remove('lb-open');};m.querySelector('.amx').onclick=close;m.onclick=x=>{if(x.target===m)close();};}
 function ppUpd(){const e=ppEst();const n=v=>Math.round(v).toLocaleString('he-IL');const ils=v=>FX&&FX.r&&FX.r.ILS?n(Math.round(v*FX.r.ILS/50)*50):'';
  const key=e?e.lo+'-'+e.hi:'';
  const dlt=PPL&&e&&PPL!==key&&PPM!=null?Math.round(((e.lo+e.hi)/2-PPM)/10)*10:0;
@@ -961,8 +977,7 @@ function ppFly(d){const q=$('#quiz'),el=$(q&&!q.hidden?'#qpp':'#hpp');if(!el||el
 {let tm=0;const sch=()=>{clearTimeout(tm);tm=setTimeout(ppUpd,90);};['click','input','change'].forEach(t=>document.addEventListener(t,sch,true));
  const go=()=>{const qb=$('#qbody');if(qb)new MutationObserver(sch).observe(qb,{childList:true});const pl=document.querySelector('.stage');if(pl)new MutationObserver(sch).observe(pl,{childList:true,subtree:true});sch();};
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):setTimeout(go,0);
- document.addEventListener('click',ev=>{const h=ev.target.closest('#hpp');if(h){ev.preventDefault();const tb=document.querySelector('.tab[data-view="plan"]');tb&&tb.click();setTimeout(()=>{const b=document.querySelector('.rbud');b&&b.scrollIntoView({behavior:'smooth',block:'start'});},350);return;}
-  const q=ev.target.closest('#qpp');if(q){q.classList.toggle('ppx');}});}
+ document.addEventListener('click',ev=>{if(ev.target.closest('#hpp,#qpp')){ev.preventDefault();ppModal();}});}
 function reviewStep(qb){rvHook(qb);vizRoute(false);setTimeout(()=>{if(sk==='review'&&RVF)rvApply(false);},0);const S=R.stops;
  const DK=decisions().key;const first=byId(S[0].id),x=exitOf(),last=S[S.length-1];const ent=entryOf(),a1=apOf(ent),a2=apOf(x);
  const pace=lab('pace',prof&&prof.pace)||'מאוזן';const N=S.map(s=>({d:byId(s.id),s,n:nightsNote(byId(s.id),s.n)}));
@@ -2516,8 +2531,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ride]');if
 const BLOC={halong:2.2,phuquoc:1.25,condao:1.3,hanoi:1.1,hcmc:1.1,danang:1.05,hoian:1.05,hagiang:.75,caobang:.7,phongnha:.85,mekong:.8,ninhbinh:.9,muine:.95};
 function legPP(o){if(!o)return[0,0];if(o.lo!=null)return[o.lo,o.hi];const m=(o.c||'').match(/(\d[\d,]*)\D+(\d[\d,]*)/);if(!m)return[0,0];const a=+m[1].replace(/,/g,''),b=+m[2].replace(/,/g,'');
  if(/לרכב/.test(o.c)){const p=party();const pax=Math.max(1,p.ad+p.ch.length);const cars=Math.ceil(pax/4);return[a*cars/pax,b*cars/pax];}return[a,b];}
+// לינה: המחיר בטבלה הוא חצי חדר זוגי. חדר לבד עולה כמו חדר שלם, וילדים ישנים עם ההורים, אז מחשבים לפי מספר החדרים
+function lodgeF(){const p=party();const kids=p.ch.filter(a=>a>=2).length;const ppl=Math.max(1,p.ad+kids);const rooms=Math.max(1,Math.ceil((p.ad+kids*.5)/2.5));return rooms*2/ppl;}
 function budget(){const B=window.VP_BUDGET;const t=(prof&&prof.budget)||'mid';const c=B[t];const p=party();const ppl=p.ad+p.ch.filter(a=>a>=2).length;
- const nights=R.stops.reduce((a,s)=>a+s.n,0);const lodge=R.stops.reduce((a,s)=>a+s.n*c[0]*(BLOC[s.id]||1),0);
+ const nights=R.stops.reduce((a,s)=>a+s.n,0);const lf=lodgeF();const lodge=R.stops.reduce((a,s)=>a+s.n*c[0]*lf*(BLOC[s.id]||1),0);
  const food=nights*c[1],local=nights*c[2],act=nights*c[3];let tl=0,th=0,fl=0,rides=0;
  legPairs().forEach(([a,b])=>{const l=leg(a,b);const [x,y]=legPP(l.o);tl+=x;th+=y;if(l.fly)fl++;else if(l.hours>=3)rides++;});
  const extra=25+15;// ויזה אלקטרונית וכרטיס סים/eSIM
@@ -2530,7 +2547,7 @@ function budDays(){const b=budget();const c=window.VP_BUDGET[b.t];const Z=sched(
  const R0=n=>rows[Math.min(D,Math.max(1,n))-1];
  Z.items.forEach(it=>{if(it.type==='move')return;
   const f=BLOC[it.d.id]||1;let q=[];try{q=[...bookPicks(it.d,it.s.n).L];}catch(e){}
-  it.days.forEach((dd,j)=>{const r=R0(dd.n);r.place=it.d.he;r.did=it.d.id;r.date=dd.date;r.lodge+=c[0]*f;r.food+=c[1];r.local+=c[2];r.act+=j===0&&it.arr?c[3]*.4:c[3];r.arr=r.arr||(j===0&&it.arr);
+  it.days.forEach((dd,j)=>{const r=R0(dd.n);r.place=it.d.he;r.did=it.d.id;r.date=dd.date;r.lodge+=c[0]*f*lodgeF();r.food+=c[1];r.local+=c[2];r.act+=j===0&&it.arr?c[3]*.4:c[3];r.arr=r.arr||(j===0&&it.arr);
    const cap=j===0&&it.lg?1:2;r.att=(r.att||[]).concat(q.splice(0,cap));if(j===it.days.length-1&&q.length)r.att=r.att.concat(q.splice(0));});
   if(it.lg&&it.from){const r=R0(it.day0);r.move+=legC(it.lg);r.mv.push({k:it.lg.k,m:it.lg.mode,from:it.from.he,to:it.d.he});}});
  {const h=Z.items.find(x=>x.home);const r=rows[D-1];if(!r.place){const last=Z.items.filter(x=>x.type==='stop').pop();r.place=last?last.d.he:'';r.did=last&&last.d.id;}r.food+=c[1]*.6;r.last=1;if(h){r.move+=legC(h.lg);r.mv.push({k:h.lg.k,m:h.lg.mode,from:h.from.he,to:h.to.he});}}
