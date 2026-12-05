@@ -2665,7 +2665,7 @@ html:has(body.studio-open),body.studio-open{overflow:hidden;overscroll-behavior:
 html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 @keyframes cbin{from{opacity:0;transform:scale(.85)}}
 #coach p{margin:0;font-size:14.5px;line-height:1.5;font-weight:500}
-#coach .linkbtn{color:#b8730a;font:700 13.5px Rubik,sans-serif;padding:6px 0 2px;min-height:auto}
+#coach .linkbtn{color:#8a5406;font:700 13.5px Rubik,sans-serif;padding:6px 0 2px;min-height:auto}
 .qlogo{cursor:pointer}
 @media(min-width:981px){#coach{bottom:24px}#coach.inq{bottom:110px}}
 @media(prefers-reduced-motion:reduce){#coach,#coach img,#coach .cb{transition:none;animation:none}}
@@ -2762,7 +2762,7 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 .lkban b{display:block;font-size:14.5px;line-height:1.35}
 .lkban small{display:block;color:var(--mist);font-size:12.5px;margin-top:3px;line-height:1.45}
 .lkact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:9px}
-.dbi.lock,.tdc.lock{opacity:.55}
+.dbi.lock,.tdc.lock{opacity:.8}
 .dbi.lock i,.tdc.lock i{background:rgba(255,255,255,.06)!important;color:var(--mist)!important}
 .dbi.lock i .lvi,.tdc.lock i .lvi{width:13px;height:13px}
 .unl{display:flex;gap:10px;align-items:center;margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(47,191,155,.16),rgba(245,165,36,.1));border:1px solid rgba(47,191,155,.4);animation:unlin .6s cubic-bezier(.3,1.5,.5,1)}
@@ -2955,3 +2955,4 @@ html[dir="rtl"] #coach .cb{border-radius:16px 16px 4px 16px}
 .qbmore ul{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:6px}
 .qbmore a{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--edge);border-radius:10px;text-decoration:none;color:var(--rice)}
 .qbmore a b{font-size:14px}.qbmore a span{font-size:12.5px;color:var(--mist)}.qbmore a i{font-style:normal;color:var(--gold)}
+h3.h4{font-size:15px;font-weight:700;margin:14px 0 6px;color:var(--gold);font-family:inherit}

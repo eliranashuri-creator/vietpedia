@@ -24,7 +24,7 @@ const head=(title,desc,path,img,ld)=>`<!doctype html><html lang="he" dir="rtl"><
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${/^https?:/.test(img)?img:U+img}"><meta property="og:url" content="${U}${path}"><meta property="og:type" content="article"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="LinoTrip"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#04181d">
 <link rel="icon" href="${'../'.repeat(path.split('/').filter(Boolean).length)}img/brand/icon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="${'../'.repeat(path.split('/').filter(Boolean).length)}vietnam/seo.css"><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body>`;
-const bar=up=>`<header class="sbar"><a class="slogo" href="${up}"><img src="${up}img/brand/linotrip-mark.svg" alt="" width="36" height="36"><img src="${up}img/brand/linotrip-wordmark-light.svg" alt="LinoTrip" width="88" height="28"></a><nav><a href="${up}vietnam/">יעדים</a><a href="${up}vietnam/routes/">מסלולים</a><a href="${up}vietnam/guide/">מדריכים</a><a class="scta" href="${up}#/">לבנות מסלול</a></nav></header>`;
+const bar=up=>`<a class="skip" href="#main">דלגו לתוכן הראשי</a><header class="sbar"><a class="slogo" href="${up}"><img src="${up}img/brand/linotrip-mark.svg" alt="" width="36" height="36"><img src="${up}img/brand/linotrip-wordmark-light.svg" alt="LinoTrip" width="88" height="28"></a><nav><a href="${up}vietnam/">יעדים</a><a href="${up}vietnam/routes/">מסלולים</a><a href="${up}vietnam/guide/">מדריכים</a><a class="scta" href="${up}#/">לבנות מסלול</a></nav></header>`;
 const foot=up=>`<footer class="sfoot"><p>LinoTrip · המדריך החכם לטיול בווייטנאם למטייל הישראלי. המידע נבדק בקפידה, אבל כדאי לאמת פרטים עדכניים לפני הנסיעה.</p><p><a href="${up}vietnam/">יעדים</a> · <a href="${up}vietnam/routes/">מסלולים</a> · <a href="${up}vietnam/guide/">מדריכים</a></p><p><a href="${up}disclosure.html">גילוי נאות</a> · <a href="${up}privacy.html">פרטיות</a> · <a href="${up}terms.html">תנאי שימוש</a> · <a href="${up}accessibility.html">הצהרת נגישות</a></p></footer></body></html>`;
 
 // ---------- SEO/GEO: ארגון, שאלות נפוצות, סיורים להזמנה ----------
@@ -57,7 +57,7 @@ for(const d of D){const C=(W.VP_CONTENT||{})[d.id]||{};const A=att(d);const S=(W
   'includesAttraction':A.map(x=>({'@type':'TouristAttraction','name':x.n,...(x.vi?{'alternateName':x.vi}:{}),'description':x.t,...(x.ll?{'geo':{'@type':'GeoCoordinates','latitude':x.ll[1],'longitude':x.ll[0]}}:{})}))},
   {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LinoTrip','item':U},{'@type':'ListItem','position':2,'name':'וייטנאם','item':U+'vietnam/'},{'@type':'ListItem','position':3,'name':d.he,'item':U+path}]}]};
  const FQ=faqOf(d,A,best,H,C);if(FQ.length)ld['@graph'].push(faqLD(FQ));Object.assign(ld['@graph'][0],{'publisher':ORG,'dateModified':today,'inLanguage':'he'});
- let h=head(title,desc,path,heroL(d,''),ld)+bar(up)+`<main class="sp">
+ let h=head(title,desc,path,heroL(d,''),ld)+bar(up)+`<main id="main" class="sp">
 <nav class="crumbs" aria-label="פירורי לחם"><a href="${up}">ראשי</a> › <a href="${up}vietnam/">וייטנאם</a> › <span>${esc(d.he)}</span></nav>
 <figure class="shero"><img src="${heroL(d,up)}" alt="${esc(d.he)}" width="1600" height="1067" fetchpriority="high"><figcaption>${cr.by?`צילום: ${esc(cr.by)} · <a href="${esc(cr.src||'')}" rel="noopener">${esc(cr.lic||'')}</a>`:''}</figcaption></figure>
 <header class="shd"><p class="srg">${esc(d.region)} · וייטנאם</p><h1>${esc(d.he)} <small lang="vi">${esc(((W.VP_VI||{}).dest||{})[d.id]||d.en)}</small></h1><p class="slead">${esc(d.blurb)}</p>
@@ -78,7 +78,7 @@ ${(C.sources||[]).length?`<section class="ssrc"><h2>מקורות</h2><ul>${C.sou
 // דף מרכזי: כל היעדים לפי אזור
 {const up='../';const path='vietnam/';const R=['צפון','מרכז','דרום'];
  const ld={'@context':'https://schema.org','@type':'ItemList','name':'יעדים בווייטנאם','itemListElement':D.map((d,i)=>({'@type':'ListItem','position':i+1,'url':U+`vietnam/${d.id}/`,'name':d.he}))};
- let h=head('מדריך יעדים בווייטנאם למטייל הישראלי | LinoTrip',`כל ${D.length} היעדים בווייטנאם, מהאנוי ומפרץ האלונג ועד הוי אן ופו קוק: מה עושים, מתי לטוס ואיפה ישנים. בעברית.`,path,'img/og-image.jpg',ld)+bar(up)+`<main class="sp">
+ let h=head('מדריך יעדים בווייטנאם למטייל הישראלי | LinoTrip',`כל ${D.length} היעדים בווייטנאם, מהאנוי ומפרץ האלונג ועד הוי אן ופו קוק: מה עושים, מתי לטוס ואיפה ישנים. בעברית.`,path,'img/og-image.jpg',ld)+bar(up)+`<main id="main" class="sp">
 <header class="shd hub"><p class="srg">המדריך המלא</p><h1>יעדים בווייטנאם</h1><p class="slead">${D.length} יעדים, מהרי הצפון ועד איי הדרום. בכל יעד: מה עושים, מתי הכי טוב, איפה אוכלים ואיפה ישנים.</p><a class="sbtn" href="${up}#/">לבנות מסלול שמתאים לכם ←</a></header>
 ${R.map(r=>{const L=D.filter(d=>d.region===r);return L.length?`<section><h2>ה${r}</h2><ul class="sgrid">${L.map(d=>`<li><a href="${d.id}/"><img src="${heroS(d,up)}" alt="" loading="lazy" width="360" height="240"><b>${esc(d.he)}</b><span>${esc(d.blurb)}</span></a></li>`).join('')}</ul></section>`:'';}).join('')}
 <section><h2>מסלולים מוכנים</h2><ul class="sguides">${(W.VP_PRESETS||[]).map((r,i)=>`<li><a href="routes/${['week-north','10-days-north-center','2-weeks-classic','2-weeks-beaches','family','3-weeks'][i]||('route-'+(i+1))}/">${esc(r[0])}</a></li>`).join('')}</ul></section><section><h2>מדריכים לטיול</h2><p><a href="guide/">כסף, נחיתה, בריאות, עקיצות, קטנועים, טיפים, משפטים בווייטנאמית ושאלות נפוצות ←</a></p></section>
@@ -109,7 +109,7 @@ const gPages=[];
   const ld={'@context':'https://schema.org','@graph':[{'@type':'Article','headline':ti,'description':de,'inLanguage':'he','dateModified':today,'author':ORG,'publisher':ORG,'mainEntityOfPage':U+path,'about':{'@type':'Country','name':'וייטנאם'}},
    {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LinoTrip','item':U},{'@type':'ListItem','position':2,'name':'וייטנאם','item':U+'vietnam/'},{'@type':'ListItem','position':3,'name':'מדריכים','item':U+'vietnam/guide/'},{'@type':'ListItem','position':4,'name':ti,'item':U+path}]}].concat(Q.length?[faqLD(Q)]:[])};
   const others=Object.keys(GT).filter(x=>x!==k&&G[x]).map(x=>`<li><a href="../${GT[x][2]}/">${esc(GT[x][0])}</a></li>`).join('');
-  const h=head(ti+' | LinoTrip',de,path,'img/og-image.jpg',ld)+bar(up)+`<main class="sp sguide">
+  const h=head(ti+' | LinoTrip',de,path,'img/og-image.jpg',ld)+bar(up)+`<main id="main" class="sp sguide">
 <nav class="crumbs" aria-label="פירורי לחם"><a href="${up}">ראשי</a> › <a href="${up}vietnam/">וייטנאם</a> › <a href="../">מדריכים</a> › <span>${esc(ti)}</span></nav>
 <header class="shd"><p class="srg">מדריך למטייל הישראלי · עודכן ${today.split('-').reverse().join('.')}</p><h1>${esc(ti)}</h1><p class="slead">${esc(de)}</p></header>
 ${body}
@@ -121,7 +121,7 @@ ${body}
  // דף מרכזי למדריכים
  const path='vietnam/guide/',up2='../../';
  const ld={'@context':'https://schema.org','@type':'ItemList','name':'מדריכים לטיול בווייטנאם','itemListElement':Object.keys(GT).filter(k=>G[k]).map((k,i)=>({'@type':'ListItem','position':i+1,'url':U+`vietnam/guide/${GT[k][2]}/`,'name':GT[k][0]}))};
- const h=head('מדריכים לטיול בווייטנאם: כסף, ויזה, בריאות ועוד | LinoTrip','כל מה שצריך לדעת לפני טיול לווייטנאם, בעברית: כסף וכרטיסי אשראי, נחיתה, בריאות, עקיצות, קטנועים, טיפים ומשפטים בווייטנאמית.',path,'img/og-image.jpg',ld)+bar(up2)+`<main class="sp">
+ const h=head('מדריכים לטיול בווייטנאם: כסף, ויזה, בריאות ועוד | LinoTrip','כל מה שצריך לדעת לפני טיול לווייטנאם, בעברית: כסף וכרטיסי אשראי, נחיתה, בריאות, עקיצות, קטנועים, טיפים ומשפטים בווייטנאמית.',path,'img/og-image.jpg',ld)+bar(up2)+`<main id="main" class="sp">
 <nav class="crumbs" aria-label="פירורי לחם"><a href="${up2}">ראשי</a> › <a href="${up2}vietnam/">וייטנאם</a> › <span>מדריכים</span></nav>
 <header class="shd hub"><h1>מדריכים לטיול בווייטנאם</h1><p class="slead">כל מה שכדאי לדעת לפני ובמהלך הטיול, בעברית ולמטייל הישראלי.</p></header>
 <ul class="sguides big">${Object.keys(GT).filter(k=>G[k]).map(k=>`<li><a href="${GT[k][2]}/"><b>${esc(GT[k][0])}</b><span>${esc(GT[k][1])}</span></a></li>`).join('')}</ul>
@@ -136,7 +136,7 @@ const rPages=[];
   const ld={'@context':'https://schema.org','@graph':[{'@type':'TouristTrip','name':ti,'description':de,'inLanguage':'he','provider':ORG,'itinerary':{'@type':'ItemList','itemListElement':st.map(([d,n],j)=>({'@type':'ListItem','position':j+1,'item':{'@type':'TouristDestination','name':d.he,'url':U+`vietnam/${d.id}/`}}))}},
    {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LinoTrip','item':U},{'@type':'ListItem','position':2,'name':'וייטנאם','item':U+'vietnam/'},{'@type':'ListItem','position':3,'name':'מסלולים','item':U+'vietnam/routes/'},{'@type':'ListItem','position':4,'name':r[0],'item':U+path}]}]};
   let day=1;const rows=st.map(([d,n])=>{const a=day;day+=n;return `<li><span class="srd">ימים ${a}-${a+n}</span><a href="${up}vietnam/${d.id}/"><b>${esc(d.he)}</b></a> · ${n} ${n===1?'לילה':'לילות'}<p>${esc(d.blurb)}</p></li>`;}).join('');
-  const h=head(ti+' | LinoTrip',de,path,'img/og-image.jpg',ld)+bar(up)+`<main class="sp">
+  const h=head(ti+' | LinoTrip',de,path,'img/og-image.jpg',ld)+bar(up)+`<main id="main" class="sp">
 <nav class="crumbs" aria-label="פירורי לחם"><a href="${up}">ראשי</a> › <a href="${up}vietnam/">וייטנאם</a> › <a href="../">מסלולים</a> › <span>${esc(r[0])}</span></nav>
 <header class="shd"><p class="srg">מסלול מוכן · ${nights} לילות</p><h1>${esc(ti)}</h1><p class="slead">${esc(r[1])}.</p></header>
 <section><h2>המסלול יום אחרי יום</h2><ol class="sroute">${rows}</ol><p class="snote">הלילות לפי קצב מאוזן. ימי הטיסות לווייטנאם וממנה לא כלולים. זמני המעבר בין היעדים מופיעים בדף של כל יעד ובאפליקציה.</p></section>
@@ -146,7 +146,7 @@ const rPages=[];
   fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);rPages.push(path);});
  const path='vietnam/routes/',up2='../../';
  const ld={'@context':'https://schema.org','@type':'ItemList','name':'מסלולים מוכנים לווייטנאם','itemListElement':P.map((r,i)=>({'@type':'ListItem','position':i+1,'url':U+`vietnam/routes/${RS[i]||('route-'+(i+1))}/`,'name':r[0]}))};
- const h=head('מסלולים לווייטנאם: שבוע, שבועיים ושלושה שבועות | LinoTrip','מסלולים מוכנים לווייטנאם בעברית: שבוע בצפון, שבועיים קלאסי, שבועיים עם חופים, משפחה עם ילדים ושלושה שבועות בכל המדינה.',path,'img/og-image.jpg',ld)+bar(up2)+`<main class="sp">
+ const h=head('מסלולים לווייטנאם: שבוע, שבועיים ושלושה שבועות | LinoTrip','מסלולים מוכנים לווייטנאם בעברית: שבוע בצפון, שבועיים קלאסי, שבועיים עם חופים, משפחה עם ילדים ושלושה שבועות בכל המדינה.',path,'img/og-image.jpg',ld)+bar(up2)+`<main id="main" class="sp">
 <nav class="crumbs" aria-label="פירורי לחם"><a href="${up2}">ראשי</a> › <a href="${up2}vietnam/">וייטנאם</a> › <span>מסלולים</span></nav>
 <header class="shd hub"><h1>מסלולים מוכנים לווייטנאם</h1><p class="slead">נקודת פתיחה טובה לתכנון. כל מסלול אפשר להתאים באפליקציה לתאריכים, לקצב ולתקציב שלכם.</p></header>
 <ul class="sguides big">${P.map((r,i)=>`<li><a href="${RS[i]||('route-'+(i+1))}/"><b>${esc(r[0])}</b><span>${esc(r[1])} · ${r[2].reduce((a,x)=>a+x[1],0)} לילות</span></a></li>`).join('')}</ul>

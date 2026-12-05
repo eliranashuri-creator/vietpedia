@@ -278,7 +278,7 @@ function mountMap(){const slot=$$('.mapslot').find(e=>e.offsetParent);if(!slot)r
  slot.appendChild(MAPEL);
  loadML().then(()=>{const ml=W.maplibregl;
   if(!MAP){MAP=new ml.Map({container:MAPEL,style:mapStyle(),bounds:[[102,8.4],[109.5,23.4]],fitBoundsOptions:{padding:30},attributionControl:false,cooperativeGestures:true,dragRotate:false,pitchWithRotate:false,
-   customAttribution:'',locale:{'CooperativeGesturesHandler.WindowsHelpText':'כדי להגדיל, מחזיקים Ctrl וגוללים','CooperativeGesturesHandler.MacHelpText':'כדי להגדיל, מחזיקים ⌘ וגוללים','CooperativeGesturesHandler.MobileHelpText':'מזיזים את המפה בשתי אצבעות'}});
+   customAttribution:'',locale:{'NavigationControl.ZoomIn':'הגדלה','NavigationControl.ZoomOut':'הקטנה','AttributionControl.ToggleAttribution':'קרדיטים של המפה','Map.Title':'מפת המסלול','Marker.Title':'נקודה במפה','CooperativeGesturesHandler.WindowsHelpText':'כדי להגדיל, מחזיקים Ctrl וגוללים','CooperativeGesturesHandler.MacHelpText':'כדי להגדיל, מחזיקים ⌘ וגוללים','CooperativeGesturesHandler.MobileHelpText':'מזיזים את המפה בשתי אצבעות'}});
    MAP.addControl(new ml.AttributionControl({compact:true,customAttribution:'© <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}),'bottom-left');
    MAP.addControl(new ml.NavigationControl({showCompass:false}),'top-left');MAPKEY='';updMap();
    MAP.on('load',()=>{const at=MAPEL.querySelector('.maplibregl-ctrl-attrib');if(at)at.classList.remove('maplibregl-compact-show');MAP.addSource('route',{type:'geojson',data:routeGeo()});
@@ -290,8 +290,8 @@ function mountMap(){const slot=$$('.mapslot').find(e=>e.offsetParent);if(!slot)r
 function updMap(){if(!MAP)return;const src=MAP.getSource('route');if(src)src.setData(routeGeo());const key=T.stops.map(s=>s.id).join(',')+'|'+PLAN.legs.map(l=>l.k).join('');
  if(key===MAPKEY){MAP.resize();return;}MAPKEY=key;MKS.forEach(m=>m.remove());MKS=[];
  const S=T.stops.map(s=>byId(s.id));const ml=W.maplibregl;
- S.forEach((d,i)=>{const el=document.createElement('button');el.type='button';el.className='mk';el.setAttribute('aria-label',`${i+1}. ${d.he}`);el.innerHTML=`<i>${i+1}</i><span>${esc(d.he.replace('לולאת ',''))}</span>`;
-  el.addEventListener('click',e=>{e.stopPropagation();go(d.id);});MKS.push(new ml.Marker({element:el,anchor:'right'}).setLngLat(d.ll).addTo(MAP));});
+ S.forEach((d,i)=>{const el=document.createElement('button');el.type='button';el.className='mk';el.setAttribute('aria-label',`${i+1} ${d.he.replace('לולאת ','')}`);el.innerHTML=`<i>${i+1}</i> <span>${esc(d.he.replace('לולאת ',''))}</span>`;
+  el.addEventListener('click',e=>{e.stopPropagation();go(d.id);});MKS.push(new ml.Marker({element:el,anchor:'right'}).setLngLat(d.ll).addTo(MAP));el.setAttribute('aria-label',`${i+1} ${d.he.replace('לולאת ','')}`);});
  const b=new ml.LngLatBounds();S.forEach(d=>b.extend(d.ll));MAP.fitBounds(b,{padding:{top:40,bottom:40,left:30,right:110},maxZoom:7.2,duration:0});}
 function go(id){if(VIEW!=='plan'){VIEW='plan';render();}const s=$('#s-'+id);if(s){s.scrollIntoView({behavior:'smooth',block:'start'});const h=$('h2',s);if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}}}
 /* ---------- הסבר: למה המסלול הזה ---------- */
@@ -316,7 +316,7 @@ function render(){if(!T){root().innerHTML=startHTML();bindStart();return;}PLAN=b
  <div class="grid"><div class="col-main">${tabs(L)}<div id="pane">${VIEW==='plan'?planHTML():VIEW==='book'?bookHTML(L,rd):VIEW==='budget'?budgetHTML(b):prepHTML()}</div></div>
  <aside class="col-side" aria-label="מפה וסיכום">${sideHTML(b,rd)}</aside></div></main>${foot()}`;
  bindTrip();mountMap();}
-const topbar=rd=>`<header class="top"><a class="brand" href="./" aria-label="LinoTrip 2, לדף הבית"><img src="${UP}img/brand/linotrip-mark.svg" alt="" width="34" height="34"><span>LinoTrip</span><em>2</em></a>
+const topbar=rd=>`<header class="top"><a class="brand" href="./"><img src="${UP}img/brand/linotrip-mark.svg" alt="" width="34" height="34"><span>LinoTrip</span><em>2</em></a>
  <div class="topa">${T?`<button type="button" class="tbtn" data-act="share" aria-label="שיתוף הטיול">${ic('share')}<span>שיתוף</span></button><button type="button" class="tbtn" data-act="new" aria-label="טיול חדש">${ic('plus')}<span>טיול חדש</span></button>`:''}</div></header>`;
 function tripHead(b,rd,L){const p=T.p,P=PLAN;const S=T.stops.map(s=>byId(s.id));const nights=T.stops.reduce((a,s)=>a+s.n,0);
  const ttl=`${nights+1} ימים בווייטנאם`;const sub=S.length>1?`מ${S[0].he} עד ${S[S.length-1].he}`:S[0].he;
