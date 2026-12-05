@@ -17,6 +17,34 @@ function heroOf(d){const k=HEROPH[d.id];if(!k)return null;if(k.startsWith('img/a
 const heroL=(d,up)=>{const h=heroOf(d);return h?(/^https?:/.test(h.L)?h.L:up+h.L):`${up}img/dest/${d.id}-hero.webp`;};
 const heroS=(d,up)=>{const h=heroOf(d);return h?(/^https?:/.test(h.S)?h.S:up+h.S):`${up}img/dest/s/${d.id}-hero.webp`;};
 const D=W.VP_DEST;const today=new Date().toISOString().slice(0,10);
+// ---------- בלוג: מאמרים מתוך _blog/*.md (frontmatter + markdown פשוט) ----------
+const POSTS=(fs.existsSync('_blog')?fs.readdirSync('_blog'):[]).filter(f=>/^\d{4}-\d{2}-\d{2}-.+\.md$/.test(f)).map(f=>{
+ const raw=fs.readFileSync('_blog/'+f,'utf-8');const m=raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);if(!m)throw new Error('frontmatter חסר ב-'+f);
+ const fm={};m[1].split('\n').forEach(l=>{const i=l.indexOf(':');if(i>0)fm[l.slice(0,i).trim()]=l.slice(i+1).trim();});
+ for(const k of ['title','desc','date'])if(!fm[k])throw new Error(k+' חסר ב-'+f);
+ return {...fm,slug:f.slice(11,-3),dest:(fm.dest||'').split(',').map(x=>x.trim()).filter(Boolean),updated:fm.updated||fm.date,md:m[2].trim()};
+}).filter(p=>p.date<=today&&p.draft!=='true').sort((a,b)=>b.date.localeCompare(a.date));
+const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(_,a,u)=>{const ext=/^https?:/.test(u);return `<a href="${u}"${ext?' rel="noopener"':''}>${a}</a>`;});
+function md2html(md){const L=md.split('\n');let o='',i=0;
+ while(i<L.length){const l=L[i];
+  if(!l.trim()){i++;continue;}
+  let m;
+  if(m=l.match(/^(#{2,3}) (.+)$/)){const lv=m[1].length;const id=m[2].replace(/[^\u0590-\u05FFa-zA-Z0-9 ]/g,'').trim().replace(/\s+/g,'-');o+=`<h${lv} id="${esc(id)}">${inl(m[2])}</h${lv}>`;i++;continue;}
+  if(/^\|/.test(l)){const R=[];while(i<L.length&&/^\|/.test(L[i]))R.push(L[i++]);const rows=R.filter(r=>!/^\|[\s:|-]+\|$/.test(r)).map(r=>r.slice(1,-1).split('|').map(c=>c.trim()));
+   o+=`<div class="stbl"><table class="sph"><thead><tr>${rows[0].map(c=>`<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;continue;}
+  if(/^[-*] /.test(l)){const it=[];while(i<L.length&&/^[-*] /.test(L[i]))it.push(L[i++].slice(2));o+=`<ul>${it.map(x=>`<li>${inl(x)}</li>`).join('')}</ul>`;continue;}
+  if(/^\d+\. /.test(l)){const it=[];while(i<L.length&&/^\d+\. /.test(L[i]))it.push(L[i++].replace(/^\d+\. /,''));o+=`<ol>${it.map(x=>`<li>${inl(x)}</li>`).join('')}</ol>`;continue;}
+  if(/^> /.test(l)){const it=[];while(i<L.length&&/^> /.test(L[i]))it.push(L[i++].slice(2));o+=`<div class="stip" role="note"><p>${inl(it.join(' '))}</p></div>`;continue;}
+  const P=[];while(i<L.length&&L[i].trim()&&!/^(#{2,3} |\||[-*] |\d+\. |> )/.test(L[i]))P.push(L[i++]);o+=`<p>${inl(P.join(' '))}</p>`;}
+ return o;}
+// מפצל: גוף, שאלות נפוצות (### שאלה + תשובה), מקורות
+function splitPost(md){const parts=md.split(/^## /m);let body=parts[0],faq=[],src='';
+ for(const p of parts.slice(1)){const h=p.split('\n')[0].trim();
+  if(h==='שאלות נפוצות'){p.split(/^### /m).slice(1).forEach(q=>{const [qq,...a]=q.split('\n');faq.push([qq.trim(),a.join(' ').replace(/\s+/g,' ').trim()]);});}
+  else if(h==='מקורות')src=p.slice(h.length).trim();else body+='## '+p;}
+ return {body,faq,src};}
+const fmtD=d=>d.split('-').reverse().join('.');
+
 function att(d){const C=(W.VP_CONTENT||{})[d.id]||{do:[]};const A=(W.VP_ATTR||{})[d.id]||[];const L=(W.VP_LURE||{})[d.id]||[];
  const VI=((W.VP_VI||{}).att||{})[d.id]||[];const out=C.do.map((x,i)=>({...(A[i]||{}),n:x[0],t:L[i]||x[1],i}));A.slice(C.do.length).forEach((a,j)=>out.push({...a,t:L[C.do.length+j]||a.t,i:C.do.length+j}));out.forEach(x=>{x.vi=VI[x.i]||'';});return out;}
 const head=(title,desc,path,img,ld)=>`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,8 +52,8 @@ const head=(title,desc,path,img,ld)=>`<!doctype html><html lang="he" dir="rtl"><
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${/^https?:/.test(img)?img:U+img}"><meta property="og:url" content="${U}${path}"><meta property="og:type" content="article"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="LinoTrip"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#04181d">
 <link rel="icon" href="${'../'.repeat(path.split('/').filter(Boolean).length)}img/brand/icon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="${'../'.repeat(path.split('/').filter(Boolean).length)}vietnam/seo.css"><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body>`;
-const bar=up=>`<a class="skip" href="#main">דלגו לתוכן הראשי</a><header class="sbar"><a class="slogo" href="${up}"><img src="${up}img/brand/linotrip-mark.svg" alt="" width="36" height="36"><img src="${up}img/brand/linotrip-wordmark-light.svg" alt="LinoTrip" width="88" height="28"></a><nav><a href="${up}vietnam/">יעדים</a><a href="${up}vietnam/routes/">מסלולים</a><a href="${up}vietnam/guide/">מדריכים</a><a class="scta" href="${up}#/">לבנות מסלול</a></nav></header>`;
-const foot=up=>`<footer class="sfoot"><p>LinoTrip · המדריך החכם לטיול בווייטנאם למטייל הישראלי. המידע נבדק בקפידה, אבל כדאי לאמת פרטים עדכניים לפני הנסיעה.</p><p><a href="${up}vietnam/">יעדים</a> · <a href="${up}vietnam/routes/">מסלולים</a> · <a href="${up}vietnam/guide/">מדריכים</a></p><p><a href="${up}disclosure.html">גילוי נאות</a> · <a href="${up}privacy.html">פרטיות</a> · <a href="${up}terms.html">תנאי שימוש</a> · <a href="${up}accessibility.html">הצהרת נגישות</a></p></footer></body></html>`;
+const bar=up=>`<a class="skip" href="#main">דלגו לתוכן הראשי</a><header class="sbar"><a class="slogo" href="${up}"><img src="${up}img/brand/linotrip-mark.svg" alt="" width="36" height="36"><img src="${up}img/brand/linotrip-wordmark-light.svg" alt="LinoTrip" width="88" height="28"></a><nav><a href="${up}vietnam/">יעדים</a><a href="${up}vietnam/routes/">מסלולים</a><a href="${up}vietnam/guide/">מדריכים</a><a href="${up}vietnam/blog/">בלוג</a><a class="scta" href="${up}#/">לבנות מסלול</a></nav></header>`;
+const foot=up=>`<footer class="sfoot"><p>LinoTrip · המדריך החכם לטיול בווייטנאם למטייל הישראלי. המידע נבדק בקפידה, אבל כדאי לאמת פרטים עדכניים לפני הנסיעה.</p><p><a href="${up}vietnam/">יעדים</a> · <a href="${up}vietnam/routes/">מסלולים</a> · <a href="${up}vietnam/guide/">מדריכים</a> · <a href="${up}vietnam/blog/">בלוג</a></p><p><a href="${up}disclosure.html">גילוי נאות</a> · <a href="${up}privacy.html">פרטיות</a> · <a href="${up}terms.html">תנאי שימוש</a> · <a href="${up}accessibility.html">הצהרת נגישות</a></p></footer></body></html>`;
 
 // ---------- SEO/GEO: ארגון, שאלות נפוצות, סיורים להזמנה ----------
 const ORG={'@type':'Organization','@id':U+'#org','name':'LinoTrip','url':U,'logo':U+'img/brand/icon-64.png','email':'hello@linotrip.com'};
@@ -71,7 +99,7 @@ ${CF.length||N.length?`<section id="night"><h2>בתי קפה מיוחדים וע
 ${H?`<section id="sleep"><h2>איפה ישנים ב${esc(d.he)}</h2><p>מלונות שבחרנו לפי סגנון. מחירים וזמינות לתאריכים שלכם בדף המלא באפליקציה.</p>${['low','mid','high','spec'].map(t=>{const L=H.list.filter(x=>x[0]===t);return L.length?`<h3>${TIER[t]}</h3><ul class="slist">${L.map(x=>`<li><b lang="en">${esc(x[1])}</b><span>${esc(x[2])}</span></li>`).join('')}</ul>`:'';}).join('')}<a class="sbtn ghost" href="${up}#/d/${d.id}">מחירים לתאריכים שלכם ←</a></section>`:''}
 <section id="get"><h2>איך מגיעים</h2>${C.getting?`<p>${esc(C.getting)}</p>`:''}<h3>יעדים קרובים</h3><ul class="snear">${near.map(([x,k])=>`<li><a href="../${x.id}/"><img src="${heroS(x,up)}" alt="" loading="lazy" width="360" height="240"><b>${esc(x.he)}</b><span>כ-${Math.round(k/10)*10} ק"מ בקו אווירי</span></a></li>`).join('')}</ul></section>
 ${C.kids||C.kosher?`<section><h2>טוב לדעת</h2>${C.kids?`<p><b>עם ילדים:</b> ${esc(C.kids)}</p>`:''}${C.kosher&&C.kosher.name?`<p><b>כשרות:</b> ${esc(C.kosher.name)}${C.kosher.note?'. '+esc(C.kosher.note):''}</p>`:''}</section>`:''}
-${toursSec(d)}${faqSec(FQ,`שאלות נפוצות על ${esc(d.he)}`)}<aside class="scta2"><h2>רוצים מסלול שמתאים בדיוק לכם?</h2><p>עונים על כמה שאלות, ומקבלים מסלול לכל וייטנאם עם ${esc(d.he)}, לילות בכל יעד, מעברים מאומתים ותקציב.</p><a class="sbtn" href="${up}#/">לבנות מסלול בחינם ←</a></aside>
+${(()=>{const R=POSTS.filter(p=>p.dest.includes(d.id)).slice(0,6);return R.length?`<section id="blog"><h2>מאמרים על ${esc(d.he)}</h2><ul class="sguides big">${R.map(p=>`<li><a href="${up}vietnam/blog/${p.slug}/"><b>${esc(p.title)}</b><span>${esc(p.desc)}</span></a></li>`).join('')}</ul></section>`:'';})()}${toursSec(d)}${faqSec(FQ,`שאלות נפוצות על ${esc(d.he)}`)}<aside class="scta2"><h2>רוצים מסלול שמתאים בדיוק לכם?</h2><p>עונים על כמה שאלות, ומקבלים מסלול לכל וייטנאם עם ${esc(d.he)}, לילות בכל יעד, מעברים מאומתים ותקציב.</p><a class="sbtn" href="${up}#/">לבנות מסלול בחינם ←</a></aside>
 ${(C.sources||[]).length?`<section class="ssrc"><h2>מקורות</h2><ul>${C.sources.map(s=>`<li><a href="${esc(s[1])}" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul></section>`:''}
 </main>`+foot(up);
  fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);pages.push(path);}
@@ -152,10 +180,43 @@ const rPages=[];
 <ul class="sguides big">${P.map((r,i)=>`<li><a href="${RS[i]||('route-'+(i+1))}/"><b>${esc(r[0])}</b><span>${esc(r[1])} · ${r[2].reduce((a,x)=>a+x[1],0)} לילות</span></a></li>`).join('')}</ul>
 </main>`+foot(up2);
  fs.writeFileSync(path+'index.html',h);rPages.unshift(path);}
-pages.push(...gPages,...rPages);
+
+// ---------- בלוג: דפי מאמרים ודף מרכזי ----------
+const bPages=[];
+{const up='../../../';const DD=Object.fromEntries(D.map(d=>[d.id,d]));
+ for(const p of POSTS){const path=`vietnam/blog/${p.slug}/`;const {body,faq,src}=splitPost(p.md);
+  const d0=DD[p.dest[0]];const img=p.img||(d0?heroL(d0,''):'img/og-image.jpg');const cr=d0?((heroOf(d0)||{}).cr||(W.VP_CREDITS||{})[d0.id+'-hero']||{}):{};
+  const words=p.md.split(/\s+/).length;const mins=Math.max(2,Math.round(words/200));
+  const ld={'@context':'https://schema.org','@graph':[{'@type':'BlogPosting','headline':p.title,'description':p.desc,'inLanguage':'he','datePublished':p.date,'dateModified':p.updated,'author':ORG,'publisher':ORG,'mainEntityOfPage':U+path,'image':/^https?:/.test(img)?img:U+img,'wordCount':words,...(p.kw?{'keywords':p.kw}:{}),
+    'about':p.dest.length?p.dest.filter(x=>DD[x]).map(x=>({'@type':'TouristDestination','name':DD[x].he,'url':U+`vietnam/${x}/`})):{'@type':'Country','name':'וייטנאם'}},
+   {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LinoTrip','item':U},{'@type':'ListItem','position':2,'name':'וייטנאם','item':U+'vietnam/'},{'@type':'ListItem','position':3,'name':'בלוג','item':U+'vietnam/blog/'},{'@type':'ListItem','position':4,'name':p.title,'item':U+path}]}].concat(faq.length?[faqLD(faq)]:[])};
+  const rel=POSTS.filter(x=>x!==p).map(x=>[x,x.dest.filter(y=>p.dest.includes(y)).length]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
+  const dl=p.dest.filter(x=>DD[x]);
+  const h=head(p.title+' | LinoTrip',p.desc,path,img,ld)+bar(up)+`<main id="main" class="sp sguide spost">
+<nav class="crumbs" aria-label="פירורי לחם"><a href="${up}">ראשי</a> › <a href="${up}vietnam/">וייטנאם</a> › <a href="../">בלוג</a> › <span>${esc(p.title)}</span></nav>
+${d0?`<figure class="shero"><img src="${/^https?:/.test(img)?img:up+img}" alt="${esc(d0.he)}" width="1600" height="1067" fetchpriority="high"><figcaption>${cr.by?`צילום: ${esc(cr.by)} · <a href="${esc(cr.src||'')}" rel="noopener">${esc(cr.lic||'')}</a>`:esc(cr.lic||'')}</figcaption></figure>`:''}
+<header class="shd"><p class="srg">צוות LinoTrip · <time datetime="${p.date}">${fmtD(p.date)}</time>${p.updated!==p.date?` · עודכן <time datetime="${p.updated}">${fmtD(p.updated)}</time>`:''} · ${mins} דקות קריאה</p><h1>${esc(p.title)}</h1><p class="slead">${esc(p.desc)}</p></header>
+${md2html(body)}
+${faqSec(faq)}
+<aside class="scta2"><h2>רוצים מסלול שמתאים בדיוק לכם?</h2><p>עונים על כמה שאלות, ומקבלים מסלול לכל וייטנאם עם לילות בכל יעד, מעברים ותקציב. בחינם ובעברית.</p><a class="sbtn" href="${up}">לבנות מסלול בחינם ←</a></aside>
+${dl.length?`<section><h2>היעדים במאמר</h2><ul class="sgrid">${dl.map(x=>`<li><a href="${up}vietnam/${x}/"><img src="${heroS(DD[x],up)}" alt="" loading="lazy" width="360" height="240"><b>${esc(DD[x].he)}</b><span>${esc(DD[x].blurb)}</span></a></li>`).join('')}</ul></section>`:''}
+${rel.length?`<section><h2>עוד מהבלוג</h2><ul class="sguides big">${rel.map(x=>`<li><a href="../${x.slug}/"><b>${esc(x.title)}</b><span>${esc(x.desc)}</span></a></li>`).join('')}</ul></section>`:''}
+${src?`<section class="ssrc"><h2>מקורות</h2>${md2html(src)}</section>`:''}
+<p class="snote">המידע נבדק מול המקורות שבתחתית המאמר ונכון לתאריך העדכון. פרטים כמו מחירים, שעות ותקנות משתנים, אז כדאי לאמת לפני הנסיעה.</p>
+</main>`+foot(up);
+  fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);bPages.push(path);}
+ const path='vietnam/blog/',up2='../../';
+ const ld={'@context':'https://schema.org','@type':'Blog','name':'הבלוג של LinoTrip','url':U+path,'inLanguage':'he','publisher':ORG,'blogPost':POSTS.map(p=>({'@type':'BlogPosting','headline':p.title,'url':U+`vietnam/blog/${p.slug}/`,'datePublished':p.date}))};
+ const h=head('בלוג טיולים לווייטנאם: טיפים, עונות ומסלולים | LinoTrip','מאמרים בעברית לטיול בווייטנאם: מתי לטוס, כמה זה עולה, חגים, מסלולים וטיפים מהשטח. כל מאמר נבדק מול מקורות.',path,'img/og-image.jpg',ld)+bar(up2)+`<main id="main" class="sp">
+<nav class="crumbs" aria-label="פירורי לחם"><a href="${up2}">ראשי</a> › <a href="${up2}vietnam/">וייטנאם</a> › <span>בלוג</span></nav>
+<header class="shd hub"><h1>הבלוג של LinoTrip</h1><p class="slead">מאמרים קצרים ומדויקים לטיול בווייטנאם, למטייל הישראלי. כל מאמר נבדק מול מקורות.</p></header>
+<ul class="sguides big">${POSTS.map(p=>`<li><a href="${p.slug}/"><b>${esc(p.title)}</b><span>${fmtD(p.date)} · ${esc(p.desc)}</span></a></li>`).join('')}</ul>
+</main>`+foot(up2);
+ fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);bPages.unshift(path);}
+pages.push(...gPages,...rPages,...bPages);
 // מפת אתר
 const base=['','privacy.html','terms.html','disclosure.html','accessibility.html'];
-fs.writeFileSync('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...base,...pages].map(p=>`<url><loc>${U}${p}</loc><lastmod>${today}</lastmod>${p===''||p.startsWith('vietnam')?'<changefreq>weekly</changefreq>':''}</url>`).join('')}</urlset>\n`);
+fs.writeFileSync('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...base,...pages].map(p=>`<url><loc>${U}${p}</loc><lastmod>${(POSTS.find(q=>p===`vietnam/blog/${q.slug}/`)||{}).updated||today}</lastmod>${p===''||p.startsWith('vietnam')?'<changefreq>weekly</changefreq>':''}</url>`).join('')}</urlset>\n`);
 console.log('seo pages',pages.length);
 // llms.txt: תקציר למודלי שפה (ChatGPT, Claude, Perplexity, Gemini) - מה האתר, למי הוא, ואיפה כל יעד
 {const R=['צפון','מרכז','דרום'];
@@ -180,6 +241,9 @@ ${(W.VP_PRESETS||[]).map((r,i)=>`- [${r[0]}](${U}vietnam/routes/${RS[i]||('route
 
 ## מדריכים
 ${Object.keys(GT).filter(k=>(W.VP_GUIDE||{})[k]).map(k=>`- [${GT[k][0]}](${U}vietnam/guide/${GT[k][2]}/): ${GT[k][1]}`).join('\n')}
+
+## מאמרים אחרונים בבלוג
+${POSTS.slice(0,30).map(p=>`- [${p.title}](${U}vietnam/blog/${p.slug}/): ${p.desc}`).join('\n')||'-'}
 
 ## הזמנות
 - באפליקציה יש כפתור "להזמין" שמרכז טיסות, eSIM, הסעות, מלונות לפי המסלול, נסיעות בין יעדים וסיורים מדורגים בכל יעד.

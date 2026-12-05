@@ -53,3 +53,6 @@ a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6
 .sbar nav{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
 
 .skip{position:absolute;inset-inline-start:12px;top:-80px;z-index:100;background:#F5A524;color:#1a1205;font-weight:700;padding:10px 16px;border-radius:10px;text-decoration:none}.skip:focus{top:12px}
+.spost p,.spost li{font-size:18px}.spost ul,.spost ol{padding-inline-start:22px}.spost li{margin:4px 0}
+.stip{margin:18px 0;padding:14px 16px;border-inline-start:4px solid var(--jade);background:rgba(47,191,155,.08);border-radius:12px}.stip p{margin:0}
+.stbl{overflow-x:auto;margin:14px 0}
