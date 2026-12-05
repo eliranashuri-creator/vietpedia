@@ -164,30 +164,32 @@ function slotFit(x){const t=(x.n||'')+' '+(x.t||'')+' '+(x.dur||'');
  if(/חוף|בריכה|ספא|מסאז'|ים /.test(t))return ['a','n'];
  if(durW(x)>=2)return ['m','n'];
  return ['n','a','m'];}
-function buildPlan(){const p=T.p;const S=T.stops;const st0=startOf(p);let dayNo=1;let date=st0;const days=[];const legs=[];const alts={};
- const entry=entryAp(),exit=exitAp();T.pl=T.pl||{};
+/* כל יום מחולק לשעות. לכל שעה: פעילות אחת (או זמן רגוע). מה שנבחר בשעה אחת לא מוצע באף שעה אחרת */
+function daySlots(kind,lg){if(kind==='full')return ['m','n','a','e'];if(kind==='arrive')return ['e'];if(!lg)return ['e'];return lg.h<=2.5?['n','a','e']:lg.h<=5?['a','e']:['e'];}
+function buildPlan(){const p=T.p;const S=T.stops;const st0=startOf(p);let dayNo=1;let date=st0;const days=[];const legs=[];
+ const entry=entryAp(),exit=exitAp();T.sel=T.sel||{};const lim=p.pace==='fast'?3:p.pace==='slow'?1:2;
  S.forEach((s,k)=>{const d=byId(s.id);const lg=k?leg(byId(S[k-1].id),d,p):null;if(lg)legs.push({a:S[k-1].id,b:s.id,date,...lg});
-  const y=youngest(p);const ex=T.excl[s.id]||[];
-  const all=atts(d).filter(x=>!(y!=null&&x.m&&y<x.m));const boats=all.filter(x=>x.boat).map(x=>x.n);
-  const TR=tours(d,p);const mk=x=>({...x,tour:TR.find(t=>t.a.includes(x.i))||null,incl:/לילה/.test(x.dur||'')?boats:null,fit:slotFit(x)});
-  const fixed={};all.forEach(x=>{const q=T.pl[s.id+':'+x.i];if(q&&q.n<s.n)(fixed[q.n]=fixed[q.n]||[]).push({...mk(x),s:q.s,fixed:1});});
-  const isFixed=x=>!!T.pl[s.id+':'+x.i]&&T.pl[s.id+':'+x.i].n<s.n;
-  const pool=all.filter(x=>!x.boat&&!ex.includes(x.i)&&!isFixed(x)).map(mk);
+  const y=youngest(p);const all0=atts(d).filter(x=>!(y!=null&&x.m&&y<x.m));const boats=all0.filter(x=>x.boat).map(x=>x.n);
+  const TR=tours(d,p);const all=all0.filter(x=>!x.boat).map(x=>({...x,tour:TR.find(t=>t.a.includes(x.i))||null,incl:/לילה/.test(x.dur||'')?boats:null,fit:slotFit(x)}));
+  const pre=s.id+':';const chosen=new Map();Object.entries(T.sel).forEach(([kk,v])=>{if(kk.startsWith(pre)&&v!=='free'){const n=+kk.split(':')[1];if(n<s.n)chosen.set(+v,kk);}});
+  const used=new Set();
   for(let j=0;j<s.n;j++){
-   const kind=j===0?(k===0?'arrive':'move'):'full';
-   let cap=kind==='full'?(p.pace==='fast'?4:p.pace==='slow'?2:3):kind==='arrive'?1:(lg.h<=2.5?2:lg.h<=5?1:lg.night?2:0);
-   const items=[...(fixed[j]||[])];items.forEach(x=>cap-=durW(x));
-   while(cap>0&&pool.length){const x=pool[0];const w=durW(x);if(w>cap&&items.length)break;pool.shift();items.push(x);cap-=w;}
-   // שיבוץ לשעות: קודם מה שקבעתם, אחר כך כל פריט לשעה שהכי מתאימה לו שעוד פנויה
-   const used=new Set(items.filter(x=>x.fixed).map(x=>x.s));const first=kind==='move'?2:kind==='arrive'?2:0;
-   items.filter(x=>!x.fixed).sort((a,b)=>SL.indexOf(a.fit[0])-SL.indexOf(b.fit[0])).forEach(x=>{let sl=x.fit.find(z=>!used.has(z)&&SL.indexOf(z)>=first)||SL.slice(first).find(z=>!used.has(z))||x.fit[0];x.s=sl;used.add(sl);});
-   items.sort((a,b)=>SL.indexOf(a.s)-SL.indexOf(b.s));
-   days.push({no:dayNo,date,id:s.id,kind,leg:j===0?lg:null,items,stopIx:k,nightIx:j,food:foodFor(d,j),busy:cap<-1});
+   const kind=j===0?(k===0?'arrive':'move'):'full';const SL0=daySlots(kind,j===0?lg:null);let acts=0,cover=0,last=null;const slots=[],items=[];
+   SL0.forEach((sl,ix)=>{const key=`${s.id}:${j}:${sl}`;
+    if(cover>0&&sl!=='e'){cover--;slots.push({s:sl,key,cont:last});return;}
+    const free=x=>!used.has(x.i)&&!(chosen.has(x.i)&&chosen.get(x.i)!==key);
+    const cands=all.filter(x=>x.fit.includes(sl)&&free(x)).sort((a,b)=>a.fit.indexOf(sl)-b.fit.indexOf(sl));
+    const ex=T.sel[key];let pick=null;
+    if(ex==='free')pick='free';
+    else if(ex!=null){const x=all.find(z=>z.i===+ex);if(x&&!used.has(x.i))pick=x;}
+    if(!pick){const ok=sl==='n'&&lim<3?(SL0[0]==='n'&&acts<1):acts<lim;if(sl==='e')pick=cands.find(x=>x.fit[0]==='e')||'free';else pick=ok&&cands[0]||'free';}
+    if(pick!=='free'){used.add(pick.i);if(sl!=='e')acts++;items.push({...pick,s:sl});const w=durW(pick);if(w>1&&sl!=='e'){cover=w-1;last=pick;}}
+    slots.push({s:sl,key,pick,cands:cands.filter(x=>pick==='free'||x.i!==pick.i)});});
+   days.push({no:dayNo,date,id:s.id,kind,leg:j===0?lg:null,slots,items,stopIx:k,nightIx:j,food:foodFor(d,j)});
    dayNo++;date=addD(date,1);}
-  alts[s.id]=pool.concat(all.filter(x=>!x.boat&&ex.includes(x.i)&&!isFixed(x)).map(mk));
  });
- days.push({no:dayNo,date,id:S[S.length-1].id,kind:'home',items:[],food:null});
- return {days,legs,entry,exit,start:st0,end:date,alts};}
+ days.push({no:dayNo,date,id:S[S.length-1].id,kind:'home',items:[],slots:[],food:null});
+ return {days,legs,entry,exit,start:st0,end:date};}
 function foodFor(d,j){const F=(W.VP_FOOD||{})[d.id];if(F){const L=['loc','bib','fam','green','star'].flatMap(k=>(F[k]||[]).map(x=>({n:x[0],t:x[1],k})));if(L.length)return L[j%L.length];}
  if(j===0){const dish=(W.VP_DISH||{})[d.id];if(dish)return {n:'מה לטעום כאן',t:dish,k:'dish'};}return null;}
 const FK={loc:'המקומיים ממליצים',bib:'ביב גורמן של מישלן',fam:'מוסד מפורסם',green:'כוכב ירוק של מישלן',star:'כוכב מישלן',dish:'מנות מקומיות'};
@@ -339,31 +341,28 @@ function planHTML(){const P=PLAN,p=T.p;const m=monthOf(p);let h=`<div class="mma
   <div class="ctop"><span class="cnum">${k+1}</span><div><p>${esc(d.region)} · ${s.n} ${s.n===1?'לילה':'לילות'}</p><h2 id="h-${d.id}">${esc(d.he)}</h2></div></div></div>
   <div class="cbody"><p class="cblurb">${esc(d.blurb)}</p><div class="chips"><span class="chip s${g}" title="${esc(seasonT(d,m))}">${ic('sun')} ${MON[m-1]}: ${SGL[g]}</span>${hit.map(t=>`<span class="chip">${ic(LIKES.find(x=>x[0]===t)[2])} ${LIKES.find(x=>x[0]===t)[1]}</span>`).join('')}</div>
   <div class="nctl" role="group" aria-label="לילות ב${esc(d.he)}"><button type="button" class="nb" data-n="-1" data-id="${d.id}" aria-label="פחות לילות" ${s.n<=1?'disabled':''}>${ic('minus')}</button><b>${s.n} ${s.n===1?'לילה':'לילות'}</b><button type="button" class="nb" data-n="1" data-id="${d.id}" aria-label="עוד לילה">${ic('plus')}</button><span class="nrec">מומלץ: ${d.days[0]}-${d.days[2]}</span>${T.stops.length>1?`<button type="button" class="nrm" data-rm="${d.id}">${ic('trash')} להוריד</button>`:''}</div>
-  <ol class="days">${P.days.filter(x=>x.id===d.id&&x.kind!=='home').map(dayCard).join('')}</ol>${altsHTML(d)}${stayCard(d,s)}</div></section>`;});
+  <ol class="days">${P.days.filter(x=>x.id===d.id&&x.kind!=='home').map(dayCard).join('')}</ol>${stayCard(d,s)}</div></section>`;});
  const last=P.days[P.days.length-1];
  h+=`<section class="chap home"><div class="cbody"><ol class="days">${homeCard(last)}</ol></div></section>`;
  return h;}
 function legCard(l){const a=byId(l.a),b=byId(l.b);const K=bookings().find(x=>x.k==='l:'+l.a+'>'+l.b);
  return `<div class="leg"><span class="lic">${ic(l.ic)}</span><div class="lb"><b>${esc(a.he)} ← ${esc(b.he)}</b><span>${esc(l.mode)} · ${hTxt(l.h)} · כ-$${l.lo}-${l.hi} לאדם</span><small>${esc(l.det)}</small></div>${K&&K.u?`<a class="btn sm ${K.aff?'aff':''}" href="${esc(K.u)}" target="_blank" rel="${K.aff?'sponsored ':''}noopener">${esc(K.cta)} ↗</a>`:''}</div>`;}
 const SLOT=['בוקר','צהריים','אחר הצהריים','בערב'];
+const FREE={m:'בוקר איטי: קפה וייטנאמי ושיטוט בלי תוכנית',n:'ארוחה טובה ומנוחה במלון',a:'בריכה, ספא או הליכה חופשית',e:'ארוחת ערב טובה וטיול ערב רגוע'};
 function dayCard(dy){const d=byId(dy.id);const tag=dy.kind==='arrive'?'נוחתים':dy.kind==='move'?'יום מעבר':'';
- const items=dy.items.map((x,i)=>itemHTML(d,x,i,dy)).join('');
- const empty=!dy.items.length?`<li class="it free"><span class="slot">${dy.kind==='move'?'אחרי הנסיעה':'היום'}</span><div class="ib"><b>${dy.kind==='move'?'מתמקמים ומטיילים ברגל באזור':dy.kind==='arrive'?'מתמקמים, אוכלים משהו טוב והולכים לישון מוקדם':'יום חופשי: שוק, ספא, או לחזור למקום שאהבתם'}</b></div></li>`:'';
- const arrive=dy.kind==='arrive'?`<li class="it note"><span class="slot">נחיתה</span><div class="ib"><b>נוחתים בשדה ${esc(APN[PLAN.entry])}</b><small>${esc(PLAN.entry===APT[d.id][0]?`משם כ-${hTxt(APT[d.id][2])} למלון`:`ומשם ל${d.he}`)}. כדאי להזמין הסעה מראש.</small></div><a class="btn sm aff" href="${esc(tp('kt','https://kiwitaxi.com/'))}" target="_blank" rel="sponsored noopener">הסעה ↗</a></li>`:'';
- const food=dy.food?`<li class="it eat"><span class="slot">${ic('food')} ערב</span><div class="ib"><b lang="${dy.food.k==='dish'?'he':'vi'}">${esc(dy.food.n)}</b><small>${esc(FK[dy.food.k]||'')} · ${esc(dy.food.t)}</small></div>${dy.food.k!=='dish'?`<a class="mini" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dy.food.n+', '+d.en+', Vietnam')}" target="_blank" rel="noopener" aria-label="${esc(dy.food.n)} במפות">${ic('pin')}</a>`:''}</li>`:'';
- return `<li class="day" id="d-${dy.no}"><div class="dh"><span class="dn">יום ${dy.no}</span><span class="dd">${fmtD(dy.date)}</span>${tag?`<span class="dtag">${tag}</span>`:''}${dy.busy?'<span class="dtag busy">יום עמוס</span>':''}</div><ul class="its">${arrive}${items}${empty}${food}</ul></li>`;}
-function itemHTML(d,x,i,dy){const ph=photoOf(d,x.i);const t=x.tour;const good=x.fit.includes(x.s);
- return `<li class="it"><span class="slot${good?'':' off'}">${SLN[x.s]}${good?'':`<small>לרוב ${SLN[x.fit[0]]}</small>`}</span>${ph?`<span class="ith"><img src="${esc(ph.s)}" alt="" loading="lazy" decoding="async">${ph.ai?'<i class="ait">AI</i>':''}</span>`:''}<div class="ib"><b>${esc(x.n)}</b><small>${esc(x.t)}</small>
- <span class="meta">${x.dur?`<i>${ic('clock')} ${esc(x.dur)}</i>`:''}${x.c?`<i>${esc(String(x.c).split(',')[0])}</i>`:''}${x.lv>=2?`<i>${x.lv>=3?'מאמץ גבוה':'דורש הליכה'}</i>`:''}</span>
- ${x.incl&&x.incl.length?`<small class="incl">כולל בדרך כלל: ${x.incl.map(esc).join(', ')}</small>`:''}
- ${t?`<div class="tour"><div><b>${esc(t.t)}</b><span><i>★ ${t.r}</i> (${esc(t.n)} ביקורות) · ${esc(t.d)}</span></div><a class="btn sm aff" href="${esc(tourUrl(t))}" target="_blank" rel="sponsored noopener">הזמינו · מ-$${t.p} ↗</a><small class="affl">קישור שותף · מחיר לפי Klook, נכון לדצמבר 2026</small></div>`:''}
- <span class="iact"><button type="button" class="swapb" data-mv="${d.id}:${x.i}" aria-label="להעביר את ${esc(x.n)} לשעה או ליום אחר">${ic('clock')} להעביר</button><button type="button" class="swapb" data-out="${d.id}:${x.i}" aria-label="להוציא את ${esc(x.n)} מהיום">${ic('x')} להוציא</button></span></div></li>`;}
-/* קרוסלת חלופות: כל מה שלא נכנס לימים, לגלילה ולהוספה */
-function altsHTML(d){const A=PLAN.alts[d.id]||[];const FT=tours(d,T.p).filter(t=>!atts(d).some(x=>t.a.includes(x.i)));if(!A.length&&!FT.length)return '';
- const card=x=>{const ph=photoOf(d,x.i)||hero(d);return `<li class="ac"><div class="aci"><img src="${esc(ph.s)}" alt="" loading="lazy" decoding="async">${ph.ai?'<i class="ait">AI</i>':''}<span class="acs">${ic('clock')} הכי טוב ${SLN[x.fit[0]]==='ערב'?'בערב':SLN[x.fit[0]]==='בוקר'?'בבוקר':'ב'+SLN[x.fit[0]]}</span></div><div class="acb"><b>${esc(x.n)}</b><small>${esc(x.t)}</small><span class="meta">${x.dur?`<i>${esc(x.dur)}</i>`:''}${x.tour?`<i class="tp">סיור מ-$${x.tour.p}</i>`:''}</span>
-  <button type="button" class="btn sm" data-add="${d.id}:${x.i}">${ic('plus')} להוסיף ליום</button></div></li>`;};
- const fcard=t=>{const ph=hero(d);return `<li class="ac"><div class="aci"><img src="${esc(ph.s)}" alt="" loading="lazy" decoding="async"><span class="acs">חוויה להזמנה</span></div><div class="acb"><b>${esc(t.t)}</b><small>${esc(t.s)}</small><span class="meta"><i>★ ${t.r} (${esc(t.n)})</i><i>${esc(t.d)}</i></span><a class="btn sm aff" href="${esc(tourUrl(t))}" target="_blank" rel="sponsored noopener">הזמינו · מ-$${t.p} ↗</a></div></li>`;};
- return `<div class="alts"><div class="alh"><h3>עוד אפשרויות ב${esc(d.he)} <small>${A.length+FT.length}</small></h3><div class="aln"><button type="button" class="mini flip" data-scr="-1" aria-label="הקודם">${ic('chev')}</button><button type="button" class="mini" data-scr="1" aria-label="הבא">${ic('chev')}</button></div></div><ul class="acar" tabindex="0" aria-label="אפשרויות נוספות ב${esc(d.he)}">${A.map(card).join('')}${FT.map(fcard).join('')}</ul></div>`;}
+ const arrive=dy.kind==='arrive'?`<div class="it note"><span class="slot">נחיתה</span><div class="ib"><b>נוחתים בשדה ${esc(APN[PLAN.entry])}</b><small>${esc(PLAN.entry===APT[d.id][0]?`משם ${hTxt(APT[d.id][2])} למלון`:`ומשם ל${d.he}`)}. כדאי להזמין הסעה מראש.</small></div><a class="btn sm aff" href="${esc(tp('kt','https://kiwitaxi.com/'))}" target="_blank" rel="sponsored noopener">הסעה ↗</a></div>`:'';
+ const move=dy.kind==='move'&&dy.leg?`<p class="mvn">${ic(dy.leg.ic)} ${esc(dy.leg.mode)} · ${hTxt(dy.leg.h)}${dy.slots.length?`. אחרי ההגעה:`:'. היום הולך על הדרך, ובערב מתמקמים.'}</p>`:'';
+ const food=dy.food?`<div class="it eat"><span class="slot">${ic('food')} ארוחת ערב</span><div class="ib"><b>${esc(dy.food.n)}</b><small>${esc(FK[dy.food.k]||'')} · ${esc(dy.food.t)}</small></div>${dy.food.k!=='dish'?`<a class="mini" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dy.food.n+', '+d.en+', Vietnam')}" target="_blank" rel="noopener" aria-label="${esc(dy.food.n)} במפות">${ic('pin')}</a>`:''}</div>`:'';
+ return `<li class="day" id="d-${dy.no}"><div class="dh"><span class="dn">יום ${dy.no}</span><span class="dd">${fmtD(dy.date)}</span>${tag?`<span class="dtag">${tag}</span>`:''}</div>${arrive}${move}<div class="slots">${dy.slots.map(sl=>slotHTML(d,sl)).join('')}</div>${food}</li>`;}
+function slotHTML(d,sl){const N=SLN[sl.s];
+ if(sl.cont)return `<div class="sl cont"><span class="slh">${N}</span><p>${ic('clock')} ממשיכים: ${esc(sl.cont.n)}</p></div>`;
+ const pk=sl.pick;const sel=pk==='free'?null:pk;
+ const card=(x,on)=>{const ph=photoOf(d,x.i)||hero(d);return `<li><button type="button" class="sc${on?' on':''}" data-sp="${sl.key}|${x.i}" aria-pressed="${on}"><span class="sci"><img src="${esc(ph.s)}" alt="" loading="lazy" decoding="async">${on?`<i class="scok">${ic('check')} נבחר</i>`:''}${ph.ai?'<i class="ait">AI</i>':''}</span><span class="scb"><b>${esc(x.n)}</b><small>${esc(x.dur||'')}${x.tour?` · סיור מ-$${x.tour.p}`:''}</small></span></button></li>`;};
+ const freeC=`<li><button type="button" class="sc free${pk==='free'?' on':''}" data-sp="${sl.key}|free" aria-pressed="${pk==='free'}"><span class="sci">${ic('moon')}${pk==='free'?`<i class="scok">${ic('check')} נבחר</i>`:''}</span><span class="scb"><b>זמן רגוע</b><small>${FREE[sl.s]}</small></span></button></li>`;
+ const list=(sel?card(sel,true):'')+(pk==='free'?freeC:'')+(pk!=='free'?freeC:'')+sl.cands.map(x=>card(x,false)).join('');
+ const t=sel&&sel.tour;
+ const det=sel?`<div class="sld"><p>${esc(sel.t)}</p>${sel.incl&&sel.incl.length?`<small class="incl">כולל בדרך כלל: ${sel.incl.map(esc).join(', ')}</small>`:''}${t?`<div class="tour"><div><b>${esc(t.t)}</b><span><i>★ ${t.r}</i> (${esc(t.n)} ביקורות) · ${esc(t.d)}</span></div><a class="btn sm aff" href="${esc(tourUrl(t))}" target="_blank" rel="sponsored noopener">הזמינו · מ-$${t.p} ↗</a><small class="affl">קישור שותף · מחיר לפי Klook, נכון לדצמבר 2026</small></div>`:''}</div>`:'';
+ return `<div class="sl"><div class="slt"><span class="slh">${N}</span><span class="slc">${sl.cands.length?`${sl.cands.length} אפשרויות נוספות`:'אין עוד אפשרויות לשעה הזאת'}</span></div><ul class="scar" aria-label="${N} ביום הזה: לבחור פעילות">${list}</ul>${det}</div>`;}
 function homeCard(dy){return `<li class="day"><div class="dh"><span class="dn">יום ${dy.no}</span><span class="dd">${fmtD(dy.date)}</span><span class="dtag">טסים הביתה</span></div><ul class="its"><li class="it note"><span class="slot">${ic('plane')}</span><div class="ib"><b>טיסה הביתה משדה ${esc(APN[PLAN.exit])}</b><small>${byId(dy.id).he===APN[PLAN.exit]?'':`מגיעים לשדה מ${esc(byId(dy.id).he)}. `}מגיעים 3 שעות לפני טיסה בינלאומית.</small></div></li></ul></li>`;}
 function stayCard(d,s){const K=bookings().find(x=>x.k==='h:'+d.id);if(!K)return '';
  return `<div class="stay"><span class="lic">${ic(K.ic)}</span><div class="lb"><b>${esc(K.t)}</b><span>${K.s}</span><small>${esc(K.why)} · עד ${fmtL(K.due)}</small></div>${K.u?`<a class="btn sm aff" href="${esc(K.u)}" target="_blank" rel="sponsored noopener">${esc(K.cta)} ↗</a>`:''}</div>`;}
@@ -456,6 +455,7 @@ function bindTrip(){const r=root();
   if(b.dataset.rm){T.stops=T.stops.filter(x=>x.id!==b.dataset.rm);T.p.days=T.stops.reduce((a,x)=>a+x.n,0)+1;save();render();toast(`${byId(b.dataset.rm).he} ירד מהמסלול`);return;}
   if(b.dataset.out){const [id,i]=b.dataset.out.split(':');delete T.pl[b.dataset.out];const e=(T.excl[id]=T.excl[id]||[]);if(!e.includes(+i))e.push(+i);save();render();toast('הוצא מהיום, ונמצא עכשיו בעוד אפשרויות');return;}
   if(b.dataset.mv||b.dataset.add)return placeSheet(b.dataset.mv||b.dataset.add,!!b.dataset.add);
+  if(b.dataset.sp){const [key,v]=b.dataset.sp.split('|');T.sel[key]=v==='free'?'free':+v;save();const y=b.closest('.sl');const top=y?y.getBoundingClientRect().top:0;render();const n=$(`[data-sp="${CSS.escape(b.dataset.sp)}"]`);if(n){const y2=n.closest('.sl');if(y2)window.scrollBy(0,y2.getBoundingClientRect().top-top);n.focus({preventScroll:true});}say(v==='free'?'נבחר זמן רגוע':'נבחר');return;}
   if(b.dataset.scr){const c=b.closest('.alts').querySelector('.acar');c.scrollBy({left:(+b.dataset.scr)*-c.clientWidth*.8,behavior:'smooth'});return;}
   if(b.dataset.tier){T.p.tier=b.dataset.tier;save();render();return;}
   const a=b.dataset.act;
