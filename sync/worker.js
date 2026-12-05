@@ -102,7 +102,7 @@ export default {
 const ADMIN = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>מעקב - LinoTrip ו-KohSher</title>
 <style>
 :root{--bg:#06242a;--card:#0b3238;--ed:#1d4a50;--ink:#f3efe6;--mut:#9fb8b6;--gold:#f4a52a;--g2:#5fc4a8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:16px max(4vw,16px) 40px}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:16px max(4vw,16px) 40px}
 h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 8px}.mut{color:var(--mut);font-size:13px}
 .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 select,input,button{font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--ed);background:var(--card);color:var(--ink);padding:8px 12px;min-height:44px}
