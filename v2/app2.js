@@ -317,7 +317,7 @@ function render(){if(!T){root().innerHTML=startHTML();bindStart();return;}PLAN=b
  root().innerHTML=`${topbar(rd)}<main id="main" class="trip">${tripHead(b,rd,L)}
  <div class="grid"><div class="col-main">${tabs(L)}<div id="pane">${VIEW==='plan'?planHTML():VIEW==='book'?bookHTML(L,rd):VIEW==='budget'?budgetHTML(b):prepHTML()}</div></div>
  <aside class="col-side" aria-label="מפה וסיכום">${sideHTML(b,rd)}</aside></div></main>${foot()}`;
- bindTrip();mountMap();}
+ bindTrip();mountMap();setupCars();}
 const topbar=rd=>`<header class="top"><a class="brand" href="./"><img src="${UP}img/brand/linotrip-mark.svg" alt="" width="34" height="34"><span>LinoTrip</span><em>2</em></a>
  <div class="topa">${T?`<button type="button" class="tbtn" data-act="share" aria-label="שיתוף הטיול">${ic('share')}<span>שיתוף</span></button><button type="button" class="tbtn" data-act="new" aria-label="טיול חדש">${ic('plus')}<span>טיול חדש</span></button>`:''}</div></header>`;
 function tripHead(b,rd,L){const p=T.p,P=PLAN;const S=T.stops.map(s=>byId(s.id));const nights=T.stops.reduce((a,s)=>a+s.n,0);
@@ -362,7 +362,7 @@ function slotHTML(d,sl){const N=SLN[sl.s];
  const list=(sel?card(sel,true):'')+(pk==='free'?freeC:'')+(pk!=='free'?freeC:'')+sl.cands.map(x=>card(x,false)).join('');
  const t=sel&&sel.tour;
  const det=sel?`<div class="sld"><p>${esc(sel.t)}</p>${sel.incl&&sel.incl.length?`<small class="incl">כולל בדרך כלל: ${sel.incl.map(esc).join(', ')}</small>`:''}${t?`<div class="tour"><div><b>${esc(t.t)}</b><span><i>★ ${t.r}</i> (${esc(t.n)} ביקורות) · ${esc(t.d)}</span></div><a class="btn sm aff" href="${esc(tourUrl(t))}" target="_blank" rel="sponsored noopener">הזמינו · מ-$${t.p} ↗</a><small class="affl">קישור שותף · מחיר לפי Klook, נכון לדצמבר 2026</small></div>`:''}</div>`:'';
- return `<div class="sl"><div class="slt"><span class="slh">${N}</span><span class="slc">${sl.cands.length?`${sl.cands.length} אפשרויות נוספות`:'אין עוד אפשרויות לשעה הזאת'}</span></div><ul class="scar" aria-label="${N} ביום הזה: לבחור פעילות">${list}</ul>${det}</div>`;}
+ return `<div class="sl"><div class="slt"><span class="slh">${N}</span><span class="slc">${sl.cands.length?`${sl.cands.length} אפשרויות נוספות`:'אין עוד אפשרויות לשעה הזאת'}</span></div><div class="scw"><button type="button" class="scn prev" data-cs="-1" aria-label="אפשרויות קודמות" tabindex="-1">${ic('chev')}</button><ul class="scar" aria-label="${N} ביום הזה: לבחור פעילות">${list}</ul><button type="button" class="scn next" data-cs="1" aria-label="אפשרויות נוספות" tabindex="-1">${ic('chev')}</button></div>${det}</div>`;}
 function homeCard(dy){return `<li class="day"><div class="dh"><span class="dn">יום ${dy.no}</span><span class="dd">${fmtD(dy.date)}</span><span class="dtag">טסים הביתה</span></div><ul class="its"><li class="it note"><span class="slot">${ic('plane')}</span><div class="ib"><b>טיסה הביתה משדה ${esc(APN[PLAN.exit])}</b><small>${byId(dy.id).he===APN[PLAN.exit]?'':`מגיעים לשדה מ${esc(byId(dy.id).he)}. `}מגיעים 3 שעות לפני טיסה בינלאומית.</small></div></li></ul></li>`;}
 function stayCard(d,s){const K=bookings().find(x=>x.k==='h:'+d.id);if(!K)return '';
  return `<div class="stay"><span class="lic">${ic(K.ic)}</span><div class="lb"><b>${esc(K.t)}</b><span>${K.s}</span><small>${esc(K.why)} · עד ${fmtL(K.due)}</small></div>${K.u?`<a class="btn sm aff" href="${esc(K.u)}" target="_blank" rel="sponsored noopener">${esc(K.cta)} ↗</a>`:''}</div>`;}
@@ -447,6 +447,12 @@ const say=t=>{const s=$('#sr');if(s){s.textContent='';setTimeout(()=>s.textConte
 function toast(t){const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('in'));setTimeout(()=>{el.classList.remove('in');setTimeout(()=>el.remove(),300);},2600);}
 
 /* ---------- אירועים במסלול ---------- */
+/* קרוסלות גם למחשב: חיצים שמופיעים רק כשיש עוד מה לראות, וגם מקשי חצים במקלדת */
+function setupCars(){$$('.scw').forEach(w=>{const c=$('.scar',w),pv=$('.prev',w),nx=$('.next',w);
+ const upd=()=>{const max=c.scrollWidth-c.clientWidth;const x=Math.abs(c.scrollLeft);pv.hidden=x<4;nx.hidden=x>max-4||max<4;};
+ upd();c.addEventListener('scroll',upd,{passive:true});
+ c.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const B=$$('.sc',c);const i=B.indexOf(document.activeElement);if(i<0)return;e.preventDefault();
+  const n=B[Math.max(0,Math.min(B.length-1,i+(e.key==='ArrowLeft'?1:-1)))];n.focus();n.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});});});}
 function bindTrip(){const r=root();
  r.onclick=e=>{const b=e.target.closest('button,[data-go]');if(!b)return;
   if(b.dataset.view)return setView(b.dataset.view);
@@ -455,6 +461,7 @@ function bindTrip(){const r=root();
   if(b.dataset.rm){T.stops=T.stops.filter(x=>x.id!==b.dataset.rm);T.p.days=T.stops.reduce((a,x)=>a+x.n,0)+1;save();render();toast(`${byId(b.dataset.rm).he} ירד מהמסלול`);return;}
   if(b.dataset.out){const [id,i]=b.dataset.out.split(':');delete T.pl[b.dataset.out];const e=(T.excl[id]=T.excl[id]||[]);if(!e.includes(+i))e.push(+i);save();render();toast('הוצא מהיום, ונמצא עכשיו בעוד אפשרויות');return;}
   if(b.dataset.mv||b.dataset.add)return placeSheet(b.dataset.mv||b.dataset.add,!!b.dataset.add);
+  if(b.dataset.cs){const c=b.parentElement.querySelector('.scar');c.scrollBy({left:(+b.dataset.cs)*-(c.clientWidth*.85),behavior:'smooth'});return;}
   if(b.dataset.sp){const [key,v]=b.dataset.sp.split('|');T.sel[key]=v==='free'?'free':+v;save();const y=b.closest('.sl');const top=y?y.getBoundingClientRect().top:0;render();const n=$(`[data-sp="${CSS.escape(b.dataset.sp)}"]`);if(n){const y2=n.closest('.sl');if(y2)window.scrollBy(0,y2.getBoundingClientRect().top-top);n.focus({preventScroll:true});}say(v==='free'?'נבחר זמן רגוע':'נבחר');return;}
   if(b.dataset.scr){const c=b.closest('.alts').querySelector('.acar');c.scrollBy({left:(+b.dataset.scr)*-c.clientWidth*.8,behavior:'smooth'});return;}
   if(b.dataset.tier){T.p.tier=b.dataset.tier;save();render();return;}
