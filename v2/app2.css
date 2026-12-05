@@ -388,3 +388,15 @@ body.dscr .foot{display:none}
 
 .placebar span{min-width:0;flex:1;line-height:1.35}.placebar .tbtn{flex:none}
 @media(max-width:860px){.dhead{gap:8px}.dhx{display:none}.dht{flex:1 1 160px}.dht p{font-size:13px}.dhead>.tbtn span{display:none}.placebar{width:calc(100vw - 24px)}}
+
+/* כמה פעילויות בשעה */
+.cpi{display:flex;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px dashed var(--line)}.cpi:last-of-type{border-bottom:0;padding-bottom:0}
+.cp{position:relative}.cp .cbtn.sm{width:24px;height:24px;margin-inline-start:auto;flex:none;opacity:.6}.cp:hover .cbtn.sm,.cp .cbtn.sm:focus{opacity:1}
+.cbar{height:5px;background:var(--bg2);border-radius:9px;overflow:hidden;margin-top:auto}.cbar i{display:block;height:100%;background:var(--jade);border-radius:9px}
+.cbar.over i{background:var(--lan)}
+.cleft{font-size:11px;color:var(--mute);font-weight:600}.cell.busy .cleft{color:var(--lanT)}
+.cell.busy{border-color:color-mix(in srgb,var(--lan) 50%,var(--line))}
+.cput.tight{background:var(--goldS);color:var(--ink)}
+.dscreen .bday{grid-template-columns:92px minmax(0,1fr)}
+.dscreen .cp img{width:36px;height:36px}
+.dscreen .cp b{font-size:13px}

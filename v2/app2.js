@@ -167,25 +167,32 @@ function slotFit(x){const t=(x.n||'')+' '+(x.t||'')+' '+(x.dur||'');
 /* כל יום מחולק לשעות. לכל שעה: פעילות אחת (או זמן רגוע). מה שנבחר בשעה אחת לא מוצע באף שעה אחרת */
 function daySlots(kind,lg){if(kind==='full')return ['m','n','a','e'];if(kind==='arrive')return ['e'];if(!lg)return ['e'];return lg.h<=2.5?['n','a','e']:lg.h<=5?['a','e']:['e'];}
 let POOL={};
+/* כמה זמן כל פעילות לוקחת (בשעות), לפי הטקסט שלה */
+function durH(x){const t=x.dur||'';if(/לילה/.test(t))return 12;if(/חצי יום/.test(t))return 4;if(/יום/.test(t))return 7;
+ const m=t.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*שעות/);if(m)return (+m[1]+ +m[2])/2;const m2=t.match(/(\d+(?:\.\d+)?)\s*שעות/);if(m2)return +m2[1];
+ if(/שעתיים-שלוש/.test(t))return 2.5;if(/שעה-שעתיים/.test(t))return 1.5;if(/שעתיים/.test(t))return 2;if(/כשעה|שעה/.test(t))return 1;if(/כמה שעות/.test(t))return 3;if(/דקות/.test(t))return .75;return 1.5;}
+const CAP={m:4,n:2.5,a:3.5,e:4};
+const fmtH=h=>h===Math.round(h)?String(h):h.toFixed(1).replace('.0','');
+/* כל שעה ביום מחזיקה כמה פעילויות, כל עוד יש זמן. מה שלא נגמר בשעה שלו ממשיך לשעה הבאה */
 function buildPlan(){POOL={};const p=T.p;const S=T.stops;const st0=startOf(p);let dayNo=1;let date=st0;const days=[];const legs=[];
- const entry=entryAp(),exit=exitAp();T.sel=T.sel||{};const lim=p.pace==='fast'?3:p.pace==='slow'?1:2;
+ const entry=entryAp(),exit=exitAp();T.sel=T.sel||{};T.lock=T.lock||{};const lim=p.pace==='fast'?3:p.pace==='slow'?1:2;
+ Object.keys(T.sel).forEach(k=>{const v=T.sel[k];if(v==='free')T.sel[k]=[];else if(typeof v==='number')T.sel[k]=[v];});
  S.forEach((s,k)=>{const d=byId(s.id);const lg=k?leg(byId(S[k-1].id),d,p):null;if(lg)legs.push({a:S[k-1].id,b:s.id,date,...lg});
   const y=youngest(p);const all0=atts(d).filter(x=>!(y!=null&&x.m&&y<x.m));const boats=all0.filter(x=>x.boat).map(x=>x.n);
-  const TR=tours(d,p);const all=all0.filter(x=>!x.boat).map(x=>({...x,tour:TR.find(t=>t.a.includes(x.i))||null,incl:/לילה/.test(x.dur||'')?boats:null,fit:slotFit(x)}));
-  const pre=s.id+':';const chosen=new Map();Object.entries(T.sel).forEach(([kk,v])=>{if(kk.startsWith(pre)&&v!=='free'){const n=+kk.split(':')[1];if(n<s.n)chosen.set(+v,kk);}});
+  const TR=tours(d,p);const all=all0.filter(x=>!x.boat).map(x=>({...x,tour:TR.find(t=>t.a.includes(x.i))||null,incl:/לילה/.test(x.dur||'')?boats:null,fit:slotFit(x),h:durH(x)}));
+  const pre=s.id+':';const chosen=new Map();Object.entries(T.sel).forEach(([kk,v])=>{if(kk.startsWith(pre)&&Array.isArray(v)){const n=+kk.split(':')[1];if(n<s.n)v.forEach(i=>chosen.set(i,kk));}});
   const used=new Set();
   for(let j=0;j<s.n;j++){
-   const kind=j===0?(k===0?'arrive':'move'):'full';const SL0=daySlots(kind,j===0?lg:null);let acts=0,cover=0,last=null;const slots=[],items=[];
-   SL0.forEach((sl,ix)=>{const key=`${s.id}:${j}:${sl}`;
-    if(cover>0&&sl!=='e'&&T.sel[key]==null){cover--;slots.push({s:sl,key,cont:last});return;}cover=0;
-    const free=x=>!used.has(x.i)&&!(chosen.has(x.i)&&chosen.get(x.i)!==key);
-    const cands=all.filter(x=>x.fit.includes(sl)&&free(x)).sort((a,b)=>a.fit.indexOf(sl)-b.fit.indexOf(sl));
-    const ex=T.sel[key];let pick=null;
-    if(ex==='free')pick='free';
-    else if(ex!=null){const x=all.find(z=>z.i===+ex);if(x&&!used.has(x.i))pick=x;}
-    if(!pick){const ok=sl==='n'&&lim<3?(SL0[0]==='n'&&acts<1):acts<lim;if(sl==='e')pick=cands.find(x=>x.fit[0]==='e')||'free';else pick=ok&&cands[0]||'free';}
-    if(pick!=='free'){used.add(pick.i);if(sl!=='e')acts++;items.push({...pick,s:sl});const w=durW(pick);if(w>1&&sl!=='e'){cover=w-1;last=pick;}}
-    slots.push({s:sl,key,pick,cands:cands.filter(x=>pick==='free'||x.i!==pick.i)});});
+   const kind=j===0?(k===0?'arrive':'move'):'full';const SL0=daySlots(kind,j===0?lg:null);let acts=0,carry=0,carryX=null;const slots=[],items=[];
+   SL0.forEach((sl,ix)=>{const key=`${s.id}:${j}:${sl}`;const cap=CAP[sl];let usedH=0;const cont=[];const nx=SL0[ix+1];
+    if(carry>0&&sl!=='e'){const c=Math.min(carry,cap);usedH+=c;carry-=c;cont.push({x:carryX,h:c});}else if(sl==='e'){carry=0;}
+    const ex=T.sel[key];const list=[];
+    if(Array.isArray(ex)){ex.forEach(i=>{const x=all.find(z=>z.i===i);if(x&&!used.has(x.i))list.push(x);});}
+    else{const free=x=>!used.has(x.i)&&!chosen.has(x.i);const cands=all.filter(x=>x.fit.includes(sl)&&free(x)).sort((a,b)=>a.fit.indexOf(sl)-b.fit.indexOf(sl));
+     const ok=sl==='n'&&lim<3?(SL0[0]==='n'&&acts<1):acts<lim;
+     if(usedH<cap*.6){if(sl==='e'){const x=cands.find(x=>x.fit[0]==='e');if(x)list.push(x);}else if(ok&&cands[0])list.push(cands[0]);}}
+    list.forEach(x=>{used.add(x.i);if(sl!=='e')acts++;items.push({...x,s:sl});const room=Math.max(0,cap-usedH);if(x.h>room&&nx&&nx!=='e'&&!list.slice(list.indexOf(x)+1).length){usedH=cap;carry+=x.h-room;carryX=x;}else usedH+=x.h;});
+    slots.push({s:sl,key,list,cont,usedH,cap});});
    days.push({no:dayNo,date,id:s.id,kind,leg:j===0?lg:null,slots,items,stopIx:k,nightIx:j,food:foodFor(d,j)});
    if(j===s.n-1)POOL[s.id]=all.filter(x=>!used.has(x.i));
    dayNo++;date=addD(date,1);}
@@ -216,14 +223,16 @@ let PLACING=null,NOCLICK=false;// {id,i}
 const SLS={m:'בוקר',n:'צהריים',a:'אחה״צ',e:'ערב'};
 function boardHTML(d,s){const DD=PLAN.days.filter(x=>x.id===d.id&&x.kind!=='home');T.lock=T.lock||{};T.notes=T.notes||{};
  const pl=PLACING&&PLACING.id===d.id?atts(d).find(x=>x.i===PLACING.i):null;const plFit=pl?slotFit(pl):[];
- const cell=(dy,sl)=>{const L=!!T.lock[sl.key];const fitC=pl?(plFit.includes(sl.s)?' fit':' unfit'):'';const ph=sl.pick&&sl.pick!=='free'?photoOf(d,sl.pick.i):null;
-  let inner;
-  if(sl.cont)inner=`<div class="cc">${ic('clock')} ממשיכים: ${esc(sl.cont.n)}</div>`;
-  else if(sl.pick==='free')inner=`<div class="cf">${ic('moon')} זמן רגוע</div>`;
-  else{const x=sl.pick;inner=`<div class="cp${L?'':' drag'}" data-hl="${d.id}:${x.i}" ${L?'':`data-drag="${d.id}:${x.i}" data-from="${sl.key}"`}><i class="no">${x.i+1}</i>${ph?`<img src="${esc(ph.s)}" alt="" loading="lazy">`:''}<span><b>${esc(x.n)}</b><small>${esc(x.dur||'')}${x.fit.includes(sl.s)?'':` · לרוב ב${SLS[x.fit[0]]}`}</small></span></div>${x.tour?`<a class="cbk" href="${esc(tourUrl(x.tour))}" target="_blank" rel="sponsored noopener" aria-label="להזמין: ${esc(x.tour.t)}, מ-${x.tour.p} דולר (קישור שותף)">הזמינו · $${x.tour.p} ↗</a>`:''}`;}
-  const acts=sl.cont?'':`<span class="ca"><button type="button" class="cbtn${L?' on':''}" data-lock="${sl.key}" aria-pressed="${L}" aria-label="${L?'לבטל נעילה':'לנעול'}: ${SLN[sl.s]}, יום ${dy.no}">${ic(L?'lock':'unlock')}</button>${sl.pick&&sl.pick!=='free'&&!L?`<button type="button" class="cbtn" data-clr="${sl.key}" aria-label="לפנות את ${SLN[sl.s]}, יום ${dy.no}">${ic('x')}</button>`:''}</span>`;
-  const place=pl&&!L?`<button type="button" class="cput" data-put="${sl.key}">${plFit.includes(sl.s)?'לשים כאן':'לשים כאן (פחות מתאים)'}</button>`:'';
-  return `<div class="cell${L?' locked':''}${fitC}" data-slot="${sl.key}" data-s="${sl.s}"><div class="ch"><span>${SLS[sl.s]}</span>${L?`<i class="lk">${ic('lock')} נעול</i>`:''}${acts}</div>${inner}${place}</div>`;};
+ const cell=(dy,sl)=>{const L=!!T.lock[sl.key];const fitC=pl?(plFit.includes(sl.s)?' fit':' unfit'):'';const over=sl.usedH>sl.cap+.75;
+  const cont=sl.cont.map(c=>`<div class="cc">${ic('clock')} ממשיכים: ${esc(c.x.n)}</div>`).join('');
+  const its=sl.list.map(x=>{const ph=photoOf(d,x.i);return `<div class="cpi"><div class="cp${L?'':' drag'}" data-hl="${d.id}:${x.i}" ${L?'':`data-drag="${d.id}:${x.i}" data-from="${sl.key}"`}><i class="no">${x.i+1}</i>${ph?`<img src="${esc(ph.s)}" alt="" loading="lazy">`:''}<span><b>${esc(x.n)}</b><small>${esc(x.dur||'')}${x.fit.includes(sl.s)?'':` · לרוב ב${SLS[x.fit[0]]}`}</small></span>${L?'':`<button type="button" class="cbtn sm" data-clr="${sl.key}|${x.i}" aria-label="להוציא את ${esc(x.n)}">${ic('x')}</button>`}</div>${x.tour?`<a class="cbk" href="${esc(tourUrl(x.tour))}" target="_blank" rel="sponsored noopener" aria-label="להזמין: ${esc(x.tour.t)}, מ-${x.tour.p} דולר (קישור שותף)">הזמינו · $${x.tour.p} ↗</a>`:''}</div>`;}).join('');
+  const empty=!sl.list.length&&!sl.cont.length?`<div class="cf">${ic('moon')} זמן רגוע</div>`:'';
+  const pct=Math.min(100,Math.round(sl.usedH/sl.cap*100));const left=Math.max(0,sl.cap-sl.usedH);
+  const bar=sl.usedH>0?`<div class="cbar${over?' over':''}" title="${fmtH(Math.min(sl.usedH,99))} מתוך ${fmtH(sl.cap)} שעות"><i style="width:${pct}%"></i></div><small class="cleft">${over?'עמוס מדי':left>=1?`נשארו כ-${fmtH(Math.round(left*2)/2)} שעות`:'מלא'}</small>`:'';
+  const acts=`<span class="ca"><button type="button" class="cbtn${L?' on':''}" data-lock="${sl.key}" aria-pressed="${L}" aria-label="${L?'לבטל נעילה':'לנעול'}: ${SLN[sl.s]}, יום ${dy.no}">${ic(L?'lock':'unlock')}</button></span>`;
+  const fitsTime=pl?(Math.max(0,sl.cap-sl.usedH)>=Math.min(durH(pl),sl.cap)-.01):true;
+  const place=pl&&!L?`<button type="button" class="cput${fitsTime?'':' tight'}" data-put="${sl.key}">${!plFit.includes(sl.s)?'לשים כאן (פחות מתאים)':fitsTime?'לשים כאן':'לשים כאן (צפוף)'}</button>`:'';
+  return `<div class="cell${L?' locked':''}${fitC}${over?' busy':''}" data-slot="${sl.key}" data-s="${sl.s}"><div class="ch"><span>${SLS[sl.s]}</span>${L?`<i class="lk">${ic('lock')} נעול</i>`:''}${acts}</div>${cont}${its}${empty}${bar}${place}</div>`;};
  const days=DD.map(dy=>{const tag=dy.kind==='arrive'?'נוחתים':dy.kind==='move'?'יום מעבר':'';const nk=`day:${d.id}:${dy.nightIx}`;
   const pre=dy.kind==='arrive'?`<p class="bnote">${ic('plane')} נוחתים בשדה ${esc(APN[PLAN.entry])}, ומשם ${PLAN.entry===APT[d.id][0]?hTxt(APT[d.id][2])+' למלון':'ל'+esc(d.he)}. <a href="${esc(tp('kt','https://kiwitaxi.com/'))}" target="_blank" rel="sponsored noopener">הסעה מראש ↗</a></p>`:dy.kind==='move'&&dy.leg?`<p class="bnote">${ic(dy.leg.ic)} ${esc(dy.leg.mode)} · ${hTxt(dy.leg.h)}${dy.slots.length?'':'. היום הולך על הדרך'}</p>`:'';
   return `<div class="bday" id="d-${dy.no}"><div class="bdh"><b>יום ${dy.no}</b><span>${fmtD(dy.date)}</span>${tag?`<span class="dtag">${tag}</span>`:''}</div>${pre}
@@ -256,9 +265,13 @@ function refreshDmap(id){const el=$(`[data-dmap="${id}"] .dmi`);if(!el)return;co
 function setupDmaps(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){dmapQueue(e.target.dataset.dmap);io.unobserve(e.target);}}),{rootMargin:'400px'});$$('[data-dmap]').forEach(el=>{if(!DM[el.dataset.dmap])io.observe(el);});}
 /* מצביעים על פעילות ברשימה או בלוח, והנקודה שלה נדלקת במפה */
 function hotPin(key,on){$$('.dpin.hot').forEach(p=>p.classList.remove('hot'));if(on&&key){const p=$(`.dpin[data-p="${key}"]`);if(p)p.classList.add('hot');}}
+function curList(key){const v=T.sel[key];if(Array.isArray(v))return [...v];const sl=PLAN.days.flatMap(x=>x.slots).find(z=>z.key===key);return sl?sl.list.map(x=>x.i):[];}
+function freeze(id){PLAN.days.filter(x=>x.id===id).flatMap(x=>x.slots).forEach(z=>{if(!Array.isArray(T.sel[z.key]))T.sel[z.key]=z.list.map(x=>x.i);});}
 function place(key,i){if(T.lock[key]){toast('השעה הזאת נעולה. מבטלים נעילה כדי לשנות');return;}
- Object.keys(T.sel).forEach(k=>{if(T.sel[k]===i&&k.split(':')[0]===key.split(':')[0]&&!T.lock[k])delete T.sel[k];});T.sel[key]=i;PLACING=null;save();render();
+ const id=key.split(':')[0];freeze(id);PLAN.days.filter(x=>x.id===id).flatMap(x=>x.slots).forEach(z=>{if(z.key!==key&&!T.lock[z.key]&&z.list.some(x=>x.i===i)){T.sel[z.key]=curList(z.key).filter(n=>n!==i);}});
+ const L=curList(key).filter(n=>n!==i);L.push(i);T.sel[key]=L;PLACING=null;save();render();
  const c=$(`[data-slot="${key}"]`);if(c){c.classList.add('flash');c.scrollIntoView({block:'nearest',behavior:'smooth'});}}
+function unplace(key,i){if(T.lock[key])return;freeze(key.split(':')[0]);T.sel[key]=curList(key).filter(n=>n!==i);save();render();}
 /* גרירה: עובדת בעכבר ובמגע (Pointer Events), עם גלילה אוטומטית ליד הקצוות */
 function setupDrag(){let G=null;
  const end=()=>{if(!G)return;if(G.ghost)G.ghost.remove();$$('.cell.over').forEach(c=>c.classList.remove('over'));document.body.classList.remove('dragging');cancelAnimationFrame(G.raf);G=null;};
@@ -274,8 +287,8 @@ function setupDrag(){let G=null;
   const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest('.cell');$$('.cell.over').forEach(z=>z!==c&&z.classList.remove('over'));if(c&&c.dataset.slot.startsWith(G.id.split(':')[0]+':'))c.classList.add('over');},{passive:false});
  addEventListener('pointerup',e=>{if(!G)return;if(!G.on){G=null;return;}const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest('.cell');const pool=el&&el.closest('[data-pool]');const [id,i]=G.id.split(':');const from=G.from;
   $$('.cell.fit,.cell.unfit').forEach(z=>z.classList.remove('fit','unfit'));end();G=null;NOCLICK=true;setTimeout(()=>NOCLICK=false,60);
-  if(c&&c.dataset.slot.startsWith(id+':')){if(from&&from!==c.dataset.slot&&!T.lock[from])T.sel[from]='free';place(c.dataset.slot,+i);}
-  else if(pool&&from){T.sel[from]='free';save();render();toast('חזר לרשימת הפעילויות');}});
+  if(c&&c.dataset.slot.startsWith(id+':')){place(c.dataset.slot,+i);}
+  else if(pool&&from){unplace(from,+i);toast('חזר לרשימת הפעילויות');}});
  addEventListener('pointercancel',()=>{$$('.cell.fit,.cell.unfit').forEach(z=>z.classList.remove('fit','unfit'));end();});
  // לחיצה רגילה (בלי גרירה) על פעילות: מצב "לאן לשים"
  root().addEventListener('click',e=>{if(NOCLICK){e.stopPropagation();e.preventDefault();NOCLICK=false;}},true);}
@@ -560,8 +573,8 @@ function bindTrip(){const r=root();if(!bindTrip.k){bindTrip.k=1;addEventListener
   if(b.dataset.mv||b.dataset.add)return placeSheet(b.dataset.mv||b.dataset.add,!!b.dataset.add);
   if(b.dataset.pick2){const [id,i]=b.dataset.pick2.split(':');PLACING=PLACING&&PLACING.id===id&&PLACING.i===+i?null:{id,i:+i};if(PLACING)DTAB='days';render();if(PLACING){const f=$(`[data-put^="${id}:"]`);if(f){f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true});}say('בחרו שעה ביום ולחצו "לשים כאן"');}return;}
   if(b.dataset.put){place(b.dataset.put,PLACING.i);return;}
-  if(b.dataset.lock){const k=b.dataset.lock;if(T.lock[k])delete T.lock[k];else{T.lock[k]=1;const sl=PLAN.days.flatMap(x=>x.slots).find(z=>z.key===k);if(sl&&T.sel[k]==null)T.sel[k]=sl.pick==='free'?'free':sl.pick.i;}save();render();toast(T.lock[k]?'ננעל: ההחלטה הזאת לא תשתנה':'הנעילה בוטלה');return;}
-  if(b.dataset.clr){if(!T.lock[b.dataset.clr]){T.sel[b.dataset.clr]='free';save();render();}return;}
+  if(b.dataset.lock){const k=b.dataset.lock;if(T.lock[k])delete T.lock[k];else{T.sel[k]=curList(k);T.lock[k]=1;}save();render();toast(T.lock[k]?'ננעל: ההחלטה הזאת לא תשתנה':'הנעילה בוטלה');return;}
+  if(b.dataset.clr){const [k,i]=b.dataset.clr.split('|');unplace(k,+i);return;}
   if(b.dataset.open)return openDest(b.dataset.open);
   if(b.hasAttribute('data-back'))return closeDest();
   if(b.dataset.dtab){DTAB=b.dataset.dtab;render();return;}
