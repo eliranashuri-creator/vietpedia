@@ -57,3 +57,4 @@ a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6
 .stip{margin:18px 0;padding:14px 16px;border-inline-start:4px solid var(--jade);background:rgba(47,191,155,.08);border-radius:12px}.stip p{margin:0}
 .stbl{overflow-x:auto;margin:14px 0}
 table.stbl{display:table;border-collapse:collapse;width:100%;font-size:14px}table.stbl th,table.stbl td{padding:6px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap}table.stbl thead th{font-weight:700;color:var(--jade,#2fbf9b)}table.stbl tbody th{text-align:start}
+.skwb{min-height:120px;margin-top:10px;background:#fff;border-radius:14px;padding:8px;overflow:hidden}
