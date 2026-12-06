@@ -1,6 +1,6 @@
 // LinoTrip - בונה דפי HTML סטטיים לכל יעד (בשביל גוגל ושיתוף), מתוך אותם נתונים שהאפליקציה משתמשת בהם
 const fs=require('fs');global.window={};
-for(const f of ['data','credits','content','hotels','attr','food','season','night','lure','extra','getto','vi','guide','tours'])try{require('./'+f+'.js')}catch(e){}
+for(const f of ['data','credits','content','hotels','attr','food','season','night','lure','extra','getto','vi','guide','tours','clim','wx','routes'])try{require('./'+f+'.js')}catch(e){}
 const W=window,U='https://linotrip.com/';
 const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
@@ -53,7 +53,7 @@ const head=(title,desc,path,img,ld)=>`<!doctype html><html lang="he" dir="rtl"><
 <link rel="icon" href="${'../'.repeat(path.split('/').filter(Boolean).length)}img/brand/icon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="${'../'.repeat(path.split('/').filter(Boolean).length)}vietnam/seo.css"><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body>`;
 const bar=up=>`<a class="skip" href="#main">דלגו לתוכן הראשי</a><header class="sbar"><a class="slogo" href="${up}"><img src="${up}img/brand/linotrip-mark.svg" alt="" width="36" height="36"><img src="${up}img/brand/linotrip-wordmark-light.svg" alt="LinoTrip" width="88" height="28"></a><nav><a href="${up}vietnam/">יעדים</a><a href="${up}vietnam/routes/">מסלולים</a><a href="${up}vietnam/guide/">מדריכים</a><a href="${up}vietnam/blog/">בלוג</a><a class="scta" href="${up}#/">לבנות מסלול</a></nav></header>`;
-const foot=up=>`<footer class="sfoot"><p>LinoTrip · המדריך החכם לטיול בווייטנאם למטייל הישראלי. המידע נבדק בקפידה, אבל כדאי לאמת פרטים עדכניים לפני הנסיעה.</p><p><a href="${up}vietnam/">יעדים</a> · <a href="${up}vietnam/routes/">מסלולים</a> · <a href="${up}vietnam/guide/">מדריכים</a> · <a href="${up}vietnam/blog/">בלוג</a></p><p><a href="${up}about/">אודות</a> · <a href="${up}disclosure.html">גילוי נאות</a> · <a href="${up}privacy.html">פרטיות</a> · <a href="${up}terms.html">תנאי שימוש</a> · <a href="${up}accessibility.html">הצהרת נגישות</a></p></footer></body></html>`;
+const foot=up=>`<footer class="sfoot"><p>LinoTrip · המדריך החכם לטיול בווייטנאם למטייל הישראלי. המידע נבדק בקפידה, אבל כדאי לאמת פרטים עדכניים לפני הנסיעה.</p><p><a href="${up}vietnam/">יעדים</a> · <a href="${up}vietnam/routes/">מסלולים</a> · <a href="${up}vietnam/guide/">מדריכים</a> · <a href="${up}vietnam/blog/">בלוג</a><p><a href="${up}vietnam/when-to-go/">מתי לטוס לווייטנאם</a> · <a href="${up}vietnam/visa/">ויזה לווייטנאם</a> · <a href="${up}vietnam/kosher/">כשר בווייטנאם</a> · <a href="${up}vietnam/kids/">וייטנאם עם ילדים</a></p><p><a href="${up}about/">אודות</a> · <a href="${up}disclosure.html">גילוי נאות</a> · <a href="${up}privacy.html">פרטיות</a> · <a href="${up}terms.html">תנאי שימוש</a> · <a href="${up}accessibility.html">הצהרת נגישות</a></p></footer></body></html>`;
 
 // ---------- SEO/GEO: ארגון, שאלות נפוצות, סיורים להזמנה ----------
 const ORG={'@type':'Organization','@id':U+'#org','name':'LinoTrip','url':U,'logo':U+'img/brand/icon-64.png','email':'hello@linotrip.com'};
@@ -106,10 +106,14 @@ ${(C.sources||[]).length?`<section class="ssrc"><h2>מקורות</h2><ul>${C.sou
 // דף מרכזי: כל היעדים לפי אזור
 {const up='../';const path='vietnam/';const R=['צפון','מרכז','דרום'];
  const ld={'@context':'https://schema.org','@type':'ItemList','name':'יעדים בווייטנאם','itemListElement':D.map((d,i)=>({'@type':'ListItem','position':i+1,'url':U+`vietnam/${d.id}/`,'name':d.he}))};
- let h=head('מדריך יעדים בווייטנאם למטייל הישראלי | LinoTrip',`כל ${D.length} היעדים בווייטנאם, מהאנוי ומפרץ האלונג ועד הוי אן ופו קוק: מה עושים, מתי לטוס ואיפה ישנים. בעברית.`,path,'img/og-image.jpg',ld)+bar(up)+`<main id="main" class="sp">
-<header class="shd hub"><p class="srg">המדריך המלא</p><h1>יעדים בווייטנאם</h1><p class="slead">${D.length} יעדים, מהרי הצפון ועד איי הדרום. בכל יעד: מה עושים, מתי הכי טוב, איפה אוכלים ואיפה ישנים.</p><a class="sbtn" href="${up}#/">לבנות מסלול שמתאים לכם ←</a></header>
+ const HQ=[['כמה ימים צריך לטיול בווייטנאם?','שבוע מספיק לצפון (האנוי, נין בין ומפרץ האלונג). שבועיים מאפשרים צפון, מרכז ודרום בקצב סביר. שלושה שבועות ומעלה מאפשרים גם הרים, חופים ואיים.'],['מתי הכי טוב לטוס לווייטנאם?','מרץ הוא הפשרה הטובה לכל המדינה. הצפון נעים באוקטובר-דצמבר ובמרץ-אפריל, המרכז בפברואר-אוגוסט, והדרום ופו קוק בחורף הישראלי.'],['צריך ויזה לווייטנאם?','כן. ישראלים מוציאים ויזה אלקטרונית באתר הממשלתי evisa.gov.vn, ב-25 דולר לכניסה אחת.'],['יש אוכל כשר בווייטנאם?','כן. יש בתי חב"ד עם אוכל כשר בהאנוי, בהו צ\'י מין, בהוי אן ובסאפה.'],['כמה עולה טיול לווייטנאם?','תלוי בסגנון. בבלוג יש פירוט תקציב לאדם לשבועיים, בלי הטיסה מישראל, ובאפליקציה מקבלים הערכת עלות למסלול שלכם.']];
+ const ldA={'@context':'https://schema.org','@graph':[{...ld,'@context':undefined},faqLD(HQ)]};
+ let h=head('טיול לווייטנאם 2027: המדריך המלא למטייל הישראלי | LinoTrip',`כל מה שצריך לטיול לווייטנאם (ויאטנם) בעברית: ${D.length} יעדים, מסלולים מוכנים, מתי לטוס, ויזה, תקציב וכשרות. מהאנוי ומפרץ האלונג ועד הוי אן ופו קוק.`,path,'img/og-image.jpg',ldA)+bar(up)+`<main id="main" class="sp">
+<header class="shd hub"><p class="srg">המדריך המלא</p><h1>טיול לווייטנאם: המדריך המלא</h1><p class="slead">${D.length} יעדים, מהרי הצפון ועד איי הדרום. בכל יעד: מה עושים, מתי הכי טוב, איפה אוכלים ואיפה ישנים.</p><a class="sbtn" href="${up}#/">לבנות מסלול שמתאים לכם ←</a></header>
+<section><h2>לפני שמתחילים לתכנן</h2><ul class="sguides"><li><a href="when-to-go/"><b>מתי לטוס לווייטנאם</b><span>עונות ומזג אוויר לפי חודש ויעד</span></a></li><li><a href="routes/"><b>מסלולים מוכנים</b><span>שבוע, שבועיים ושלושה שבועות</span></a></li><li><a href="visa/"><b>ויזה לווייטנאם</b><span>איך מוציאים לבד ב-25 דולר</span></a></li><li><a href="blog/vietnam-trip-cost-budget/"><b>כמה עולה טיול</b><span>תקציב לאדם לשבועיים</span></a></li><li><a href="kosher/"><b>כשר בווייטנאם</b><span>בתי חב"ד ושבת</span></a></li><li><a href="kids/"><b>וייטנאם עם ילדים</b><span>יעדים מתאימים ומסלול</span></a></li></ul></section>
 ${R.map(r=>{const L=D.filter(d=>d.region===r);return L.length?`<section><h2>ה${r}</h2><ul class="sgrid">${L.map(d=>`<li><a href="${d.id}/"><img src="${heroS(d,up)}" alt="" loading="lazy" width="360" height="240"><b>${esc(d.he)}</b><span>${esc(d.blurb)}</span></a></li>`).join('')}</ul></section>`:'';}).join('')}
 <section><h2>מסלולים מוכנים</h2><ul class="sguides">${(W.VP_PRESETS||[]).map((r,i)=>`<li><a href="routes/${['week-north','10-days-north-center','2-weeks-classic','2-weeks-beaches','family','3-weeks'][i]||('route-'+(i+1))}/">${esc(r[0])}</a></li>`).join('')}</ul></section><section><h2>מדריכים לטיול</h2><p><a href="guide/">כסף, נחיתה, בריאות, עקיצות, קטנועים, טיפים, משפטים בווייטנאמית ושאלות נפוצות ←</a></p></section>
+${faqSec(HQ)}
 </main>`+foot(up);fs.writeFileSync(path+'index.html',h);pages.unshift(path);}
 
 // ---------- מדריכים לפי נושא (מתוך המדריך באפליקציה) ----------
@@ -163,11 +167,21 @@ const rPages=[];
   const nights=st.reduce((a,x)=>a+x[1],0);const ti=`מסלול לווייטנאם: ${r[0]}`;const de=`${r[1]}. ${nights} לילות: ${st.map(([d,n])=>`${d.he} ${n}`).join(', ')}. מסלול מוכן שאפשר להתאים באפליקציה.`;
   const ld={'@context':'https://schema.org','@graph':[{'@type':'TouristTrip','name':ti,'description':de,'inLanguage':'he','provider':ORG,'itinerary':{'@type':'ItemList','itemListElement':st.map(([d,n],j)=>({'@type':'ListItem','position':j+1,'item':{'@type':'TouristDestination','name':d.he,'url':U+`vietnam/${d.id}/`}}))}},
    {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LinoTrip','item':U},{'@type':'ListItem','position':2,'name':'וייטנאם','item':U+'vietnam/'},{'@type':'ListItem','position':3,'name':'מסלולים','item':U+'vietnam/routes/'},{'@type':'ListItem','position':4,'name':r[0],'item':U+path}]}]};
-  let day=1;const rows=st.map(([d,n])=>{const a=day;day+=n;return `<li><span class="srd">ימים ${a}-${a+n}</span><a href="${up}vietnam/${d.id}/"><b>${esc(d.he)}</b></a> · ${n} ${n===1?'לילה':'לילות'}<p>${esc(d.blurb)}</p></li>`;}).join('');
+  let day=1;const RJ=W.VP_RJ||{};const leg=(a,b)=>RJ[a+'>'+b]||RJ[b+'>'+a];
+  const rows=st.map(([d,n],j)=>{const a=day;day+=n;const C=(W.VP_CONTENT||{})[d.id]||{};const dos=(C.do||[]).slice(0,3).map(x=>x[0]);const pv=j?st[j-1][0]:null;const L=pv&&leg(pv.id,d.id);const k=C.kosher;
+   const mv=pv?(L&&L[0]<450?`איך מגיעים מ${pv.he}: כ-${L[0]} ק"מ, כ-${Math.round(L[1]*2)/2} שעות נסיעה.`:`איך מגיעים מ${pv.he}: בדרך כלל בטיסה פנימית, דרך שדה התעופה הקרוב.`):'';
+   const ko=k?(k.level==='cert'?`כשרות: ${k.name}.`:(k.note?`כשרות: ${k.note}`:'')):'';
+   return `<li><span class="srd">ימים ${a}-${a+n}</span><a href="${up}vietnam/${d.id}/"><b>${esc(d.he)}</b></a> · ${n} ${n===1?'לילה':'לילות'}<p>${esc(d.blurb)}</p>${dos.length?`<p><b>מה לא לפספס:</b> ${esc(dos.join(', '))}.</p>`:''}${mv?`<p>${esc(mv)}</p>`:''}${ko?`<p>${esc(ko)}</p>`:''}</li>`;}).join('');
+  const gm=MON.filter((m,i)=>st.every(([d])=>{const S=(W.VP_SEASON||{})[d.id];return !S||S.m[i]!=='B';})&&st.filter(([d])=>{const S=(W.VP_SEASON||{})[d.id];return S&&S.m[i]==='G';}).length>=Math.ceil(st.length/2));
+  const kc=st.filter(([d])=>(((W.VP_CONTENT||{})[d.id]||{}).kosher||{}).level==='cert').map(([d])=>d.he);
+  const RQ=[[`כמה ימים צריך למסלול "${r[0]}"?`,`${nights} לילות בווייטנאם, בלי ימי הטיסות מישראל. אפשר לקצר או להאריך באפליקציה.`],
+   [`מתי הכי טוב לעשות את המסלול?`,gm.length?`החודשים הכי מתאימים למסלול הזה: ${gm.join(', ')}. בחודשים האלה אף יעד במסלול לא בעונה הגרועה שלו.`:`אין חודש שבו כל היעדים במסלול בעונה טובה. כדאי לבדוק את העונות בדף של כל יעד.`],
+   [`יש אוכל כשר במסלול?`,kc.length?`כן, יש בית חב"ד ב${kc.join(', ')}. כדאי לתכנן את השבת שם.`:`אין בית חב"ד ביעדי המסלול. כדאי להזמין אוכל מראש מחב"ד בהאנוי או בהו צ'י מין.`]];ld['@graph'].push(faqLD(RQ));
   const h=head(ti+' | LinoTrip',de,path,'img/og-image.jpg',ld)+bar(up)+`<main id="main" class="sp">
 <nav class="crumbs" aria-label="פירורי לחם"><a href="${up}">ראשי</a> › <a href="${up}vietnam/">וייטנאם</a> › <a href="../">מסלולים</a> › <span>${esc(r[0])}</span></nav>
 <header class="shd"><p class="srg">מסלול מוכן · ${nights} לילות</p><h1>${esc(ti)}</h1><p class="slead">${esc(r[1])}.</p></header>
-<section><h2>המסלול יום אחרי יום</h2><ol class="sroute">${rows}</ol><p class="snote">הלילות לפי קצב מאוזן. ימי הטיסות לווייטנאם וממנה לא כלולים. זמני המעבר בין היעדים מופיעים בדף של כל יעד ובאפליקציה.</p></section>
+<section><h2>המסלול יום אחרי יום</h2><ol class="sroute">${rows}</ol><p class="snote">הלילות לפי קצב מאוזן. ימי הטיסות לווייטנאם וממנה לא כלולים. זמני הנסיעה מחושבים לפי מסלול הכביש.</p></section>
+${faqSec(RQ)}
 <aside class="scta2"><h2>להתאים את המסלול אליכם</h2><p>באפליקציה אפשר להוסיף ולהוריד יעדים, לשנות לילות, לראות הערכת עלות לאדם, מעברים בין היעדים ומלונות לפי תקציב.</p><a class="sbtn" href="${up}">לבנות מסלול בחינם ←</a></aside>
 <section><h2>עוד מסלולים</h2><ul class="sguides">${P.map((x,j)=>j===i?'':`<li><a href="../${RS[j]||('route-'+(j+1))}/">${esc(x[0])}</a></li>`).join('')}</ul></section>
 </main>`+foot(up);
@@ -213,7 +227,75 @@ ${src?`<section class="ssrc"><h2>מקורות</h2>${md2html(src)}</section>`:''}
 <ul class="sguides big">${POSTS.map(p=>`<li><a href="${p.slug}/"><b>${esc(p.title)}</b><span>${fmtD(p.date)} · ${esc(p.desc)}</span></a></li>`).join('')}</ul>
 </main>`+foot(up2);
  fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);bPages.unshift(path);}
-pages.push(...gPages,...rPages,...bPages);
+// ---------- דפי עמוד-תווך: מתי לטוס, ויזה, כשרות, ילדים (לחיפושים המרכזיים) ----------
+const pPages=[];
+const CTN=d=>(W.VP_CONTENT||{})[d.id]||{};
+const goodIn=(d,m)=>{const S=(W.VP_SEASON||{})[d.id];return S&&S.m[m]==='G';};
+const crumbs=(up,name)=>`<nav class="crumbs" aria-label="פירורי לחם"><a href="${up}">ראשי</a> › <a href="${up}vietnam/">וייטנאם</a> › <span>${esc(name)}</span></nav>`;
+const bcLD=(name,path)=>({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LinoTrip','item':U},{'@type':'ListItem','position':2,'name':'וייטנאם','item':U+'vietnam/'},{'@type':'ListItem','position':3,'name':name,'item':U+path}]});
+const artLD=(ti,de,path)=>({'@type':'Article','headline':ti,'description':de,'inLanguage':'he','dateModified':today,'author':ORG,'publisher':ORG,'mainEntityOfPage':U+path,'about':{'@type':'Country','name':'וייטנאם'}});
+const ctaBox=up=>`<aside class="scta2"><h2>לבנות מסלול אישי בחינם</h2><p>עונים על כמה שאלות ומקבלים מסלול לכל וייטנאם: סדר היעדים, לילות, מעברים, מלונות לפי תקציב והערכת עלות.</p><a class="sbtn" href="${up}">לבנות מסלול ←</a></aside>`;
+function pillar(path,short,ti,de,body,Q){const up='../../';const ld={'@context':'https://schema.org','@graph':[artLD(ti,de,path),bcLD(short,path)].concat(Q&&Q.length?[faqLD(Q)]:[])};
+ const h=head(ti+' | LinoTrip',de,path,'img/og-image.jpg',ld)+bar(up)+`<main id="main" class="sp">
+${crumbs(up,short)}
+<header class="shd hub"><h1>${esc(ti)}</h1><p class="slead">${esc(de)}</p><p class="snote">עודכן: ${W.VP_CHECKED||today}</p></header>
+${body(up)}
+${Q&&Q.length?faqSec(Q):''}
+${ctaBox(up)}
+</main>`+foot(up);fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);pPages.push(path);}
+const Z=W.VP_WXZN||{N:'הצפון',C:'המרכז והחוף',S:'הדרום והאיים',D:'דאלאט'};
+const CLIMC=[['hanoi','האנוי'],['hoian','הוי אן'],['hcmc','הו צ\'י מין'],['phuquoc','פו קוק']];
+
+// 1. מתי לטוס לווייטנאם
+pillar('vietnam/when-to-go/','מתי לטוס','מתי לטוס לווייטנאם? עונות ומזג אוויר לפי חודש',
+ 'וייטנאם ארוכה מאוד, ולכן בכל חודש יש אזור עם עונה טובה. מה קורה בצפון, במרכז ובדרום בכל חודש, ולאן כדאי לטוס מתי.',
+ up=>`<section><h2>התשובה הקצרה</h2><p>אין חודש אחד שטוב לכל וייטנאם. הצפון (האנוי, מפרץ האלונג, סאפה) הכי נעים באוקטובר-דצמבר ובמרץ-אפריל. המרכז (הואה, דה נאנג, הוי אן) הכי טוב בפברואר-אוגוסט, ופחות מומלץ באוקטובר-דצמבר בגלל הגשמים והסופות. הדרום (הו צ'י מין, דלתת המקונג) במיטבו בדצמבר-מרץ, ופו קוק בנובמבר-אפריל. מי שטס בחורף הישראלי יכול לשלב צפון קריר עם דרום חם וחופים.</p></section>
+<section><h2>טבלת עונות לפי יעד</h2><div class="stblw" style="overflow-x:auto"><table class="stbl"><thead><tr><th>יעד</th>${MON.map(m=>`<th>${m.slice(0,3)}</th>`).join('')}</tr></thead><tbody>${D.map(d=>{const S=(W.VP_SEASON||{})[d.id];if(!S)return '';return `<tr><th><a href="${up}vietnam/${d.id}/">${esc(d.he)}</a></th>${S.m.split('').map(g=>`<td title="${GR[g]?GR[g][0]:''}">${g==='G'?'✔':g==='O'?'~':'✕'}</td>`).join('')}</tr>`;}).join('')}</tbody></table></div><p class="snote">✔ עונה מצוינת · ~ סביר · ✕ פחות מומלץ</p></section>
+<section><h2>טמפרטורות וגשם בערים המרכזיות</h2><div class="stblw" style="overflow-x:auto"><table class="stbl"><thead><tr><th>חודש</th>${CLIMC.map(([,n])=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${MON.map((m,i)=>`<tr><th>${m}</th>${CLIMC.map(([id])=>{const c=((W.VP_CLIM||{})[id]||[])[i];return `<td>${c?`${c[1]}-${c[0]}°, ${c[3]} ימי גשם`:'-'}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div><p class="snote">ממוצעים רב-שנתיים: טמפרטורת לילה-יום ומספר ימי גשם בחודש.</p></section>
+${MON.map((m,i)=>{const W2=(W.VP_WXMON||[])[i]||{};const best=D.filter(d=>goodIn(d,i));return `<section><h2>וייטנאם ב${m}</h2>${['N','C','S','D'].filter(k=>W2[k]).map(k=>`<p><b>${esc(Z[k])}:</b> ${esc(W2[k])}</p>`).join('')}${best.length?`<p><b>היעדים במיטבם ב${m}:</b> ${best.map(d=>`<a href="${up}vietnam/${d.id}/">${esc(d.he)}</a>`).join(', ')}.</p>`:''}</section>`;}).join('')}
+<section><h2>חגים שכדאי לדעת עליהם</h2><p><b>טט (ראש השנה הירחי):</b> החג הגדול בווייטנאם, בסוף ינואר או בפברואר. הרבה עסקים סגורים כמה ימים, התחבורה עמוסה והמחירים עולים. ב-2027 חופשת החג הרשמית היא 4-10 בפברואר. <a href="${up}vietnam/blog/tet-2027-vietnam/">כל מה שצריך לדעת על טט 2027 ←</a></p><p><b>30 באפריל ו-1 במאי:</b> חופשה לאומית, והיעדים הפופולריים מלאים במטיילים מקומיים.</p></section>`,
+ [['מה החודש הכי טוב לטוס לווייטנאם?','אין חודש אחד שטוב לכל המדינה. מרץ הוא הפשרה הטובה ביותר: נעים בצפון, טוב במרכז ויבש בדרום ובפו קוק. גם אפריל טוב ברוב המדינה. מי שטס באוקטובר-נובמבר ייהנה מהצפון אבל צריך להיזהר מגשמים במרכז.'],
+  ['מתי עונת הגשמים בווייטנאם?','בצפון ובדרום הגשמים בעיקר במאי-ספטמבר, בדרך כלל כסופה קצרה אחר הצהריים. במרכז (הואה, דה נאנג, הוי אן) עונת הגשמים מאוחרת יותר, בערך ספטמבר-דצמבר, ועלולים להיות בה סופות טרופיות והצפות.'],
+  ['האם כדאי לטוס לווייטנאם בחורף הישראלי?','כן. בדצמבר-פברואר הדרום ופו קוק בשיא העונה היבשה, והצפון קריר ואפור (בהאנוי בערך 14-23 מעלות, ובהרים קר בלילה). כדאי להביא שכבות חמות לצפון.'],
+  ['מתי הכי טוב לטוס לפו קוק?','בנובמבר-אפריל: ים רגוע, שמש ומעט גשם. ביולי-ספטמבר יש יותר גשם וים גלי בחלק מהחופים.'],
+  ['מתי לא כדאי לטוס למרכז וייטנאם?','באוקטובר-נובמבר, שיא עונת הגשמים והסופות בהואה, דה נאנג והוי אן. בתקופה הזו יש לפעמים הצפות בעיר העתיקה של הוי אן.']]);
+
+// 2. ויזה לווייטנאם
+pillar('vietnam/visa/','ויזה','ויזה לווייטנאם לישראלים: איך מוציאים ויזה אלקטרונית לבד',
+ 'ישראלים צריכים ויזה לווייטנאם. מוציאים אותה לבד באתר הממשלתי, בעלות של 25 דולר לכניסה אחת. מה צריך, כמה זמן זה לוקח ואיך לא ליפול באתרים מתחזים.',
+ up=>`<section><h2>בקצרה</h2><ul><li>ישראלים צריכים ויזה לכניסה לווייטנאם. הדרך הפשוטה היא ויזה אלקטרונית (e-visa).</li><li>מגישים רק באתר הממשלתי: <b>evisa.gov.vn</b>.</li><li>האגרה הממשלתית: 25 דולר לכניסה אחת, 50 דולר לכניסות מרובות. האגרה לא מוחזרת.</li><li>הוויזה תקפה עד 90 יום.</li><li>חריג: באי פו קוק אפשר לשהות עד 30 יום בלי ויזה, אבל רק באי עצמו. מי שממשיך ליבשה צריך ויזה.</li></ul></section>
+<section><h2>איך מגישים, שלב אחרי שלב</h2><ol><li>נכנסים לאתר הממשלתי evisa.gov.vn ובוחרים בקשה לוויזה אלקטרונית.</li><li>ממלאים פרטים אישיים, תאריך כניסה ויציאה משוערים, ונמל הכניסה (למשל נמל התעופה נוי באי בהאנוי או טאן סון נהאת בהו צ'י מין).</li><li>מעלים צילום של עמוד הדרכון ותמונת פנים על רקע בהיר.</li><li>משלמים בכרטיס אשראי ושומרים את קוד הבקשה.</li><li>בודקים את סטטוס הבקשה באותו אתר עם הקוד, ומורידים את הוויזה כשהיא מאושרת.</li><li>מדפיסים את הוויזה ולוקחים אותה לטיסה. בנחיתה מציגים דרכון והדפסה.</li></ol><p>כדאי להגיש כשבועיים לפני הטיסה, כדי שיהיה זמן לתקן טעות אם יש.</p></section>
+<section><h2>אתרים מתחזים: איך לא לשלם פי שלושה</h2><p>בחיפוש "ויזה לווייטנאם" מופיעים הרבה אתרים שנראים רשמיים וגובים פי כמה מהאגרה. חלקם הם שירותים אמיתיים שמגישים בשבילכם, וחלקם פחות. הכתובת הממשלתית היא evisa.gov.vn. אם כתוב משהו אחר בשורת הכתובת, זה לא האתר הממשלתי.</p><p><a href="${up}vietnam/guide/scams/">עוד על עקיצות נפוצות בווייטנאם ←</a></p></section>
+<section><h2>טעויות נפוצות</h2><ul><li><b>שם שלא תואם לדרכון:</b> מעתיקים את השם בדיוק כמו בדרכון, כולל שם שני.</li><li><b>נמל כניסה שגוי:</b> נכנסים דרך הנמל שנבחר בבקשה, ולכן בוחרים אותו לפי הטיסה.</li><li><b>תאריכים:</b> הוויזה תקפה לתאריכים שבה. מי שמאריך את הטיול צריך לבדוק את זה מראש.</li><li><b>דרכון:</b> בודקים שהדרכון בתוקף לפחות שישה חודשים מיום הכניסה.</li></ul></section>
+<section><h2>מקורות</h2><ul><li><a href="https://evisa.gov.vn" rel="noopener" target="_blank">מערכת הוויזה האלקטרונית של וייטנאם (האתר הרשמי)</a></li><li><a href="https://e.vnexpress.net/news/travel/places/what-to-know-about-the-30-day-visa-free-entry-for-foreign-tourists-to-asia-s-most-beautiful-island-5060271.html" rel="noopener" target="_blank">VnExpress: כניסה ללא ויזה לפו קוק</a></li></ul><p class="snote">כללי ויזה משתנים. לפני הטיסה בודקים באתר הרשמי ובאתר משרד החוץ.</p></section>`,
+ [['האם ישראלים צריכים ויזה לווייטנאם?','כן. ישראלים צריכים ויזה, ובדרך כלל מוציאים ויזה אלקטרונית באתר הממשלתי evisa.gov.vn.'],
+  ['כמה עולה ויזה לווייטנאם?','האגרה הממשלתית היא 25 דולר לכניסה אחת ו-50 דולר לכניסות מרובות. אתרי תיווך גובים יותר.'],
+  ['לכמה זמן הוויזה תקפה?','ויזה אלקטרונית תקפה עד 90 יום, לפי התאריכים שמבקשים.'],
+  ['כמה זמן לוקח לקבל ויזה לווייטנאם?','בדרך כלל כמה ימי עבודה. כדאי להגיש כשבועיים לפני הטיסה.'],
+  ['אפשר להיכנס לפו קוק בלי ויזה?','כן, עד 30 יום, אבל רק לאי עצמו. מי שממשיך ליבשה צריך ויזה רגילה.']]);
+
+// 3. כשר בווייטנאם
+{const L=D.map(d=>[d,CTN(d).kosher]).filter(x=>x[1]);const cert=L.filter(x=>x[1].level==='cert');
+pillar('vietnam/kosher/','כשר בווייטנאם','כשר בווייטנאם: בתי חב"ד, אוכל כשר ושבת',
+ `בווייטנאם יש ${cert.length} בתי חב"ד עם אוכל כשר: ${cert.map(x=>x[0].he).join(', ')}. איפה אוכלים כשר בכל יעד, איך נרשמים לשבת ומה עושים ביעדים בלי חב"ד.`,
+ up=>`<section><h2>בתי חב"ד בווייטנאם</h2><ul class="stours">${cert.map(([d,k])=>`<li><b><a href="${up}vietnam/${d.id}/">${esc(k.name)}</a></b><p>${esc(k.addr||'')}</p><p>${esc(k.note||'')}</p>${k.src?`<span class="stm">מקור: <a href="${esc(k.src[1])}" rel="noopener" target="_blank">${esc(k.src[0])}</a></span>`:''}</li>`).join('')}</ul></section>
+<section><h2>אוכל כשר ביעדים בלי בית חב"ד</h2><ul>${L.filter(x=>x[1].level!=='cert').map(([d,k])=>`<li><a href="${up}vietnam/${d.id}/"><b>${esc(d.he)}</b></a>: ${esc(k.note||'')}</li>`).join('')}</ul></section>
+<section><h2>טיפים למטייל שומר כשרות</h2><ul><li>נרשמים לסעודות שבת מראש, דרך האתר או הוואטסאפ של בית חב"ד.</li><li>לפני יעד בלי חב"ד מזמינים אוכל מבית חב"ד הקרוב, או מצטיידים בעיר הגדולה.</li><li>במסלול כדאי לתכנן את השבתות בהאנוי, בהוי אן, בהו צ'י מין או בסאפה, שם יש בית חב"ד.</li><li>שעות פתיחה וטלפונים משתנים. מאמתים מול בית חב"ד לפני ההגעה.</li></ul></section>`,
+ [['יש אוכל כשר בווייטנאם?',`כן. יש בתי חב"ד עם מסעדה או אוכל כשר ב${cert.map(x=>x[0].he).join(', ')}. ביעדים אחרים אפשר להזמין מראש או להצטייד.`],
+  ['איפה עושים שבת בווייטנאם?',`בבתי חב"ד ב${cert.map(x=>x[0].he).join(', ')}. נרשמים לסעודות מראש.`],
+  ['יש חב"ד בפו קוק או בדה נאנג?','בדף של כל יעד מופיע מה יש בו. בדה נאנג אין בית חב"ד, וחב"ד הוי אן נמצא כ-45 דקות נסיעה משם.']]);}
+
+// 4. וייטנאם עם ילדים
+{const K=D.map(d=>[d,CTN(d).kids]).filter(x=>x[1]);
+pillar('vietnam/kids/','עם ילדים','וייטנאם עם ילדים: יעדים מתאימים, מסלול ומה לדעת',
+ 'אילו יעדים בווייטנאם מתאימים למשפחות, איפה כדאי להיזהר, ומסלול מוכן למשפחה עם ילדים.',
+ up=>`<section><h2>היעדים לפי התאמה למשפחות</h2><ul>${K.map(([d,k])=>`<li><a href="${up}vietnam/${d.id}/"><b>${esc(d.he)}</b></a>: ${esc(k)}</li>`).join('')}</ul></section>
+<section><h2>מסלול מוכן למשפחה</h2><p>מסלול רגוע עם פחות מעברים, חופים ופארקים: <a href="${up}vietnam/routes/family/">מסלול לווייטנאם למשפחה עם ילדים ←</a></p></section>
+<section><h2>טיפים לטיול עם ילדים</h2><ul><li>פחות יעדים ויותר לילות בכל יעד. כל מעבר הוא חצי יום.</li><li>טיסות פנים במקום אוטובוסי לילה ארוכים.</li><li>בחודשים החמים מתכננים את הבוקר בחוץ ואת הצהריים במלון עם בריכה.</li><li>באטרקציות רבות ילד נמדד לפי גובה: מתחת למטר בדרך כלל חינם.</li><li>מסלול הא ג'יאנג על אופנוע לא מתאים לילדים קטנים.</li></ul></section>`,
+ [['האם וייטנאם מתאימה לטיול עם ילדים?','כן. דה נאנג, הוי אן, נה טראנג ופו קוק נוחים מאוד למשפחות, עם חופים, מלונות טובים ופארקים. כדאי לבנות מסלול עם פחות מעברים.'],
+  ['איזה יעד בווייטנאם הכי מתאים למשפחות?','דה נאנג והוי אן: חוף, עיר עתיקה שטוחה ונוחה לעגלות, ומלונות משפחתיים. פו קוק מצוין לחופים בעונה.']]);}
+
+pages.push(...gPages,...rPages,...bPages,...pPages);
 // ---------- אודות: מי אנחנו ואיך המידע נבדק (אמינות לגוגל ולמודלי שפה) ----------
 {const path='about/',up='../';fs.mkdirSync(path,{recursive:true});
  const de='מי עומד מאחורי LinoTrip, איך נבחר ונבדק המידע על וייטנאם, ואיך האתר ממומן.';
@@ -261,6 +343,10 @@ ${R.map(r=>`## ${r} וייטנאם\n`+D.filter(d=>d.region===r).map(d=>`- [${d.h
 ${(W.VP_PRESETS||[]).map((r,i)=>`- [${r[0]}](${U}vietnam/routes/${RS[i]||('route-'+(i+1))}/): ${r[1]}. ${r[2].map(([id,n])=>{const d=D.find(x=>x.id===id);return d?d.he+' '+n:''}).filter(Boolean).join(', ')} לילות.`).join('\n')}
 
 ## מדריכים
+- [מתי לטוס לווייטנאם: עונות ומזג אוויר לפי חודש](${U}vietnam/when-to-go/)
+- [ויזה לווייטנאם לישראלים](${U}vietnam/visa/)
+- [כשר בווייטנאם: בתי חב"ד ושבת](${U}vietnam/kosher/)
+- [וייטנאם עם ילדים](${U}vietnam/kids/)
 ${Object.keys(GT).filter(k=>(W.VP_GUIDE||{})[k]).map(k=>`- [${GT[k][0]}](${U}vietnam/guide/${GT[k][2]}/): ${GT[k][1]}`).join('\n')}
 
 ## מאמרים אחרונים בבלוג
