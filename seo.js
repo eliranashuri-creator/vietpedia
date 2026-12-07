@@ -391,7 +391,7 @@ pages.push(...gPages,...rPages,...bPages,...pPages);
 </main>`+foot(up);
  fs.writeFileSync(path+'index.html',h);pages.push(path);}
 // מפת אתר
-const base=['','privacy.html','terms.html','disclosure.html','accessibility.html'];
+const base=['','app/','privacy.html','terms.html','disclosure.html','accessibility.html'];
 fs.writeFileSync('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...base,...pages].map(p=>`<url><loc>${U}${p}</loc><lastmod>${(POSTS.find(q=>p===`vietnam/blog/${q.slug}/`)||{}).updated||today}</lastmod>${p===''||p.startsWith('vietnam')?'<changefreq>weekly</changefreq>':''}</url>`).join('')}</urlset>\n`);
 console.log('seo pages',pages.length);
 // llms.txt: תקציר למודלי שפה (ChatGPT, Claude, Perplexity, Gemini) - מה האתר, למי הוא, ואיפה כל יעד
