@@ -107,7 +107,6 @@ kw: מסלול שבועיים בווייטנאם, טיול שבועיים בוו
 ## מקורות
 
 - [Vietnam Tourism - מזג אוויר ואקלים בווייטנאם](https://vietnam.travel/things-to-do/weather-and-climate-vietnam)
-- [Rough Guides - מתי לטייל בווייטנאם לפי אזור](https://www.roughguides.com/destinations/asia/vietnam/when-to-go/)
 - [Vietnam Airlines - טיסות מהאנוי לדה נאנג](https://www.vietnamairlines.com/en-vn/flights-from-hanoi-to-da-nang)
 - [Vietnam Airlines - טיסות מהו צ'י מין להאנוי](https://www.vietnamairlines.com/en-vn/flights-from-ho-chi-minh-city-to-hanoi)
 - [Vietnam Airlines - טיסות מהאנוי לפו קוק](https://www.vietnamairlines.com/en-vn/flights-from-hanoi-to-phu-quoc)
