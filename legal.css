@@ -25,3 +25,5 @@ bdi{unicode-bidi:isolate}
 @media(max-width:640px){body{font-size:16.5px}h1{font-size:27px}.tbl{font-size:14px}header img{height:30px}}
 
 .skip{position:absolute;inset-inline-start:12px;top:-80px;z-index:100;background:#F5A524;color:#1a1205;font-weight:700;padding:10px 16px;border-radius:10px;text-decoration:none}.skip:focus{top:12px}
+
+a:focus-visible,button:focus-visible{outline:3px solid #0f766e;outline-offset:2px}
