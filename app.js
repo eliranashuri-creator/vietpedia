@@ -3803,7 +3803,7 @@ function syncModal(join){const back=document.activeElement;const M=document.crea
    <ol class="syst"><li><b>במכשיר השני</b> פותחים את LinoTrip ← "הטיול שלי" ← "להמשיך במכשיר אחר".</li><li>מקלידים את הקוד, <b>או</b> סורקים את הברקוד בטלפון, <b>או</b> פותחים את הקישור ששלחתם לעצמכם.</li></ol>
    <div class="syact"><button type="button" class="cta" data-y="share">שליחת קישור לעצמי</button><button type="button" class="ghost" data-y="copy">העתקת הקוד</button></div>
    <p class="synote">מי שיש לו את הקוד יכול לראות ולשנות את הטיול, וזה מאפשר גם לתכנן יחד. שתפו רק עם מי שמטייל איתכם. לא נשמרים שם, מייל או טלפון.</p>
-   <button type="button" class="linkbtn" data-y="stop">הפסקת הסנכרון במכשיר הזה</button>`
+   <button type="button" class="linkbtn" data-y="stop">הפסקת הסנכרון במכשיר הזה</button> <button type="button" class="linkbtn" data-y="wipe">מחיקת הטיול מהשרת</button>`
   :`<p class="syl">הטיול נשמר בענן ומתעדכן לבד בנייד ובמחשב, בשני הכיוונים. בלי הרשמה ובלי סיסמה.</p>
    <button type="button" class="cta wide" data-y="new">יצירת קוד טיול</button>
    <div class="syor"><span>או</span></div>
@@ -3818,6 +3818,7 @@ function syncModal(join){const back=document.activeElement;const M=document.crea
   on('share',()=>{const u=syLink();if(navigator.share)navigator.share({title:'הטיול שלי ב-LinoTrip',text:'קוד הטיול: '+fmtCode(SY.code),url:u}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(u);toastMsg('הקישור הועתק. שלחו אותו לעצמכם בוואטסאפ או במייל.');}});
   on('copy',()=>{navigator.clipboard&&navigator.clipboard.writeText(fmtCode(SY.code));toastMsg('הקוד הועתק');});
   on('stop',()=>{SY=null;sySave();draw();syUi();toastMsg('הסנכרון הופסק במכשיר הזה. הטיול נשאר כאן.');});
+  on('wipe',async e=>{const b=e.target;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='בטוחים? העותק בשרת יימחק וכל המכשירים יתנתקו מהקוד. הטיול יישאר בכל מכשיר. לחצו שוב לאישור';return;}b.disabled=true;try{const [s]=await syReq('DELETE','/t/'+SY.code);if(s!==200)throw 0;SY=null;sySave();draw();syUi();toastMsg('הטיול נמחק מהשרת. הוא נשאר כאן במכשיר.');}catch(x){draw('לא הצלחנו למחוק. בדקו את החיבור ונסו שוב.');}});
   const q=M.querySelector('.syqr');if(q)syQr(q);syUi();
   const first=M.querySelector('#syin')||M.querySelector('[data-y="new"]')||M.querySelector('[data-y="share"]');if(first)first.focus({preventScroll:true});};
  draw();if(SY)syncPull();}
