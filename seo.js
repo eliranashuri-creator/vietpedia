@@ -477,3 +477,6 @@ Allow: /
 
 Sitemap: ${U}sitemap.xml
 `);
+
+// שיפורי מהירות על כל הדפים שנוצרו (srcset, גופנים, ויקימדיה)
+require('./perf.js');
