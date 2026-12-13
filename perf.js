@@ -35,7 +35,8 @@ function page(f){
  h=h.replace(/<img\b[^>]*>/g,t=>img(t,dir));
  // גופן לטיני: רק בדפים שכבר טוענים מראש את הגופן העברי ומגדירים את הלטיני
  const heb='<link rel="preload" href="/fonts/assistant-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>';
- if(h.includes(heb)){const add=FONTS.filter(x=>h.includes('/fonts/'+x+')')&&!h.includes(`href="/fonts/${x}" as="font"`)).map(x=>`<link rel="preload" href="/fonts/${x}" as="font" type="font/woff2" crossorigin>`).join('');if(add)h=h.replace(heb,heb+add);}
+ // באפליקציה הראשית (bundle.js) לא מוסיפים: שם זה האט את הצגת הכותרת בנייד
+ if(h.includes(heb)&&!/bundle\.js\?v=/.test(h)){const add=FONTS.filter(x=>h.includes('/fonts/'+x+')')&&!h.includes(`href="/fonts/${x}" as="font"`)).map(x=>`<link rel="preload" href="/fonts/${x}" as="font" type="font/woff2" crossorigin>`).join('');if(add)h=h.replace(heb,heb+add);}
  // חיבור מוקדם לוויקימדיה כשהתמונה הראשית משם
  const hero=/<img\b[^>]*fetchpriority="high"[^>]*>/.exec(h);
  if(hero&&/upload\.wikimedia\.org/.test(hero[0])&&!h.includes('rel="preconnect" href="https://upload.wikimedia.org"'))h=h.replace(/<link rel="icon"/,'<link rel="preconnect" href="https://upload.wikimedia.org"><link rel="icon"');
