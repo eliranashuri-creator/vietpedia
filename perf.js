@@ -24,6 +24,8 @@ function img(tag,dir){
  if(w==='1600'&&!attr(tag,'srcset')){
   let m=/^(.*img\/dest\/)([a-z0-9]+)-hero\.webp$/.exec(src);
   if(m&&fs.existsSync(path.join(dir,m[1],'s',m[2]+'-hero-m.webp')))return setAttr(setAttr(tag,'srcset',`${m[1]}s/${m[2]}-hero-m.webp 900w, ${src} 1600w`),'sizes',HERO_SIZES);
+  m=/^(.*img\/dest\/w\/)([a-z0-9]+)\.webp$/.exec(src);
+  if(m&&fs.existsSync(path.join(dir,m[1],m[2]+'-m.webp'))){let W=1600;try{W=JSON.parse(fs.readFileSync(path.join(dir,m[1],'widths.json'),'utf8'))[m[2]]||1600}catch(e){}return setAttr(setAttr(tag,'srcset',`${m[1]}${m[2]}-m.webp 900w, ${src} ${W}w`),'sizes',HERO_SIZES);}
   m=/^(.*img\/ai\/)([a-z0-9_-]+\.webp)$/.exec(src);
   if(m&&fs.existsSync(path.join(dir,m[1],'s',m[2])))return setAttr(setAttr(tag,'srcset',`${m[1]}s/${m[2]} 500w, ${src} 1280w`),'sizes',HERO_SIZES);
  }

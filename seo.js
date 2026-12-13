@@ -13,7 +13,10 @@ const km=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[1]-a[1])*r,dn=(b[0]-a[0])*r;co
 // תמונה ראשית חזקה יותר (כמו באפליקציה): HEROPH באותם מפתחות
 const HEROPH={hanoi:'Hoan_kiem_lake_huc_bridge',hue:'(2024)_-_Meridian_Gate',hoian:'Chùa_Cầu,_2020-01_CN-02',dalat:'Datanla_Waterfall_1',quynhon:'Ky-Co-Beach',mekong:'Cai_Rang_Floating_Market_1',condao:'img/ai/condao-0.webp'};
 function heroOf(d){const k=HEROPH[d.id];if(!k)return null;if(k.startsWith('img/ai/')){const f=k.slice(7);return {L:k,S:'img/ai/s/'+f,cr:{by:'',lic:'הדמיית AI',src:''}};}
- const e=((W.VP_EXTRA||{})[d.id]||[]).find(e=>{try{return decodeURIComponent((e.src||'')+' '+(e.u||'')).includes(k)}catch(x){return false}});return e?{L:e.u,S:e.s,cr:{by:e.by,lic:e.lic,src:e.src}}:null;}
+ const e=((W.VP_EXTRA||{})[d.id]||[]).find(e=>{try{return decodeURIComponent((e.src||'')+' '+(e.u||'')).includes(k)}catch(x){return false}});if(!e)return null;
+ // עותק מקומי מוקטן (webp) של אותה תמונה מוויקימדיה - נטען מהר יותר; הקרדיט והרישיון נשמרים, עם ציון שהתמונה הוקטנה
+ if(fs.existsSync(`img/dest/w/${d.id}.webp`))return {L:`img/dest/w/${d.id}.webp`,S:`img/dest/w/${d.id}-s.webp`,cr:{by:e.by,lic:(e.lic||'')+' · הוקטנה',src:e.src}};
+ return {L:e.u,S:e.s,cr:{by:e.by,lic:e.lic,src:e.src}};}
 const heroL=(d,up)=>{const h=heroOf(d);return h?(/^https?:/.test(h.L)?h.L:up+h.L):`${up}img/dest/${d.id}-hero.webp`;};
 const SRCSET=u=>/\/\d+px-/.test(u)&&/wikimedia\.org/.test(u)?' srcset="'+[640,960,1280,1920].map(w=>u.replace('thumb.wikimedia.org','upload.wikimedia.org').replace(/\/\d+px-/,'/'+w+'px-')+' '+w+'w').join(', ')+'" sizes="(max-width:960px) 100vw, 900px"':'';
 const heroS=(d,up)=>{const h=heroOf(d);return h?(/^https?:/.test(h.S)?h.S:up+h.S):`${up}img/dest/s/${d.id}-hero.webp`;};
