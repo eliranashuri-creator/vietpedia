@@ -3837,7 +3837,7 @@ addEventListener('hashchange',syHash);setTimeout(()=>{syHash();if(SY)syncPull();
 {const t=document.querySelector('.tabs');if(t&&'ResizeObserver' in window){const set=()=>{if(getComputedStyle(t).position!=='fixed'){document.documentElement.style.removeProperty('--bnav');return;}const h=Math.ceil(t.getBoundingClientRect().height);if(h>30)document.documentElement.style.setProperty('--bnav',h+'px');};new ResizeObserver(set).observe(t);addEventListener('resize',set);set();}}
 
 /* כותרת הדף מתעדכנת לפי המסך (נגישות: קוראי מסך מכריזים איפה אנחנו) */
-(()=>{const T0='LinoTrip - המדריך החכם לטיול בווייטנאם';const PL={1:'אתם והטיול',2:'המסלול',3:'ההחלטות ביעדים',4:'לינה',5:'הכנות לנסיעה',6:'הטיול שלי'};
+(()=>{const T0='מתכנן טיול לווייטנאם בעברית - מסלול אישי בחינם | LinoTrip';const PL={1:'אתם והטיול',2:'המסלול',3:'ההחלטות ביעדים',4:'לינה',5:'הכנות לנסיעה',6:'הטיול שלי'};
  const set=()=>{const h=location.hash;let t='';const m=h.match(/^#\/d\/([\w-]+)/);
   if(m){const d=(window.VP_DEST||[]).find(x=>x.id===m[1]);if(d)t=d.he;}else if(/^#\/plan\/(\d)/.test(h))t='תכנון: '+(PL[h.match(/^#\/plan\/(\d)/)[1]]||'');else if(/^#\/trip/.test(h))t='הטיול שלי';else if(/^#\/tips/.test(h))t='המדריך: טיפים וויזה';
   document.title=t?t+' | LinoTrip':T0;};
