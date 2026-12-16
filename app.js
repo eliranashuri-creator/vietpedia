@@ -1837,7 +1837,7 @@ function bindPhotos(d){
 }
 
 /* ---------- מלונות ---------- */
-const AFF={gyg:'',bookingAid:'',skyscanner:'',esim:'',visaForm:'https://tally.so/r/Dqd7Wl',visaLive:false};
+const AFF={gyg:'',bookingAid:'',s22:'kosherguides',skyscanner:'',esim:'',visaForm:'https://tally.so/r/Dqd7Wl',visaLive:false};
 /* Travelpayouts (פרויקט LinoTrip). קישור רגיל עובר דרך tp.media, והמטייל מגיע לאותו עמוד בדיוק */
 const TPM={k:[137,4110],av:[100,4114],ai:[541,8310],kt:[1,647],wp:[627,8919],ys:[224,5998],bb:[57,1767]};
 const tpU=(k,u)=>{const c=TPM[k];return c?`https://tp.media/r?campaign_id=${c[0]}&marker=815182&p=${c[1]}&trs=611489&u=${encodeURIComponent(u)}`:u;};
@@ -1921,13 +1921,15 @@ const KLH={hanoi:'34|Hanoi',halong:'486|Ha Long',ninhbinh:'30135|Ninh Binh',sapa
 function klookHotels(id,hd){const z=KLH[id];if(!z)return null;const [cid,t,st,sv,ll]=z.split('|');const p=party();
  let u='https://www.klook.com/en-US/hotels/searchresult/?room_num='+Math.max(1,Math.min(p.ad,(prof&&prof.rooms)||1))+'&adult_num='+p.ad+'&child_num='+p.ch.length+'&age='+p.ch.join(',')+'&stype='+(st||'city')+'&svalue='+(sv||cid)+'&city_id='+cid+'&title='+encodeURIComponent(t)+(ll?'&latlng='+ll:'');
  if(hd)u+='&check_in='+hd.ci+'&check_out='+coOf(hd);return tpU('k',u);}
+/* Booking דרך Stay22 (קוד kosherguides). הקישור נפתח בעברית: .he.html + lang=he */
+const s22=(u,hd)=>AFF.s22?'https://www.stay22.com/allez/booking?aid='+AFF.s22+'&campaign=linotrip&lang=he'+(hd?'&checkin='+hd.ci+'&checkout='+coOf(hd)+'&adults='+party().ad:'')+'&link='+encodeURIComponent(u):u;
 const hotelDest=q=>{const H=window.VP_HOTELS||{},nm=q.split(', ')[0];for(const k in H){if(H[k].city===q||H[k].city===nm||H[k].list.some(x=>x[1]===nm))return k;}return null;};
-const hLbl=n=>(window.VP_HBK||{})[n]?'מחירים':'במפה';
+const hLbl=n=>AFF.s22||(window.VP_HBK||{})[n]?'מחירים':'במפה';
 function bk(q,tier,hd){const p=party();{const nm=q.split(', ')[0],K=window.VP_HBK||{},H=Object.values(window.VP_HOTELS||{}).find(h=>h.list.some(x=>x[1]===nm));
-  if(K[nm]){let u='https://www.booking.com/hotel/vn/'+K[nm]+'.he.html?group_adults='+p.ad+'&no_rooms='+Math.max(1,Math.min(p.ad,(prof&&prof.rooms)||1))+'&group_children='+p.ch.length+p.ch.map(a=>'&age='+a).join('');if(hd)u+='&checkin='+hd.ci+'&checkout='+coOf(hd);if(AFF.bookingAid)u+='&aid='+encodeURIComponent(AFF.bookingAid);return u;}
-  if(H)return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(nm+', '+H.city+', Vietnam');}if(!AFF.bookingAid){const k=hotelDest(q),u=k&&klookHotels(k,hd);if(u)return u;}{const AREA={'Ho Chi Minh City District 1':'District 1, Ho Chi Minh City','Hanoi Old Quarter':'Old Quarter, Hanoi'};q=AREA[q]||q.replace(', Ho Chi Minh City District 1',', Ho Chi Minh City').replace(', Hanoi Old Quarter',', Hanoi');}let u='https://www.booking.com/searchresults.he.html?ss='+encodeURIComponent(q)+'&group_adults='+p.ad+'&no_rooms='+Math.max(1,Math.min(p.ad,(prof&&prof.rooms)||1))+'&group_children='+p.ch.length+p.ch.map(a=>'&age='+a).join('');
+  if(K[nm]){let u='https://www.booking.com/hotel/vn/'+K[nm]+'.he.html?group_adults='+p.ad+'&no_rooms='+Math.max(1,Math.min(p.ad,(prof&&prof.rooms)||1))+'&group_children='+p.ch.length+p.ch.map(a=>'&age='+a).join('');if(hd)u+='&checkin='+hd.ci+'&checkout='+coOf(hd);if(AFF.bookingAid)u+='&aid='+encodeURIComponent(AFF.bookingAid);return s22(u,hd);}
+  if(H&&!AFF.s22)return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(nm+', '+H.city+', Vietnam');}if(!AFF.bookingAid&&!AFF.s22){const k=hotelDest(q),u=k&&klookHotels(k,hd);if(u)return u;}{const AREA={'Ho Chi Minh City District 1':'District 1, Ho Chi Minh City','Hanoi Old Quarter':'Old Quarter, Hanoi'};q=AREA[q]||q.replace(', Ho Chi Minh City District 1',', Ho Chi Minh City').replace(', Hanoi Old Quarter',', Hanoi');}let u='https://www.booking.com/searchresults.he.html?ss='+encodeURIComponent(q)+'&group_adults='+p.ad+'&no_rooms='+Math.max(1,Math.min(p.ad,(prof&&prof.rooms)||1))+'&group_children='+p.ch.length+p.ch.map(a=>'&age='+a).join('');
  if(hd){const co=coOf(hd),Y=x=>x.slice(0,4),M=x=>+x.slice(5,7),Dd=x=>+x.slice(8,10);u+='&checkin='+hd.ci+'&checkout='+co+'&checkin_year='+Y(hd.ci)+'&checkin_month='+M(hd.ci)+'&checkin_monthday='+Dd(hd.ci)+'&checkout_year='+Y(co)+'&checkout_month='+M(co)+'&checkout_monthday='+Dd(co);}
- if(tier)u+='&nflt='+encodeURIComponent('price=USD-'+PRICE[tier]+'-1');if(AFF.bookingAid)u+='&aid='+encodeURIComponent(AFF.bookingAid);return u;}
+ if(tier)u+='&nflt='+encodeURIComponent('price=USD-'+PRICE[tier]+'-1');if(AFF.bookingAid)u+='&aid='+encodeURIComponent(AFF.bookingAid);return s22(u,hd);}
 let htier=null;
 function hotels(d){
  const H=(window.VP_HOTELS||{})[d.id];if(!H)return '';
@@ -1947,8 +1949,8 @@ function hotels(d){
   <small>${fmtD(hd.ci)} - ${fmtD(coOf(hd))}${!hd.set&&hd.guess?' · אפשר לשנות כאן או באתר ההזמנה':''}</small></div>
  ${sp?`<div class="hspec"><span class="hsl">✦ הכי מיוחד ב${esc(d.he)}${prof&&['romantic','couple'].includes(prof.who)?' · מושלם לזוג':''}</span><b>${esc(sp[1])}</b><p>${esc(sp[2])}</p><div class="hca"><a class="hbtn" href="${esc(bk(sp[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">מחירים</a>${pick(sp[1])}</div></div>`:''}
  <div class="htabs">${Object.keys(TIER).map(k=>`<button class="htab${k===t?' on':''}" data-t="${k}">${TIER[k][0]}<small>${TIER[k][1]}</small></button>`).join('')}</div>
- ${list.length?list.map((h,hi)=>`<div class="hcard${hi===hr?' rec':''}"><div>${hi===hr?`<span class="recf">✓ מומלץ עבורכם${HWHY[prof.who]?' · '+HWHY[prof.who]:''}</span>`:''}<b>${esc(h[1])}</b><p>${esc(h[2])}</p></div><div class="hca"><a class="hbtn" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="noopener">${hLbl(h[1])}</a>${pick(h[1])}</div></div>`).join(''):`<p class="hnone">${esc(H.note||'אין ביעד הזה מלונות מומלצים ברמה הזו. החיפוש למטה מציג את כל האפשרויות.')}</p>`}${list.length===1&&H.note?`<p class="hnone">${esc(H.note)}</p>`:''}
- <a class="hall" href="${esc(bk(H.city,t,hd))}" target="_blank" rel="sponsored noopener">כל המלונות ${AFF.bookingAid?TIERL[t]+' ':''}ב${esc(d.he)} ←</a>
+ ${list.length?list.map((h,hi)=>`<div class="hcard${hi===hr?' rec':''}"><div>${hi===hr?`<span class="recf">✓ מומלץ עבורכם${HWHY[prof.who]?' · '+HWHY[prof.who]:''}</span>`:''}<b>${esc(h[1])}</b><p>${esc(h[2])}</p></div><div class="hca"><a class="hbtn" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">${hLbl(h[1])}</a>${pick(h[1])}</div></div>`).join(''):`<p class="hnone">${esc(H.note||'אין ביעד הזה מלונות מומלצים ברמה הזו. החיפוש למטה מציג את כל האפשרויות.')}</p>`}${list.length===1&&H.note?`<p class="hnone">${esc(H.note)}</p>`:''}
+ <a class="hall" href="${esc(bk(H.city,t,hd))}" target="_blank" rel="sponsored noopener">כל המלונות ${AFF.bookingAid||AFF.s22?TIERL[t]+' ':''}ב${esc(d.he)} ←</a>
  <form class="hown" data-hown><label for="hown-${d.id}">מצאתם מלון אחר?</label><div><input id="hown-${d.id}" type="text" maxlength="80" placeholder="שם המלון" autocomplete="off"><button type="submit" class="ghost sm">זה המלון שלי</button></div></form><p class="affn">קישורי שותפים: אם תזמינו דרכם, ייתכן שנקבל עמלה, בלי שום תוספת במחיר שלכם. <a href="disclosure.html" target="_blank">גילוי נאות</a></p>
  <p class="hnote">החיפוש נפתח ל-${p.ad} מבוגרים${p.ch.length?' ו-'+p.ch.length+' ילדים ותינוקות':''}. את מספר האורחים אפשר לשנות גם באתר ההזמנה. המחירים, הזמינות והתנאים נקבעים שם. זה קישור שותפים: ההזמנה לא עולה לכם יותר.</p>${fold?'</details>':''}</section>`;
 }
@@ -2820,8 +2822,8 @@ function bookHub(){const has=R.stops.length>0;let L=[];try{L=has?bookItems():[];
  const pre=(fl?card('plane',esc(fl.t),fl.sub,fl.href,fl.cta,fl.alt):card('plane','טיסה לווייטנאם','משווים מחירים לכל שדות התעופה',tpU('av','https://www.aviasales.com/'),'חיפוש טיסות (Aviasales)'))
   +card('link','eSIM לגלישה','מתקינים לפני הטיסה, ויש אינטרנט כבר בנחיתה',AFF.esim||tpU('ys','https://yesim.tech/country/vietnam/'),'eSIM לווייטנאם (Yesim)')
   +card('car','הסעה מהשדה למלון','נהג מחכה עם שלט, מחיר סגור מראש',tpU('kt','https://kiwitaxi.com/'),'הזמנת הסעה (Kiwitaxi)');
- const stays=has?R.stops.map(s=>{const d=byId(s.id);let hd=null;try{hd=hDates(d);}catch(e){}const u=klookHotels(s.id,hd);return u?card('house',`לינה ב${esc(d.he)}`,`${s.n} ${s.n===1?'לילה':'לילות'}${hd&&!hd.guess?' · '+fmtD(hd.ci):''}`,u,'מלונות פנויים'):'';}).join('')
-  :card('house','מלונות בכל וייטנאם','בוחרים עיר ותאריכים ורואים מה פנוי',klookHotels('hanoi'),'חיפוש מלונות');
+ const stays=has?R.stops.map(s=>{const d=byId(s.id);let hd=null;try{hd=hDates(d);}catch(e){}const H=(window.VP_HOTELS||{})[s.id],u=AFF.s22&&H?bk(H.city,null,hd):klookHotels(s.id,hd);return u?card('house',`לינה ב${esc(d.he)}`,`${s.n} ${s.n===1?'לילה':'לילות'}${hd&&!hd.guess?' · '+fmtD(hd.ci):''}`,u,'מלונות פנויים'):'';}).join('')
+  :card('house','מלונות בכל וייטנאם','בוחרים עיר ותאריכים ורואים מה פנוי',AFF.s22?s22('https://www.booking.com/country/vn.he.html'):klookHotels('hanoi'),'חיפוש מלונות');
  const legs=L.filter(i=>i.k.startsWith('l:')&&i.href).map(i=>card(i.ic,esc(i.t),i.sub,i.href,i.cta,i.alt)).join('')
   +(R.stops.some(s=>s.id==='hagiang')?'':card('car','אופנוע לשכירה','לרוכבים עם רישיון מתאים',tpU('bb','https://bikesbooking.com/en/rent-a-motorcycle-in-Hanoi/'),'השכרת אופנוע'))
   +(L.find(i=>i.k==='bike')?card('car',esc(L.find(i=>i.k==='bike').t),L.find(i=>i.k==='bike').sub,L.find(i=>i.k==='bike').href,'השכרת אופנוע'):'')
@@ -3215,7 +3217,7 @@ function step4(){if(!R.stops.length)return needRoute();const tier=(prof&&prof.bu
  const top=flightHTML()+`<h3 class="plh">הלינה</h3>`;
  return top+R.stops.map((s,k)=>{const d=byId(s.id);const hd=hDates(d);const H=(window.VP_HOTELS||{})[d.id];const L=H?(H.list.filter(h=>h[0]===tier).length?H.list.filter(h=>h[0]===tier):H.list.filter(h=>h[0]!=="spec")).slice(0,2):[];const bkd=!!PS.booked[d.id];
   return `<section class="pstay${bkd?' ok':''}"><div class="psh"><span class="rn">${k+1}</span><span class="ptx"><b>${esc(d.he)}</b><small>${fmtD(hd.ci)} - ${fmtD(coOf(hd))} · ${hd.n} ${hd.n===1?'לילה':'לילות'}</small></span><label class="pchk"><input type="checkbox" data-book="${d.id}"${bkd?' checked':''}> הזמנתי</label></div>
-  ${bkd?'':(()=>{const sp=H&&H.list.find(h=>h[0]==='spec');return sp?`<div class="phot pspec"><span class="ptx"><b>✦ הכי מיוחד: ${esc(sp[1])}</b><small>${esc(sp[2])}</small></span><a class="hbtn" href="${esc(bk(sp[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">מחירים</a></div>`:'';})()}${bkd?'':L.map(h=>`<div class="phot"><span class="ptx"><b>${esc(h[1])}</b><small>${esc(h[2])}</small></span><a class="hbtn" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="noopener">${hLbl(h[1])}</a></div>`).join('')+(H?`<a class="hall" href="${esc(bk(H.city,tier,hd))}" target="_blank" rel="sponsored noopener">כל המלונות ${AFF.bookingAid?TIERL[tier]+' ':''}ב${esc(d.he)} ←</a>`:'')}</section>`;}).join('')
+  ${bkd?'':(()=>{const sp=H&&H.list.find(h=>h[0]==='spec');return sp?`<div class="phot pspec"><span class="ptx"><b>✦ הכי מיוחד: ${esc(sp[1])}</b><small>${esc(sp[2])}</small></span><a class="hbtn" href="${esc(bk(sp[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">מחירים</a></div>`:'';})()}${bkd?'':L.map(h=>`<div class="phot"><span class="ptx"><b>${esc(h[1])}</b><small>${esc(h[2])}</small></span><a class="hbtn" href="${esc(bk(h[1]+', '+H.city,null,hd))}" target="_blank" rel="sponsored noopener">${hLbl(h[1])}</a></div>`).join('')+(H?`<a class="hall" href="${esc(bk(H.city,tier,hd))}" target="_blank" rel="sponsored noopener">כל המלונות ${AFF.bookingAid||AFF.s22?TIERL[tier]+' ':''}ב${esc(d.he)} ←</a>`:'')}</section>`;}).join('')
   +legsHTML()+wxHTML()+`<p class="pnote">ההזמנות נעשות באתרים עצמם, והאתר לא גובה עליהן כלום. מסמנים "הזמנתי" כדי לעקוב.</p><p class="affn">קישורי שותפים: אם תזמינו דרכם, ייתכן שנקבל עמלה, בלי שום תוספת במחיר שלכם. <a href="disclosure.html" target="_blank">גילוי נאות</a></p>`;}
 function legsHTML(){if(R.stops.length<2)return '';const B=window.VP_BOOK||{};
  const BK={fly:['vna','vj'],bus:['12go','vexere'],train:['rail','12go'],car:['grab','12go'],boat:['12go']};
@@ -3719,7 +3721,7 @@ $('#sx').onclick=()=>$('#sbox').hidden=true;$('#sbox').onclick=e=>{if(e.target.i
 $('#sq').oninput=e=>sRun(e.target.value);$('#sq').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();$('#sbox').hidden=true;$('#srchBtn').focus();return;}if(e.key==='Enter'){e.preventDefault();sRun(e.target.value);const f=$('#sres [data-si]');if(f)f.click();}};document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sbox').hidden=true;});
 
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.err){t.dataset.err=1;if(t.classList.contains('dimg')||t.closest('.dish')||t.closest('.tthumb')||t.classList.contains('mbig'))t.style.display='none';}},true);
-renderFilters();initMap();applyProfile();tcount();if(AFF.bookingAid&&$('#affnote'))$('#affnote').hidden=false;
+renderFilters();initMap();applyProfile();tcount();if((AFF.bookingAid||AFF.s22)&&$('#affnote'))$('#affnote').hidden=false;
 if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});setInterval(()=>reg.update().catch(()=>{}),15*60*1000);}).catch(()=>{}));
  // גרסה חדשה עלתה בזמן שהאפליקציה פתוחה: מציעים לרענן, כדי שלא יישארו על קוד ישן
