@@ -65,7 +65,8 @@ const tpK=u=>`https://tp.media/r?campaign_id=137&marker=815182&p=4110&trs=611489
 const tourU=t=>tpK('https://www.klook.com/en-US/activity/'+String(t.k).split('-')[0]+'/');
 const HT={low:'משתלם',mid:'נוח ומעוצב',high:'יוקרה',spec:'הכי מיוחד'};
 function faqOf(d,A,best,H,C){const Q=[];const dd=d.days||[];
- if(dd.length)Q.push([`כמה ימים צריך ב${d.he}?`,`מומלץ ${dd[1]} ימים ב${d.he}. מי שממהר יסתדר ב-${dd[0]}, ומי שרוצה להעמיק ייהנה מ-${dd[2]}. את החלוקה המדויקת בונים לפי הקצב והיעדים האחרים במסלול.`]);
+ if(dd.length&&d.id==='hoian')Q.push([`כמה ימים צריך בהוי אן?`,`מומלץ ${dd[1]} ימים בהוי אן (יש שכותבים גם הויאן): יום לעיר העתיקה ולשוק, יום לחוף אן באנג או לכפרים שמסביב, ויום לטיול לדה נאנג או למיי סון. מי שממהר יסתדר ב-${dd[0]}, ומי שרוצה תפירת בגדים או שיעור בישול ייהנה מ-${dd[2]}.`]);
+ else if(dd.length)Q.push([`כמה ימים צריך ב${d.he}?`,`מומלץ ${dd[1]} ימים ב${d.he}. מי שממהר יסתדר ב-${dd[0]}, ומי שרוצה להעמיק ייהנה מ-${dd[2]}. את החלוקה המדויקת בונים לפי הקצב והיעדים האחרים במסלול.`]);
  if(best&&best!=='-')Q.push([`מתי הכי טוב לטוס ל${d.he}?`,`העונה הטובה ב${d.he}: ${best}. ${C.season?String(C.season).split('. ').slice(0,2).join('. ').replace(/\.?$/,'.'):''}`.trim()]);
  if(A.length)Q.push([`מה הכי שווה לעשות ב${d.he}?`,`המקומות המרכזיים: ${A.slice(0,6).map(x=>x.n).join(', ')}. בדף יש תיאור של כל מקום, משך הביקור והתאמה לגילים.`]);
  if(C.getting)Q.push([`איך מגיעים ל${d.he}?`,String(C.getting)]);
@@ -86,7 +87,7 @@ for(const d of D){const C=(W.VP_CONTENT||{})[d.id]||{};const A=att(d);const S=(W
  const good=S?S.m.split('').map((g,i)=>g==='G'?MON[i]:null).filter(Boolean):[];
  let best='-';if(S){const g=S.m.split('');if(g.every(x=>x==='G'))best='כל השנה';else{let bl=0,bs=0;for(let st=0;st<12;st++){if(g[st]!=='G'||g[(st+11)%12]==='G')continue;let l=0;while(l<12&&g[(st+l)%12]==='G')l++;if(l>bl){bl=l;bs=st;}}if(bl)best=bl===1?MON[bs]:MON[bs]+'-'+MON[(bs+bl-1)%12];}}
  const near=D.filter(x=>x.id!==d.id).map(x=>[x,km(d.ll,x.ll)]).sort((a,b)=>a[1]-b[1]).slice(0,4);
- let title=`${d.he} (${d.en}): מה עושים, איפה ישנים ומתי לטוס | LinoTrip`;if(title.length>66)title=`${d.he}: מה עושים, איפה ישנים ומתי לטוס | LinoTrip`;
+ let title=`${d.he} (${d.en}): מה עושים, איפה ישנים ומתי לטוס | LinoTrip`;if(title.length>66)title=`${d.he}: מה עושים, איפה ישנים ומתי לטוס | LinoTrip`;if(d.id==='hcmc')title=`הו צ'י מין (סייגון): מה עושים, איפה ישנים ומתי לטוס | LinoTrip`;
  const desc=`${d.blurb} מדריך מלא בעברית: ${A.length} מקומות, אוכל, מלונות לפי תקציב, עונות ואיך מגיעים.`.slice(0,300);
  const ld={'@context':'https://schema.org','@graph':[{'@type':'TouristDestination','name':d.he,'alternateName':[d.en,((W.VP_VI||{}).dest||{})[d.id]].filter(Boolean),'description':d.blurb,'url':U+path,'image':heroL(d,U),'geo':{'@type':'GeoCoordinates','latitude':d.ll[1],'longitude':d.ll[0]},'containedInPlace':{'@type':'Country','name':'וייטנאם'},
   'includesAttraction':A.map(x=>({'@type':'TouristAttraction','name':x.n,...(x.vi?{'alternateName':x.vi}:{}),'description':x.t,...(x.ll?{'geo':{'@type':'GeoCoordinates','latitude':x.ll[1],'longitude':x.ll[0]}}:{})}))},
@@ -95,7 +96,7 @@ for(const d of D){const C=(W.VP_CONTENT||{})[d.id]||{};const A=att(d);const S=(W
  let h=head(title,desc,path,heroL(d,''),ld)+bar(up)+`<main id="main" class="sp">
 <nav class="crumbs" aria-label="פירורי לחם"><a href="${up}">ראשי</a> › <a href="${up}vietnam/">וייטנאם</a> › <span>${esc(d.he)}</span></nav>
 <figure class="shero"><img src="${heroL(d,up)}"${SRCSET(heroL(d,up))} alt="${esc(d.he)}" width="1600" height="1067" fetchpriority="high"><figcaption>${cr.by?`צילום: ${esc(cr.by)} · <a href="${esc(cr.src||'')}" rel="noopener">${esc(cr.lic||'')}</a>`:''}</figcaption></figure>
-<header class="shd"><p class="srg">${esc(d.region)} · וייטנאם</p><h1>${esc(d.he)} <small lang="vi">${esc(((W.VP_VI||{}).dest||{})[d.id]||d.en)}</small></h1><p class="slead">${esc(d.blurb)}</p>
+<header class="shd"><p class="srg">${esc(d.region)} · וייטנאם</p><h1>${esc(d.id==='hcmc'?"הו צ'י מין (סייגון)":d.he)} <small lang="vi">${esc(((W.VP_VI||{}).dest||{})[d.id]||d.en)}</small></h1><p class="slead">${esc(d.blurb)}</p>
 <div class="sfacts"><div><b>${d.days[0]}-${d.days[2]}</b><span>ימים מומלצים</span></div><div><b>${A.length}</b><span>מקומות לראות</span></div><div><b>${esc(best)}</b><span>העונה הטובה</span></div></div>
 <a class="sbtn" href="${up}#/d/${d.id}">לפתוח את ${esc(d.he)} במפה האינטראקטיבית ←</a></header>
 <nav class="toc" aria-label="בדף הזה"><a href="#do">מה עושים</a><a href="#when">מתי לטוס</a>${Object.keys(F).length?'<a href="#food">אוכל</a>':''}${H?'<a href="#sleep">איפה ישנים</a>':''}<a href="#get">איך מגיעים</a>${((W.VP_TOURS||{})[d.id]||[]).length?'<a href="#tours">סיורים להזמנה</a>':''}<a href="#faq">שאלות נפוצות</a></nav>
@@ -139,11 +140,13 @@ const GT={faq:['שאלות נפוצות על טיול לווייטנאם','כמ�
  phrases:['משפטים שימושיים בווייטנאמית, עם תעתיק לעברית','שלום, תודה, כמה זה עולה ועוד: משפטים בסיסיים בווייטנאמית עם תעתיק והסבר.','phrases']};
 const gPages=[];
 {const G=W.VP_GUIDE||{};const up='../../../';
+ const GX={arrival:u=>`<section><h2>לפני הנחיתה: ויזה לווייטנאם</h2><p>בביקורת הגבולות מציגים את אישור הוויזה, ולכן מסדרים אותה לפני הטיסה. איך מגישים, כמה זה עולה וכמה זמן מחכים לאישור: <a href="${u}vietnam/visa/">ויזה לווייטנאם</a>.</p></section>`,
+  events:u=>`<section><h2>חג הטט 2027</h2><p>ב-2027 השנה הווייטנאמית החדשה נופלת ב-6 בפברואר, והחופשה הרשמית היא 4-10 בפברואר. בשבוע הזה הרבה עסקים סגורים, ותחבורה ולינה מתמלאות מראש. מה פתוח, מה דווקא יפה לראות ואיך מתכננים: <a href="${u}vietnam/blog/tet-2027-vietnam/">חג הטט 2027 בווייטנאם</a>.</p></section>`};
  for(const k of Object.keys(GT)){const v=G[k];if(!v)continue;const [ti,de,slug]=GT[k];const path=`vietnam/guide/${slug}/`;
   let body='',Q=[];
   if(k==='phrases')body=`<table class="sph"><thead><tr><th>בווייטנאמית</th><th>איך אומרים</th><th>פירוש</th></tr></thead><tbody>${v.map(x=>`<tr><td lang="vi">${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')}</tbody></table><p class="snote">התעתיק מקורב. בווייטנאמית יש טונים, ולכן כדאי גם להקשיב להקראה באפליקציה.</p>`;
   else{const it=Array.isArray(v)?v:(v.items||[]);const intro=Array.isArray(v)?'':v.intro;
-   body=(intro?`<p class="slead">${esc(intro)}</p>`:'')+it.map(x=>`<section><h2>${esc(x[0])}</h2><p>${esc(x[1])}</p></section>`).join('');
+   body=(intro?`<p class="slead">${esc(intro)}</p>`:'')+it.map(x=>`<section><h2>${esc(x[0])}</h2><p>${esc(x[1])}</p></section>`).join('')+(GX[k]?GX[k](up):'');
    if(k==='faq')Q=it.map(x=>[x[0],x[1]]);}
   if(k==='health'){Q=[['אילו חיסונים צריך לווייטנאם?','אין רשימה אחת לכולם. במרפאת מטיילים מתאימים את החיסונים לגיל, למצב הבריאות, למסלול ולאורך הטיול. בדרך כלל מדברים על דלקת כבד A ועל טיפוס הבטן, ובודקים שחיסוני השגרה, כמו חצבת וטטנוס, מעודכנים.'],
     ['כמה זמן לפני הטיסה מתחסנים?','קובעים תור 4-6 שבועות לפני הטיסה, כי יש חיסונים שניתנים בכמה מנות. את החיסון לטיפוס הבטן, למשל, משרד הבריאות ממליץ לקבל לפחות שבועיים לפני הנסיעה.'],
