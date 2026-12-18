@@ -21,6 +21,9 @@ const heroL=(d,up)=>{const h=heroOf(d);return h?(/^https?:/.test(h.L)?h.L:up+h.L
 const SRCSET=u=>/\/\d+px-/.test(u)&&/wikimedia\.org/.test(u)?' srcset="'+[640,960,1280,1920].map(w=>u.replace('thumb.wikimedia.org','upload.wikimedia.org').replace(/\/\d+px-/,'/'+w+'px-')+' '+w+'w').join(', ')+'" sizes="(max-width:960px) 100vw, 900px"':'';
 const heroS=(d,up)=>{const h=heroOf(d);return h?(/^https?:/.test(h.S)?h.S:up+h.S):`${up}img/dest/s/${d.id}-hero.webp`;};
 const D=W.VP_DEST;const today=new Date().toISOString().slice(0,10);
+const APG={};for(const id of ['hanoi','hcmc','hoian','danang'])try{APG[id]=JSON.parse(fs.readFileSync('apages_'+id+'.json','utf8'));}catch(e){}
+const KQ0=q=>`https://tp.media/r?campaign_id=137&marker=815182&p=4110&trs=611489&u=${encodeURIComponent('https://www.klook.com/en-US/search/result/?query='+encodeURIComponent(q))}`;
+const APORT={};try{for(const a of JSON.parse(fs.readFileSync('airports.json','utf8')))APORT[a.d]=a;}catch(e){}
 // ---------- בלוג: מאמרים מתוך _blog/*.md (frontmatter + markdown פשוט) ----------
 const POSTS=(fs.existsSync('_blog')?fs.readdirSync('_blog'):[]).filter(f=>/^\d{4}-\d{2}-\d{2}-.+\.md$/.test(f)).map(f=>{
  const raw=fs.readFileSync('_blog/'+f,'utf-8');const m=raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);if(!m)throw new Error('frontmatter חסר ב-'+f);
@@ -98,9 +101,9 @@ for(const d of D){const C=(W.VP_CONTENT||{})[d.id]||{};const A=att(d);const S=(W
 <figure class="shero"><img src="${heroL(d,up)}"${SRCSET(heroL(d,up))} alt="${esc(d.he)}" width="1600" height="1067" fetchpriority="high"><figcaption>${cr.by?`צילום: ${esc(cr.by)} · <a href="${esc(cr.src||'')}" rel="noopener">${esc(cr.lic||'')}</a>`:''}</figcaption></figure>
 <header class="shd"><p class="srg">${esc(d.region)} · וייטנאם</p><h1>${esc(d.id==='hcmc'?"הו צ'י מין (סייגון)":d.he)} <small lang="vi">${esc(((W.VP_VI||{}).dest||{})[d.id]||d.en)}</small></h1><p class="slead">${esc(d.blurb)}</p>
 <div class="sfacts"><div><b>${d.days[0]}-${d.days[2]}</b><span>ימים מומלצים</span></div><div><b>${A.length}</b><span>מקומות לראות</span></div><div><b>${esc(best)}</b><span>העונה הטובה</span></div></div>
-<a class="sbtn" href="${up}#/d/${d.id}">לפתוח את ${esc(d.he)} במפה האינטראקטיבית ←</a></header>
+<a class="sbtn" href="${up}#/d/${d.id}">לפתוח את ${esc(d.he)} במפה האינטראקטיבית ←</a></header>${APORT[d.id]?`<aside class="sland"><p class="slk">נוחתים ב${esc(d.he)}?</p><h2>מהשדה למלון בלי לחץ</h2><p>נהג מחכה לכם באולם הנוסעים עם שלט בשמכם, עוקב אחרי הטיסה ומביא אתכם עד המלון במחיר קבוע מראש.</p><p><a class="sbtn" href="airport-transfer/">כל האפשרויות מ${esc(APORT[d.id].ap)} ←</a> <a class="linkbtn" href="${KQ0(APORT[d.id].kq)}" target="_blank" rel="sponsored noopener">להזמנת הסעה ↗</a></p></aside>`:''}
 <nav class="toc" aria-label="בדף הזה"><a href="#do">מה עושים</a><a href="#when">מתי לטוס</a>${Object.keys(F).length?'<a href="#food">אוכל</a>':''}${H?'<a href="#sleep">איפה ישנים</a>':''}<a href="#get">איך מגיעים</a>${((W.VP_TOURS||{})[d.id]||[]).length?'<a href="#tours">סיורים להזמנה</a>':''}<a href="#faq">שאלות נפוצות</a></nav>
-<section id="do"><h2>מה עושים ב${esc(d.he)}</h2><ol class="satt">${A.map(x=>`<li id="a${x.i}"><h3>${esc(x.n)}${x.vi?` <small lang="vi" class="svi">${esc(x.vi)}</small>`:''}</h3><p>${esc(x.t)}</p><p class="smeta">${x.dur?`<span>⏱ ${esc(x.dur)}</span>`:''}${x.lv?`<span>קושי: ${['','קל','בינוני','מאתגר'][x.lv]||'קל'}</span>`:''}<a href="${up}#/d/${d.id}/${x.i}">פרטים, מפה ושמירה לטיול ←</a></p></li>`).join('')}</ol></section>
+<section id="do"><h2>מה עושים ב${esc(d.he)}</h2><ol class="satt">${A.map(x=>`<li id="a${x.i}"><h3>${(()=>{const P=(APG[d.id]||[]).find(q=>q.i===x.i);return P?`<a href="${P.s}/">${esc(x.n)}</a>`:esc(x.n)})()}${x.vi?` <small lang="vi" class="svi">${esc(x.vi)}</small>`:''}</h3><p>${esc(x.t)}</p><p class="smeta">${x.dur?`<span>⏱ ${esc(x.dur)}</span>`:''}${x.lv?`<span>קושי: ${['','קל','בינוני','מאתגר'][x.lv]||'קל'}</span>`:''}<a href="${up}#/d/${d.id}/${x.i}">פרטים, מפה ושמירה לטיול ←</a></p></li>`).join('')}</ol></section>
 <section id="when"><h2>מתי לטוס ל${esc(d.he)}</h2>${C.season?`<p>${esc(C.season)}</p>`:''}${S?`<div class="smon">${S.m.split('').map((g,i)=>`<div class="${GR[g][1]}"><b>${MON[i]}</b><span>${GR[g][0]}</span>${S.t&&S.t[i+1]?`<small>${esc(S.t[i+1])}</small>`:''}</div>`).join('')}</div>`:''}</section>
 ${Object.keys(F).length?`<section id="food"><h2>איפה אוכלים</h2><ul class="slist">${['star','green','bib','fam','loc'].flatMap(k=>(F[k]||[]).map(x=>`<li><b lang="vi">${esc(x[0])}</b><span>${esc(FGL[k])} · ${esc(x[1])}</span></li>`)).join('')}</ul></section>`:''}
 ${CF.length||N.length?`<section id="night"><h2>בתי קפה מיוחדים וערב</h2><ul class="slist">${CF.map(x=>`<li><b>${esc(x[1])}</b><span>${esc(CT[x[0]]||'')} · ${esc(x[2])}</span></li>`).join('')}${N.map(x=>`<li><b>${esc(x[1])}</b><span>${esc(NT[x[0]]||'')} · ${esc(x[2])}</span></li>`).join('')}</ul></section>`:''}
@@ -357,7 +360,7 @@ const tpL=(c,pp,u)=>`https://tp.media/r?campaign_id=${c}&marker=815182&p=${pp}&t
 const dmy=t=>{const x=new Date(t);return String(x.getUTCDate()).padStart(2,'0')+String(x.getUTCMonth()+1).padStart(2,'0');};
 const FL1=Date.now()+75*864e5;const AVIA=tpL(100,4114,`https://www.aviasales.com/search/TLV${dmy(FL1)}HAN${dmy(FL1+14*864e5)}1`);
 const KQ=q=>tpL(137,4110,'https://www.klook.com/en-US/search/result/?query='+encodeURIComponent(q));
-const ESIM=tpL(224,5998,'https://yesim.tech/country/vietnam/');const TAXI=tpL(1,647,'https://kiwitaxi.com/');
+const ESIM=tpL(224,5998,'https://yesim.tech/country/vietnam/');const TAXI=tpL(1,647,'https://kiwitaxi.com/');const TAXIQ=a=>KQ(a.kq);
 const SPA=(h,t)=>`<a class="linkbtn" href="${h}" target="_blank" rel="sponsored noopener">${t} ↗</a>`;
 const AFFN=up=>`<p class="snote">חלק מהקישורים להזמנה הם קישורי שותפים. המחיר שלכם לא משתנה, ו-LinoTrip מקבל עמלה קטנה שמממנת את האתר. <a href="${up}disclosure.html">גילוי נאות</a></p>`;
 const TIP=t=>`<div class="stip" role="note"><p><b>מהשטח:</b> ${t}</p></div>`;
@@ -419,6 +422,51 @@ pages.push(...gPages,...rPages,...bPages,...pPages);
 <p><a href="${up}vietnam/">למדריך היעדים</a> · <a href="${up}">לבניית מסלול</a></p></section>
 </main>`+foot(up);
  fs.writeFileSync(path+'index.html',h);pages.push(path);}
+// ---------- דפי אטרקציה ודפי הסעה משדה התעופה ----------
+{const up='../../../';
+ const lnd=(id,up2)=>{const a=APORT[id];return a?`<aside class="sland"><p class="slk">נוחתים ב${esc(DH(id))}?</p><h2>מהשדה למלון בלי לחץ</h2><p>נהג מחכה לכם באולם הנוסעים עם שלט בשמכם, עוקב אחרי הטיסה אם היא מתעכבת, ומביא אתכם עד דלת המלון במחיר קבוע מראש.</p><p><a class="sbtn" href="${up2}vietnam/${id}/airport-transfer/">כל האפשרויות מ${esc(a.ap)} ←</a> ${SPA(TAXIQ(a),'להזמנת הסעה')}</p></aside>`:'';};
+ global.__LND=lnd;
+ for(const d of D){const L=APG[d.id]||[];if(!L.length)continue;const A=att(d);const EX=(W.VP_EXTRA||{})[d.id]||[];
+  for(const p of L){const path=`vietnam/${d.id}/${p.s}/`;const a=A.find(x=>x.i===p.i)||{};const ex=EX.find(e=>e.a===p.i);
+   const img=ex?(ex.s||ex.u):heroL(d,up);const imgAbs=ex?(ex.u||ex.s):heroL(d,U);const cr=ex?{by:ex.by,lic:ex.lic,src:ex.src}:((heroOf(d)||{}).cr||(W.VP_CREDITS||{})[d.id+'-hero']||{});
+   const book=KQ(p.q);const sib=L.filter(x=>x!==p);
+   const ld={'@context':'https://schema.org','@graph':[{'@type':'TouristAttraction','name':p.n,'alternateName':[p.en,a.vi].filter(Boolean),'description':p.d,'url':U+path,'image':imgAbs,...(a.ll?{'geo':{'@type':'GeoCoordinates','latitude':a.ll[1],'longitude':a.ll[0]}}:{}),'containedInPlace':{'@type':'City','name':d.he},'isAccessibleForFree':false},
+    artLD(p.t,p.d,path),{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LinoTrip','item':U},{'@type':'ListItem','position':2,'name':'וייטנאם','item':U+'vietnam/'},{'@type':'ListItem','position':3,'name':d.he,'item':U+`vietnam/${d.id}/`},{'@type':'ListItem','position':4,'name':p.n,'item':U+path}]},faqLD(p.faq)]};
+   let h=head(p.t+' | LinoTrip',p.d,path,imgAbs,ld)+bar(up)+`<main id="main" class="sp">
+<nav class="crumbs" aria-label="פירורי לחם"><a href="${up}">ראשי</a> › <a href="${up}vietnam/">וייטנאם</a> › <a href="../">${esc(d.he)}</a> › <span>${esc(p.n)}</span></nav>
+<figure class="shero"><img src="${img}" alt="${esc(p.n)}" width="1600" height="1067" fetchpriority="high"><figcaption>${cr.by?`צילום: ${esc(cr.by)} · <a href="${esc(cr.src||'')}" rel="noopener">${esc(cr.lic||'')}</a> · Wikimedia Commons`:''}</figcaption></figure>
+<header class="shd"><p class="srg">${esc(d.he)} · וייטנאם</p><h1>${esc(p.n)} <small lang="en">${esc(p.en)}</small></h1><p class="slead">${esc(p.lead)}</p>
+<div class="sfacts"><div><b>${esc(a.dur||'-')}</b><span>זמן מומלץ</span></div><div><b>${esc(d.he)}</b><span>יעד</span></div><div><b>${a.lv?['','קל','בינוני','מאתגר'][a.lv]:'קל'}</b><span>רמת קושי</span></div></div>
+<a class="sbtn" href="${book}" target="_blank" rel="sponsored noopener">כרטיסים וסיורים מדורגים ↗</a></header>
+<nav class="toc" aria-label="בדף הזה"><a href="#why">למה כדאי</a><a href="#see">מה רואים</a><a href="#how">איך מגיעים</a><a href="#tix">כרטיסים וסיורים</a><a href="#faq">שאלות נפוצות</a></nav>
+<section id="why"><h2>למה כדאי להגיע ל${esc(p.n)}</h2><p>${esc(p.why)}</p></section>
+<section id="see"><h2>מה רואים</h2><ul class="satt">${p.see.map(([t,x])=>`<li><h3>${esc(t)}</h3><p>${esc(x)}</p></li>`).join('')}</ul></section>
+<section id="how"><h2>איך מגיעים</h2><p>${esc(p.how)}</p><h3>מתי הכי כדאי</h3><p>${esc(p.when)}</p></section>
+<section id="tix"><h2>כרטיסים, סיורים ומה כדאי להזמין</h2><p>${esc(p.tix)}</p><p><a class="sbtn" href="${book}" target="_blank" rel="sponsored noopener">לסיורים ולכרטיסים ב-Klook ↗</a></p>${AFFN(up)}</section>
+<section><h2>טיפים מהשטח</h2><ul>${p.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
+${lnd(d.id,up)}
+${faqSec(p.faq,`שאלות נפוצות על ${esc(p.n)}`)}
+<section><h2>עוד ב${esc(d.he)}</h2><ul class="sguides big">${sib.map(x=>`<li><a href="../${x.s}/"><b>${esc(x.n)}</b><span>${esc(x.lead.split('. ')[0])}</span></a></li>`).join('')}<li><a href="../"><b>המדריך המלא ל${esc(d.he)}</b><span>מה עושים, איפה ישנים, מתי לטוס ואיך מגיעים</span></a></li></ul></section>
+<aside class="scta2"><h2>רוצים מסלול שמתאים בדיוק לכם?</h2><p>עונים על כמה שאלות ומקבלים מסלול לכל וייטנאם, עם ${esc(d.he)}, לילות בכל יעד ותקציב.</p><a class="sbtn" href="${up}#/">לבנות מסלול בחינם ←</a></aside>
+<div class="sstick"><a href="${book}" target="_blank" rel="sponsored noopener">כרטיסים וסיורים ל${esc(p.n)} ↗</a></div>
+</main>`+foot(up);
+   fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);pages.push(path);}}
+ for(const id in APORT){const a=APORT[id];const d=D.find(x=>x.id===id);const path=`vietnam/${id}/airport-transfer/`;const book=TAXIQ(a);
+  const ld={'@context':'https://schema.org','@graph':[artLD(a.t,a.dd,path),{'@type':'Airport','name':a.apen,'iataCode':a.code},{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LinoTrip','item':U},{'@type':'ListItem','position':2,'name':'וייטנאם','item':U+'vietnam/'},{'@type':'ListItem','position':3,'name':d.he,'item':U+`vietnam/${id}/`},{'@type':'ListItem','position':4,'name':'הסעה משדה התעופה','item':U+path}]},faqLD(a.faq)]};
+  let h=head(a.t+' | LinoTrip',a.dd,path,heroL(d,U),ld)+bar(up)+`<main id="main" class="sp">
+<nav class="crumbs" aria-label="פירורי לחם"><a href="${up}">ראשי</a> › <a href="${up}vietnam/">וייטנאם</a> › <a href="../">${esc(d.he)}</a> › <span>הסעה משדה התעופה</span></nav>
+<header class="shd"><p class="srg">${esc(a.ap)} · ${a.code}</p><h1>הסעה משדה התעופה ב${esc(d.he)} למלון</h1><p class="slead">${esc(a.lead)}</p>
+<div class="sfacts"><div><b>${esc(a.dist)}</b><span>מהשדה ל${esc(a.area)}</span></div><div><b>${esc(a.time)}</b><span>זמן נסיעה</span></div><div><b>24/7</b><span>נהג מחכה עם שלט</span></div></div>
+<a class="sbtn" href="${book}" target="_blank" rel="sponsored noopener">להזמנת הסעה במחיר קבוע ↗</a> ${SPA(TAXI,'השוואה ב-Kiwitaxi')}</header>
+<section><h2>איך זה עובד</h2><ol class="satt"><li><h3>מזמינים מראש</h3><p>בוחרים רכב לפי מספר הנוסעים והמזוודות, ומוסרים את מספר הטיסה וכתובת המלון.</p></li><li><h3>הנהג עוקב אחרי הטיסה</h3><p>אם הטיסה מתעכבת, הנהג מעדכן את שעת האיסוף בהתאם.</p></li><li><h3>מחכים לכם עם שלט</h3><p>ביציאה מאולם הנוסעים מחכה נהג עם שלט בשמכם.</p></li><li><h3>עד דלת המלון</h3><p>בלי מיקוח, בלי מזומן מקומי ובלי לחפש מונית אחרי טיסה ארוכה.</p></li></ol></section>
+<section><h2>כל הדרכים להגיע מ${esc(a.ap)}</h2><ul class="satt">${a.opts.map(([t,x])=>`<li><h3>${esc(t)}</h3><p>${esc(x)}</p></li>`).join('')}</ul><p><a class="sbtn" href="${book}" target="_blank" rel="sponsored noopener">לבדוק מחיר להסעה פרטית ↗</a></p>${AFFN(up)}</section>
+<section><h2>טיפים לנחיתה</h2><ul>${a.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>${SPA(ESIM,'eSIM לווייטנאם')} ${SPA(KQ(d.en+' tour'),'סיורים ב'+esc(d.he))}</p><p>עוד על הנחיתה: <a href="${up}vietnam/guide/arrival/">המדריך לנחיתה בווייטנאם</a> · <a href="${up}vietnam/visa/">ויזה לווייטנאם</a> · <a href="../#sleep">איפה ישנים ב${esc(d.he)}</a></p></section>
+${faqSec(a.faq,'שאלות נפוצות על ההגעה מהשדה')}
+${(APG[id]||[]).length?`<section><h2>מה עושים ב${esc(d.he)}</h2><ul class="sguides big">${APG[id].map(x=>`<li><a href="../${x.s}/"><b>${esc(x.n)}</b><span>${esc(x.lead.split('. ')[0])}</span></a></li>`).join('')}</ul></section>`:''}
+<div class="sstick"><a href="${book}" target="_blank" rel="sponsored noopener">הסעה מהשדה במחיר קבוע ↗</a></div>
+</main>`+foot(up);
+  fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);pages.push(path);}}
+
 // מפת אתר
 const base=['','app/','privacy.html','terms.html','disclosure.html','accessibility.html'];
 fs.writeFileSync('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...base,...pages].map(p=>`<url><loc>${U}${p}</loc><lastmod>${(POSTS.find(q=>p===`vietnam/blog/${q.slug}/`)||{}).updated||today}</lastmod>${p===''||p.startsWith('vietnam')?'<changefreq>weekly</changefreq>':''}</url>`).join('')}</urlset>\n`);
