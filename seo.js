@@ -21,7 +21,7 @@ const heroL=(d,up)=>{const h=heroOf(d);return h?(/^https?:/.test(h.L)?h.L:up+h.L
 const SRCSET=u=>/\/\d+px-/.test(u)&&/wikimedia\.org/.test(u)?' srcset="'+[640,960,1280,1920].map(w=>u.replace('thumb.wikimedia.org','upload.wikimedia.org').replace(/\/\d+px-/,'/'+w+'px-')+' '+w+'w').join(', ')+'" sizes="(max-width:960px) 100vw, 900px"':'';
 const heroS=(d,up)=>{const h=heroOf(d);return h?(/^https?:/.test(h.S)?h.S:up+h.S):`${up}img/dest/s/${d.id}-hero.webp`;};
 const D=W.VP_DEST;const today=new Date().toISOString().slice(0,10);
-const APG={};for(const id of ['hanoi','hcmc','hoian','danang'])try{APG[id]=JSON.parse(fs.readFileSync('apages_'+id+'.json','utf8'));}catch(e){}
+const APG={};for(const id of ['hanoi','hcmc','hoian','danang','halong'])try{APG[id]=JSON.parse(fs.readFileSync('apages_'+id+'.json','utf8'));}catch(e){}
 const KQ0=q=>`https://tp.media/r?campaign_id=137&marker=815182&p=4110&trs=611489&u=${encodeURIComponent('https://www.klook.com/en-US/search/result/?query='+encodeURIComponent(q))}`;
 const APORT={};try{for(const a of JSON.parse(fs.readFileSync('airports.json','utf8')))APORT[a.d]=a;}catch(e){}
 // ---------- בלוג: מאמרים מתוך _blog/*.md (frontmatter + markdown פשוט) ----------
