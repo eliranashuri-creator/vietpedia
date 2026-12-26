@@ -1,4 +1,4 @@
-// ויאטפדיה - מלונות נבחרים לפי רמת תקציב. נבדק מול Booking.com ומדריכים, דצמבר 2026
+// ויאטפדיה - מלונות נבחרים לפי רמת תקציב, דצמבר 2026
 // low = עד כ-$40 ללילה, mid = כ-$40-120, high = מעל $120 (לכל ההרכב, הערכה - המחיר האמיתי בבוקינג)
 // spec = "הכי מיוחד": מקום אחד שהוא חוויה בפני עצמה. רק ביעדים שיש בהם מקום כזה באמת.
 // city = שם היעד לחיפוש בבוקינג. note = הערה כשאין ביעד מספיק מלונות ברמה מסוימת
@@ -6,8 +6,8 @@ window.VP_HOTELS = {
  hanoi:{city:'Hanoi Old Quarter',list:[
   ['low','Little Charm Hanoi Hostel','הוסטל עם חדרים פרטיים ובריכה, ברחוב האנג בו ברובע העתיק.'],
   ['low','Awesome Hanoi Hostel & Travel','הוסטל מטופח עם חדרים פרטיים, בלב הרובע העתיק. צוות שעוזר בסיורים.'],
-  ['mid','La Siesta Classic Ma May','מלון בוטיק ברחוב שקט יחסית ברובע העתיק. שירות שזוכה לשבחים.'],
-  ['mid','Hotel Emerald Waters Classy','מלון בוטיק מטופח ברובע העתיק, עם תמורה טובה למחיר.'],
+  ['mid','La Siesta Classic Ma May','מלון בוטיק ברחוב שקט יחסית ברובע העתיק.'],
+  ['mid','Hotel Emerald Waters Classy','מלון בוטיק מטופח ברובע העתיק.'],
   ['high','Capella Hanoi','מלון יוקרה בהשראת האופרה של שנות ה-20, כמה דקות מהאגם.'],
   ['high','Hotel de l\'Opera Hanoi - MGallery','מלון בוטיק אלגנטי ליד בית האופרה, ברובע הצרפתי.'],
   ['spec','Sofitel Legend Metropole Hanoi','המלון ההיסטורי של העיר, מ-1901. צ\'רלי צ\'פלין ישן כאן, ובמרתף יש מקלט מימי המלחמה שאפשר לסייר בו.']]},
@@ -54,7 +54,7 @@ window.VP_HOTELS = {
   ['mid','Chay Lap Farmstay Phong Nha','בקתות על הנהר, ליד הכניסה לפארק.'],
   ['high','Auko Eco-Wellness Lodges','ריטריט בריאות הכל כלול, בתוך הטבע.']]},
  hue:{city:'Hue',list:[
-  ['low','Hue Serene Palace Hotel','מלון קטן ומטופח במרכז, עם שירות שזוכה לשבחים.'],
+  ['low','Hue Serene Palace Hotel','מלון קטן ומטופח במרכז.'],
   ['low','Jade Scene Hotel','מלון נעים במרכז, קרוב לנהר.'],
   ['mid','Pilgrimage Village Boutique Resort & Spa','ריזורט ירוק בין בריכות לוטוס, קצת מחוץ למרכז.'],
   ['mid','Meliá Vinpearl Hue','מלון גבוה ומודרני במרכז, עם בריכה ונוף לעיר.'],
@@ -71,7 +71,7 @@ window.VP_HOTELS = {
   ['spec','InterContinental Danang Sun Peninsula Resort','ריזורט מדורג על מדרון הר מעל מפרץ פרטי, בעיצוב של ביל בנסלי. מהמפורסמים באסיה.']]},
  hoian:{city:'Hoi An',list:[
   ['low','Y\'s La House Hoi An Old Town','מקום קטן וחמים, הליכה לעיר העתיקה.'],
-  ['low','Hai Hội Villa Hoi An','וילה קטנה עם בריכה, ציון אורחים גבוה מאוד.'],
+  ['low','Hai Hội Villa Hoi An','וילה קטנה עם בריכה.'],
   ['mid','Little Riverside. A Luxury Hotel & Spa','על הנהר, חמש דקות הליכה מהעיר העתיקה.'],
   ['mid','La Charm Hoi An Hotel','מלון בוטיק עם בריכה, קרוב לעיר העתיקה.'],
   ['high','Anantara Hoi An Resort','ריזורט קולוניאלי על גדת הנהר, צמוד לעיר העתיקה.'],
@@ -89,7 +89,7 @@ window.VP_HOTELS = {
   ['low','Violet hotel 2','מלון קטן ונקי במרכז, קרוב לחוף.'],
   ['low','PANAMA Nha Trang Hotel','מלון מודרני במרכז, מחיר משתלם.'],
   ['mid','Liberty Central Nha Trang','במרכז, דקה מהחוף, עם בריכה על הגג.'],
-  ['mid','Champton Nha Trang Hotel','מלון מעוצב עם ציון אורחים גבוה, קרוב לחוף.'],
+  ['mid','Champton Nha Trang Hotel','מלון מעוצב, קרוב לחוף.'],
   ['high','Sheraton Nha Trang Hotel & Spa','מול החוף המרכזי, עם בריכת אינסוף.'],
   ['high','Villa Le Corail, a Gran Meliá Hotel','ריזורט וילות על חוף שקט, דרומית לעיר.'],
   ['spec','Six Senses Ninh Van Bay','וילות על סלעים ועל החוף, במפרץ מבודד שמגיעים אליו רק בסירה.']]},
@@ -97,7 +97,7 @@ window.VP_HOTELS = {
   ['low','Dona Hotel Da Lat','מלון קטן ונקי במרכז העיר.'],
   ['low','Begonia Central Da Lat Hotel','מלון נעים במרכז, קרוב לשוק.'],
   ['mid','Dalat Wonder Resort','ריזורט על אגם טויין לאם, מחוץ לעיר.'],
-  ['mid','The Mist Boutique DaLat Hotel','מלון בוטיק מעוצב, ציון אורחים גבוה.'],
+  ['mid','The Mist Boutique DaLat Hotel','מלון בוטיק מעוצב.'],
   ['high','Dalat Palace Heritage Hotel','מלון קולוניאלי מ-1922 מול האגם.'],
   ['high','Signature by M Village The Central Da Lat','מלון מעוצב במרכז העיר.'],
   ['spec','Ana Mandara Villas Dalat','17 וילות צרפתיות משנות ה-20 וה-30 ששוחזרו, על גבעה בין עצי אורן.']]},
@@ -132,11 +132,11 @@ window.VP_HOTELS = {
   ['spec','JW Marriott Phu Quoc Emerald Bay Resort & Spa','ריזורט שמעוצב כמו קמפוס של אוניברסיטה צרפתית דמיונית מ-1880, בעיצוב של ביל בנסלי, על חוף קם.']]},
  condao:{city:'Con Dao',list:[
   ['low','Ngọc Anh Hotel','מלון קטן ומטופח בעיירה.'],
-  ['low','Hotel Hoa Mai','מלון משתלם עם ציון אורחים גבוה.'],
+  ['low','Hotel Hoa Mai','מלון פשוט ומשתלם.'],
   ['mid','The Secret Con Dao','ריזורט מול הים, עם בריכה.'],
   ['mid','Con Son Blue Sea Hotel','מלון מול הים בעיירה.'],
   ['high','Poulo Condor Boutique Resort & Spa','ריזורט שקט ומעוצב מול הים.'],
   ['spec','Six Senses Con Dao','וילות על חוף פרטי, מהמבודדים בווייטנאם. צבי ים מטילים ביצים בחופים הסמוכים.']]}
 };
-// דף המלון עצמו בבוקינג (נבדק דצמבר 2026, לפי שם המלון בתוצאה הראשונה). מלון שלא נמצא - חיפוש באזור עם התאריכים
+// כתובת הקישור של כל מלון. מלון בלי כתובת - חיפוש באזור עם התאריכים
 window.VP_HBK={"Little Charm Hanoi Hostel":"little-charm-hanoi-hostel","Awesome Hanoi Hostel & Travel":"awesome-hanoi-hostel","La Siesta Classic Ma May":"hanoi-la-siesta","Hotel Emerald Waters Classy":"essence-palace","Capella Hanoi":"capella-hoan-kiem","Hotel de l'Opera Hanoi - MGallery":"de-l-opera-hanoi-mgallery","Sofitel Legend Metropole Hanoi":"sofitelmetropole","Ha Long Essence Hotel":"ha-long-essence","Crysstall Halong Boutique Hotel":"khach-san-ky-nghi-le-pha-le-tai-ha-long","Novotel Ha Long Bay":"novotel-ha-long-bay","Radisson Blu Ha Long Bay":"sea-stars-ha-long","InterContinental Halong Bay Resort":"intercontinental-hotels-halong-bay-resort-by-ihg","Vinpearl Resort & Spa Ha Long":"vinpearl-ha-long-bay-resort","Tam Coc Rocky Bungalow":"tam-coc-rocky-bungalow","Emerald Retreat Tam Coc":"tam-coc-lion-king-resort","Tam Coc Lighthouse Hotel":"tam-coc-lighthouse","Ninh Binh Hidden Charm Hotel & Resort":"ninh-binh-hidden-charm-amp-resort","Emeralda Resort Ninh Binh":"emeralda-ninh-binh-resort-and-spa","Aravinda Resort":"aravinda-resort-ninh-binh","Mega View Homestay":"mega-view-homestay","Pao's Sapa Leisure Hotel":"paos-sapa-leisure","Sapa Horizon Hotel & Skybar":"sapa-paradise-view","Hotel de la Coupole - MGallery":"de-la-coupole-mgallery-by-sofitel","Silk Path Grand Sapa Resort & Spa":"silk-path-grand-resort-amp-spa-sapa","Topas Ecolodge":"topas-ecolodge","AnAns Home Ha Giang":"ans-apartment","Ha Giang City Hostel And Tour":"ha-giang-city-hostel-and-tour","Ha Giang Ecolodge":"ha-giang-ecolodge","Four Points by Sheraton Ha Giang":"four-points-by-sheraton-ha-giang","Viet Phu Le Gia Retreat - Hoang Su Phi":"viet-phu-le-gia-hoang-su-phi","Mama Cao Bang Hotel":"mama-cao-bang","Cao Bang Clover House":"clover-house","La Maison Boutique Hotel":"la-maison-boutique-thanh-pho-cao-bang","Palafita Bungalow":"palafita-bungalow","Phong Nha Farmstay":"phong-nha-farmstay","Chay Lap Farmstay Phong Nha":"chay-lap-farmstay-quang-binh","Auko Eco-Wellness Lodges":"auko-eco-lodges-phong-nha","Hue Serene Palace Hotel":"hue-serene-palace","Jade Scene Hotel":"jade-scene","Meliá Vinpearl Hue":"melia-vinpearl-hue-hotel","Silk Path Grand Hue Hotel":"green-hue-hue","Indochine Palace":"indochine-palace","Daisy Boutique Hotel":"daisy-boutique-ngu-hanh-son1","Haian Beach Hotel & Spa":"hai-an-beach-amp-spa","Sala Danang Beach Hotel":"sala-danang-beach","Hyatt Regency Danang Resort and Spa":"hyatt-regency-danang-resort-and-spa","Furama Resort Danang":"furama-resort-danang","InterContinental Danang Sun Peninsula Resort":"intercontinental-danang-sun-peninsula-resort","Y's La House Hoi An Old Town":"s-la-house","Little Riverside. A Luxury Hotel & Spa":"ancient-town-little-luxury-and-spa","La Charm Hoi An Hotel":"la-charm-hoi-an-amp-spa","Anantara Hoi An Resort":"anantara-hoi-an-resort","Hoi An Odyssey Hotel & Spa":"hoi-an-odyssey","Sala Quy Nhon Beach Hotel":"sala-quynhon-beach","The Golden Crest Hotel Quy Nhon":"army-quy-nhon","Seagull Hotel":"seagull","Fleur de Lys Hotel Quy Nhon":"fleur-de-lys-quy-nhon","Anantara Quy Nhon Villas":"anantara-quy-nhon-villas","Avani Quy Nhon Resort":"avani-resort-quy-nhon","Violet hotel 2":"violet-2","PANAMA Nha Trang Hotel":"panama-nha-trang","Liberty Central Nha Trang":"liberty-central-nha-trang","Champton Nha Trang Hotel":"champton-nha-trang","Sheraton Nha Trang Hotel & Spa":"sheraton-nha-trang","Villa Le Corail, a Gran Meliá Hotel":"villa-le-corail-a-gran-melia-hotel","Dona Hotel Da Lat":"lucky-dalat","Begonia Central Da Lat Hotel":"begonia-central-dalat","Dalat Wonder Resort":"dalat-wonder-resort","The Mist Boutique DaLat Hotel":"the-mist-boutique-dalat","Dalat Palace Heritage Hotel":"dalat-palace","Signature by M Village The Central Da Lat":"signature-by-m-village-the-central-da-lat","Ana Mandara Villas Dalat":"ana-mandara-villa-dalat-resort-spa","Qli Hotel Muine":"lan-thy","Victoria Phan Thiet Beach Resort & Spa":"victoria-phan-thiet-beach-resort-and-spa","Bao Quynh Bungalow":"bao-quynh-bungalow","Anantara Mui Ne Resort":"anmien-beach-resort","Sailing Club Resort Mui Ne":"mia-mui-ne-resort","Saigon Authentic Hostel":"saigon-authentic-alley-hostel-free-breakfast-amp-gym","Jan Casa":"jan-casa-hostel","Liberty Central Saigon Riverside":"liberty-central-saigon-centre","MEANDER Saigon":"meander-saigon","Park Hyatt Saigon":"park-hyatt-saigon","Hotel des Arts Saigon - MGallery":"des-arts-saigon-mgallery-collection","Chill Guesthouse Can Tho":"chill-guesthouse-can-tho","LION 17 Hotel":"lion-17","Victoria Can Tho Resort":"victoria-can-tho-resort","Charmant Suites a Boutique Hotel Can Tho":"charmant-suites-a-boutique-can-tho","Sheraton Can Tho":"sheraton-can-tho","Quang Trung Phu Quoc Hotel":"quang-trung-phu-quoc","Khách Sạn Hiệp Phong":"khach-san-hiep-phong-thanh-pho-phu-quoc1","Butterfly Rose Beach Resort Phú Quốc":"buffterflyroseresort","Sofia Valley Resort & Spa":"sofia-resort-amp-spa","Salinda Resort Phu Quoc Island":"salinda-premium-resort-and-spa","JW Marriott Phu Quoc Emerald Bay Resort & Spa":"jw-marriott-phu-quoc-emerald-bay-resort-spa","Ngọc Anh Hotel":"ngoc-anh-ba-ria-vung-tau","Hotel Hoa Mai":"hoa-mai-con-dao","The Secret Con Dao":"the-secret-con-dao","Con Son Blue Sea Hotel":"conson-bluesea","Poulo Condor Boutique Resort & Spa":"poulo-condor-boutique-resort-amp-spa","Six Senses Con Dao":"six-senses-condao","Mua Caves Ecolodge":"mua-cave-eco-lodge","Saigon Ban Gioc Resort":"sai-gon-ban-gioc-resort","Pilgrimage Village Boutique Resort & Spa":"pilgrimage-village-hue-boutique-resort-spa","Azerai La Residence, Hue":"la-residence-spa","Hai Hội Villa Hoi An":"hai-hoi-villa-hoi-an","Four Seasons Resort The Nam Hai":"the-nam-hai-hoi-an","Zannier Bai San Ho":"zannier-hotels-bai-san-ho","Six Senses Ninh Van Bay":"six-senses-ninh-van-bay-vietnam","Azerai Can Tho":"azerai-can-tho-vietnam","La Veranda Resort Phu Quoc - MGallery":"test-grand-mercure-la-veranda-phu-quoc-do-not-book","H'mong Village Resort Ha Giang":"khu-nghi-duong-h-39-mong-village"};
