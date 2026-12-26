@@ -1840,7 +1840,7 @@ function bindPhotos(d){
 const AFF={gyg:'',bookingAid:'',s22:'kosherguides',skyscanner:'',esim:'',visaForm:'https://tally.so/r/Dqd7Wl',visaLive:false};
 /* Travelpayouts (פרויקט LinoTrip). קישור רגיל עובר דרך tp.media, והמטייל מגיע לאותו עמוד בדיוק */
 const TPM={k:[137,4110],av:[100,4114],ai:[541,8310],kt:[1,647],wp:[627,8919],ys:[224,5998],bb:[57,1767]};
-const tpU=(k,u)=>{const c=TPM[k];return c?`https://tp.media/r?campaign_id=${c[0]}&marker=815182&p=${c[1]}&trs=611489&u=${encodeURIComponent(u)}`:u;};
+const tpU=(k,u)=>{const c=TPM[k];return c?`https://tp.media/r?campaign_id=${c[0]}&marker=815182.lt_app&p=${c[1]}&trs=611489&u=${encodeURIComponent(u)}`:u;};
 /* 12Go: התוכנית ב-Travelpayouts עדיין בבדיקה. כשתאושר מוסיפים ל-TPM את tw:[44,<p>] וכל הקישורים יעברו דרך המעקב */
 const t12=u=>TPM.tw?tpU('tw',u):u;
 if(window.VP_BOOK&&window.VP_BOOK['12go'])window.VP_BOOK['12go'][1]=t12(window.VP_BOOK['12go'][1]);
@@ -1922,7 +1922,7 @@ function klookHotels(id,hd){const z=KLH[id];if(!z)return null;const [cid,t,st,sv
  let u='https://www.klook.com/en-US/hotels/searchresult/?room_num='+Math.max(1,Math.min(p.ad,(prof&&prof.rooms)||1))+'&adult_num='+p.ad+'&child_num='+p.ch.length+'&age='+p.ch.join(',')+'&stype='+(st||'city')+'&svalue='+(sv||cid)+'&city_id='+cid+'&title='+encodeURIComponent(t)+(ll?'&latlng='+ll:'');
  if(hd)u+='&check_in='+hd.ci+'&check_out='+coOf(hd);return tpU('k',u);}
 /* Booking דרך Stay22 (קוד kosherguides). הקישור נפתח בעברית: .he.html + lang=he */
-const s22=(u,hd)=>AFF.s22?'https://www.stay22.com/allez/booking?aid='+AFF.s22+'&campaign=linotrip&lang=he'+(hd?'&checkin='+hd.ci+'&checkout='+coOf(hd)+'&adults='+party().ad:'')+'&link='+encodeURIComponent(u):u;
+const s22=(u,hd)=>AFF.s22?'https://www.stay22.com/allez/booking?aid='+AFF.s22+'&campaign=linotrip-p_app&lang=he'+(hd?'&checkin='+hd.ci+'&checkout='+coOf(hd)+'&adults='+party().ad:'')+'&link='+encodeURIComponent(u):u;
 const hotelDest=q=>{const H=window.VP_HOTELS||{},nm=q.split(', ')[0];for(const k in H){if(H[k].city===q||H[k].city===nm||H[k].list.some(x=>x[1]===nm))return k;}return null;};
 const hLbl=n=>AFF.s22||(window.VP_HBK||{})[n]?'מחירים':'במפה';
 function bk(q,tier,hd){const p=party();{const nm=q.split(', ')[0],K=window.VP_HBK||{},H=Object.values(window.VP_HOTELS||{}).find(h=>h.list.some(x=>x[1]===nm));

@@ -22,6 +22,8 @@ const SRCSET=u=>/\/\d+px-/.test(u)&&/wikimedia\.org/.test(u)?' srcset="'+[640,96
 const heroS=(d,up)=>{const h=heroOf(d);return h?(/^https?:/.test(h.S)?h.S:up+h.S):`${up}img/dest/s/${d.id}-hero.webp`;};
 const D=W.VP_DEST;const today=new Date().toISOString().slice(0,10);
 const APG={};for(const id of ['hanoi','hcmc','hoian','danang','halong'])try{APG[id]=JSON.parse(fs.readFileSync('apages_'+id+'.json','utf8'));}catch(e){}
+// כל קישור שותפים נושא את העמוד שממנו לחצו, כדי לדעת איזה עמוד מכניס (בלי שום מידע על הגולש)
+const wr=(p,t)=>{const id=p.replace(/^\.\//,'').replace(/^\/+|\/+$/g,'').replace(/-/g,'__').replace(/\//g,'_').replace(/[^A-Za-z0-9_]/g,'').slice(0,60)||'home';fs.writeFileSync(p+'index.html',t.replace(/marker=815182(?=&)/g,'marker=815182.lt_'+id).replace(/campaign=linotrip(?=&)/g,'campaign=linotrip-p_'+id))};
 const KQ0=q=>`https://tp.media/r?campaign_id=137&marker=815182&p=4110&trs=611489&u=${encodeURIComponent('https://www.klook.com/en-US/search/result/?query='+encodeURIComponent(q))}`;
 const APORT={};try{for(const a of JSON.parse(fs.readFileSync('airports.json','utf8')))APORT[a.d]=a;}catch(e){}
 // ---------- בלוג: מאמרים מתוך _blog/*.md (frontmatter + markdown פשוט) ----------
@@ -113,7 +115,7 @@ ${C.kids||C.kosher?`<section><h2>טוב לדעת</h2>${C.kids?`<p><b>עם ילד
 ${(()=>{const R=POSTS.filter(p=>p.dest.includes(d.id)).slice(0,6);return R.length?`<section id="blog"><h2>מאמרים על ${esc(d.he)}</h2><ul class="sguides big">${R.map(p=>`<li><a href="${up}vietnam/blog/${p.slug}/"><b>${esc(p.title)}</b><span>${esc(p.desc)}</span></a></li>`).join('')}</ul></section>`:'';})()}${toursSec(d)}${klookW(d)}${faqSec(FQ,`שאלות נפוצות על ${esc(d.he)}`)}<aside class="scta2"><h2>רוצים מסלול שמתאים בדיוק לכם?</h2><p>עונים על כמה שאלות, ומקבלים מסלול לכל וייטנאם עם ${esc(d.he)}, לילות בכל יעד, מעברים מאומתים ותקציב.</p><a class="sbtn" href="${up}#/">לבנות מסלול בחינם ←</a></aside>
 ${(C.sources||[]).length?`<section class="ssrc"><h2>מקורות</h2><ul>${C.sources.map(s=>`<li><a href="${esc(s[1])}" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul></section>`:''}
 </main>`+foot(up);
- fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);pages.push(path);}
+ fs.mkdirSync(path,{recursive:true});wr(path,h);pages.push(path);}
 // דף מרכזי: כל היעדים לפי אזור
 {const up='../';const path='vietnam/';const R=['צפון','מרכז','דרום'];
  const ld={'@context':'https://schema.org','@type':'ItemList','name':'יעדים בווייטנאם','itemListElement':D.map((d,i)=>({'@type':'ListItem','position':i+1,'url':U+`vietnam/${d.id}/`,'name':d.he}))};
@@ -125,7 +127,7 @@ ${(C.sources||[]).length?`<section class="ssrc"><h2>מקורות</h2><ul>${C.sou
 ${R.map(r=>{const L=D.filter(d=>d.region===r);return L.length?`<section><h2>ה${r}</h2><ul class="sgrid">${L.map(d=>`<li><a href="${d.id}/"><img src="${heroS(d,up)}" alt="" loading="lazy" width="360" height="240"><b>${esc(d.he)}</b><span>${esc(d.blurb)}</span></a></li>`).join('')}</ul></section>`:'';}).join('')}
 <section><h2>מסלולים מוכנים</h2><ul class="sguides">${(W.VP_PRESETS||[]).map((r,i)=>`<li><a href="routes/${['week-north','10-days-north-center','2-weeks-classic','2-weeks-beaches','family','3-weeks'][i]||('route-'+(i+1))}/">${esc(r[0])}</a></li>`).join('')}</ul></section><section><h2>מדריכים לטיול</h2><p><a href="guide/">כסף, נחיתה, בריאות, עקיצות, קטנועים, טיפים, משפטים בווייטנאמית ושאלות נפוצות ←</a></p></section>
 ${faqSec(HQ)}
-</main>`+foot(up);fs.writeFileSync(path+'index.html',h);pages.unshift(path);}
+</main>`+foot(up);wr(path,h);pages.unshift(path);}
 
 // ---------- מדריכים לפי נושא (מתוך המדריך באפליקציה) ----------
 const GT={faq:['שאלות נפוצות על טיול לווייטנאם','כמה ימים צריך, מתי לטוס, ויזה, כסף ובטיחות: תשובות קצרות למטייל הישראלי.','faq'],
@@ -168,7 +170,7 @@ ${body}
 <section><h2>עוד מדריכים</h2><ul class="sguides">${others}</ul></section>
 <p class="snote">המידע כללי ונכון לתאריך העדכון. בנושאי ויזה, בריאות וביטוח בודקים גם מול המקורות הרשמיים.</p>
 </main>`+foot(up);
-  fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);gPages.push(path);}
+  fs.mkdirSync(path,{recursive:true});wr(path,h);gPages.push(path);}
  // דף מרכזי למדריכים
  const path='vietnam/guide/',up2='../../';
  const ld={'@context':'https://schema.org','@type':'ItemList','name':'מדריכים לטיול בווייטנאם','itemListElement':Object.keys(GT).filter(k=>G[k]).map((k,i)=>({'@type':'ListItem','position':i+1,'url':U+`vietnam/guide/${GT[k][2]}/`,'name':GT[k][0]}))};
@@ -177,7 +179,7 @@ ${body}
 <header class="shd hub"><h1>מדריכים לטיול בווייטנאם</h1><p class="slead">כל מה שכדאי לדעת לפני ובמהלך הטיול, בעברית ולמטייל הישראלי.</p></header>
 <ul class="sguides big">${Object.keys(GT).filter(k=>G[k]).map(k=>`<li><a href="${GT[k][2]}/"><b>${esc(GT[k][0])}</b><span>${esc(GT[k][1])}</span></a></li>`).join('')}</ul>
 </main>`+foot(up2);
- fs.writeFileSync(path+'index.html',h);gPages.unshift(path);}
+ wr(path,h);gPages.unshift(path);}
 // ---------- מסלולים מוכנים ----------
 const RS=['week-north','10-days-north-center','2-weeks-classic','2-weeks-beaches','family','3-weeks'];
 const rPages=[];
@@ -204,7 +206,7 @@ ${faqSec(RQ)}
 <aside class="scta2"><h2>להתאים את המסלול אליכם</h2><p>באפליקציה אפשר להוסיף ולהוריד יעדים, לשנות לילות, לראות הערכת עלות לאדם, מעברים בין היעדים ומלונות לפי תקציב.</p><a class="sbtn" href="${up}">לבנות מסלול בחינם ←</a></aside>
 <section><h2>עוד מסלולים</h2><ul class="sguides">${P.map((x,j)=>j===i?'':`<li><a href="../${RS[j]||('route-'+(j+1))}/">${esc(x[0])}</a></li>`).join('')}</ul></section>
 </main>`+foot(up);
-  fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);rPages.push(path);});
+  fs.mkdirSync(path,{recursive:true});wr(path,h);rPages.push(path);});
  const path='vietnam/routes/',up2='../../';
  const FIT=['טיול ראשון קצר, נופים ותרבות','מי שרוצה גם את הצפון וגם את הוי אן','טיול ראשון מלא, מהצפון ועד הדרום','שילוב של טיול וחופשה','משפחות עם ילדים, קצב רגוע','מי שרוצה לראות את כל המדינה'];
  const RG=Object.fromEntries(D.map(d=>[d.id,d.region]));
@@ -226,7 +228,7 @@ ${faqSec(RQ)}
 ${faqSec(RQ)}
 <aside class="scta2"><h2>מסלול אישי, בדיוק לפי הטיול שלכם</h2><p>עונים על כמה שאלות ומקבלים מסלול עם סדר היעדים, לילות בכל מקום, דרכי המעבר וזמני הנסיעה, מלונות לפי תקציב והערכת עלות. בחינם ובעברית.</p><a class="sbtn" href="${up2}">לבנות מסלול ←</a></aside>
 </main>`+foot(up2);
- fs.writeFileSync(path+'index.html',h);rPages.unshift(path);}
+ wr(path,h);rPages.unshift(path);}
 
 // ---------- בלוג: דפי מאמרים ודף מרכזי ----------
 const bPages=[];
@@ -251,7 +253,7 @@ ${rel.length?`<section><h2>עוד מהבלוג</h2><ul class="sguides big">${rel
 ${src?`<section class="ssrc"><h2>מקורות</h2>${md2html(src)}</section>`:''}
 <p class="snote">המידע נבדק מול המקורות שבתחתית המאמר ונכון לתאריך העדכון. פרטים כמו מחירים, שעות ותקנות משתנים, אז כדאי לאמת לפני הנסיעה.</p>
 </main>`+foot(up);
-  fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);bPages.push(path);}
+  fs.mkdirSync(path,{recursive:true});wr(path,h);bPages.push(path);}
  const path='vietnam/blog/',up2='../../';
  const ld={'@context':'https://schema.org','@type':'Blog','name':'הבלוג של LinoTrip','url':U+path,'inLanguage':'he','publisher':ORG,'blogPost':POSTS.map(p=>({'@type':'BlogPosting','headline':p.title,'url':U+`vietnam/blog/${p.slug}/`,'datePublished':p.date}))};
  const h=head('בלוג טיולים לווייטנאם: טיפים, עונות ומסלולים | LinoTrip','מאמרים בעברית לטיול בווייטנאם: מתי לטוס, כמה זה עולה, חגים, מסלולים וטיפים מהשטח. כל מאמר נבדק מול מקורות.',path,'img/og-image.jpg',ld)+bar(up2)+`<main id="main" class="sp">
@@ -259,7 +261,7 @@ ${src?`<section class="ssrc"><h2>מקורות</h2>${md2html(src)}</section>`:''}
 <header class="shd hub"><h1>הבלוג של LinoTrip</h1><p class="slead">מאמרים קצרים ומדויקים לטיול בווייטנאם, למטייל הישראלי. כל מאמר נבדק מול מקורות.</p></header>
 <ul class="sguides big">${POSTS.map(p=>`<li><a href="${p.slug}/"><b>${esc(p.title)}</b><span>${fmtD(p.date)} · ${esc(p.desc)}</span></a></li>`).join('')}</ul>
 </main>`+foot(up2);
- fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);bPages.unshift(path);}
+ fs.mkdirSync(path,{recursive:true});wr(path,h);bPages.unshift(path);}
 // ---------- דפי עמוד-תווך: מתי לטוס, ויזה, כשרות, ילדים (לחיפושים המרכזיים) ----------
 const pPages=[];
 const CTN=d=>(W.VP_CONTENT||{})[d.id]||{};
@@ -275,7 +277,7 @@ ${crumbs(up,short)}
 ${body(up)}
 ${Q&&Q.length?faqSec(Q):''}
 ${ctaBox(up)}
-</main>`+foot(up);fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);pPages.push(path);}
+</main>`+foot(up);fs.mkdirSync(path,{recursive:true});wr(path,h);pPages.push(path);}
 const Z=W.VP_WXZN||{N:'הצפון',C:'המרכז והחוף',S:'הדרום והאיים',D:'דה לאט'};
 const CLIMC=[['hanoi','האנוי'],['hoian','הוי אן'],['hcmc','הו צ\'י מין'],['phuquoc','פו קוק']];
 
@@ -422,7 +424,7 @@ pages.push(...gPages,...rPages,...bPages,...pPages);
 <h2>יצירת קשר</h2><p>hello@linotrip.com</p>
 <p><a href="${up}vietnam/">למדריך היעדים</a> · <a href="${up}">לבניית מסלול</a></p></section>
 </main>`+foot(up);
- fs.writeFileSync(path+'index.html',h);pages.push(path);}
+ wr(path,h);pages.push(path);}
 // ---------- דפי אטרקציה ודפי הסעה משדה התעופה ----------
 {const up='../../../';
  const lnd=(id,up2)=>{const a=APORT[id];return a?`<aside class="sland"><p class="slk">נוחתים ב${esc(DH(id))}?</p><h2>מהשדה למלון בלי לחץ</h2><p>נהג מחכה לכם באולם הנוסעים עם שלט בשמכם, עוקב אחרי הטיסה אם היא מתעכבת, ומביא אתכם עד דלת המלון במחיר קבוע מראש.</p><p><a class="sbtn" href="${up2}vietnam/${id}/airport-transfer/">כל האפשרויות מ${esc(a.ap)} ←</a> ${SPA(TAXIQ(a),'להזמנת הסעה')}</p></aside>`:'';};
@@ -451,7 +453,7 @@ ${faqSec(p.faq,`שאלות נפוצות על ${esc(p.n)}`)}
 <aside class="scta2"><h2>רוצים מסלול שמתאים בדיוק לכם?</h2><p>עונים על כמה שאלות ומקבלים מסלול לכל וייטנאם, עם ${esc(d.he)}, לילות בכל יעד ותקציב.</p><a class="sbtn" href="${up}#/">לבנות מסלול בחינם ←</a></aside>
 <div class="sstick"><a href="${book}" target="_blank" rel="sponsored noopener">כרטיסים וסיורים ל${esc(p.n)} ↗</a></div>
 </main>`+foot(up);
-   fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);pages.push(path);}}
+   fs.mkdirSync(path,{recursive:true});wr(path,h);pages.push(path);}}
  for(const id in APORT){const a=APORT[id];const d=D.find(x=>x.id===id);const path=`vietnam/${id}/airport-transfer/`;const book=TAXIQ(a);
   const ld={'@context':'https://schema.org','@graph':[artLD(a.t,a.dd,path),{'@type':'Airport','name':a.apen,'iataCode':a.code},{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LinoTrip','item':U},{'@type':'ListItem','position':2,'name':'וייטנאם','item':U+'vietnam/'},{'@type':'ListItem','position':3,'name':d.he,'item':U+`vietnam/${id}/`},{'@type':'ListItem','position':4,'name':'הסעה משדה התעופה','item':U+path}]},faqLD(a.faq)]};
   let h=head(a.t+' | LinoTrip',a.dd,path,heroL(d,U),ld)+bar(up)+`<main id="main" class="sp">
@@ -466,7 +468,7 @@ ${faqSec(a.faq,'שאלות נפוצות על ההגעה מהשדה')}
 ${(APG[id]||[]).length?`<section><h2>מה עושים ב${esc(d.he)}</h2><ul class="sguides big">${APG[id].map(x=>`<li><a href="../${x.s}/"><b>${esc(x.n)}</b><span>${esc(x.lead.split('. ')[0])}</span></a></li>`).join('')}</ul></section>`:''}
 <div class="sstick"><a href="${book}" target="_blank" rel="sponsored noopener">הסעה מהשדה במחיר קבוע ↗</a></div>
 </main>`+foot(up);
-  fs.mkdirSync(path,{recursive:true});fs.writeFileSync(path+'index.html',h);pages.push(path);}}
+  fs.mkdirSync(path,{recursive:true});wr(path,h);pages.push(path);}}
 
 // מפת אתר
 const base=['','app/','privacy.html','terms.html','disclosure.html','accessibility.html'];
