@@ -11,6 +11,9 @@ const walk=d=>{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=pa
  if(f.isDirectory()){if(!/^(\.|node_modules|_blog|sync)/.test(f.name))walk(p);continue;}
  if(!f.name.endsWith('.html'))continue;
  let s=fs.readFileSync(p,'utf8');if(s.includes('id="ntj"')||!s.includes('</body>'))continue;
+ // סימון העמוד בקישורי Travelpayouts (SubID), כמו ב-KohSher: lt_<נתיב>. קישור בלי סימון = הגיע מהאפליקציה
+ const sub='lt_'+(path.relative(__dirname,d).split(path.sep).join('_').replace(/-/g,'__').replace(/^vietnam_?/,'')||'home');
+ s=s.replace(/(tp\.media\/r\?[^"]*?[&;]marker=815182)(?=&)/g,(m,x)=>x+'.'+sub);
  s=s.split(/(<script[\s\S]*?<\/script>)/).map(x=>x.startsWith('<script')?x:x.replace(A,fix)).join('');
  const i=s.lastIndexOf('</body>');s=s.slice(0,i)+'<p id="ntx" hidden>נפתח בלשונית חדשה</p>'+JS+s.slice(i);fs.writeFileSync(p,s);n++;}};
 walk(__dirname);console.log('newtab',n);
