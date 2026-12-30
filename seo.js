@@ -140,12 +140,12 @@ const GT={faq:['שאלות נפוצות על טיול לווייטנאם','כמ�
  nice:['מטיילים כמו מקומיים: הרגלים ששווה לשים לב אליהם בווייטנאם','כמה הרגלים מהבית שנשמעים אחרת בווייטנאם, ואיך להיות אורחים טובים.','etiquette'],
  events:['חגים ואירועים בווייטנאם','טט, חגים לאומיים ופסטיבלים: מתי הם, ואיך הם משפיעים על הטיול.','events'],
  expert:['טיפים מתקדמים לטיול בווייטנאם','מה מטיילים מנוסים עושים אחרת: תזמון, הזמנות, מעברים ועוד.','expert'],
- phrases:['משפטים שימושיים בווייטנאמית, עם תעתיק לעברית','שלום, תודה, כמה זה עולה ועוד: משפטים בסיסיים בווייטנאמית עם תעתיק והסבר.','phrases']};
+ phrases:['מילים בווייטנאמית: {n} מילים ומשפטים שימושיים לטיול','מילים בווייטנאמית לטיול: שלום, תודה, כמה זה עולה ועוד, עם תעתיק לעברית והסבר קצר לכל ביטוי.','phrases']};
 const gPages=[];
 {const G=W.VP_GUIDE||{};const up='../../../';
  const GX={arrival:u=>`<section><h2>לפני הנחיתה: ויזה לווייטנאם</h2><p>בביקורת הגבולות מציגים את אישור הוויזה, ולכן מסדרים אותה לפני הטיסה. איך מגישים, כמה זה עולה וכמה זמן מחכים לאישור: <a href="${u}vietnam/visa/">ויזה לווייטנאם</a>.</p></section>`,
   events:u=>`<section><h2>חג הטט 2027</h2><p>ב-2027 השנה הווייטנאמית החדשה נופלת ב-6 בפברואר, והחופשה הרשמית היא 4-10 בפברואר. בשבוע הזה הרבה עסקים סגורים, ותחבורה ולינה מתמלאות מראש. מה פתוח, מה דווקא יפה לראות ואיך מתכננים: <a href="${u}vietnam/blog/tet-2027-vietnam/">חג הטט 2027 בווייטנאם</a>.</p></section>`};
- for(const k of Object.keys(GT)){const v=G[k];if(!v)continue;const [ti,de,slug]=GT[k];const path=`vietnam/guide/${slug}/`;
+ for(const k of Object.keys(GT)){const v=G[k];if(!v)continue;const [ti0,de,slug]=GT[k];const ti=ti0.replace('{n}',Array.isArray(v)?v.length:'');const path=`vietnam/guide/${slug}/`;
   let body='',Q=[];
   if(k==='phrases')body=`<table class="sph"><thead><tr><th>בווייטנאמית</th><th>איך אומרים</th><th>פירוש</th></tr></thead><tbody>${v.map(x=>`<tr><td lang="vi">${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')}</tbody></table><p class="snote">התעתיק מקורב. בווייטנאמית יש טונים, ולכן כדאי גם להקשיב להקראה באפליקציה.</p>`;
   else{const it=Array.isArray(v)?v:(v.items||[]);const intro=Array.isArray(v)?'':v.intro;
