@@ -88,6 +88,11 @@ function hotelU(d,name,city,camp){const k=name&&(W.VP_HBK||{})[name];const u=k?`
  return `https://www.stay22.com/allez/booking?aid=kosherguides&campaign=linotrip-p_${camp||d.id}&lang=he&link=${encodeURIComponent(u)}`;}
 function toursSec(d){const T=((W.VP_TOURS||{})[d.id]||[]).slice().sort((a,b)=>b.r-a.r).slice(0,6);if(!T.length)return '';
  return `<section id="tours"><h2>סיורים ואטרקציות להזמנה ב${esc(d.he)}</h2><p>בחרנו רק מוצרים עם דירוג גבוה ומספר ביקורות משמעותי, וקראנו כל אחד לפני שהוספנו אותו.</p><ul class="stours">${T.map(t=>`<li><b>${esc(t.t)}</b><p>${esc(t.s)}</p><span class="stm">★ ${t.r} (${esc(t.n)} ביקורות) · ${esc(t.d)} · החל מ-$${t.p} לאדם</span><a href="${esc(tourU(t))}" rel="sponsored noopener" target="_blank">להזמנה ↗</a></li>`).join('')}</ul><p class="saff">קישורי שותפים ל-Klook: אם תזמינו דרכם, LinoTrip עשוי לקבל עמלה, בלי תוספת למחיר שלכם. דירוג, ביקורות ומחיר התחלתי לפי Klook, נכון לדצמבר 2026. המחיר המחייב הוא זה שמופיע אצל הספק. <a href="../../disclosure.html">גילוי נאות</a></p></section>`;}
+// קישורי מלונות בכתבות בלוג: שורת hotels: <קמפיין> בראש הכתבה מוסיפה קישור לכל תחנה ברשימה ממוספרת שמקשרת לדף יעד, וגילוי נאות מתחת לרשימה.
+function blogHotels(html,camp,DD,up){return html.replace(/<ol>[\s\S]*?<\/ol>/g,ol=>{let n=0;
+ const o=ol.replace(/<li>([\s\S]*?)<\/li>/g,(m,x)=>{const k=/href="\/vietnam\/([a-z]+)\/"/.exec(x);const d=k&&DD[k[1]];const H=d&&(W.VP_HOTELS||{})[d.id];if(!H)return m;n++;
+  return `<li>${x}<a class="hbk" href="${esc(hotelU(d,'',H.city,camp))}" target="_blank" rel="sponsored noopener" aria-label="מלונות ב${esc(d.he)}, מחירים ותאריכים פנויים ב-Booking, נפתח בלשונית חדשה">מלונות ב${esc(d.he)} ↗</a></li>`;});
+ return n?o+`<p class="saff">קישורי המלונות הם קישורי שותפים ל-Booking: אם תזמינו דרכם, LinoTrip עשוי לקבל עמלה, בלי תוספת למחיר שלכם. <a href="${up}disclosure.html">גילוי נאות</a></p>`:ol;});}
 const pages=[];
 for(const d of D){const C=(W.VP_CONTENT||{})[d.id]||{};const A=att(d);const S=(W.VP_SEASON||{})[d.id];const F=(W.VP_FOOD||{})[d.id]||{};const H=(W.VP_HOTELS||{})[d.id];
  const N=(W.VP_NIGHT||{})[d.id]||[],CF=(W.VP_CAFE||{})[d.id]||[];const cr=(heroOf(d)||{}).cr||(W.VP_CREDITS||{})[d.id+'-hero']||{};const up='../../';const path=`vietnam/${d.id}/`;
@@ -250,7 +255,7 @@ const bPages=[];
 <nav class="crumbs" aria-label="פירורי לחם"><a href="${up}">ראשי</a> › <a href="${up}vietnam/">וייטנאם</a> › <a href="../">בלוג</a> › <span>${esc(p.title)}</span></nav>
 ${d0?`<figure class="shero"><img src="${/^https?:/.test(img)?img:up+img}"${SRCSET(/^https?:/.test(img)?img:"")} alt="${esc(d0.he)}" width="1600" height="1067" fetchpriority="high"><figcaption>${cr.by?`צילום: ${esc(cr.by)} · <a href="${esc(cr.src||'')}" rel="noopener">${esc(cr.lic||'')}</a>`:esc(cr.lic||'')}</figcaption></figure>`:''}
 <header class="shd"><p class="srg">צוות LinoTrip · <time datetime="${p.date}">${fmtD(p.date)}</time>${p.updated!==p.date?` · עודכן <time datetime="${p.updated}">${fmtD(p.updated)}</time>`:''} · ${mins} דקות קריאה</p><h1>${esc(p.title)}</h1><p class="slead">${esc(p.desc)}</p></header>
-${md2html(body)}
+${p.hotels?blogHotels(md2html(body),p.hotels,DD,up):md2html(body)}
 ${faqSec(faq)}
 <aside class="scta2"><h2>רוצים מסלול שמתאים בדיוק לכם?</h2><p>עונים על כמה שאלות, ומקבלים מסלול לכל וייטנאם עם לילות בכל יעד, מעברים ותקציב. בחינם ובעברית.</p><a class="sbtn" href="${up}app/">תכנון טיול לווייטנאם ←</a></aside>
 ${dl.length?`<section><h2>היעדים במאמר</h2><ul class="sgrid">${dl.map(x=>`<li><a href="${up}vietnam/${x}/"><img src="${heroS(DD[x],up)}" alt="" loading="lazy" width="360" height="240"><b>${esc(DD[x].he)}</b><span>${esc(DD[x].blurb)}</span></a></li>`).join('')}</ul></section>`:''}

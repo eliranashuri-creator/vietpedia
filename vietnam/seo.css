@@ -64,5 +64,6 @@ table.stbl{display:table;border-collapse:collapse;width:100%;font-size:14px}tabl
 .sstick{display:none}
 @media (max-width:760px){.sstick{display:block;position:fixed;inset-inline:0;bottom:0;z-index:6;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(4,24,29,.94);backdrop-filter:blur(10px);border-top:1px solid var(--edge)}.sstick a{display:block;text-align:center;background:var(--gold);color:#2a1700;text-decoration:none;font:800 16px Rubik,sans-serif;padding:12px;border-radius:99px}body:has(.sstick){padding-bottom:76px}}
 
-.slist .hbk,.sroute .hbk{justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:4px 16px;border:1px solid #F5A524;border-radius:99px;color:#F5A524;font-weight:700;font-size:15px;text-decoration:none}
-.slist .hbk:hover,.slist .hbk:focus-visible,.sroute .hbk:hover,.sroute .hbk:focus-visible{background:#F5A524;color:#1a1205}
+.spost li .hbk{display:flex;width:fit-content;margin-bottom:10px}
+.slist .hbk,.sroute .hbk,.spost .hbk{justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:4px 16px;border:1px solid #F5A524;border-radius:99px;color:#F5A524;font-weight:700;font-size:15px;text-decoration:none}
+.slist .hbk:hover,.slist .hbk:focus-visible,.sroute .hbk:hover,.sroute .hbk:focus-visible,.spost .hbk:hover,.spost .hbk:focus-visible{background:#F5A524;color:#1a1205}
