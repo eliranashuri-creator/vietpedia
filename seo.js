@@ -84,8 +84,8 @@ const KLOOK_CITY={hanoi:34,halong:486,ninhbinh:30135,sapa:290,hagiang:22489,hue:
 const klookW=d=>{const c=KLOOK_CITY[d.id];if(!c)return '';return `<section id="klook" class="skw"><h2>חוויות פופולריות ב${esc(d.he)} ב-Klook</h2><p class="snote">מוצרים, תמונות ומחירים מ-Klook, בעדכון אוטומטי. הזמנה דרך הקישורים לא עולה לכם יותר. התוכן באנגלית.</p><div dir="ltr" class="skwb"><div class="skwi" data-src="https://tpscr.com/content?currency=USD&amp;trs=611489&amp;shmarker=815182&amp;locale=en&amp;city_id=${c}&amp;amount=3&amp;powered_by=true&amp;campaign_id=137&amp;promo_id=4497"></div></div><script>(function(){var s=document.getElementById('klook');if(!s)return;var b=s.querySelector('.skwi');function go(){if(b.dataset.done)return;b.dataset.done=1;var e=document.createElement('script');e.async=true;e.charset='utf-8';e.src=b.dataset.src.replace(/&amp;/g,'&');b.appendChild(e);setTimeout(function(){var f=s.querySelector('iframe');if(!f||f.getBoundingClientRect().height<50)s.hidden=true;},8000);}if('IntersectionObserver' in window){var o=new IntersectionObserver(function(en){if(en.some(function(x){return x.isIntersecting})){o.disconnect();go();}},{rootMargin:'400px'});o.observe(s);}else go();})()</script></section>`;};
 // קישור מלון בדפי היעדים, דרך Stay22 כמו באפליקציה (app.js, bk). קמפיין נפרד לכל יעד, כדי לראות איזה דף מביא הזמנות. בלי שם מלון: חיפוש ביעד.
 const HCITY={'Ho Chi Minh City District 1':'District 1, Ho Chi Minh City','Hanoi Old Quarter':'Old Quarter, Hanoi'};
-function hotelU(d,name,city){const k=name&&(W.VP_HBK||{})[name];const u=k?`https://www.booking.com/hotel/vn/${k}.he.html`:'https://www.booking.com/searchresults.he.html?ss='+encodeURIComponent((name?name+', ':'')+(name?city.replace(' District 1','').replace(' Old Quarter',''):(HCITY[city]||city))+', Vietnam');
- return `https://www.stay22.com/allez/booking?aid=kosherguides&campaign=linotrip-p_${d.id}&lang=he&link=${encodeURIComponent(u)}`;}
+function hotelU(d,name,city,camp){const k=name&&(W.VP_HBK||{})[name];const u=k?`https://www.booking.com/hotel/vn/${k}.he.html`:'https://www.booking.com/searchresults.he.html?ss='+encodeURIComponent((name?name+', ':'')+(name?city.replace(' District 1','').replace(' Old Quarter',''):(HCITY[city]||city))+', Vietnam');
+ return `https://www.stay22.com/allez/booking?aid=kosherguides&campaign=linotrip-p_${camp||d.id}&lang=he&link=${encodeURIComponent(u)}`;}
 function toursSec(d){const T=((W.VP_TOURS||{})[d.id]||[]).slice().sort((a,b)=>b.r-a.r).slice(0,6);if(!T.length)return '';
  return `<section id="tours"><h2>סיורים ואטרקציות להזמנה ב${esc(d.he)}</h2><p>בחרנו רק מוצרים עם דירוג גבוה ומספר ביקורות משמעותי, וקראנו כל אחד לפני שהוספנו אותו.</p><ul class="stours">${T.map(t=>`<li><b>${esc(t.t)}</b><p>${esc(t.s)}</p><span class="stm">★ ${t.r} (${esc(t.n)} ביקורות) · ${esc(t.d)} · החל מ-$${t.p} לאדם</span><a href="${esc(tourU(t))}" rel="sponsored noopener" target="_blank">להזמנה ↗</a></li>`).join('')}</ul><p class="saff">קישורי שותפים ל-Klook: אם תזמינו דרכם, LinoTrip עשוי לקבל עמלה, בלי תוספת למחיר שלכם. דירוג, ביקורות ומחיר התחלתי לפי Klook, נכון לדצמבר 2026. המחיר המחייב הוא זה שמופיע אצל הספק. <a href="../../disclosure.html">גילוי נאות</a></p></section>`;}
 const pages=[];
@@ -185,16 +185,19 @@ ${body}
 // ---------- מסלולים מוכנים ----------
 const RS=['week-north','10-days-north-center','2-weeks-classic','2-weeks-beaches','family','3-weeks'];
 const rPages=[];
+// קישור מלונות לכל תחנה במסלול. 2-weeks-classic שונה ב-16.12.2026, ולכן מקבל את הקישורים רק אחרי 6.1.2027 (להסיר אותו מכאן ולבנות).
+const RNOH=['2-weeks-classic'];
 {const P=W.VP_PRESETS||[];const up='../../../';
  P.forEach((r,i)=>{const slug=RS[i]||('route-'+(i+1));const path=`vietnam/routes/${slug}/`;const st=r[2].map(([id,n])=>[D.find(x=>x.id===id),n]).filter(x=>x[0]);
   const nights=st.reduce((a,x)=>a+x[1],0);const ti=slug==='2-weeks-classic'?'מסלול טיול בווייטנאם לשבועיים: מהאנוי עד סייגון':`מסלול לווייטנאם: ${r[0]}`;const de=`${r[1]}. ${nights} לילות: ${st.map(([d,n])=>`${d.he} ${n}`).join(', ')}. מסלול מוכן שאפשר להתאים באפליקציה.`;
   const ld={'@context':'https://schema.org','@graph':[{'@type':'TouristTrip','name':ti,'description':de,'inLanguage':'he','provider':ORG,'itinerary':{'@type':'ItemList','itemListElement':st.map(([d,n],j)=>({'@type':'ListItem','position':j+1,'item':{'@type':'TouristDestination','name':d.he,'url':U+`vietnam/${d.id}/`}}))}},
    {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LinoTrip','item':U},{'@type':'ListItem','position':2,'name':'וייטנאם','item':U+'vietnam/'},{'@type':'ListItem','position':3,'name':'מסלולים','item':U+'vietnam/routes/'},{'@type':'ListItem','position':4,'name':r[0],'item':U+path}]}]};
   let day=1;const RJ=W.VP_RJ||{};const leg=(a,b)=>RJ[a+'>'+b]||RJ[b+'>'+a];
+  const hl=d=>{const H=(W.VP_HOTELS||{})[d.id];return H&&!RNOH.includes(slug)?`<a class="hbk" href="${esc(hotelU(d,'',H.city,'routes_'+slug.replace(/-/g,'__')))}" target="_blank" rel="sponsored noopener" aria-label="מלונות ב${esc(d.he)}, מחירים ותאריכים פנויים ב-Booking, נפתח בלשונית חדשה">מלונות ב${esc(d.he)} ↗</a>`:'';};
   const rows=st.map(([d,n],j)=>{const a=day;day+=n;const C=(W.VP_CONTENT||{})[d.id]||{};const dos=(C.do||[]).slice(0,3).map(x=>x[0]);const pv=j?st[j-1][0]:null;const L=pv&&leg(pv.id,d.id);const k=C.kosher;
    const mv=pv?(L&&L[0]<450?`איך מגיעים מ${pv.he}: כ-${L[0]} ק"מ, כ-${Math.round(L[1]*2)/2} שעות נסיעה.`:`איך מגיעים מ${pv.he}: בדרך כלל בטיסה פנימית, דרך שדה התעופה הקרוב.`):'';
    const ko=k?(k.level==='cert'?`כשרות: ${k.name}.`:(k.note?`כשרות: ${k.note}`:'')):'';
-   return `<li><span class="srd">ימים ${a}-${a+n}</span><a href="${up}vietnam/${d.id}/"><b>${esc(d.he)}</b></a> · ${n} ${n===1?'לילה':'לילות'}<p>${esc(d.blurb)}</p>${dos.length?`<p><b>מה לא לפספס:</b> ${esc(dos.join(', '))}.</p>`:''}${mv?`<p>${esc(mv)}</p>`:''}${ko?`<p>${esc(ko)}</p>`:''}</li>`;}).join('');
+   return `<li><span class="srd">ימים ${a}-${a+n}</span><a href="${up}vietnam/${d.id}/"><b>${esc(d.he)}</b></a> · ${n} ${n===1?'לילה':'לילות'}<p>${esc(d.blurb)}</p>${dos.length?`<p><b>מה לא לפספס:</b> ${esc(dos.join(', '))}.</p>`:''}${mv?`<p>${esc(mv)}</p>`:''}${ko?`<p>${esc(ko)}</p>`:''}${hl(d)}</li>`;}).join('');
   const gm=MON.filter((m,i)=>st.every(([d])=>{const S=(W.VP_SEASON||{})[d.id];return !S||S.m[i]!=='B';})&&st.filter(([d])=>{const S=(W.VP_SEASON||{})[d.id];return S&&S.m[i]==='G';}).length>=Math.ceil(st.length/2));
   const kc=st.filter(([d])=>(((W.VP_CONTENT||{})[d.id]||{}).kosher||{}).level==='cert').map(([d])=>d.he);
   const RQ=[[`כמה ימים צריך למסלול "${r[0]}"?`,`${nights} לילות בווייטנאם, בלי ימי הטיסות מישראל. אפשר לקצר או להאריך באפליקציה.`],
@@ -203,7 +206,7 @@ const rPages=[];
   const h=head(ti+' | LinoTrip',de,path,'img/og-image.jpg',ld)+bar(up)+`<main id="main" class="sp">
 <nav class="crumbs" aria-label="פירורי לחם"><a href="${up}">ראשי</a> › <a href="${up}vietnam/">וייטנאם</a> › <a href="../">מסלולים</a> › <span>${esc(r[0])}</span></nav>
 <header class="shd"><p class="srg">מסלול מוכן · ${nights} לילות</p><h1>${esc(ti)}</h1><p class="slead">${esc(r[1])}.</p></header>
-<section><h2>המסלול יום אחרי יום</h2><ol class="sroute">${rows}</ol><p class="snote">הלילות לפי קצב מאוזן. ימי הטיסות לווייטנאם וממנה לא כלולים. זמני הנסיעה מחושבים לפי מסלול הכביש.</p></section>
+<section><h2>המסלול יום אחרי יום</h2><ol class="sroute">${rows}</ol><p class="snote">הלילות לפי קצב מאוזן. ימי הטיסות לווייטנאם וממנה לא כלולים. זמני הנסיעה מחושבים לפי מסלול הכביש.</p>${rows.includes('class="hbk"')?`<p class="saff">קישורי המלונות הם קישורי שותפים ל-Booking: אם תזמינו דרכם, LinoTrip עשוי לקבל עמלה, בלי תוספת למחיר שלכם. <a href="${up}disclosure.html">גילוי נאות</a></p>`:''}</section>
 ${faqSec(RQ)}
 <aside class="scta2"><h2>להתאים את המסלול אליכם</h2><p>באפליקציה אפשר להוסיף ולהוריד יעדים, לשנות לילות, לראות הערכת עלות לאדם, מעברים בין היעדים ומלונות לפי תקציב.</p><a class="sbtn" href="${up}">לבנות מסלול בחינם ←</a></aside>
 <section><h2>עוד מסלולים</h2><ul class="sguides">${P.map((x,j)=>j===i?'':`<li><a href="../${RS[j]||('route-'+(j+1))}/">${esc(x[0])}</a></li>`).join('')}</ul></section>
